@@ -6,7 +6,7 @@
 #include "names/levels.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
     vu0_q f20;
     f32 f30;
@@ -44,7 +44,7 @@ typedef struct {
     s16 f200;
     u8 pad202[0x2B0 - 0x202];
     vu0_q velocity;
-} Vars;
+} GunTurretPvars;
 
 typedef struct Moby {
     u8 pad0[0x10];
@@ -57,7 +57,7 @@ typedef struct Moby {
     u8 pad36[0x98 - 0x36];
     s32 collision;
     u8 pad9C[0xAC - 0x9C];
-    Vars *vars;
+    GunTurretPvars *vars;
     u8 padB0[8];
     struct Moby *parent;
     s16 class_id;
@@ -78,29 +78,29 @@ typedef struct {
 } Record;
 
 extern s16 D_001F5DD4[];
-extern vu0_q *D_00222620;
+extern vu0_q *gun_turret_shield_offset_ptr;
 extern s32 D_00222B50[2];
 extern f32 death_height;
 extern Record hit_records[];
-extern Trail D_003A6320;
+extern Trail shot_trail_effect_defaults;
 
 extern s32 explosion_spawn(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void * func_004329D8(Trail *, s32);
+extern void * shatter_explosion_spawn_simple(Trail *, s32);
 extern f32 rand_range(f32, f32);
 extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void moby_set_tint(void *, s32, s32, void *);
 extern void moby_clear_tint(void *, void *);
 extern void moby_update_tint(void *, void *);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern void moby_spawn_particles(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void moby_resolve_hit(Moby *, f32 *, f32 *, vu0_q *, u8 *, Hit *);
 extern void moby_update_status_effects(void *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern s32 func_L01_004FDCE0(void *);
-extern void func_L01_004FDDC0(void *, Vars *, vu0_q);
-extern void func_L01_0056FC88(s16, s32);
+extern s32 gun_turret_is_shielded(void *);
+extern void gun_turret_note_hit_direction(void *, GunTurretPvars *, vu0_q);
+extern void message_cancel(s16, s32);
 extern void func_L01_005A24D0(void *, s32);
 
 /* The object at the top of a chain of parents. */
@@ -128,7 +128,7 @@ static __inline__ s32 is_below(f32 height) {
  * Tells whether it blew up. */
 s32 gun_turret_handle_damage(Moby *moby) {
     u8 react[16];
-    Vars *vars = moby->vars;
+    GunTurretPvars *vars = moby->vars;
     Hit *hit;
     f32 damage;
     f32 friendly;
@@ -139,7 +139,7 @@ s32 gun_turret_handle_damage(Moby *moby) {
     } else {
         hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
-    if (func_L01_004FDCE0(moby)) {
+    if (gun_turret_is_shielded(moby)) {
         vars->armor = 0;
         vars->f200 = 0;
     } else {
@@ -163,12 +163,12 @@ s32 gun_turret_handle_damage(Moby *moby) {
         }
     }
     if (damage != 0.0f || (hit != 0 && hit->kind == 0xA)) {
-        if (func_L01_004FDCE0(moby)) {
+        if (gun_turret_is_shielded(moby)) {
             if (hit->moby != 0) {
-                vu0_q hit_direction = vu0_sub_xyz(hit->moby->position, vu0_turn_point(*D_00222620, moby->basis, moby->position));
+                vu0_q hit_direction = vu0_sub_xyz(hit->moby->position, vu0_turn_point(*gun_turret_shield_offset_ptr, moby->basis, moby->position));
 
                 vu0_normalize(&hit_direction);
-                func_L01_004FDDC0(moby, vars, hit_direction);
+                gun_turret_note_hit_direction(moby, vars, hit_direction);
             }
             damage = 0.0f;
             if (vars->target < 0 && hit->moby != 0 && top_of(hit->moby)->class_id != 0x268B) {
@@ -189,11 +189,11 @@ s32 gun_turret_handle_damage(Moby *moby) {
         vu0_q up;
         f32 size;
 
-        func_L01_0056FC88(0x2F4B, 1);
+        message_cancel(0x2F4B, 1);
         size = 1.5f;
-        func_L01_0056FC88(0x2F50, 1);
-        func_L01_0056FC88(0x2F45, 1);
-        func_L01_0056FC88(0x25B5, 1);
+        message_cancel(0x2F50, 1);
+        message_cancel(0x2F45, 1);
+        message_cancel(0x25B5, 1);
         D_001F5DD4[0] = 0;
         moby->collision = 0;
         moby->flags |= 0x41;
@@ -202,8 +202,8 @@ s32 gun_turret_handle_damage(Moby *moby) {
         explosion_spawn(moby->position, size, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 10.0f, 0.0f, 0.0f, 0, 0, 0, 0, 1, 0,
                       0x80801, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                       0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
-        up = func_0047ACC0(moby->position, 1);
-        trail = D_003A6320;
+        up = gravity_get_direction(moby->position, 1);
+        trail = shot_trail_effect_defaults;
         trail.f38 = size * rand_range(1.2f, 2.0f);
         trail.f4A = 0xF;
         trail.f34 = 4.0f;
@@ -217,10 +217,10 @@ s32 gun_turret_handle_damage(Moby *moby) {
         trail.f48 = 0x28;
         trail.f3E = 0xA;
         trail.f3C = 0xF;
-        trail.f0 = moby->position;
+        trail.position = moby->position;
         trail.f50 = 2.0f;
-        func_004329D8(&trail, 5);
-        func_0047B6A8(moby, 0x3FF, velocity, 1, 0x23, -1.0f, 3.0f, 6.0f, 5.0f, 15.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
+        shatter_explosion_spawn_simple(&trail, 5);
+        moby_spawn_particles(moby, 0x3FF, velocity, 1, 0x23, -1.0f, 3.0f, 6.0f, 5.0f, 15.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
         return 1;
     }
     moby->hit = 0xFF;

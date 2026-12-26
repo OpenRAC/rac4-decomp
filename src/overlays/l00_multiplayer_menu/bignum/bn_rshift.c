@@ -4,7 +4,7 @@
 
 extern void bn_fix_top(void *p);
 extern int bn_expand(int a1, int a2);
-extern s32 func_L00_00538508(void *a0, void *a1);
+extern s32 BN_set_word(void *a0, void *a1);
 
 /* Shifts a big integer right by n bits into r. Returns 1, or 0 on allocation failure. */
 s32 BN_rshift(u8 *r, u8 *a, s32 n) {
@@ -25,7 +25,7 @@ s32 BN_rshift(u8 *r, u8 *a, s32 n) {
     left_shift = 64 - bit_shift;
     top = *(s32 *)(a + 4);
     if (top < word_shift) {
-        func_L00_00538508(r, 0);
+        BN_set_word(r, 0);
         return 1;
     }
     if (r != a) {

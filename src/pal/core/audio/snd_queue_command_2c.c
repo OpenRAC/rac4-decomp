@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/pal/core.h"
 
-extern void func_00158C70(s32 a0, s32 a1, void *a2, s32 a3, s64 t0);
+extern void snd_queue_command(s32 a0, s32 a1, void *a2, s32 a3, s64 t0);
 
 /* PAL: from rac2-decomp's func_00133340 */
 void snd_queue_command_2c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 callback, s64 callback_arg) {
@@ -18,5 +18,5 @@ void snd_queue_command_2c(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     payload[5] = arg7;
     payload[6] = arg8;
     payload[7] = arg9;
-    func_00158C70(0x2C, 0x20, payload, callback, callback_arg);
+    snd_queue_command(0x2C, 0x20, payload, callback, callback_arg);
 }

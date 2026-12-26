@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/level_00.h"
+#include "names/levels.h"
 
-extern void func_L00_005AECE8(s32 arg0);
-extern s32 D_00222188;
+extern void view_draw_frame(s32 arg0);
+extern s32 frame_draw_layer_mask;
 
 // Set a global and call a function
 void func_L00_005AF528(void) {
-    D_00222188 = 0x100FF;
-    func_L00_005AECE8(0);
+    frame_draw_layer_mask = 0x100FF;
+    view_draw_frame(0);
 }

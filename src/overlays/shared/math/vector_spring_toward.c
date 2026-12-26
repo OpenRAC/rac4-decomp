@@ -6,7 +6,7 @@
 
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 camera_spring_angle(f32 *, f32, f32, f32, f32, f32);
 
 /* The square root of a sum of squares. */
@@ -58,7 +58,7 @@ void vector_spring_toward(vu0_q origin, vu0_q *direction, vu0_q target, f32 *sta
     if (lengths == 0.0f) {
         return;
     }
-    angle = 1.5707964f - func_00453958(product / lengths);
+    angle = 1.5707964f - fast_asin(product / lengths);
     if (angle > 2.8797932f) {
         turn = cross(*direction, cross_at(&axis, direction));
     } else if (length < near_distance && angle < 1.5707964f) {

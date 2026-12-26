@@ -39,7 +39,7 @@ typedef struct {
 } Camera;
 
 extern View cameras[];
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 camera_spring_angle(f32 *, f32, f32, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -104,7 +104,7 @@ void camera_swing_aim(Camera *camera) {
 
     target = vu0_add_z(target, vu0_load_x(vars->height));
     unit = unit_of(vu0_sub_xyz(target, camera->position));
-    angle = 1.5707964f - func_00453958(dot(unit, camera->axes[0]));
+    angle = 1.5707964f - fast_asin(dot(unit, camera->axes[0]));
     if (hero->state == 0x24) {
         f32 sum = blend[0] + 0.017f;
         blend[0] = sum > 1.0f ? 1.0f : sum;

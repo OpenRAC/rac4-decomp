@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern void func_004F8220(s32);
-extern void func_L00_004F82B0(s32);
+extern void ssl_dispatch_key_retain(s32);
 extern s32 d2i_X509_PUBKEY(s32, s32, s32);
 extern void X509_PUBKEY_free(s32);
 extern s32 X509_PUBKEY_get(s32);
@@ -24,7 +24,7 @@ s32 d2i_pubkey(s32 unused0, s32 *key_out, s32 cursor, s32 length) {
             func_004F8220(*key_out);
         }
         *key_out = key;
-        func_L00_004F82B0(key);
+        ssl_dispatch_key_retain(key);
     }
     X509_PUBKEY_free(encoded);
     return key;

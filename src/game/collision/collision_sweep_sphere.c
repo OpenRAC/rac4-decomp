@@ -7,25 +7,25 @@
 typedef struct {
     s32 f0;
     u8 p4[0x14];
-    s32 f18;
+    s32 moby;
     u8 p1C[4];
-    vu0_q f20;
+    vu0_q point;
     vu0_q f30;
-    vu0_q f40;
-} Hit;
+    vu0_q normal;
+} CollisionHit;
 
-extern Hit D_00239740;
+extern CollisionHit coll_hit;
 extern s32 D_00221348;
-extern s32 D_00221E18[];
+extern s32 packet_buffers[];
 extern s32 display_list_cursor[2];
-extern s32 D_00221E28[2];
-extern s32 D_00221E2C[2];
-extern void func_004E7830(s32);
-extern s32 func_004420A0(vu0_q *, s32, s32, f32);
-extern s32 func_00444710(vu0_q *, s32, f32);
-extern s32 func_00444CA8(vu0_q *, s32, f32);
-extern s32 func_00444ED0(vu0_q *, vu0_q *, f32, s32);
-extern s32 func_004450F0(vu0_q *, vu0_q *, f32, f32, s32);
+extern s32 packet_buffer_size[2];
+extern s32 packet_buffer_index[2];
+extern void packet_wait_flags(s32);
+extern s32 coll_sphere_push(vu0_q *, s32, s32, f32);
+extern s32 coll_sphere_collision_pieces(vu0_q *, s32, f32);
+extern s32 coll_sphere_secondary_pieces(vu0_q *, s32, f32);
+extern s32 coll_segment_test_offset_triangles(vu0_q *, vu0_q *, f32, s32);
+extern s32 coll_sweep_sphere_piece_edges(vu0_q *, vu0_q *, f32, f32, s32);
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -58,49 +58,49 @@ f32 collision_sweep_sphere(vu0_q from, vu0_q to, s32 flags, s32 skip, f32 radius
     f32 reach = radius + length * 0.5f;
     s32 count, i, piece;
 
-    D_00221348 = D_00221E18[D_00221E2C[0]] + D_00221E28[0] - 0x8000;
+    D_00221348 = packet_buffers[packet_buffer_index[0]] + packet_buffer_size[0] - 0x8000;
     if (D_00221348 < display_list_cursor[0] + 0x1000) {
-        func_004E7830(1);
-        D_00221348 = D_00221E18[1 - D_00221E2C[0]] + D_00221E28[0] - 0x8000;
+        packet_wait_flags(1);
+        D_00221348 = packet_buffers[1 - packet_buffer_index[0]] + packet_buffer_size[0] - 0x8000;
     }
     flags &= 0x2FB7;
     flags |= 0x1040;
-    count = func_004420A0(&middle, flags, skip, reach);
+    count = coll_sphere_push(&middle, flags, skip, reach);
     if (first) {
-        s32 n = func_00444710(&middle, D_00221348, reach);
+        s32 n = coll_sphere_collision_pieces(&middle, D_00221348, reach);
         count += n;
         D_00221348 -= n << 6;
     }
     if (second) {
-        s32 n = func_00444CA8(&middle, D_00221348, reach);
+        s32 n = coll_sphere_secondary_pieces(&middle, D_00221348, reach);
         count += n;
         D_00221348 -= n << 6;
     }
     if (count) {
-        vu0_q *normal = &D_00239740.f40;
+        vu0_q *normal = &coll_hit.normal;
 
         *normal = 0;
-        if (func_00444ED0(&from, &to, radius, count)) {
-            fraction = distance(D_00239740.f20, from) / length;
-            vu0_normalize(&D_00239740.f40);
+        if (coll_segment_test_offset_triangles(&from, &to, radius, count)) {
+            fraction = distance(coll_hit.point, from) / length;
+            vu0_normalize(&coll_hit.normal);
         }
         piece = D_00221348;
         for (i = 0; i < count; i++) {
-            if (func_004450F0(&from, &to, radius, fraction, piece)) {
-                fraction = distance_at(&D_00239740.f20, from) / length;
-                vu0_normalize(&D_00239740.f40);
+            if (coll_sweep_sphere_piece_edges(&from, &to, radius, fraction, piece)) {
+                fraction = distance_at(&coll_hit.point, from) / length;
+                vu0_normalize(&coll_hit.normal);
             }
             piece += 0x40;
         }
     }
     if (fraction < 1.0f) {
-        vu0_q *q = &D_00239740.f30, *p = &D_00239740.f20;
+        vu0_q *q = &coll_hit.f30, *p = &coll_hit.point;
 
         *q = *p;
         *p = vu0_scale_xyz(q[1], vu0_float_x(-radius));
         *p = vu0_add_xyz(*p, *q);
-        if (D_00239740.f18 == D_00239740.f0) {
-            D_00239740.f18 = 0;
+        if (coll_hit.moby == coll_hit.f0) {
+            coll_hit.moby = 0;
         }
     }
     return fraction;

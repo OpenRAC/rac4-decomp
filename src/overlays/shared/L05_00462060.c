@@ -12,13 +12,13 @@ typedef struct {
     Point *point;
     u8 pad324[0x30C];
     vu0_q f630;
-} Target;
+} TargetInfo;
 
 typedef struct {
     u8 pad0[0x20];
     u8 state;
     u8 pad21[0x8B];
-    Target *vars;
+    TargetInfo *vars;
 } Moby;
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -28,7 +28,7 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 /* Returns the place the moby's target is at: the target's point scaled by 1/1024 when the moby's
    state is 0x13, its stored vector otherwise, or a second stored vector when it has no point. */
 vu0_q func_L05_00462060(Moby *moby) {
-    Target *target = moby->vars;
+    TargetInfo *target = moby->vars;
     Point *point = target->point;
 
     if (point != 0) {

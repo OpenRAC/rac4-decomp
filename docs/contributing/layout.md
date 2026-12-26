@@ -89,11 +89,24 @@ the line that includes the names is one line more.
 
 **Called after the address, or outside the folder,** though the function has a name:
 
-- `src/game/effects/`: `004851A0`
+- `src/game/`: `0043F680`
+- `src/game/effects/`: `0046FD40`, `004851A0`
+- `src/overlays/l01_dreadzone_station/`: `L01_00502FD8`
+- `src/overlays/l01_dreadzone_station/effects/`: `L01_0052C5F0`, `L01_00530B10`
+- `src/overlays/l05_dark_cathedral/`: `L05_004D21E8`, `L05_004D6DC0`, `L05_004F3320`
+- `src/overlays/l11_tempus_station/`: `L11_00408108`
+- `src/overlays/l15_control_level/`: `L15_004E0C40`
+- `src/overlays/l41_battledome_tower/`: `L41_003BCD00`
+- `src/overlays/shared/`: `L01_0042C730`, `L01_0047BF18`, `L41_003BBC28`, `repair_drone_update`
 - `src/overlays/shared/bots/`: `L01_005A5A08`
 - `src/overlays/shared/effects/`: `L01_004027A0`
+- `src/overlays/shared/particles/`: `L01_004AE0D8`
 - `src/overlays/shared/render/`: `L01_003D49F8`, `L01_003F0F48`
-- `src/overlays/shared/`: `repair_drone_update`
-- `src/overlays/shared/vehicles/`: `L02_004C6788`
+- `src/overlays/shared/vehicles/`: `L02_004C6788`, `L04_00498088`, `L04_00498D68`, `L04_0049A540`
+- `src/pal/game/`: `0043FCA8`
 - `src/pal/game/hero/`: `005126E0`
-- `src/pal/overlays/l05_dark_cathedral/`: `hover_ship_move_and_collide`
+- `src/pal/overlays/l01_dreadzone_station/effects/`: `L01_0052EAB0`
+- `src/pal/overlays/l05_dark_cathedral/`: `L05_004D3D20`, `L05_004D8918`, `hover_ship_move_and_collide`
+- `src/pal/overlays/l15_control_level/`: `L15_004E28E8`
+- `src/pal/overlays/shared/`: `L01_0042D3F0`
+- `src/pal/overlays/shared/vehicles/`: `L01_004F7AE8`

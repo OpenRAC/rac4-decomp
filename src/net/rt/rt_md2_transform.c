@@ -7,17 +7,17 @@
 extern void libc_memset(void *, s32, s32);
 extern u8 rt_md2_sbox[];
 
-typedef struct B16 {
+typedef struct Md2Block {
     u8 b[16];
-} B16;
+} Md2Block;
 typedef struct Md2State {
-    B16 f0;
-    B16 f10;
+    Md2Block digest;
+    Md2Block checksum;
 } Md2State;
 
 /* MD2 block transform: 18 rounds over a 48-byte work buffer using the substitution table, then
    updates the checksum. */
-void rt_md2_transform(Md2State *context, B16 *block) {
+void rt_md2_transform(Md2State *context, Md2Block *block) {
     u8 x[0x30];
     u32 i;
     u32 j;
@@ -25,10 +25,10 @@ void rt_md2_transform(Md2State *context, B16 *block) {
     u32 v;
     u8 *p;
 
-    *(B16 *)x = context->f0;
-    *(B16 *)(x + 0x10) = *block;
+    *(Md2Block *)x = context->digest;
+    *(Md2Block *)(x + 0x10) = *block;
     for (i = 0; i < 0x10; i++) {
-        x[0x20 + i] = context->f0.b[i] ^ block->b[i];
+        x[0x20 + i] = context->digest.b[i] ^ block->b[i];
     }
     t = 0;
     for (i = 0; i < 0x12; i++) {
@@ -37,10 +37,10 @@ void rt_md2_transform(Md2State *context, B16 *block) {
         }
         t = (t + i) & 0xFF;
     }
-    context->f0 = *(B16 *)x;
-    t = context->f10.b[15];
+    context->digest = *(Md2Block *)x;
+    t = context->checksum.b[15];
     for (i = 0; i < 0x10; i++) {
-        t = context->f10.b[i] ^= rt_md2_sbox[block->b[i] ^ t];
+        t = context->checksum.b[i] ^= rt_md2_sbox[block->b[i] ^ t];
     }
     libc_memset(x, 0, 0x30);
 }

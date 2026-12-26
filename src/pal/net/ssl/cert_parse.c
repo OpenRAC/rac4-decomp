@@ -3,8 +3,9 @@
 #include "pal/network_time.h"
 #include "names/pal/core.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-typedef struct { u32 f0; u32 f4; u32 f8; u32 fC; u32 f10; } Tag;
+typedef struct { u32 identifier; u32 f4; u32 f8; u32 fC; u32 length; } Tag;
 typedef struct { u8 hash[0x10]; char name[0x40]; } Names;
 typedef struct {
     u8 f0[0x10];
@@ -25,8 +26,8 @@ typedef struct {
     u8 signature[0x100];
 } Certificate;
 
-extern char D_0019AA20[];
-extern char D_0019AAF0[];
+extern char cert_source_file_path[];
+extern char str_item_n_type_null_tag[];
 extern void libc_assert_fail(char *file, s32 line, char *expr);
 extern void *libc_memcpy(void *, const void *, u32);
 extern void rt_md2(const void *, s32, void *);
@@ -58,19 +59,19 @@ s32 cert_parse(Certificate *cert, u8 *p, s32 length)
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 != 0x30) {
+    if (item.identifier != 0x30) {
         return 0;
     }
     start = p;
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 != 0x30) {
+    if (item.identifier != 0x30) {
         return 0;
     }
-    size = n + item.f10;
-    body = cert_parse_body(cert, p, item.f10);
-    if (body != item.f10) {
+    size = n + item.length;
+    body = cert_parse_body(cert, p, item.length);
+    if (body != item.length) {
         return 0;
     }
     p += body;
@@ -94,20 +95,20 @@ s32 cert_parse(Certificate *cert, u8 *p, s32 length)
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 != 0x30) {
+    if (item.identifier != 0x30) {
         goto invalid;
     }
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 != 6) {
+    if (item.identifier != 6) {
         goto invalid;
     }
     do {
-        method = asn1_lookup_oid(p, item.f10);
+        method = asn1_lookup_oid(p, item.length);
     } while (0);
-    p += item.f10;
-    parsed += item.f10;
+    p += item.length;
+    parsed += item.length;
     switch (method) {
     case 8:
         algorithm = 1;
@@ -131,22 +132,22 @@ s32 cert_parse(Certificate *cert, u8 *p, s32 length)
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 != 5) {
-        libc_assert_fail(D_0019AA20, 768, D_0019AAF0);
+    if (item.identifier != 5) {
+        libc_assert_fail(cert_source_file_path, 768, str_item_n_type_null_tag);
     }
     do {
-        parsed += item.f10;
+        parsed += item.length;
     } while (0);
-    p += item.f10;
+    p += item.length;
     n = asn1_read_tag(&item, p);
     p += n;
     parsed += n;
-    if (item.f0 == 3) {
-        libc_memcpy(cert->signature + sizeof(cert->signature) - item.f10, p, item.f10);
+    if (item.identifier == 3) {
+        libc_memcpy(cert->signature + sizeof(cert->signature) - item.length, p, item.length);
     } else {
     invalid:
         return 0;
     }
-    parsed += item.f10;
+    parsed += item.length;
     return parsed == length ? parsed : 0;
 }

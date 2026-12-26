@@ -1,13 +1,14 @@
 
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
-extern const f32 D_001A19D0[];
+extern const f32 voice_nearest_pair_start_distance[];
 
 /* Returns the first index whose squared distance improves the external threshold. */
 s32 voice_nearest_pair(f32 *arg0, f32 *arg1, s32 arg2) {
     s32 i = 0;
-    f32 best = D_001A19D0[0];
+    f32 best = voice_nearest_pair_start_distance[0];
     s32 result = 0;
 
     if (arg2 > 0) {

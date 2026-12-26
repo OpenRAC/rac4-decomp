@@ -7,9 +7,9 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
-    vu0_q f20;
+    vu0_q normal;
     f32 f30;
     f32 f34;
     f32 f38;
@@ -56,10 +56,10 @@ typedef struct {
 typedef struct {
     vu0_q pos;
     u8 pad10[0x10];
-    f32 f20;
+    f32 shake_amplitude;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
+    s32 shake_frames;
+    s32 shake_elapsed;
     u8 pad30[0x440];
 } Camera;
 
@@ -73,7 +73,7 @@ typedef struct {
     s32 f4;
     u8 pad8[2];
     u8 fA;
-    u8 fB;
+    u8 life_frames;
     u8 padC[4];
 } SmokeData;
 
@@ -85,7 +85,7 @@ typedef struct {
     u8 f9;
     s16 fA;
     u8 padC[0x14];
-    SmokeData f20;
+    SmokeData extra_record;
     vu0_q f30;
 } Smoke;
 
@@ -98,25 +98,25 @@ extern Game online_session_state;
 extern Camera cameras[];
 extern s32 D_00222B50[2];
 extern s32 D_002239D0;
-extern Sprites D_00298958;
-extern Trail D_003A6320;
+extern Sprites particle_texture_table;
+extern Trail shot_trail_effect_defaults;
 
 extern Player *local_hero_get(s32);
-extern s32 func_00453DA8(vu0_q *, u8 *, f32, f32 *);
+extern s32 view_classify_sphere_depth(vu0_q *, u8 *, f32, f32 *);
 extern void blast_fog_flash_start(void *, f32);
 extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, u8, s32);
 extern f32 math_atan2(f32, f32);
-extern vu0_q func_L00_005EC1D0(f32, f32);
+extern vu0_q vector_random_components_in_range(f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Smoke *func_00492368(vu0_q *, f32, f32, f32, s32, f32, vu0_q *, u32, s32);
-extern Smoke *func_00493888(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern vu0_q func_0047ACC0(vu0_q, s32);
+extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, s32, f32, vu0_q *, u32, s32);
+extern Smoke *particle_spawn_falling_flame(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern void func_004329D8(Trail *, s32);
+extern void shatter_explosion_spawn_simple(Trail *, s32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 
 /* The angle from one point to another, seen from above. */
@@ -193,13 +193,13 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         Player *player = local_hero_get(i);
 
         if (player != NULL && player->view != NULL) {
-            s32 result = func_00453DA8(&sphere, player->view->f3C0, 48.0f, &distance);
+            s32 result = view_classify_sphere_depth(&sphere, player->view->f3C0, 48.0f, &distance);
 
             if (result == 1) {
                 if (seen < result) seen = result;
-                cameras[i].f20 = 0.1f;
-                cameras[i].f28 = 0x28;
-                cameras[i].f2C = 0;
+                cameras[i].shake_amplitude = 0.1f;
+                cameras[i].shake_frames = 0x28;
+                cameras[i].shake_elapsed = 0;
                 if (distance < nearest) {
                     nearest = distance;
                 }
@@ -235,24 +235,24 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         f32 pitch;
         Smoke *smoke;
 
-        place = vu0_add_xyz(centre, func_L00_005EC1D0(0.0f, 1.0f));
+        place = vu0_add_xyz(centre, vector_random_components_in_range(0.0f, 1.0f));
         spin = -spin;
         speed = rand_range(0.016666668f, 0.033333335f);
         pitch = rand_range_signed(0.0f, 1.3962634f);
         direction = vector_from_angles(&D_002239D0, speed, angle_add(yaw, rand_range_signed(0.0f, 1.5707964f)), pitch);
-        smoke = func_00492368(&place, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &direction, 0x7F60A0FF, 1);
+        smoke = particle_spawn_drifting_smoke(&place, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &direction, 0x7F60A0FF, 1);
         if (smoke != NULL) {
             SmokeData *data;
             f32 amount;
 
             smoke->fA = rand_int(0x28, 0x46);
             smoke->f9 = 0x44;
-            data = &smoke->f20;
+            data = &smoke->extra_record;
             data->f4 = 3;
             amount = rand_int(1, 10);
             smoke->f30 = vu0_set_w(smoke->f30, vu0_w_float(amount));
             data->fA = 0x40;
-            data->fB = smoke->fA;
+            data->life_frames = smoke->fA;
         }
     }
     count = 32;
@@ -277,21 +277,21 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         f32 angle;
         Smoke *flame;
 
-        spot = vu0_add_xyz(centre, func_L00_005EC1D0(0.0f, 0.1f));
+        spot = vu0_add_xyz(centre, vector_random_components_in_range(0.0f, 0.1f));
         size = rand_range(0.35f, 0.75f);
         speed = rand_range(4.0f, 8.0f);
         angle = angle_add(yaw, rand_range_signed(0.0f, 1.3962634f));
         drift = vu0_set_xyz(drift, at_angle(angle, speed * 0.016666668f));
         rise = rand_range(0.0f, 12.0f) * 0.016666668f;
         drift = vu0_set_z(drift, vu0_float_x(rise));
-        func_00493888(&spot, v, life, 0x7F7F7F, turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.004055556f, 1);
-        offset = func_L00_005EC1D0(0.0f, 0.1f);
+        particle_spawn_falling_flame(&spot, v, life, 0x7F7F7F, turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.004055556f, 1);
+        offset = vector_random_components_in_range(0.0f, 0.1f);
         second = vu0_add_xyz(spot, offset);
-        func_00493888(&second, v, life, 0x7F7F7F, -turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.004055556f, 1);
+        particle_spawn_falling_flame(&second, v, life, 0x7F7F7F, -turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.004055556f, 1);
         size *= 6.0f;
-        flame = func_00493888(&spot, v, life, 0x202080, -(turn * 2), 0x30, 0x30, size * 210000.0f, 4200.0f, 0.004055556f, 1);
+        flame = particle_spawn_falling_flame(&spot, v, life, 0x202080, -(turn * 2), 0x30, 0x30, size * 210000.0f, 4200.0f, 0.004055556f, 1);
         if (flame != NULL) {
-            flame->f2 = *D_00298958.fD4;
+            flame->f2 = *particle_texture_table.fD4;
         }
     }
     offset = vu0_sub_xyz(cameras[0].pos, centre);
@@ -317,13 +317,13 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         f32 size;
         Smoke *smoke;
 
-        func_0047ACC0(up, 0);
+        gravity_get_direction(up, 0);
         rise = scaled(up, -(rand_range(0.2f, 3.0f) * 0.016666668f));
         life = rand_int(0x5A, 0xB4);
         turn = rand_range_signed(1.0f, 2.0f);
         size = rand_range(0.5f, 1.5f) * 210000.0f;
-        lifted = vu0_add_xyz(nearer, func_L00_005EC1D0(0.0f, 0.75f));
-        smoke = func_00492368(&lifted, 0.0f, 1.0f, 1.01f, turn, size, &rise, 0x7F202020, 1);
+        lifted = vu0_add_xyz(nearer, vector_random_components_in_range(0.0f, 0.75f));
+        smoke = particle_spawn_drifting_smoke(&lifted, 0.0f, 1.0f, 1.01f, turn, size, &rise, 0x7F202020, 1);
         if (smoke != NULL) {
             SmokeData *data;
             f32 amount;
@@ -331,22 +331,22 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
             smoke->fA = life;
             smoke->f3 = 0x44;
             smoke->f9 = 0x44;
-            data = &smoke->f20;
+            data = &smoke->extra_record;
             amount = rand_int(7, 0xF);
             smoke->f30 = vu0_set_w(smoke->f30, vu0_w_float(amount));
             data->f4 = 3;
             data->fA = 0x7F;
-            data->fB = smoke->fA;
+            data->life_frames = smoke->fA;
         }
     }
     {
         Trail trail;
 
-        trail = D_003A6320;
+        trail = shot_trail_effect_defaults;
         trail.f38 = rand_range(0.4f, 1.0f);
         trail.f34 = 1.0f;
         trail.f74 = 1.4f;
-        trail.f20 = *normal;
+        trail.normal = *normal;
         trail.f30 = 10.0f;
         trail.f42 = 0x23;
         trail.f40 = 0x2D;
@@ -359,8 +359,8 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         trail.f50 = 2.0f;
         /* FAKEMATCH: point is not read again. cse.c keeps point apart from centre in the block above (one lq for the store and
          * the angle) only if the last mention of point in the function comes behind the last one of centre. */
-        point = trail.f0 = moby->pos;
-        func_004329D8(&trail, 5);
+        point = trail.position = moby->pos;
+        shatter_explosion_spawn_simple(&trail, 5);
         pieces = rand_int(3, 7);
         for (part = 0; part < pieces; part++) {
             vu0_q velocity;

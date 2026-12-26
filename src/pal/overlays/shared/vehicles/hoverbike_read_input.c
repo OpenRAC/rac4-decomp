@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
@@ -21,7 +22,7 @@ typedef struct {
     u8 pad3BC[0x2F00 - 0x3BC];
     Pad4C52A0 *f2F00;
     u8 pad2F04[0xC];
-    s32 f2F10;
+    s32 player_index;
 } Player4C52A0;
 
 typedef struct {
@@ -59,17 +60,17 @@ typedef struct {
 } Input4C52A0;
 
 extern Input4C52A0 hoverbike_work;
-extern Options4C52A0 D_00171DB8;
+extern Options4C52A0 game_settings;
 extern s32 camera_invert_yaw[][10];
 extern s32 hoverbike_clear_input(void *, Vehicle4C52A0 *);
 
 static __inline__ f32 min_of(f32 a, f32 b) { return a > b ? b : a; }
 static __inline__ f32 max_of(f32 a, f32 b) { return a < b ? b : a; }
 
-extern f32 func_00475FB0(f32, f32, f32);
+extern f32 lerp_float_pal(f32, f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
-extern s32 func_00453D80(void *);
-extern void func_00476A38(void *, f32, f32, f32, f32);
+extern s32 timer_tick_byte(void *);
+extern void math_velocity_approach_accel(void *, f32, f32, f32, f32);
 
 static __inline__ u32 held(const Pad4C52A0 *pad, u32 mask) {
     return pad->u.buttons & mask;
@@ -130,8 +131,8 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     turn = -hoverbike_work.stick[0];
     turn = min_of(turn, 1.0f);
     turn = max_of(turn, -1.0f);
-    invert_setting = D_00171DB8.invert[hero->f2F10];
-    if (invert_setting && camera_invert_yaw[invert_setting][hero->f2F10]) {
+    invert_setting = game_settings.invert[hero->player_index];
+    if (invert_setting && camera_invert_yaw[invert_setting][hero->player_index]) {
         turn = -turn;
     }
     hoverbike_work.turn = turn;
@@ -142,12 +143,12 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     } else if ((hoverbike_work.stick[2] < 0.0f && 0.0f < turn) || (0.0f < hoverbike_work.stick[2] && turn < 0.0f)) {
         brake = fabsf(hoverbike_work.stick[2]);
     }
-    func_00476080(&vars->f218, func_00475FB0(1.0f, 1.5f, brake), 0.020000001f);
+    func_00476080(&vars->f218, lerp_float_pal(1.0f, 1.5f, brake), 0.020000001f);
     brake = 0.0f;
     if (0.0f < hoverbike_work.stick[3]) {
         brake = hoverbike_work.stick[3];
     }
-    func_00476080(&vars->f21C, func_00475FB0(1.0f, 2.0f, brake), 0.020000001f);
+    func_00476080(&vars->f21C, lerp_float_pal(1.0f, 2.0f, brake), 0.020000001f);
     if (0.99f < fabs_asm(turn)) {
         s32 count = vars->full_turn_frames + 1;
 
@@ -156,23 +157,23 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
         }
         vars->full_turn_frames = count;
     } else {
-        func_00453D80(&vars->full_turn_frames);
+        timer_tick_byte(&vars->full_turn_frames);
     }
     blend = 1.0f;
     if (vars->full_turn_frames) {
-        blend = func_00475FB0(1.0f, 1.5f, ratio(vars->full_turn_frames, 25.0f));
+        blend = lerp_float_pal(1.0f, 1.5f, ratio(vars->full_turn_frames, 25.0f));
         /* FAKEMATCH: writes nothing. global-alloc gives blend $f12 because it is copied there for the call; the disc has it in $f3
          * with a move to $f12. The clobber makes the two registers conflict; no plain form of the blend or the speed does. */
         __asm__("" : : : "$f12");
     }
     speed = min_of(vars->f218 * vars->f21C * blend, 5.0f);
     rate = scaled(turn, 0.17453294f) * speed;
-    limit = func_00475FB0(1.0f, speed, 0.25f) * 0.0020943952f;
-    step = func_00475FB0(1.0f, speed, 0.25f) * 0.0020943952f;
+    limit = lerp_float_pal(1.0f, speed, 0.25f) * 0.0020943952f;
+    step = lerp_float_pal(1.0f, speed, 0.25f) * 0.0020943952f;
     if (rate == 0.0f && fabsf(vars->turn_rate) < step) {
         vars->turn_rate = 0.0f;
     } else {
-        func_00476A38(&vars->turn_rate, rate, limit, step, 0.17453294f);
+        math_velocity_approach_accel(&vars->turn_rate, rate, limit, step, 0.17453294f);
     }
     if (vars->no_jump) {
         hoverbike_work.strafe = 0.0f;

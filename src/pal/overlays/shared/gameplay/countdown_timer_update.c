@@ -1,12 +1,14 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
-const char *func_0045E850(s32 id);
+const char *text_get(s32 id);
 void func_00474368(void *object, s32 state, s32 animation);
 void func_L01_005DBFA0(s32 a0, s32 a1, s32 a2);
 
-s32 func_00453CE8(void *);                             /* extern */
-extern s32 D_0021EC5C;
+s32 timer_tick_pal(void *);                             /* extern */
+extern s32 challenge_result;
 
 /* Update of a countdown: converts the duration in seconds to frames, then counts it down while
    showing text 0x255D, and sets a global to 2 when time runs out. Ends early if that global is
@@ -23,15 +25,15 @@ void countdown_timer_update(void *moby) {
         func_00474368(moby, 1, -1);
         return;
     case 1:
-        if (D_0021EC5C != 0) {
+        if (challenge_result != 0) {
             func_00474368(moby, 2, -1);
             return;
         }
-        if (func_00453CE8(vars + 4) != 0) {
-            D_0021EC5C = 2;
+        if (timer_tick_pal(vars + 4) != 0) {
+            challenge_result = 2;
             func_00474368(moby, 2, -1);
         }
-        func_L01_005DBFA0(0, (s32)func_0045E850(0x255D), (*(s32 *)((s8 *)(vars) + (4))));
+        func_L01_005DBFA0(0, (s32)text_get(0x255D), (*(s32 *)((s8 *)(vars) + (4))));
         return;
     }
 }

@@ -59,12 +59,12 @@ typedef struct {
 
 extern s32 D_00222C50;
 extern Player *hero_pointers[];
-extern s32 func_L01_005600E8(void *, void *, s32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454370(f32, f32);
+extern s32 mem_equal(void *, void *, s32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern s32 func_00453CE8(s32 *);
-extern f32 func_00472EB8(f32, f32);
+extern s32 timer_tick_pal(s32 *);
+extern f32 rand_range_pal(f32, f32);
 extern Player *func_L00_00508A18(void);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 
@@ -111,26 +111,26 @@ void moby_look_at_update(Moby *moby, Look *look, s32 first_joint, s32 second_joi
     look->split = split;
     gain = look->gain;
     damping = look->damping;
-    if (!func_L01_005600E8(((u8 *)&D_00222C50), look, 16)) {
+    if (!mem_equal(((u8 *)&D_00222C50), look, 16)) {
         delta = vu0_sub_xyz(look->target, moby->position);
-        yaw = func_00454370(func_00454208(vec_x(delta), vec_y(delta)), moby->heading);
-        pitch = -func_00454208(length_xy(delta), vec_z(delta));
+        yaw = angle_sub_pal(math_atan2_pal(vec_x(delta), vec_y(delta)), moby->heading);
+        pitch = -math_atan2_pal(length_xy(delta), vec_z(delta));
     } else {
         if (((look->flags ^ 1) & 1) &&
             distance_xy(&moby->position, &func_L00_00508A18()->position) < look->range &&
-            (u8)below(angle_distance(moby->heading, func_00454208(vec_x(hero_pointers[hero_index]->aim) - vec_x(moby->position), vec_y(hero_pointers[hero_index]->aim) - vec_y(moby->position))), look->view_angle)) {
+            (u8)below(angle_distance(moby->heading, math_atan2_pal(vec_x(hero_pointers[hero_index]->aim) - vec_x(moby->position), vec_y(hero_pointers[hero_index]->aim) - vec_y(moby->position))), look->view_angle)) {
             if (length(hero_pointers[hero_index]->velocity) > 0.01f) {
                 look->hold = look->hold_time;
             } else {
-                func_00453CE8(&look->hold);
+                timer_tick_pal(&look->hold);
             }
         } else if (look->hold) {
             look->hold = 0;
         }
-        if (func_00453CE8(&look->timer)) {
-            look->timer = (s32)pal_frames(func_00472EB8((f32)look->wait_min, (f32)look->wait_max), 6.0f);
-            look->yaw = func_00472EB8(look->yaw_min, look->yaw_max);
-            look->pitch = func_00472EB8(look->pitch_min, look->pitch_max);
+        if (timer_tick_pal(&look->timer)) {
+            look->timer = (s32)pal_frames(rand_range_pal((f32)look->wait_min, (f32)look->wait_max), 6.0f);
+            look->yaw = rand_range_pal(look->yaw_min, look->yaw_max);
+            look->pitch = rand_range_pal(look->pitch_min, look->pitch_max);
         }
         if (look->hold && ((look->flags ^ 1) & 1)) {
             Player *player = hero_pointers[hero_index];
@@ -139,8 +139,8 @@ void moby_look_at_update(Moby *moby, Look *look, s32 first_joint, s32 second_joi
             vu0_q target = player->aim;
             target = vu0_add_z(target, vu0_float_x(vec_z(target) - ground));
             delta = vu0_sub_xyz(target, pos);
-            yaw = func_00454370(func_00454208(vec_x(delta), vec_y(delta)), moby->heading);
-            pitch = -func_00454208(length_xy(delta), vec_z(delta));
+            yaw = angle_sub_pal(math_atan2_pal(vec_x(delta), vec_y(delta)), moby->heading);
+            pitch = -math_atan2_pal(length_xy(delta), vec_z(delta));
             look->yaw = yaw;
             look->pitch = pitch;
             gain *= 3.0f;

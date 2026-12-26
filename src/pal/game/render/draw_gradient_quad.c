@@ -8,7 +8,7 @@
 
 typedef int Quad __attribute__((mode(TI)));
 extern u8 *display_list_cursor;
-extern Quad D_00220000;
+extern Quad gradient_quad_gif_tag;
 /* Queues an untextured quad from four packed vertices, with the first color on vertices 0 and 2
    and the second on 1 and 3. */
 void draw_gradient_quad(const u64 *vertices, const s32 *colors)
@@ -20,7 +20,7 @@ void draw_gradient_quad(const u64 *vertices, const s32 *colors)
     *(u32 *)(display_list_cursor + 12) = 0x50000005;
     cursor = (u8 *)display_list_cursor;
     display_list_cursor = cursor + 16;
-    *(Quad *)(cursor + 16) = D_00220000;
+    *(Quad *)(cursor + 16) = gradient_quad_gif_tag;
     first = (u8 *)display_list_cursor;
     next = first + 16;
     display_list_cursor = next;

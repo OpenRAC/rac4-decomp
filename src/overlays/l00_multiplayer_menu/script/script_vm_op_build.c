@@ -3,7 +3,7 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct Node {
+typedef struct ScriptNode {
     long len;
     u8 *data;
     s32 fC;
@@ -12,36 +12,36 @@ typedef struct Node {
     u8 hdrlen;
     u8 f16;
     u8 f17;
-    struct Node *parent;
-    struct Node *next;
-    struct Node *child;
+    struct ScriptNode *parent;
+    struct ScriptNode *next;
+    struct ScriptNode *child;
     s32 f24;
-} Node;
+} ScriptNode;
 typedef struct NodeStack {
     u32 count;
     u32 cap;
-    Node *nodes;
+    ScriptNode *nodes;
     s32 flags;
 } NodeStack;
 extern s32 ber_node_alloc(NodeStack *, s32 *);
-typedef struct C {
+typedef struct ScriptVm {
     u8 pad0[8];
     NodeStack stk;
     u8 pad18[0x30];
     unsigned long regs[16];
-    s32 (*cb)(struct C *, s32, unsigned long *, unsigned long, unsigned long, unsigned long);
+    s32 (*cb)(struct ScriptVm *, s32, unsigned long *, unsigned long, unsigned long, unsigned long);
     s32 cbarg;
     s32 cur;
     s32 append;
-    Node *node;
-} C;
+    ScriptNode *node;
+} ScriptVm;
 extern u8 ber_boolean_true[];
 extern u8 ber_boolean_false[];
 extern void ber_node_set(void *, s32, s32, u8 *, s32, s32, s32);
-extern s32 ber_node_set_integer(Node *, long, u8 *);
-extern void ber_node_set_unused_bits(Node *, s32);
-extern s32 ber_node_add_child(Node *, Node *);
-extern void ber_node_insert_after(Node *, Node *);
+extern s32 ber_node_set_integer(ScriptNode *, long, u8 *);
+extern void ber_node_set_unused_bits(ScriptNode *, s32);
+extern s32 ber_node_add_child(ScriptNode *, ScriptNode *);
+extern void ber_node_insert_after(ScriptNode *, ScriptNode *);
 
 /* Script instruction that builds the output tree on a new node, or the current one when bit 3 of
    op is set: it sets content from the host, an integer, a boolean, a tag or unused bits, then
@@ -53,12 +53,12 @@ extern void ber_node_insert_after(Node *, Node *);
  * length. The node is linked after the previous one, as a child or sibling.
  * Parameters: ctx the VM, op, ra, rb, rc the operands (each a literal or a register). Returns 0
  * or an error. */
-s32 script_vm_op_build(C *ctx, s32 op, s32 operand1, s32 operand2, s32 operand3) {
+s32 script_vm_op_build(ScriptVm *ctx, s32 op, s32 operand1, s32 operand2, s32 operand3) {
     unsigned long a, b, c;
     s32 idx;
     s32 ret;
     s32 use_current;
-    Node *node;
+    ScriptNode *node;
     u8 *content;
 
     a = (operand1 & 0x80) ? *(unsigned long *)((u8 *)ctx + (operand1 & 0xF) * 8 + 0x48) : operand1;
@@ -121,7 +121,7 @@ s32 script_vm_op_build(C *ctx, s32 op, s32 operand1, s32 operand2, s32 operand3)
     }
     if (!use_current) {
         if (ctx->cur >= 0) {
-            Node *prev = &ctx->stk.nodes[ctx->cur];
+            ScriptNode *prev = &ctx->stk.nodes[ctx->cur];
             if (ctx->append) {
                 ber_node_add_child(prev, node);
             } else {

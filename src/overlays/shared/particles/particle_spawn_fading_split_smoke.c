@@ -1,6 +1,8 @@
 /* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division -mvu0-use-vf0-vf2 */
 /* C adapted from the rac3 decomp. */
 #include "common.h"
+#include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 
@@ -32,7 +34,7 @@ typedef struct {
     u8 pad[3];
     s32 value;
 } SplitSmokeVars;
-extern u8 *D_00276748[];
+extern u8 *particle_texture_tables[];
 
 static __inline__ s32 remainder_00469C18(s32 value, s32 divisor) {
     return value % divisor;
@@ -43,7 +45,7 @@ u8 *particle_spawn_fading_split_smoke(Q_00469C18 *position, Q_00469C18 *velocity
     extern u8 *func_L00_00607800(s32);
     extern u32 func_L00_005EA8B8(f32, f32, f32, f32);
     extern f32 func_L00_005E6118(f32, f32);
-    extern u8 func_001633D0(void);
+    extern u8 random_next_int(void);
     u8 *particle = func_L00_00607800(42);
     SplitSmokeVars *vars;
     if (particle != 0) {
@@ -56,13 +58,13 @@ u8 *particle_spawn_fading_split_smoke(Q_00469C18 *position, Q_00469C18 *velocity
         particle[3] = 0x44;
         vars->phase = func_L00_005E6118(0.0f, 1.0f);
         particle[8] = (s32)(vars->phase * 256.0f);
-        particle[2] = D_00276748[0][func_001633D0() & 7];
+        particle[2] = particle_texture_tables[0][random_next_int() & 7];
         vars->type = type;
         vars->h14 = 0;
         vars->h16 = 0;
         if (type < 5) {
             *(f32 *)(particle + 0xC) = func_L00_005E6118(7000.0f, 10000.0f);
-            *(s16 *)(particle + 0xA) = 18 - remainder_00469C18(func_001633D0(), 15);
+            *(s16 *)(particle + 0xA) = 18 - remainder_00469C18(random_next_int(), 15);
         } else {
             *(s16 *)(particle + 0xA) = 18;
             *(f32 *)(particle + 0xC) = 10000.0f;

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "pal/l41_tower_slots.h"
+#include "names/level_41.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x266D];
@@ -23,7 +25,7 @@ typedef struct {
     TowerAccumulatorState *state;
 } TowerAccumulatorObject;
 
-extern f32 func_L41_00440C50(s32);
+extern f32 capture_point_get_team_sign(s32);
 
 /* Apply the enabled input's selector to the object's accumulator. */
 void func_L41_00440E00(TowerAccumulatorInput *input, TowerAccumulatorObject *object)
@@ -38,9 +40,9 @@ void func_L41_00440E00(TowerAccumulatorInput *input, TowerAccumulatorObject *obj
         s32 value = input->value;
 
         state->value = value;
-        result = func_L41_00440C50(selector);
+        result = capture_point_get_team_sign(selector);
         slot = state->slot;
-        if (slot != 10 && D_0036D600.group2[slot] == 3) {
+        if (slot != 10 && match_player_stats.group2[slot] == 3) {
             factor = 0.5f;
         } else {
             factor = 1.0f;

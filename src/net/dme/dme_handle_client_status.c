@@ -209,8 +209,8 @@ typedef struct {
 
 extern SessionApi *net_object_context;
 extern void *libc_memset(void *dst, s32 fill, u32 size);
-extern char *func_01EA8C38(char *out, NetAddress address);
-extern DmeClient *func_01EA47E8(DmeConnection *connection, s32 client);
+extern char *rt_address_format(char *out, NetAddress address);
+extern DmeClient *dme_get_client(DmeConnection *connection, s32 client);
 extern s32 dme_client_byte(s32 client);
 extern s32 dme_route_message(SendRequest *request, SendResponse *response, s32 mode);
 
@@ -235,7 +235,7 @@ s32 dme_handle_client_status(void *link, s32 index, s32 client, void *payload) {
     if ((u32)client >= 256) {
         return sizeof(*message);
     }
-    peer = func_01EA47E8(connection, message->client);
+    peer = dme_get_client(connection, message->client);
     if (!peer) {
         return -1;
     }
@@ -254,7 +254,7 @@ s32 dme_handle_client_status(void *link, s32 index, s32 client, void *payload) {
         net_object_context->setClient(connection, message->client);
     }
     if (connection->onConnect && !peer->notified) {
-        func_01EA8C38(address, peer->address);
+        rt_address_format(address, peer->address);
         libc_memset(&event, 0, sizeof(event));
         event.connection = connection;
         event.client = message->client;

@@ -7,25 +7,25 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-typedef struct Other Other;
+typedef struct CollisionMoby CollisionMoby;
 
 typedef struct {
     u8 pad0[0x10];
-    Other *f10;
-} Info;
+    CollisionMoby *collision;
+} MobyClass;
 
-struct Other {
+struct CollisionMoby {
     u8 pad0[0x24];
-    Info *f24;
+    MobyClass *moby_class;
     u8 pad28[0x98 - 0x28];
-    Other *f98;
+    CollisionMoby *collision;
 };
 
 typedef struct {
     u8 pad0[0xAC];
-    Other **vars;
+    CollisionMoby **vars;
     u8 padB0[0xBC - 0xB0];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[2];
     vu0_q basis[4];
 } Moby;
@@ -37,35 +37,35 @@ typedef struct {
     vu0_q position;
     u8 padB0[0x1D0 - 0xB0];
     vu0_q f1D0;
-    vu0_q f1E0;
+    vu0_q hit_position;
     f32 f1F0;
     f32 f1F4;
     u8 pad1F8[0x204 - 0x1F8];
     f32 radius;
     u8 pad208[0x20C - 0x208];
-    s32 f20C;
+    s32 hit_moby;
     u8 pad210[0x226 - 0x210];
     u8 hit_wall;
     u8 pad227[0x270 - 0x227];
-    vu0_q f270;
+    vu0_q down;
     u8 pad280[0x39E - 0x280];
-    s16 f39E;
-    s16 f3A0;
+    s16 piece_collision_skip_timer;
+    s16 no_collision_timer;
     u8 pad3A2[0x3D6 - 0x3A2];
     s16 f3D6;
     u8 pad3D8[0x22F0 - 0x3D8];
-    Moby *f22F0;
+    Moby *weapon_moby;
     u8 pad22F4[0x2314 - 0x22F4];
-    s32 f2314;
+    s32 weapon_equip_state;
     u8 pad2318[0x25C4 - 0x2318];
     f32 time_step;
     u8 pad25C8[0x25CC - 0x25C8];
     s32 state;
     u8 pad25D0[0x25D4 - 0x25D0];
     s32 state_type;
-    s32 f25D8;
+    s32 previous_state;
     u8 pad25DC[0x2659 - 0x25DC];
-    u8 f2659;
+    u8 gravity_mode;
     u8 pad265A[0x266D - 0x265A];
     u8 is_local;
     u8 pad266E[0x2E18 - 0x266E];
@@ -76,24 +76,24 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x18];
-    s32 f18;
+    s32 moby;
     s32 f1C;
-    vu0_q f20;
-    vu0_q f30;
-    vu0_q f40;
-} Hit;
+    vu0_q point;
+    vu0_q standing_position;
+    vu0_q normal;
+} CollisionHit;
 
 extern s32 game_state;
 extern f32 frame_time_scale;
 extern s32 current_level[1];
 extern s32 D_0021E708;
-extern s32 D_0021EA58[1];
-extern Hit collision_hit;
-extern s32 func_004420A0(vu0_q *, f32, s32, void *);
-extern s32 func_00444710(vu0_q *, s32, f32);
+extern s32 current_challenge_id[1];
+extern CollisionHit collision_hit;
+extern s32 coll_sphere_push(vu0_q *, f32, s32, void *);
+extern s32 coll_sphere_collision_pieces(vu0_q *, s32, f32);
 extern void hero_offset_up(Hero *, vu0_q *, vu0_q *, f32);
-extern s32 func_L00_005A5730(vu0_q *, f32, f32, s32, void *);
-extern void func_L00_006CEDE0(Hero *);
+extern s32 hero_probe_capsule(vu0_q *, f32, f32, s32, void *);
+extern void hero_push_out_of_path_walls(Hero *);
 
 /* Two pairs as one vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -114,19 +114,19 @@ static __inline__ s32 longer(f32 length, f32 limit) {
 
 /* What the hero holds in its hand, or 0. */
 static __inline__ Moby *held(Hero *hero) {
-    if (hero->f2314 == 2) return hero->f22F0;
+    if (hero->weapon_equip_state == 2) return hero->weapon_moby;
     return 0;
 }
 
 /* Where the last hit was, where the body can stand, and the way the surface faces. */
 static __inline__ vu0_q *hit_point(void) {
-    return &collision_hit.f20;
+    return &collision_hit.point;
 }
 static __inline__ vu0_q *hit_place(void) {
-    return &collision_hit.f30;
+    return &collision_hit.standing_position;
 }
 static __inline__ vu0_q *hit_normal(void) {
-    return &collision_hit.f40;
+    return &collision_hit.normal;
 }
 
 /* A radius for a scale. */
@@ -154,20 +154,20 @@ s32 hero_push_out_of_geometry(Hero *hero, s32 attempt) {
     s32 hit;
     s32 acc;
 
-    if (current_level[0] == 31 && D_0021EA58[0] == 0 && game_state == 2) {
+    if (current_level[0] == 31 && current_challenge_id[0] == 0 && game_state == 2) {
         return 1;
     }
-    if (hero->f3A0 != 0) {
+    if (hero->no_collision_timer != 0) {
         return 1;
     }
     start = hero->position;
     qzero_r(&offset);
     if (hero->f2E18 != 0) {
-        func_L00_006CEDE0(hero);
+        hero_push_out_of_path_walls(hero);
         hero->f2E18 = 0;
     }
     tilted = 0;
-    saved[0] = along(hero->basis, hero->f270);
+    saved[0] = along(hero->basis, hero->down);
     if (-0.92f < vu0_read_x(saved[0])) {
         tilted = 1;
     }
@@ -180,8 +180,8 @@ s32 hero_push_out_of_geometry(Hero *hero, s32 attempt) {
         offset = vu0_turn(offset, hero->moby->basis);
         break;
     default:
-        if (hero->f2659 != 0 || hero->f3D6 != 0 || tilted) {
-            if (hero->f2659 == 1 || hero->f3D6 != 0) {
+        if (hero->gravity_mode != 0 || hero->f3D6 != 0 || tilted) {
+            if (hero->gravity_mode == 1 || hero->f3D6 != 0) {
                 offset = join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0x3F19999A, 0));
                 offset = saved[0] = vu0_turn4(offset, hero->basis);
             } else if (D_0021E708 != 0) {
@@ -197,7 +197,7 @@ s32 hero_push_out_of_geometry(Hero *hero, s32 attempt) {
     }
     kind = 0;
     hero->position = vu0_add_xyz(hero->position, offset);
-    if (hero->state == 0x7E || (hero->state == 0x99 && hero->f25D8 == 0x7E)) {
+    if (hero->state == 0x7E || (hero->state == 0x99 && hero->previous_state == 0x7E)) {
         kind = 13;
     }
     if (hero->state == 0x68 || hero->state == 0x7A) {
@@ -207,45 +207,45 @@ s32 hero_push_out_of_geometry(Hero *hero, s32 attempt) {
     tries = hero->is_local != 0 ? 8 : 1;
     for (i = 0; i < tries; i++) {
         if (hero->state_type == 0x11) {
-            if (func_004420A0(&hero->position, 0.6f, flags, hero->moby) == 0) {
+            if (coll_sphere_push(&hero->position, 0.6f, flags, hero->moby) == 0) {
                 break;
             }
         } else if (hero->state_type == 0xF) {
-            if (func_004420A0(&hero->position, step(frame_time_scale) * hero->time_step, flags, hero->moby) == 0) {
+            if (coll_sphere_push(&hero->position, step(frame_time_scale) * hero->time_step, flags, hero->moby) == 0) {
                 break;
             }
         } else {
-            if (hero->f2659 != 0 || tilted) {
+            if (hero->gravity_mode != 0 || tilted) {
                 vu0_q *position = &hero->position;
 
-                hit = func_004420A0(position, hero->radius, flags, hero->moby);
-                if (hero->f39E == 0) {
-                    hit |= func_00444710(position, 0, hero->radius);
+                hit = coll_sphere_push(position, hero->radius, flags, hero->moby);
+                if (hero->piece_collision_skip_timer == 0) {
+                    hit |= coll_sphere_collision_pieces(position, 0, hero->radius);
                 }
             } else {
                 f32 height = hero->f1F0 - hero->f1F4;
-                Other *other = 0;
+                CollisionMoby *other = 0;
                 Moby *moby;
                 s32 linked;
                 vu0_q *position;
 
                 height = height > 0.05f ? height : 0.05f;
                 moby = held(hero);
-                if (moby != 0 && moby->fBC == 0x2094) {
+                if (moby != 0 && moby->class_id == 0x2094) {
                     other = *moby->vars;
                 }
                 linked = 0;
                 if (other != 0) {
-                    linked = other->f98 != 0;
-                    other->f98 = 0;
+                    linked = other->collision != 0;
+                    other->collision = 0;
                 }
                 position = &hero->position;
-                hit = func_L00_005A5730(position, hero->radius, height, flags, hero->moby);
-                if (hero->f39E == 0) {
-                    hit |= func_00444710(position, 0, hero->radius);
+                hit = hero_probe_capsule(position, hero->radius, height, flags, hero->moby);
+                if (hero->piece_collision_skip_timer == 0) {
+                    hit |= coll_sphere_collision_pieces(position, 0, hero->radius);
                 }
                 if (other != 0 && linked) {
-                    other->f98 = other->f24->f10;
+                    other->collision = other->moby_class->collision;
                 }
             }
             if (hit == 0) {
@@ -254,9 +254,9 @@ s32 hero_push_out_of_geometry(Hero *hero, s32 attempt) {
         }
         hero->position = *hit_place();
         hero->f1D0 = *hit_normal();
-        hero->f1E0 = *hit_point();
+        hero->hit_position = *hit_point();
         hero->hit_wall = 1;
-        hero->f20C = collision_hit.f18;
+        hero->hit_moby = collision_hit.moby;
     }
     hero->position = vu0_sub_xyz(hero->position, offset);
     moved = vu0_sub_xyz(hero->position, start);

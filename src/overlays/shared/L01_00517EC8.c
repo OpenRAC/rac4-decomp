@@ -13,12 +13,12 @@ typedef struct {
 } Moby;
 
 typedef struct {
-    f32 f0[8];
-} Heights;
+    f32 heights[8];
+} ExhaustHeights;
 
 extern s32 game_frame_count;
 extern s32 current_level;
-extern Heights D_003B3780;
+extern ExhaustHeights D_003B3780;
 
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -50,7 +50,7 @@ void func_L01_00517EC8(Moby *moby) {
     f32 side = 2.9f;
     f32 height0 = -5.63f;
     f32 height1 = -6.76f;
-    Heights heights = D_003B3780;
+    ExhaustHeights heights = D_003B3780;
     vu0_q way;
     vu0_q point;
     vu0_q rear;
@@ -70,13 +70,13 @@ void func_L01_00517EC8(Moby *moby) {
     for (i = 0; i < count; i++) {
         if (step == 1) {
             f32 x = !(i & 1) ? -side : side;
-            f32 h = heights.f0[i / 4];
+            f32 h = heights.heights[i / 4];
             vu0_q from = four(vu0_xy_mixed(x, h), vu0_z_float_q(height0));
             vu0_q to = four(vu0_xy_mixed(0.0f, h), vu0_z_float_q(height1));
             point = vu0_add_xyz(vector_lerp(from, to, rand_range(0.0f, 1.0f)), sideways(0.4f));
         } else {
             f32 x = !(game_frame_count & 1) ? -side : side;
-            f32 h = heights.f0[i];
+            f32 h = heights.heights[i];
             vu0_q from = four(vu0_xy_mixed(x, h), vu0_z_float_q(height0));
             vu0_q to = four(vu0_xy_mixed(0.0f, h), vu0_z_float_q(height1));
             point = vu0_add_xyz(vector_lerp(from, to, rand_range(0.0f, 1.0f)), sideways(0.4f));

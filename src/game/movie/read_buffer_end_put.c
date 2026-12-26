@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct ReadBuffer ReadBuffer;
+struct ReadBuffer {
     char _p0[0x50000];
     s32 f50000;
     s32 f50004;
@@ -11,7 +11,7 @@ struct Type1 {
 
 /* Commits size bytes written to the read buffer, limited to the free space, and advances the
    write position with wrap. */
-void read_buffer_end_put(Type1 *buffer, s32 size) {
+void read_buffer_end_put(ReadBuffer *buffer, s32 size) {
     s32 capacity;
     s32 count;
     s32 free_bytes;

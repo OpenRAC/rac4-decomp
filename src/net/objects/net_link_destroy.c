@@ -12,8 +12,8 @@ extern s32 dme_heap_free(s32 *);
 /* Frees a link and its two queues. Does nothing for NULL. */
 void net_link_destroy(s32 link) {
     if (link != 0) {
-        func_01EA6D00(&((NetTransferPair *)link)->first);
-        func_01EA6D00(&((NetTransferPair *)link)->second);
+        dme_ring_destroy(&((NetTransferPair *)link)->first);
+        dme_ring_destroy(&((NetTransferPair *)link)->second);
         dme_heap_free(&link);
     }
 }

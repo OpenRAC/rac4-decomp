@@ -95,7 +95,7 @@ compiled once and its object is compared with both discs, whose random words dif
    and says when a block is not where the disc has it, or not as long.
 5. The compiler remembers which functions of a file cannot throw, and that changes branches after calls to
    them. A few functions therefore match only below their callees in one file (`src/game/dnas/wrterror.c`,
-   `src/overlays/shared/system/dnas_heap_report_error.c`, `src/overlays/l00_multiplayer_menu/dnas/L00_004F3ED8.c`).
+   `src/overlays/shared/system/dnas_heap_report_error.c`, `src/overlays/l00_multiplayer_menu/dnas/dnas_arm_timeout.c`).
 6. A server name inside a block is `us` on one disc and `eu` on the other. Such a function has its NTSC-U C in
    `src/` and its PAL C in `src/pal/`.
 

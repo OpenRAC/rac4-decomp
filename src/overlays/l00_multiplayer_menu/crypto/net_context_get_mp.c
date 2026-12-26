@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/net.h"
@@ -18,12 +19,12 @@ typedef struct NetContext {
     s32 f60;
 } NetContext;
 
-extern s32 func_00126A90(void);
+extern s32 get_thread_id(void);
 extern s32 net_rpc_bind(void *, s32, s32, s32);
-extern void func_01E9C0B0(void *);
-extern void *func_L00_005668D8(s32);
+extern void net_rpc_wait_unbind(void *);
+extern void *net_malloc(s32);
 extern void net_free_mp(void *);
-extern s32 func_L00_00566950(void);
+extern s32 net_lock(void);
 extern void net_unlock_mp(void);
 
 extern s32 net_context_count[];
@@ -40,8 +41,8 @@ NetContext *net_context_get_mp(s32 keep_error) {
     s32 rpc_buffer;
     u32 mask;
 
-    thread_id = func_00126A90();
-    if (func_L00_00566950() < 0) {
+    thread_id = get_thread_id();
+    if (net_lock() < 0) {
         return 0;
     }
     for (context = net_context_head[0]; context != 0; context = context->next) {
@@ -63,12 +64,12 @@ NetContext *net_context_get_mp(s32 keep_error) {
         } else {
             net_context_tail[0] = context->prev;
         }
-        func_01E9C0B0(context->f14);
+        net_rpc_wait_unbind(context->f14);
         net_free_mp((void *)context->buffer);
         net_free_mp(context);
         net_context_count[0]--;
     }
-    context = func_L00_005668D8(0x64);
+    context = net_malloc(0x64);
     if (context == 0) {
         goto found;
     }
@@ -77,7 +78,7 @@ NetContext *net_context_get_mp(s32 keep_error) {
     context->f5C = 0x2000;
     context->f60 = 0x20;
     mask = 0xFFFFFFC0;
-    rpc_buffer = (s32)func_L00_005668D8(0x87F);
+    rpc_buffer = (s32)net_malloc(0x87F);
     context->buffer = rpc_buffer;
     if (rpc_buffer != 0) {
         context->buffer_aligned = (rpc_buffer + 0x3F) & ~0x3F;

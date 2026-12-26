@@ -2,10 +2,49 @@
 #ifndef NAMES_FRONTBIN_H
 #define NAMES_FRONTBIN_H
 
+#define frontend_memory_base D_0021E1C8
+#define frontend_data_bundle_buffer D_0021E1CC
+#define frontend_text_load_buffer D_0021E1D4
+#define frontend_idle_frames D_0021E1D8
+#define frontend_banner_active D_0021E1EC
+#define frontend_banner_active_fb D_FB_0021E1EC
 #define frontend_banner_state D_FB_0021E1F0
 #define frontend_banner_timer D_FB_0021E1F4
+#define frontend_fade_color D_0021E2E8
+#define frontend_exit_requested D_0021EDAC
+#define frontend_pending_game_state D_0021EDC4
+#define local_play_mode D_0021EDC8
+#define arena_list_saved_selection D_0021F8F4
+#define arena_list_keep_selection D_0021F8F8
+#define arena_list_restore_saved_pending D_0021F8F9
+#define arena_list_restore_default_pending D_0021F8FA
+#define arena_list_force_saved_pending D_0021F8FB
+#define frontend_frame_count D_002211CC
+#define next_level D_002212E0
+#define game_state_frame_count D_002212E4
+#define frame_time_used_fraction D_002212E8
+#define sound_table D_0022130C
 #define help_message_table D_00221384
+#define voice_stream_player D_002214D0
+#define screen_clip_rect D_FB_00237040
+#define memory_layout D_0023A900
+#define vram_clear_image_buffer D_FB_0023AA00
 #define help_message_state D_0023F080
 #define help_message_queue D_0023F0A8
+#define frontend_texture_registers D_FB_00241960
+#define frontend_arena_menus D_0030B158
+#define frontend_arena_entries D_0030B3B0
+#define staging_buffer_records D_00323480
+#define frontend_hero_list D_003365B8
+#define frontend_sound_data D_003D4CC0
+#define reward_level_bonuses D_003DDF28
+#define frontend_run func_FB_00437C30
+#define frontend_banner_update func_FB_004384C0
+#define display_buffers_setup func_FB_004479D0
+#define help_message_update func_FB_0045C7E8
+#define frontend_texture_bank_load func_FB_00460978
+#define arena_list_rebuild_frontend func_FB_004BD568
+#define staging_buffer_pool_reset func_FB_004E15E0
+#define random_item_for_round func_FB_00544408
 
 #endif

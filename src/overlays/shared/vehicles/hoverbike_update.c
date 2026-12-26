@@ -2,29 +2,30 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct Stat {
-    u16 f0;
+    u16 count;
     u8 pad2[2];
-    u32 f4;
-    u32 f8;
+    u32 last_time;
+    u32 level_mask;
 } Stat;
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x31 - 0x21];
     u8 f31;
     u8 pad32[0x67 - 0x32];
     u8 f67;
     u8 pad68[0xAC - 0x68];
-    struct Vars *fAC;
+    struct Vars *pvars;
     u8 padB0[0x10];
-    vu0_q fC0[3];
-    f32 fF0[3];
+    vu0_q basis[3];
+    f32 rotation[3];
     u8 padFC[4];
 } Moby;
 
@@ -32,25 +33,25 @@ typedef struct Hero Hero;
 
 typedef struct {
     u8 pad0[0x4C];
-    s32 (*f4C)(Hero *);
+    s32 (*get_view_index)(Hero *);
 } HeroMethods;
 
 struct Hero {
     u8 pad0[0x14];
-    HeroMethods *f14;
+    HeroMethods *methods;
     u8 pad18[0xA0 - 0x18];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[8];
-    f32 fB8;
+    f32 yaw;
     u8 padBC[0x266D - 0xBC];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x2EF0 - 0x266E];
-    Moby *f2EF0;
+    Moby *moby;
 };
 
 typedef struct {
     u8 pad0[0x3BA];
-    s16 f3BA;
+    s16 input_lock_timer;
 } Player;
 
 typedef struct {
@@ -72,12 +73,12 @@ typedef struct Vars {
     Vehicle *vehicle;
     u8 pad174[0x180 - 0x174];
     vu0_q seat_position;
-    vu0_q f190;
-    f32 f1A0[4];
+    vu0_q view_position;
+    f32 camera_angles[4];
     u8 pad1B0[0x1CD - 0x1B0];
-    u8 f1CD;
+    u8 camera_index;
     u8 f1CE;
-    u8 f1CF;
+    u8 sounds_stopped;
     u8 pad1D0[4];
     f32 f1D4;
     u8 pad1D8[0x1F8 - 0x1D8];
@@ -85,18 +86,18 @@ typedef struct Vars {
     u8 pad1FC[6];
     u8 hit_hazard;
     u8 f203;
-    s16 f204;
-    s16 f206;
-    s16 f208;
+    s16 first_sound;
+    s16 second_sound;
+    s16 third_sound;
     u8 pad20A[6];
     u8 f210;
     u8 pad211[3];
-    f32 f214;
+    f32 mount_yaw;
 } Vars;
 
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
-extern void func_0045C598(s32, s32, void *);
+extern void overlay_open_with_callback(s32, s32, void *);
 extern void message_request_once(s32, s32, s32);
 extern const char *text_get(s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
@@ -106,35 +107,35 @@ extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void sound_stop_handle(s16);
 extern s32 sound_play_moby(s32, s32, void *);
 extern s32 func_L00_005A00F8(void);
-extern void func_L00_0061E5F0(s32, const char *, s32);
-extern s32 func_L00_0061E840(s32);
-extern void func_L01_00520938(s32, vu0_q);
-extern void func_L01_005209A0(s32, f32 *);
-extern s32 func_L01_00593D50(void *, f32, f32, f32);
-extern s32 func_L01_006B36F8(Moby *, s32, s32);
-extern void func_L02_004C3F68(void);
+extern void weapon_set_current_level(s32, const char *, s32);
+extern s32 ui_ranked_list_add_level(s32);
+extern void camera_scripted_set_position(s32, vu0_q);
+extern void camera_scripted_set_angles(s32, f32 *);
+extern s32 moby_set_far_drawing(void *, f32, f32, f32);
+extern s32 vehicle_assign_seats(Moby *, s32, s32);
+extern void hoverbike_first_ride_callback(void);
 extern s32 hoverbike_setup(Moby *, Vars *);
-extern void func_L02_004C4C00(Moby *);
-extern void func_L02_004C4D88(Moby *, Vars *);
-extern void func_L02_004C8A90(Moby *, Vars *);
+extern void hoverbike_seat_rider(Moby *);
+extern void hoverbike_start_ride(Moby *, Vars *);
+extern void hoverbike_update_sounds(Moby *, Vars *);
 extern void func_L02_004CB2E8(Moby *);
-extern void func_L02_004CB7D0(Moby *);
+extern void winged_vehicle_draw_jets(Moby *);
 extern u8 D_00171D3D[];
 extern Stat message_records[];
-extern u32 D_0021DA70;
+extern u32 play_time_frames;
 extern s32 game_state;
 extern s32 current_level;
-extern s32 D_0021E6F4;
+extern s32 is_multiplayer;
 extern s32 D_0021EAA4;
-extern vu0_q D_002220A0[];
+extern vu0_q hoverbike_seat_offset[];
 extern vu0_q D_002220C0[];
 extern vu0_q D_002220E0[];
 extern vu0_q D_00222100[];
-extern s32 D_0022251C;
-extern Player *D_00362C78[];
+extern s32 draw_callbacks;
+extern Player *hero_list[];
 
 /* Seat points and turns of the two players, and the tilt of the view. */
-vu0_q *D_002220B0[1] = { D_002220A0 };
+vu0_q *hoverbike_seat_offset_ptr[1] = { hoverbike_seat_offset };
 vu0_q *D_002220D0[1] = { D_002220C0 };
 vu0_q *D_002220F0[1] = { D_002220E0 };
 f32 D_002220F4 = -1.5707964f;
@@ -158,51 +159,51 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     cz = sc[1];
     sxsy = sx * sy;
     cxsy = cx * sy;
-    part->fC0[0] = vu0_join(vu0_quad_floats(cy * cz, cy * sz), vu0_z_and_zero(-sy));
-    part->fC0[1] = vu0_join(vu0_quad_floats(cz * sxsy - cx * sz, cx * cz + sxsy * sz), vu0_z_and_zero(cy * sx));
-    part->fC0[2] = vu0_join(vu0_quad_floats(cxsy * cz + sx * sz, -cz * sx + cxsy * sz), vu0_z_and_zero(cx * cy));
+    part->basis[0] = vu0_join(vu0_quad_floats(cy * cz, cy * sz), vu0_z_and_zero(-sy));
+    part->basis[1] = vu0_join(vu0_quad_floats(cz * sxsy - cx * sz, cx * cz + sxsy * sz), vu0_z_and_zero(cy * sx));
+    part->basis[2] = vu0_join(vu0_quad_floats(cxsy * cz + sx * sz, -cz * sx + cxsy * sz), vu0_z_and_zero(cx * cy));
 }
 
 /* Counts an event. */
 static __inline__ void stat_count(Stat *stat) {
-    if (stat->f0 < 0xFFFF) {
-        stat->f0++;
+    if (stat->count < 0xFFFF) {
+        stat->count++;
     }
 }
 
 /* Keeps the latest time of an event. */
 static __inline__ void stat_time(Stat *stat, u32 time) {
-    if (stat->f4 < time) {
-        stat->f4 = time;
+    if (stat->last_time < time) {
+        stat->last_time = time;
     }
 }
 
 /* Counts an event and marks its time and the planet. */
 static __inline__ void stat_mark(Stat *stat) {
     stat_count(stat);
-    stat_time(stat, D_0021DA70);
-    stat->f8 = stat->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
+    stat_time(stat, play_time_frames);
+    stat->level_mask = stat->level_mask | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 /* Update of a hoverbike: sets it up, places the seats, brings the rider onto the seat, warns of
    low health, records the first ride and queues its shadow, drawing and sounds. */
 void hoverbike_update(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     s32 update_sounds = 1;
     f32 value;
     Vehicle *vehicle;
 
-    if (moby->f20 == 0) {
+    if (moby->state == 0) {
         if (!hoverbike_setup(moby, vars)) {
             return;
         }
         update_sounds = 0;
     }
-    if (moby->f20 == 1) {
-        if (!func_L01_006B36F8(moby, vars->f210 == 0xFF, vars->f210 == 2)) {
+    if (moby->state == 1) {
+        if (!vehicle_assign_seats(moby, vars->f210 == 0xFF, vars->f210 == 2)) {
             return;
         }
-        func_L02_004C4D88(moby, vars);
+        hoverbike_start_ride(moby, vars);
         if (D_0021EAA4) {
             func_L02_004CB2E8(moby);
         } else {
@@ -210,26 +211,26 @@ void hoverbike_update(Moby *moby) {
             vu0_q offset;
             f32 turn;
 
-            if (hero->f14->f4C(hero) == 0) {
-                offset = vu0_turn(*D_002220D0[0], moby->fC0);
+            if (hero->methods->get_view_index(hero) == 0) {
+                offset = vu0_turn(*D_002220D0[0], moby->basis);
                 turn = D_002220F4;
             } else {
-                offset = vu0_turn(*D_002220F0[0], moby->fC0);
+                offset = vu0_turn(*D_002220F0[0], moby->basis);
                 turn = D_002220F8;
             }
-            vars->seat_position = vu0_add_xyz(moby->f10, offset);
-            vars->f214 = angle_add(moby->fF0[2], turn);
+            vars->seat_position = vu0_add_xyz(moby->position, offset);
+            vars->mount_yaw = angle_add(moby->rotation[2], turn);
             offset = vu0_scale_xyz(offset, vu0_const_x(0x3F000000));
-            vars->f190 = vu0_add_xyz(offset, vu0_turn(*D_00222110[0], moby->fC0));
-            vars->f1A0[0] = 0.0f;
-            vars->f1A0[1] = 0.2617994f;
-            vars->f1A0[2] = angle_add(moby->fF0[2], turn * D_00222114[0]);
-            func_L01_00520938(vars->f1CD, vu0_add_xyz(vars->f190, moby->f10));
-            func_L01_005209A0(vars->f1CD, vars->f1A0);
+            vars->view_position = vu0_add_xyz(offset, vu0_turn(*D_00222110[0], moby->basis));
+            vars->camera_angles[0] = 0.0f;
+            vars->camera_angles[1] = 0.2617994f;
+            vars->camera_angles[2] = angle_add(moby->rotation[2], turn * D_00222114[0]);
+            camera_scripted_set_position(vars->camera_index, vu0_add_xyz(vars->view_position, moby->position));
+            camera_scripted_set_angles(vars->camera_index, vars->camera_angles);
         }
     }
     if (vars->f8B == 1) {
-        if (D_0021E6F4 == 1) {
+        if (is_multiplayer == 1) {
             moby->f67 = 8;
             vars->f8B = 0;
         } else {
@@ -245,50 +246,50 @@ void hoverbike_update(Moby *moby) {
         vars->health = value;
         hero = vehicle->hero;
         if (hero != NULL && value < (f32)(vars->max_health / 2)) {
-            if (D_0021E6F4 != 1) {
+            if (is_multiplayer != 1) {
                 message_request_once(0x2FA0, 0x675, 2);
-            } else if (D_00171D3D[0] && value > 0.0f && hero->f266D &&
-                       (func_L00_0061E840(hero->f14->f4C(hero)) & 0x20) && message_records[2015].f0 == 0) {
-                func_L00_0061E5F0(hero->f14->f4C(hero), text_get(0x339B), 180);
+            } else if (D_00171D3D[0] && value > 0.0f && hero->is_local &&
+                       (ui_ranked_list_add_level(hero->methods->get_view_index(hero)) & 0x20) && message_records[2015].count == 0) {
+                weapon_set_current_level(hero->methods->get_view_index(hero), text_get(0x339B), 180);
                 stat_count(&message_records[2015]);
             }
         }
     }
     if (moby->f67 == 10) {
-        if (vars->f1CF == 0) {
+        if (vars->sounds_stopped == 0) {
             sound_play_moby(7, 0, moby);
-            sound_stop_handle(vars->f208);
-            sound_stop_handle(vars->f206);
-            sound_stop_handle(vars->f204);
-            vars->f1CF = 1;
+            sound_stop_handle(vars->third_sound);
+            sound_stop_handle(vars->second_sound);
+            sound_stop_handle(vars->first_sound);
+            vars->sounds_stopped = 1;
         }
         return;
     }
-    if (D_0021E6F4 != 1 && !func_L00_005A00F8() && game_state != 2 && moby->f20 == 4 && vars->vehicle != NULL &&
-        vars->vehicle->hero != NULL && message_records[1782].f0 == 0) {
-        if (message_records[1782].f4 == 0) {
-            if (message_records[1782].f4 < D_0021DA70) {
-                message_records[1782].f4 = D_0021DA70;
+    if (is_multiplayer != 1 && !func_L00_005A00F8() && game_state != 2 && moby->state == 4 && vars->vehicle != NULL &&
+        vars->vehicle->hero != NULL && message_records[1782].count == 0) {
+        if (message_records[1782].last_time == 0) {
+            if (message_records[1782].last_time < play_time_frames) {
+                message_records[1782].last_time = play_time_frames;
             }
-        } else if (D_0021DA70 - message_records[1782].f4 > 60) {
+        } else if (play_time_frames - message_records[1782].last_time > 60) {
             s32 i;
             Player *player;
 
-            if (message_records[1782].f4 < D_0021DA70) {
-                message_records[1782].f4 = D_0021DA70;
+            if (message_records[1782].last_time < play_time_frames) {
+                message_records[1782].last_time = play_time_frames;
             }
-            func_0045C598(0x326E, 6, func_L02_004C3F68);
+            overlay_open_with_callback(0x326E, 6, hoverbike_first_ride_callback);
             stat_mark(&message_records[1782]);
-            for (i = 0, player = D_00362C78[0]; i < 10; player = D_00362C78[++i]) {
+            for (i = 0, player = hero_list[0]; i < 10; player = hero_list[++i]) {
                 if (player != NULL) {
-                    player->f3BA = 30;
+                    player->input_lock_timer = 30;
                 }
             }
         }
     }
     if (vehicle->hero != NULL) {
-        if (moby->f20 == 3) {
-            if (func_0046C060(vehicle->hero->f2EF0) > 7.0f) {
+        if (moby->state == 3) {
+            if (func_0046C060(vehicle->hero->moby) > 7.0f) {
                 f32 part = vars->mount_progress;
                 f32 height;
                 Hero *hero;
@@ -300,23 +301,23 @@ void hoverbike_update(Moby *moby) {
                 }
                 value = 1.0f - height * height;
                 hero = vehicle->hero;
-                hero->fA0 = vector_lerp(
+                hero->position = vector_lerp(
                     vars->seat_position,
-                    vu0_add_z(vu0_turn_point(*D_002220B0[0], moby->fC0, moby->f10), vu0_float_x(value * 2.5f)),
+                    vu0_add_z(vu0_turn_point(*hoverbike_seat_offset_ptr[0], moby->basis, moby->position), vu0_float_x(value * 2.5f)),
                     vars->mount_progress);
-                vehicle->hero->f2EF0->f10 = vehicle->hero->fA0;
-                vehicle->hero->fB8 = angle_add(moby->fF0[2], angle_sub(vars->f214, moby->fF0[2]) * (1.0f - vars->mount_progress));
-                vehicle->hero->f2EF0->fF0[2] = vehicle->hero->fB8;
-                euler_basis(vehicle->hero->f2EF0, vehicle->hero->f2EF0->fF0);
+                vehicle->hero->moby->position = vehicle->hero->position;
+                vehicle->hero->yaw = angle_add(moby->rotation[2], angle_sub(vars->mount_yaw, moby->rotation[2]) * (1.0f - vars->mount_progress));
+                vehicle->hero->moby->rotation[2] = vehicle->hero->yaw;
+                euler_basis(vehicle->hero->moby, vehicle->hero->moby->rotation);
             } else {
-                vehicle->hero->fA0 = vars->seat_position;
-                vehicle->hero->f2EF0->f10 = vehicle->hero->fA0;
-                vehicle->hero->fB8 = vars->f214;
-                vehicle->hero->f2EF0->fF0[2] = vehicle->hero->fB8;
-                euler_basis(vehicle->hero->f2EF0, vehicle->hero->f2EF0->fF0);
+                vehicle->hero->position = vars->seat_position;
+                vehicle->hero->moby->position = vehicle->hero->position;
+                vehicle->hero->yaw = vars->mount_yaw;
+                vehicle->hero->moby->rotation[2] = vehicle->hero->yaw;
+                euler_basis(vehicle->hero->moby, vehicle->hero->moby->rotation);
             }
         } else {
-            func_L02_004C4C00(moby);
+            hoverbike_seat_rider(moby);
         }
     }
     if (vehicle->health <= 0.0f) {
@@ -324,18 +325,18 @@ void hoverbike_update(Moby *moby) {
     }
     if (vars->hit_hazard == 0) {
         if (vehicle->airborne) {
-            func_L01_00593D50(moby, 24.0f, -1.0f, 1.5f);
+            moby_set_far_drawing(moby, 24.0f, -1.0f, 1.5f);
         } else {
-            vu0_q from = vu0_add_xyz(moby->f10, vu0_scale_xyz(moby->fC0[2], vu0_const_x(0x3E800000)));
-            vu0_q to = vu0_sub_xyz(from, vu0_scale_xyz(moby->fC0[2], vu0_const_x(0x40000000)));
+            vu0_q from = vu0_add_xyz(moby->position, vu0_scale_xyz(moby->basis[2], vu0_const_x(0x3E800000)));
+            vu0_q to = vu0_sub_xyz(from, vu0_scale_xyz(moby->basis[2], vu0_const_x(0x40000000)));
 
-            func_L01_00593D50(moby, 24.0f, vec_z(vector_lerp(from, to, vars->f1D4)), 1.5f);
+            moby_set_far_drawing(moby, 24.0f, vec_z(vector_lerp(from, to, vars->f1D4)), 1.5f);
         }
     }
-    if ((u32)(moby->f20 - 3) < 2 && moby->f31 && vehicle->health > 0.0f) {
-        callback_list_append(&D_0022251C, func_L02_004CB7D0, moby);
+    if ((u32)(moby->state - 3) < 2 && moby->f31 && vehicle->health > 0.0f) {
+        callback_list_append(&draw_callbacks, winged_vehicle_draw_jets, moby);
     }
     if (update_sounds) {
-        func_L02_004C8A90(moby, vars);
+        hoverbike_update_sounds(moby, vars);
     }
 }

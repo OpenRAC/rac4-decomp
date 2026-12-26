@@ -2,9 +2,9 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 D_1BCA2C_[];
+extern s32 net_msg_4_3c_context_short_view[];
 #define D_1BCA2C (D_1BCA2C_[0])
-extern s32 D_1BCC24_[];
+extern s32 net_msg_4_3c_callback_short_view[];
 #define D_1BCC24 (D_1BCC24_[0])
 
 /* Handler for message 0x3C of class 4: passes the message and the stored context value to the

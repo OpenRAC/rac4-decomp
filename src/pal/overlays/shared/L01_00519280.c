@@ -58,14 +58,14 @@ extern u32 *D_L00_00222354;
 extern void *D_L00_00222358;
 extern s32 D_00221388;
 extern vu0_q camera_basis[];
-extern u8 D_004B1210[];
-extern vu0_q D_003CFFF0[];
+extern u8 strip_texcoord_sets_pal[];
+extern vu0_q unit_square_corners_pal[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
-extern void func_0044E158(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 extern void copy_aligned(void *, void *, s32);
-extern u32 func_00454480(u32, u32, f32);
+extern u32 color_mix_pal(u32, u32, f32);
 extern void draw_glow_tube(void *, vu0_q *, Ring *, s32, f32, f32, s32, s32, s32, s32);
 
 /* An entry of a table of 0x20 byte entries. */
@@ -152,7 +152,7 @@ static __inline__ void face(const vu0_q *position, vu0_q *out, vu0_q size, f32 d
 
 /* A corner of the unit square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003CFFF0[i];
+    return unit_square_corners_pal[i];
 }
 
 /* A point turned and moved by a matrix, whose first row is given apart. */
@@ -175,7 +175,7 @@ static __inline__ void draw_square(const vu0_q *position, vu0_q size, f32 distan
 
         place_point(&D_L00_00222350[i], corner(i), rows[0], rows);
     }
-    func_0044E158(&D_L00_00222350, 1);
+    draw_buffers_submit_quad_pal(&D_L00_00222350, 1);
 }
 
 /* Sets the colour of the square's four corners. */
@@ -190,10 +190,10 @@ static __inline__ void set_color(u32 color) {
 static __inline__ void draw_glow(const vu0_q *place, const Vars *vars) {
     vu0_q at, flat;
 
-    copy_aligned(D_L00_00222358, entry(D_004B1210, 3), 0x20);
-    func_0044DBE0(&D_L00_00222350, 0x31);
+    copy_aligned(D_L00_00222358, entry(strip_texcoord_sets_pal, 3), 0x20);
+    gs_set_texture_pal(&D_L00_00222350, 0x31);
     gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
-    set_color(func_00454480(0xFF208020, 0x208020, vars->time / 15.0f));
+    set_color(color_mix_pal(0xFF208020, 0x208020, vars->time / 15.0f));
     flat = vu0_xy_const(0, 0);
     at = vu0_add_xyz(*place, vu0_join(flat, vu0_z_const(0xC0E00000)));
     draw_square(&at, vu0_const_x(0x3F800000), -0.1f);
@@ -243,10 +243,10 @@ void func_L01_00519280(Moby *moby) {
             return;
         }
         if (time > 0x64 || time == -0x50) {
-            rings[0].color = func_00454480(0xFF208020, 0x208020, (abs_asm(time) - 100.0f) / 40.0f);
+            rings[0].color = color_mix_pal(0xFF208020, 0x208020, (abs_asm(time) - 100.0f) / 40.0f);
         } else if (time > 0x3C) {
             rings[0].color = 0xFF208020;
-            rings[1].color = func_00454480(0xFF208020, 0x208020, (vars->time - 60.0f) / 40.0f);
+            rings[1].color = color_mix_pal(0xFF208020, 0x208020, (vars->time - 60.0f) / 40.0f);
         } else if (time > 0xF) {
             vars->owner->mark->shown = 0;
             vars->owner->lit = 1;

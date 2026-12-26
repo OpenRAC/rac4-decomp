@@ -24,8 +24,8 @@ struct AlgMethod {
     AlgMethod *f8; /* reply of the last operation: two words, read as s32 */
     Operations *fC;
     char _p10[0x20];
-    void *f30;
-    char f34[8];
+    void *owner;
+    char iv[8];
 };
 
 typedef struct {
@@ -35,7 +35,7 @@ typedef struct {
     s32 flags;
 } AlgContext;
 
-extern void func_00403330(void *, s32, s32);
+extern void mem_copy_checked(void *, s32, s32);
 
 /* Copies an 8-byte value (probably an IV) into the method state and marks the context as its
    owner. Returns 0x203 when flag 2 of the context is clear. */
@@ -44,7 +44,7 @@ s32 alg_set_iv_8(s32 method, AlgContext *context, s32 source)
     if (!(context->flags & 2)) {
         return 0x203;
     }
-    func_00403330(context->method->f34, source, 8);
-    context->method->f30 = context;
+    mem_copy_checked(context->method->iv, source, 8);
+    context->method->owner = context;
     return 0;
 }

@@ -4,8 +4,8 @@
 #include "names/pal/levels.h"
 
 /* Prepare three blocks, mask the trailing pair, then hash and overwrite the buffer. */
-extern void func_L00_0050E768(u8 *data, s32 size, u8 *output);
-extern void func_L00_0055B470(u8 *data, s32 size, u8 *output);
+extern void dnas_sha1_mp_menu(u8 *data, s32 size, u8 *output);
+extern void dnas_sha1_mp_menu_2(u8 *data, s32 size, u8 *output);
 
 static inline void hash_masked_blocks(const u8 *first, const u8 *second, u8 *output, MenuRecordBank bank, s32 (*next_value)(void), void (*hash)(u8 *, s32, u8 *)) {
     u8 data[48];
@@ -52,7 +52,7 @@ static inline void hash_masked_blocks(const u8 *first, const u8 *second, u8 *out
    bytes into output and overwrites the working buffer with random bytes. */
 void dnas_rpc_digest_menu(const u8 *first, const u8 *second, u8 *digest)
 {
-    hash_masked_blocks(first, second, digest, MENU_RECORD_BANK_FIRST, func_L00_0050CF78, func_L00_0050E768);
+    hash_masked_blocks(first, second, digest, MENU_RECORD_BANK_FIRST, dnas_random_menu, dnas_sha1_mp_menu);
 }
 
 /* Builds a 48-byte block from the two 16-byte inputs (the first one twice), XORs the last two
@@ -60,5 +60,5 @@ void dnas_rpc_digest_menu(const u8 *first, const u8 *second, u8 *digest)
    bytes. */
 void dnas_rpc_digest_mp(const u8 *first, const u8 *second, u8 *output)
 {
-    hash_masked_blocks(first, second, output, MENU_RECORD_BANK_SECOND, dnas_random_mp, func_L00_0055B470);
+    hash_masked_blocks(first, second, output, MENU_RECORD_BANK_SECOND, dnas_random_mp, dnas_sha1_mp_menu_2);
 }

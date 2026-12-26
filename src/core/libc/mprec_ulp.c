@@ -29,11 +29,11 @@ typedef union {
         u32 lo;
         u32 hi;
     } w;
-} DU;
+} DoubleBits;
 
 u64 mprec_ulp(u64 arg0) {
-    DU x;
-    DU a;
+    DoubleBits x;
+    DoubleBits a;
     s32 L;
 
     x.d = arg0;

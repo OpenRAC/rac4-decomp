@@ -6,16 +6,16 @@ typedef struct Inner {
     u8 fF;
 } Inner;
 
-typedef struct Outer {
+typedef struct Moby {
     char pad0[0xAC];
     Inner *fAC;
-} Outer;
+} Moby;
 
 extern void func_L01_00626818(void *a, s32 b);
 
 /* Clears the two bytes at +0xE and +0xF of the object's pvars, then calls func_L01_00626818 on
    the object with 1. */
-void func_L01_00474530(Outer *moby) {
+void func_L01_00474530(Moby *moby) {
     Inner *vars = moby->fAC;
     vars->fE = 0;
     vars->fF = 0;

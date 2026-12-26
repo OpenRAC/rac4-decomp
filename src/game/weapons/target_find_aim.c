@@ -8,25 +8,25 @@
 
 typedef struct {
     u8 pad0[0x46];
-    u8 f46;
+    u8 kind;
 } MobyClass;
 
 typedef struct {
     f32 f0;
     u8 pad4[8];
-    f32 fC;
-    vu0_q f10;
-    u8 f20;
+    f32 bounding_radius;
+    vu0_q position;
+    u8 state;
     u8 pad21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[9];
     u8 f31;
     u8 pad32[2];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0xBC - 0x36];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[2];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 /* An object that may be aimed at, in a list ordered by score. */
@@ -40,7 +40,7 @@ typedef struct Candidate {
 
 typedef struct {
     u8 pad0[0x14];
-    f32 f14;
+    f32 aim_height;
 } Health;
 
 typedef struct {
@@ -48,21 +48,21 @@ typedef struct {
     s32 (*fC)(Moby *);
     u8 pad10[4];
     s32 (*f14)(Moby *);
-} Hook;
+} TargetableMethods;
 
 typedef struct {
     u8 pad0[0x2F8];
     s16 f2F8;
     u8 pad2FA[0x2F14 - 0x2FA];
-    s32 f2F14;
+    s32 team;
 } Player;
 
 /* What the last line test met. */
 typedef struct {
     u8 pad0[0x18];
-    Moby *f18;
+    Moby *moby;
     u8 pad1C[4];
-    vu0_q f20;
+    vu0_q point;
 } Hit;
 
 /* The end of a line test. */
@@ -72,21 +72,21 @@ typedef struct {
 
 extern s32 is_online_game;
 extern s32 D_0021EE28;
-extern Hit D_00239740;
+extern Hit coll_hit;
 extern Moby *target_mobys[];
-extern Candidate D_0026F030[];
+extern Candidate target_aim_candidates[];
 extern Player *hero_list[];
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern void func_0046C1D8(Moby *, s32 *, s32 *);
-extern Hook *class_vtable_get(s32, s32, s32);
+extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
+extern TargetableMethods *class_vtable_get(s32, s32, s32);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
-extern Health *func_00476690(Moby *);
+extern Health *moby_get_damage_vars(Moby *);
 extern s32 func_004776D8(Moby *);
-extern vu0_q func_0047ACC0(vu0_q, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 func_0053F600(void *, s32);
 
 /* The length of a vector. */
@@ -141,8 +141,8 @@ static __inline__ f32 y_at(const vu0_q *v) {
 static __inline__ s32 kind_of(Moby *moby) {
     s32 kind = 0;
 
-    if (moby != 0 && moby->f24 != 0) {
-        kind = moby->f24->f46;
+    if (moby != 0 && moby->class_data != 0) {
+        kind = moby->class_data->kind;
     }
     return kind;
 }
@@ -150,7 +150,7 @@ static __inline__ s32 kind_of(Moby *moby) {
 /* Whether the object's own hook lets it be aimed at. */
 static __inline__ s32 is_offered(Moby *moby) {
     s32 offered = 0;
-    Hook *hook = class_vtable_get(moby->fBC, 12, 40);
+    TargetableMethods *hook = class_vtable_get(moby->class_id, 12, 40);
 
     if (hook != 0 && hook->f14(moby) == 0) {
         offered = hook->fC(moby) == 0;
@@ -204,17 +204,17 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
         f32 far, share, yaw, pitch, limit, score, zero;
         Candidate *entry;
 
-        if (onlyShown != 0 && moby->f31 == 0 && moby->fBC != 0x210D) {
+        if (onlyShown != 0 && moby->f31 == 0 && moby->class_id != 0x210D) {
             continue;
         }
         special = 0;
-        if (moby->fBC == 0x1A90 || moby->fBC == 0x1ADE) {
+        if (moby->class_id == 0x1A90 || moby->class_id == 0x1ADE) {
             special = 1;
         }
         parts = 0;
         kind9 = func_004776D8(moby);
-        if (moby != 0 && moby->f24 != 0 && moby->f24->f46 == 22 && (moby->f34 & 0x4000) && moby->f31 != 0) {
-            func_0046C1D8(moby, &first, &second);
+        if (moby != 0 && moby->class_data != 0 && moby->class_data->kind == 22 && (moby->mode_flags & 0x4000) && moby->f31 != 0) {
+            moby_get_bangle_mask(moby, &first, &second);
             if (second > 0) {
                 special = 1;
                 parts = 1;
@@ -226,7 +226,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
         if (parts != 0 && withParts == 0) {
             continue;
         }
-        health = func_00476690(moby);
+        health = moby_get_damage_vars(moby);
         if (health == 0 && parts == 0) {
             continue;
         }
@@ -234,7 +234,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             s32 kind = kind_of(moby);
 
             if (kind == 13) {
-                if (func_0053F600(moby, hero_list[player]->f2F14) == 0) {
+                if (func_0053F600(moby, hero_list[player]->team) == 0) {
                     continue;
                 }
             } else if (kind != 5 && kind9 == 0 && parts == 0) {
@@ -259,7 +259,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             s32 j;
 
             for (j = 0; ignored_classes[j] != -1; j++) {
-                if (moby->fBC == ignored_classes[j]) {
+                if (moby->class_id == ignored_classes[j]) {
                     break;
                 }
             }
@@ -267,18 +267,18 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
                 continue;
             }
         }
-        place = moby->f10;
+        place = moby->position;
         if (health != 0) {
             if (D_0021EE28 != 0 || use_object_up != 0) {
-                place = vu0_add_xyz(place, vu0_scale_xyz(moby->fC0[2], vu0_load_x(health->f14)));
+                place = vu0_add_xyz(place, vu0_scale_xyz(moby->basis[2], vu0_load_x(health->aim_height)));
             } else {
-                place = vu0_add_z(place, vu0_load_x(health->f14));
+                place = vu0_add_z(place, vu0_load_x(health->aim_height));
             }
         } else {
             if (D_0021EE28 != 0 || use_object_up != 0) {
-                place = vu0_add_xyz(place, vu0_scale_xyz(moby->fC0[2], vu0_float_x(moby->fC * 0.0009765625f)));
+                place = vu0_add_xyz(place, vu0_scale_xyz(moby->basis[2], vu0_float_x(moby->bounding_radius * 0.0009765625f)));
             } else {
-                place = vu0_add_z(place, vu0_float_x(moby->fC * 0.0009765625f));
+                place = vu0_add_z(place, vu0_float_x(moby->bounding_radius * 0.0009765625f));
             }
         }
         gap = vu0_sub_xyz(place, from);
@@ -312,7 +312,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
                     continue;
                 }
             } else {
-                vu0_q up = func_0047ACC0(from, 1);
+                vu0_q up = gravity_get_direction(from, 1);
                 f32 gapUp = dot_at(&up, &gap);
                 f32 wayUp = dot(up, aim_direction);
                 vu0_q first = vu0_scale_xyz(up, vu0_float_x(gapUp));
@@ -338,7 +338,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
                 if (wayLength == 0.0f) {
                     continue;
                 }
-                yaw = 1.5707964f - func_00453958(both / (gapLength * wayLength));
+                yaw = 1.5707964f - fast_asin(both / (gapLength * wayLength));
                 limit = max_yaw;
                 if (0.0f < near_yaw) {
                     limit = near_yaw + (limit - near_yaw) * share;
@@ -352,7 +352,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
                     vu0_q lean = flatGap;
                     f32 leanLength = length(lean) * far;
 
-                    pitch = 1.5707964f - func_00453958(dot_acc(lean, gap) / leanLength);
+                    pitch = 1.5707964f - fast_asin(dot_acc(lean, gap) / leanLength);
                 }
                 limit = max_pitch;
                 if (0.0f < near_pitch) {
@@ -370,7 +370,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             score *= weight;
         }
         if (used < 32) {
-            entry = &D_0026F030[used];
+            entry = &target_aim_candidates[used];
             used++;
         } else {
             entry = tail;
@@ -415,8 +415,8 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
 
             end.q = item->position;
 
-            if (item->moby != 0 && item->moby->fBC == 0x2077) {
-                f32 size = item->moby->fC * 0.0009765625f;
+            if (item->moby != 0 && item->moby->class_id == 0x2077) {
+                f32 size = item->moby->bounding_radius * 0.0009765625f;
 
                 end.q = vu0_sub_xyz(from, item->position);
                 end.q = vu0_resize_at(&end.q, size > 1.0f ? size : 1.0f);
@@ -424,8 +424,8 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             }
             hit = coll_test_line(&from, &end.q, 0x1002, target, 0) != 0;
             if (hit != 0) {
-                if (target->fBC == 0x2008) {
-                    if (distance(head[0]->position, &D_00239740.f20) < 1.15f || (D_00239740.f18 != 0 && D_00239740.f18->fBC == 0x2007)) {
+                if (target->class_id == 0x2008) {
+                    if (distance(head[0]->position, &coll_hit.point) < 1.15f || (coll_hit.moby != 0 && coll_hit.moby->class_id == 0x2007)) {
                         hit = 0;
                     }
                 }

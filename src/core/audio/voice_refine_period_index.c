@@ -3,7 +3,7 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 extern const f32 voice_period_table[];
-extern f32 func_001484E8(const s32 *steps, s32 unused, const f32 *samples,
+extern f32 voice_score_period_candidate(const s32 *steps, s32 unused, const f32 *samples,
                          f32 frequency, s32 length, f32 gain);
 /* Scores the periods halfway to the table neighbors of entry index and returns the best one,
    updating score. */
@@ -24,7 +24,7 @@ f32 voice_refine_period_index(s32 index, const s32 *positions, s32 unused, const
     }
     for (i = 0; i < count; i++) {
         f32 frequency = candidates[i];
-        f32 value = func_001484E8(positions, unused, weights, frequency, length, gain);
+        f32 value = voice_score_period_candidate(positions, unused, weights, frequency, length, gain);
         if (*score < value) {
             *score = value;
             best = frequency;

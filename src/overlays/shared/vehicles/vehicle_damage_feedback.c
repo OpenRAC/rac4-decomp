@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_05.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -22,29 +23,29 @@ typedef struct Ent {
 typedef struct Obj Obj;
 typedef struct VT {
     u8 pad0[0x4C];
-    s32 (*f4C)(Obj *);
+    s32 (*get_view_index)(Obj *);
 } VT;
 struct Obj {
     u8 pad0[0x14];
     VT *vt;
 };
 
-extern Ent D_0022D1C0[];
-extern s32 D_0021E694;
-extern s32 D_0021E698;
+extern Ent view_cameras[];
+extern s32 is_multiplayer;
+extern s32 local_play_mode;
 extern s32 current_level;
-extern s32 D_0021EA58;
+extern s32 current_challenge_id;
 
-extern void func_00438C90(s32, s32);
+extern void rumble_start_id(s32, s32);
 extern s16 sound_play_moby(s32, s32, u8 *);
 extern void func_L04_00522928(s32, s32, s32);
 
 static inline Ent *ent(Obj *o) {
-    return &D_0022D1C0[o->vt->f4C(o)];
+    return &view_cameras[o->vt->get_view_index(o)];
 }
 
 static inline void setup(s32 i) {
-    Ent *e = &D_0022D1C0[i];
+    Ent *e = &view_cameras[i];
     e->f20 = 0.5f;
     e->f28 = 30;
     e->f2C = 0;
@@ -70,7 +71,7 @@ void vehicle_damage_feedback(u8 *moby) {
     vars = *(u8 **)(moby + 0xAC);
     hero = *(u8 **)(*(u8 **)(vars + 0x170) + 0x2B8);
     if (hero != NULL && hero[0x266D] != 0) {
-        func_00438C90(0x12, *(s32 *)(hero + 0x2F00));
+        rumble_start_id(0x12, *(s32 *)(hero + 0x2F00));
         ent((Obj *)hero)->f20 = 0.5f;
         ent((Obj *)hero)->f28 = 30;
         ent((Obj *)hero)->f2C = 0;
@@ -84,14 +85,14 @@ void vehicle_damage_feedback(u8 *moby) {
     view = -1;
     hero = *(u8 **)(*(u8 **)(vars + 0x170) + 0x2BC);
     if (hero != NULL && hero[0x266D] != 0) {
-        func_00438C90(0x12, *(s32 *)(hero + 0x2F00));
-        view = ((Obj *)hero)->vt->f4C((Obj *)hero);
+        rumble_start_id(0x12, *(s32 *)(hero + 0x2F00));
+        view = ((Obj *)hero)->vt->get_view_index((Obj *)hero);
     }
     if (view >= 0) {
         setup(view);
     }
     sound_play_moby(6, 0, moby);
-    if (D_0021E694 == 0 && D_0021E698 == 0 && current_level == 7 && D_0021EA58 == 1) {
+    if (is_multiplayer == 0 && local_play_mode == 0 && current_level == 7 && current_challenge_id == 1) {
         body = *(u8 **)(vars + 0x170);
         max_health = *(f32 *)(body + 0x2EC);
         health = *(f32 *)(body + 0x2E8);

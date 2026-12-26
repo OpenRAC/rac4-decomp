@@ -3,7 +3,7 @@
 #include "names/game_data.h"
 
 extern s32 loading_screen[];
-extern void func_0054D3A8(void);
+extern void loading_screen_moby_spin(void);
 extern s32 timer_tick(void *);
 extern void screen_fade_set(f32);
 
@@ -13,7 +13,7 @@ s32 loading_screen_update(s32 ready) {
     s32 *screen;
     s32 result = 0;
     s32 one = 1;
-    func_0054D3A8();
+    loading_screen_moby_spin();
     screen = loading_screen;
     switch (screen[0x14 / 4]) {
     case 0:

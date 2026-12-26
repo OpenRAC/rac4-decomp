@@ -5,21 +5,21 @@
 
 typedef struct {
     u8 pad0[0x46];
-    u8 x46;
+    u8 kind;
 } Class;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_q position;
     u8 pad20[4];
-    Class *x24;
+    Class *class_data;
 } Moby;
 
 typedef struct {
     u8 pad0[0xA0];
     vu0_q position;
     u8 padB0[0x2C8 - 0xB0];
-    f32 x2C8;
+    f32 ground_height;
     u8 pad2CC[0x25CC - 0x2CC];
     s32 state;
     u8 pad25D0[0x2CD0 - 0x25D0];
@@ -28,7 +28,7 @@ typedef struct {
     f32 camera_pitch;
     f32 camera_yaw;
     u8 pad2CEC[0x2ECE - 0x2CEC];
-    u8 x2ECE;
+    u8 crouch_throwing;
 } Hero;
 
 extern f32 math_atan2(f32, f32);
@@ -65,7 +65,7 @@ f32 auto_aim_score_target(Hero *hero, Moby *moby, f32 aim_yaw, f32 range, f32 co
     *rejected = 0;
     position = hero->position;
     if (hero->state == 20) {
-        position = vu0_set_z(position, vu0_load_x(hero->x2C8));
+        position = vu0_set_z(position, vu0_load_x(hero->ground_height));
     }
     distance = distance_xyz(moby->position, position);
     if (range < distance) {
@@ -76,7 +76,7 @@ f32 auto_aim_score_target(Hero *hero, Moby *moby, f32 aim_yaw, f32 range, f32 co
     yaw_off = angle;
     pitch = angle_distance(math_atan2(distance_xy(moby->position, position),
                                         vu0_lane_z(moby->position) - vec_z(position)), 0.0f);
-    if (hero->state == 1 || hero->state == 29 || hero->x2ECE) {
+    if (hero->state == 1 || hero->state == 29 || hero->crouch_throwing) {
         angle = angle_distance(math_atan2(vec_x(moby->position) - vec_x(hero->camera),
                                             vec_y(moby->position) - vec_y(hero->camera)), hero->camera_yaw);
         pitch = angle_distance(math_atan2(distance_xy(moby->position, hero->camera),
@@ -93,7 +93,7 @@ f32 auto_aim_score_target(Hero *hero, Moby *moby, f32 aim_yaw, f32 range, f32 co
     score = distance + yaw_off * distance;
     if (func_004776D8(moby) != 0) {
         score += range * 0.8f;
-    } else if (moby != 0 && moby->x24 != 0 && moby->x24->x46 == 22) {
+    } else if (moby != 0 && moby->class_data != 0 && moby->class_data->kind == 22) {
         score += range * 0.8f;
     }
     return score;

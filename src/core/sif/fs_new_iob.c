@@ -4,25 +4,25 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern s32 func_00126BC0();
+extern s32 signal_sema();
 extern s32 fs_init_semaphores();
 extern s32 fs_iob_sema;
-extern s32 func_00126BE0(s32);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } Type1;
-extern Type1 fs_iob_table[32];
+extern s32 wait_sema(s32);
+typedef struct { s32 x0; s32 flags; s32 x8; s32 xC; } OpenFile;
+extern OpenFile fs_iob_table[32];
 /* Claims a free entry of the 32-entry open-file table under its semaphore. Returns 0 if the
    table is full. */
 void *fs_new_iob(void) {
-    Type1 *iob;
+    OpenFile *iob;
     fs_init_semaphores();
-    func_00126BE0(fs_iob_sema);
+    wait_sema(fs_iob_sema);
     for (iob = fs_iob_table; iob < &fs_iob_table[32]; iob++) {
-        if (iob->x4 == 0) {
-            iob->x4 = 0x10000000;
-            func_00126BC0(fs_iob_sema);
+        if (iob->flags == 0) {
+            iob->flags = 0x10000000;
+            signal_sema(fs_iob_sema);
             return iob;
         }
     }
-    func_00126BC0(fs_iob_sema);
+    signal_sema(fs_iob_sema);
     return 0;
 }

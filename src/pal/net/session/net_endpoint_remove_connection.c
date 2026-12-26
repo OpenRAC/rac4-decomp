@@ -1,20 +1,20 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
-typedef struct Peer Peer;
-struct Peer { u8 pad[0x8C]; Peer *f8C; };
-typedef struct { u8 pad[0xC]; Peer *head; } Net;
+typedef struct NetConnection NetConnection;
+struct NetConnection { u8 pad[0x8C]; NetConnection *next; };
+typedef struct { u8 pad[0xC]; NetConnection *head; } Net;
 
 /* Unlinks a connection from the endpoint's list. */
-void func_01EBF978__pal(Net *endpoint, Peer *connection)
+void func_01EBF978__pal(Net *endpoint, NetConnection *connection)
 {
-    Peer *other;
+    NetConnection *other;
     if (endpoint->head == connection) {
-        endpoint->head = connection->f8C;
+        endpoint->head = connection->next;
         return;
     }
-    for (other = endpoint->head; other; other = other->f8C) {
-        if (connection == other->f8C) {
-            other->f8C = connection->f8C;
+    for (other = endpoint->head; other; other = other->next) {
+        if (connection == other->next) {
+            other->next = connection->next;
             break;
         }
     }

@@ -2,35 +2,36 @@
 #include "common.h"
 #include "vu0_acc.h"
 #include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
-    vu0_q f0;
-    vu0_q f10;
+    vu0_q origin;
+    vu0_q direction;
     s32 f20;
-    f32 f24;
-    f32 f28;
+    f32 speed;
+    f32 distance;
     s32 f2C;
 } ShotVars;
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x10];
     u8 f30;
     u8 f31;
     s16 f32_;
     u8 pad34[4];
-    s64 f38;
+    s64 light_word;
     u8 pad40[0xAC - 0x40];
-    ShotVars *fAC;
+    ShotVars *pvars;
     u8 padB0[8];
-    struct Moby *fB8;
+    struct Moby *parent;
     u8 padBC[4];
-    vu0_q fC0[3];
-    f32 fF0[4];
+    vu0_q basis[3];
+    f32 rotation[4];
 } Moby;
 
-extern vu0_q D_0021F760[];
+extern vu0_q level_up_vector[];
 extern Moby *moby_spawn(s32, s32);
 extern void matrix_get_euler_angles(vu0_q *, f32 *);
 
@@ -75,24 +76,24 @@ Moby *func_L01_004E0060(Moby *moby, s32 arg1, vu0_q place, vu0_q direction, f32 
 
     if (shot != 0) {
         do {
-            ShotVars *vars = shot->fAC;
+            ShotVars *vars = shot->pvars;
 
             shot->f30 = 0xFF;
             shot->f32_ = 0xFF;
             shot->f31 = 1;
-            shot->fB8 = moby;
-            shot->f38 = moby->f38;
-            shot->f10 = place;
-            vars->f0 = place;
-            vars->f10 = direction;
-            vu0_store_x(&vars->f28, length_of(direction));
+            shot->parent = moby;
+            shot->light_word = moby->light_word;
+            shot->position = place;
+            vars->origin = place;
+            vars->direction = direction;
+            vu0_store_x(&vars->distance, length_of(direction));
             vars->f20 = arg1;
-            vars->f24 = speed;
+            vars->speed = speed;
             vars->f2C = 0;
             unit_of(direction);
-            square_xy(shot->fC0, D_0021F760[0]);
-            square_z(shot->fC0);
-            matrix_get_euler_angles(shot->fC0, shot->fF0);
+            square_xy(shot->basis, level_up_vector[0]);
+            square_z(shot->basis);
+            matrix_get_euler_angles(shot->basis, shot->rotation);
         } while (0);
     }
     return shot;

@@ -2,9 +2,10 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern char D_00199F28[];
-extern char D_0019A3B8[];
+extern char str_ssllib_c[];
+extern char str_n_msg_size_2[];
 void libc_assert_fail(char *, s32, char *);
 s32 ssl_send_alert(s32, s32, s32);
 
@@ -13,7 +14,7 @@ s32 ssl_send_alert(s32, s32, s32);
 s32 ssl_read_alert(s32 *link, void *payload, s32 length)
 {
     if (length != 2)
-        libc_assert_fail(D_00199F28, 0x573, D_0019A3B8);
+        libc_assert_fail(str_ssllib_c, 0x573, str_n_msg_size_2);
     if (*(u8 *)((u8 *)payload + 1) == 0) {
         ssl_send_alert((s32)link, 1, 0);
         *link = 0x31;

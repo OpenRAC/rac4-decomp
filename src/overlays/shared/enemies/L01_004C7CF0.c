@@ -1,8 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
-extern void func_L01_004C7AC0(void *);
+extern void drone_reset(void *);
 extern s32 moby_start_action(s32 object, s32 mode, void (*callback)(s32, s32),
                         s32 force, s32 freeze, s32 reset, f32 speed);
 extern void moby_set_state(void *, u8, s32);
@@ -10,7 +11,7 @@ extern void moby_set_state(void *, u8, s32);
 /* Raise the object and change its animation when it enters state 3. */
 void func_L01_004C7CF0(u8 *object, s32 state)
 {
-    func_L01_004C7AC0(object);
+    drone_reset(object);
     if (state == 3) {
         vu0_q position = *(vu0_q *)(object + 0x10);
         vu0_q height;

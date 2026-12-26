@@ -9,7 +9,7 @@ typedef struct {
     s32 fC;
 } BigInt;
 
-extern void func_00410468(BigInt *);
+extern void bigint_init(BigInt *);
 extern void bigint_free(BigInt *);
 extern s32 bigint_compare(BigInt *, BigInt *);
 extern s32 bigint_ext_gcd(BigInt *, BigInt *, s32, BigInt *, BigInt *);
@@ -22,8 +22,8 @@ s32 bigint_check_inverse_exists(BigInt *value, BigInt *modulus, s32 cancel)
     BigInt divisor;
     s32 error;
 
-    func_00410468(&coefficient0);
-    func_00410468(&divisor);
+    bigint_init(&coefficient0);
+    bigint_init(&divisor);
     while (1) {
         if (bigint_compare(value, modulus) >= 0) {
             error = modulus->words[modulus->count - 1] == 0 ? 0x107 : 0x108;

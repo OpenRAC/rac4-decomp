@@ -8,13 +8,13 @@ extern f32 seconds_per_frame;
 extern f32 seconds_per_frame_squared;
 extern f32 D_00222010[];
 extern s32 timer_tick_short(s16 *);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern void func_00493080(vu0_q *, vu0_q *, s32, f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F70(void);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern void particle_spawn_falling_drop(vu0_q *, vu0_q *, s32, f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 
 /* Runs the hero's two effect timers: a falling spark, then a burst of orange smoke puffs that fades. velocity is read before
@@ -36,13 +36,13 @@ void hero_update_spark_and_smoke(u8 *hero) {
     if (timer_tick_short((s16 *)(hero + 0x1D8E))) {
         first = &position;
         position = *(vu0_q *)(hero + 0xA0);
-        angle = func_00454328(*(f32 *)(hero + 0xB8), 1.5707964f);
+        angle = angle_add_pal(*(f32 *)(hero + 0xB8), 1.5707964f);
         {
             f32 d = seconds_per_frame;
             {
                 f32 lo = d * 0.2f;
                 f32 hi = d * 0.7f;
-                radius = func_00472F10(lo * *(f32 *)(hero + 0x25C4), hi * *(f32 *)(hero + 0x25C4));
+                radius = rand_range_signed_pal(lo * *(f32 *)(hero + 0x25C4), hi * *(f32 *)(hero + 0x25C4));
             }
         }
         wk = seconds_per_frame_squared * -8.0f;
@@ -59,8 +59,8 @@ void hero_update_spark_and_smoke(u8 *hero) {
             velocity = vu0_set_xyz(velocity, v);
             velocity = vu0_set_w(velocity, vu0_w_float(w));
         }
-        func_00493080(first, &velocity, 0, -1.0f, 0.0f);
-        *(s16 *)(hero + 0x1D8E) = func_00472E70(2, 3);
+        particle_spawn_falling_drop(first, &velocity, 0, -1.0f, 0.0f);
+        *(s16 *)(hero + 0x1D8E) = rand_int_pal(2, 3);
     }
     if (timer_tick_short((s16 *)(hero + 0x1D8C))) {
         duration = 33.0f;
@@ -75,20 +75,20 @@ void hero_update_spark_and_smoke(u8 *hero) {
         pp = &puff_pos;
         pv = &puff_vel;
         for (i = 56; i >= 0; i--) {
-            a = (s32)(func_00472EB8(4200.0f, 7350.0f) / thousand);
-            b = (s32)(func_00472EB8(21000.0f, 31500.001953125f) / thousand);
+            a = (s32)(rand_range_pal(4200.0f, 7350.0f) / thousand);
+            b = (s32)(rand_range_pal(21000.0f, 31500.001953125f) / thousand);
             {
                 f32 d = seconds_per_frame;
                 f32 lo = d * 0.15f;
                 f32 hi = d * 0.57f;
-                alpha = func_00472EB8(lo * *(f32 *)(hero + 0x25C4), hi * *(f32 *)(hero + 0x25C4));
+                alpha = rand_range_pal(lo * *(f32 *)(hero + 0x25C4), hi * *(f32 *)(hero + 0x25C4));
             }
             puff_pos = *(vu0_q *)(hero + 0xA0);
-            r1 = func_00472F70();
-            r2 = func_00472F70();
-            puff_vel = func_004FF8C0(D_00222010, alpha, r1, r2);
+            r1 = rand_angle_pal();
+            r2 = rand_angle_pal();
+            puff_vel = vector_from_angles_pal(D_00222010, alpha, r1, r2);
             particle_spawn_smoke_puff(pp, pv, color, 0x70F0, 33, a, b, 1);
         }
-        *(s16 *)(hero + 0x1D8C) = func_00472E70(2, 6);
+        *(s16 *)(hero + 0x1D8C) = rand_int_pal(2, 6);
     }
 }

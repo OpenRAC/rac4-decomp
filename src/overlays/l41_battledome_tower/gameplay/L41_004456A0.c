@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_41.h"
 
 typedef union {
     s32 word;
@@ -18,7 +19,7 @@ typedef struct {
     f32 f1C;
     f32 f20[3];
     f32 f2C;
-} Streak;
+} BeamStreak;
 
 typedef struct {
     s32 f0;
@@ -45,16 +46,16 @@ typedef struct {
     u8 pad78[6];
     u8 f7E;
     u8 pad7F;
-    s32 f80;
-} Vars;
+    s32 cuboid_index;
+} HillVars;
 
 typedef struct {
     u8 pad0[0xAC];
-    Vars *fAC;
+    HillVars *pvars;
 } Moby;
 
-Moby *D_00221960 = 0;
-extern Spot *D_00222820;
+Moby *hill_moby = 0;
+extern Spot *level_cuboids;
 extern void fill_words(void *, s32, s32);
 
 /* The offset from one place back to another. */
@@ -65,21 +66,21 @@ static __inline__ vu0_q back(vu0_q from, vu0_q to) {
 /* Writes the upright beam at the place the object stands for, with one streak behind it, and clears the entry after
  * them. Returns 0 if there is no object or no place. */
 s32 func_L41_004456A0(void *out) {
-    Vars *vars;
+    HillVars *vars;
     Spot *spot;
     Beam *beam;
-    Streak *streak, *next;
+    BeamStreak *streak, *next;
     vu0_q up[1];
     f32 height;
 
-    if (D_00221960 == 0 || (vars = D_00221960->fAC)->f80 < 0) {
+    if (hill_moby == 0 || (vars = hill_moby->pvars)->cuboid_index < 0) {
         return 0;
     }
-    spot = &D_00222820[vars->f80];
+    spot = &level_cuboids[vars->cuboid_index];
     beam = out;
     beam->f0 = 1;
     beam->f4 = 1;
-    next = (Streak *)(beam + 1);
+    next = (BeamStreak *)(beam + 1);
     height = vu0_lane_z(spot->pos) - 1.5f;
     beam->f8 = height;
     if (vars->f70 == 4.0f) {

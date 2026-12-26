@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern s32 func_0045CB50(void);
+extern s32 game_is_challenge_mode(void);
 extern s32 weapon_get_max_level(s32 arg0);
 extern s16 weapon_get_level(s32 arg0, s32 arg1);
 extern void weapon_set_experience(s32, s32, s32);
@@ -12,7 +12,7 @@ extern s32 weapon_get_level_experience(s32, s32);
 void weapon_set_level(s32 inventory, s32 weapon, s32 level) {
     s32 max_level;
 
-    func_0045CB50();
+    game_is_challenge_mode();
     if (level == -1) {
         weapon_set_experience(inventory, weapon, 0);
         *(s16 *)(weapon * 0x44 + inventory + 0xA30) = level;

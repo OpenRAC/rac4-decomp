@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EA9FE8(void *object);
+extern s32 dme_semaphore_delete(void *object);
 
 /* Destroys an initialized lock. Returns 0, 2 for a missing or uninitialized lock or the
    semaphore error. */
@@ -11,7 +11,7 @@ s32 dme_lock_destroy(u8 *lock) {
 
     if (lock == 0) return 2;
     if (*lock != 1) return 2;
-    result = func_01EA9FE8(lock);
+    result = dme_semaphore_delete(lock);
     if (result == 0) *lock = 0;
     return result;
 }

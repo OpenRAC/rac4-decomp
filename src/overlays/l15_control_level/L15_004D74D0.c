@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct Vars Vars;
@@ -64,23 +66,23 @@ typedef struct {
 
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count;
-extern s32 D_0021E6D4;
-extern s32 D_0021E6D8;
-extern u8 *D_00222694;
-extern s32 D_002226E0;
-extern View D_0022CD80[];
-extern HitSlot D_0023EEC0[];
-extern s16 *D_00288B20[];
-extern Hero *D_00362C38[10];
-extern vu0_q D_0039A8F0[];
-extern vu0_q D_0039A910[];
-extern vu0_q D_0039A930[];
-extern vu0_q D_0039A950[];
-extern s32 D_003AA660[];
-extern s32 D_003AA680[];
-s32 D_00222124 = 0;
-u8 D_00222128 = 0;
-Moby *D_00222134 = 0;
+extern s32 is_multiplayer;
+extern s32 local_play_mode;
+extern u8 *moby_array;
+extern s32 moby_group_max;
+extern View view_cameras[];
+extern HitSlot damage_queue[];
+extern s16 *moby_group_lists[];
+extern Hero *hero_list[10];
+extern vu0_q beam_gun_first_arc_local_ends[];
+extern vu0_q beam_gun_second_arc_local_ends[];
+extern vu0_q beam_gun_first_arc_ends[];
+extern vu0_q beam_gun_second_arc_ends[];
+extern s32 beam_gun_second_arc_offsets[];
+extern s32 beam_gun_first_arc_offsets[];
+s32 control_boss_defeat_count = 0;
+u8 control_boss_defeat_counted = 0;
+Moby *control_boss_moby = 0;
 
 extern s32 timer_tick(s32 *);
 extern s32 rand_below(s32);
@@ -91,14 +93,14 @@ extern void moby_set_tint(void *, s32, s32, s32);
 extern void moby_update_tint(void *, s32);
 extern void moby_resolve_hit_damage(Moby *, f32 *, Hit *);
 extern void sound_play_class_at(s32, s32, void *, void *, s32);
-extern void func_L00_005F15B8(void *);
-extern void func_L00_0061E468(void *, s32, s32);
-extern void func_L00_006231E8(f32);
-extern void func_L01_0044AA78(void *, s32, f32);
+extern void frame_queue_push(void *);
+extern void ui_player_set_weapon_override_level(void *, s32, s32);
+extern void ui_player_widgets_create_level(f32);
+extern void platform_set_mode(void *, s32, f32);
 extern s16 func_L15_00497910(Moby *);
-extern void func_L15_004D6CF0(Moby *, f32);
-extern void func_L15_004D6F40(Moby *);
-extern void func_L15_004D91F0(Moby *);
+extern void control_boss_say_damaged(Moby *, f32);
+extern void control_boss_say_players_down(Moby *);
+extern void control_boss_init(Moby *);
 
 /* Whether none of the players is alive. */
 static __inline__ s32 all_dead(void) {
@@ -106,7 +108,7 @@ static __inline__ s32 all_dead(void) {
     Hero *hero;
     s32 i;
 
-    for (i = 0, hero = D_00362C38[0]; i < 10; hero = D_00362C38[++i]) {
+    for (i = 0, hero = hero_list[0]; i < 10; hero = hero_list[++i]) {
         if (hero != 0 && hero->health > 0.0f) {
             dead = 0;
         }
@@ -126,7 +128,7 @@ static __inline__ vu0_q load_row(const s32 *table, s32 i) {
 
 /* The hit an object took, if any. */
 static __inline__ Hit *hit_of(Moby *moby) {
-    if (moby->slot == 0xFF || (&D_0023EEC0[0] + moby->slot)->moby != moby) {
+    if (moby->slot == 0xFF || (&damage_queue[0] + moby->slot)->moby != moby) {
         return 0;
     } else {
         return moby_damage_get(moby, 0x0FFFFFFF, 0);
@@ -147,13 +149,13 @@ static __inline__ f32 length_of(vu0_q v) {
 
 /* The object of an entry. */
 static __inline__ Moby *object_of(const s16 *entry) {
-    return (Moby *)((u32)D_00222694 + ((*(u16 *)entry & 0x7FFF) << 8));
+    return (Moby *)((u32)moby_array + ((*(u16 *)entry & 0x7FFF) << 8));
 }
 
 /* Sends the chosen helper off and starts the next wait, or ends the wave when there was none. */
 static __inline__ void send(Vars *vars, Moby *chosen) {
     if (chosen != 0) {
-        func_L01_0044AA78(chosen, vars->order, 500.5f);
+        platform_set_mode(chosen, vars->order, 500.5f);
         vars->timer = 10;
     } else {
         vars->wave = 0;
@@ -167,35 +169,35 @@ void func_L15_004D74D0(Moby *moby) {
     s32 k;
     s32 i;
 
-    D_00222134 = moby;
+    control_boss_moby = moby;
     if (all_dead()) {
-        func_L15_004D6F40(moby);
+        control_boss_say_players_down(moby);
     }
-    func_L00_0061E468(moby, 7, -1);
+    ui_player_set_weapon_override_level(moby, 7, -1);
     if (moby->stage == 0) {
-        func_L15_004D91F0(moby);
+        control_boss_init(moby);
     }
     if (moby->stage == 3) {
-        D_0039A8F0[0] = load_row(D_003AA680, 0);
-        D_0039A8F0[1] = load_row(D_003AA680, 4);
-        D_0039A910[0] = load_row(D_003AA660, 0);
-        D_0039A910[1] = load_row(D_003AA660, 4);
-        D_0039A930[0] = vu0_turn(D_0039A8F0[0], vars->parts[1]->basis);
-        D_0039A930[0] = vu0_add_apart_xyz(D_0039A930[0], vars->parts[1]->position);
-        D_0039A930[1] = vu0_turn(D_0039A8F0[1], vars->parts[1]->basis);
-        D_0039A930[1] = vu0_add_apart_xyz(D_0039A930[1], vars->parts[1]->position);
-        D_0039A950[0] = vu0_turn(D_0039A910[0], vars->parts[1]->basis);
-        D_0039A950[0] = vu0_add_apart_xyz(D_0039A950[0], vars->parts[1]->position);
-        D_0039A950[1] = vu0_turn(D_0039A910[1], vars->parts[1]->basis);
-        D_0039A950[1] = vu0_add_apart_xyz(D_0039A950[1], vars->parts[1]->position);
+        beam_gun_first_arc_local_ends[0] = load_row(beam_gun_first_arc_offsets, 0);
+        beam_gun_first_arc_local_ends[1] = load_row(beam_gun_first_arc_offsets, 4);
+        beam_gun_second_arc_local_ends[0] = load_row(beam_gun_second_arc_offsets, 0);
+        beam_gun_second_arc_local_ends[1] = load_row(beam_gun_second_arc_offsets, 4);
+        beam_gun_first_arc_ends[0] = vu0_turn(beam_gun_first_arc_local_ends[0], vars->parts[1]->basis);
+        beam_gun_first_arc_ends[0] = vu0_add_apart_xyz(beam_gun_first_arc_ends[0], vars->parts[1]->position);
+        beam_gun_first_arc_ends[1] = vu0_turn(beam_gun_first_arc_local_ends[1], vars->parts[1]->basis);
+        beam_gun_first_arc_ends[1] = vu0_add_apart_xyz(beam_gun_first_arc_ends[1], vars->parts[1]->position);
+        beam_gun_second_arc_ends[0] = vu0_turn(beam_gun_second_arc_local_ends[0], vars->parts[1]->basis);
+        beam_gun_second_arc_ends[0] = vu0_add_apart_xyz(beam_gun_second_arc_ends[0], vars->parts[1]->position);
+        beam_gun_second_arc_ends[1] = vu0_turn(beam_gun_second_arc_local_ends[1], vars->parts[1]->basis);
+        beam_gun_second_arc_ends[1] = vu0_add_apart_xyz(beam_gun_second_arc_ends[1], vars->parts[1]->position);
     }
     active = moby->state != 12;
-    if (D_00362C38[0]->health <= 0.0f) {
+    if (hero_list[0]->health <= 0.0f) {
         s32 second;
 
-        if (D_0021E6D4 == 0 && (second = D_0021E6D8) == 1 && D_00362C38[1]->health <= 0.0f) {
+        if (is_multiplayer == 0 && (second = local_play_mode) == 1 && hero_list[1]->health <= 0.0f) {
             active = 0;
-        } else if (D_0021E6D4 != 0 || second != 1) {
+        } else if (is_multiplayer != 0 || second != 1) {
             active = 0;
         }
     }
@@ -205,7 +207,7 @@ void func_L15_004D74D0(Moby *moby) {
         f32 damage;
 
         if (moby->stage == 3) {
-            if (vars->parts[1]->slot != 0xFF && (&D_0023EEC0[0] + vars->parts[1]->slot)->moby == vars->parts[1]) {
+            if (vars->parts[1]->slot != 0xFF && (&damage_queue[0] + vars->parts[1]->slot)->moby == vars->parts[1]) {
                 other = moby_damage_get(vars->parts[1], 0x0FFFFFFF, 0);
             }
             if (other != 0 && (hit == 0 || hit->damage < other->damage)) {
@@ -226,7 +228,7 @@ void func_L15_004D74D0(Moby *moby) {
         }
         if (damage > 0.0f) {
             sound_play_class_at(2, 0, moby, 0, 0x260B);
-            func_L15_004D6CF0(moby, damage);
+            control_boss_say_damaged(moby, damage);
             moby_set_tint(moby, 1, 0, 0);
             if (moby->stage == 1) {
                 vars->health -= damage;
@@ -236,7 +238,7 @@ void func_L15_004D74D0(Moby *moby) {
                     moby_set_state(moby, 0xC, 4);
                 }
             }
-            func_L00_006231E8(vars->health / vars->full);
+            ui_player_widgets_create_level(vars->health / vars->full);
             if (vars->flashed == 0) {
                 vars->flashed = 600;
                 moby_set_anim(vars->parts[0], 2, 8, 0.0f);
@@ -247,7 +249,7 @@ void func_L15_004D74D0(Moby *moby) {
     vars->parts[1]->slot = 0xFF;
     vars->parts[2]->slot = 0xFF;
     for (k = 0; k < *hero_count_ptr; k++) {
-        View *view = &D_0022CD80[k];
+        View *view = &view_cameras[k];
 
         if (view->target == 0) {
             view->target = moby;
@@ -258,7 +260,7 @@ void func_L15_004D74D0(Moby *moby) {
     if (game_frame_count % 300 == 0) {
         vars->side ^= 1;
         for (i = 0; i < 2; i++) {
-            s16 *entry = D_00288B20[vars->pair[i]];
+            s16 *entry = moby_group_lists[vars->pair[i]];
 
             while (!END_OF(vars->pair[i], entry)) {
                 Moby *object = object_of(entry);
@@ -267,7 +269,7 @@ void func_L15_004D74D0(Moby *moby) {
                     break;
                 }
                 entry++;
-                func_L01_0044AA78(object, i != vars->side, 500.5f);
+                platform_set_mode(object, i != vars->side, 500.5f);
             }
         }
     }
@@ -276,7 +278,7 @@ void func_L15_004D74D0(Moby *moby) {
         Moby *object;
 
         if (vars->wave == 4) {
-            entry = D_00288B20[vars->group];
+            entry = moby_group_lists[vars->group];
 
             while (!END_OF(vars->group, entry)) {
                 object = object_of(entry);
@@ -285,7 +287,7 @@ void func_L15_004D74D0(Moby *moby) {
                     break;
                 }
                 entry++;
-                func_L01_0044AA78(object, vars->order, 500.5f);
+                platform_set_mode(object, vars->order, 500.5f);
             }
             vars->wave = 0;
         } else if (vars->wave == 1) {
@@ -293,7 +295,7 @@ void func_L15_004D74D0(Moby *moby) {
                 Moby *best = 0;
                 f32 shortest = 0.0f;
 
-                entry = D_00288B20[vars->group];
+                entry = moby_group_lists[vars->group];
 
                 while (!END_OF(vars->group, entry)) {
                     object = object_of(entry);
@@ -317,7 +319,7 @@ void func_L15_004D74D0(Moby *moby) {
             if (timer_tick(&vars->timer)) {
                 Moby *best = 0;
                 f32 longest = 0.0f;
-                entry = D_00288B20[vars->group];
+                entry = moby_group_lists[vars->group];
 
                 while (!END_OF(vars->group, entry)) {
                     object = object_of(entry);
@@ -341,7 +343,7 @@ void func_L15_004D74D0(Moby *moby) {
             if (timer_tick(&vars->timer)) {
                 Moby *best = 0;
                 s32 count = 0;
-                entry = D_00288B20[vars->group];
+                entry = moby_group_lists[vars->group];
 
                 while (!END_OF(vars->group, entry)) {
                     object = object_of(entry);
@@ -361,11 +363,11 @@ void func_L15_004D74D0(Moby *moby) {
             }
         }
     }
-    if (moby->state != 12 && D_00222128 == 0) {
+    if (moby->state != 12 && control_boss_defeat_counted == 0) {
         if (all_dead() && vars->health < vars->full * 0.95f) {
-            D_00222128 = 1;
-            D_00222124++;
+            control_boss_defeat_counted = 1;
+            control_boss_defeat_count++;
         }
     }
-    func_L00_005F15B8(moby);
+    frame_queue_push(moby);
 }

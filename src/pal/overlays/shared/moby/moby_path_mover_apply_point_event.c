@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_06.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -10,16 +11,16 @@ typedef struct {
 typedef struct {
     s32 path;
     u8 pad4[0x10];
-    f32 f14;
+    f32 speed;
     u8 pad18[4];
-    f32 f1C;
+    f32 previous_speed;
     s32 point;
     s32 f24;
     u8 pad28[2];
-    s16 f2A;
+    s16 stop_frames;
 } Vars;
 
-extern Path *D_0026F740[];
+extern Path *level_splines[];
 extern void func_00474368(void *, s32, s32);
 
 static __inline__ f32 value_of(const vu0_q *point) {
@@ -28,13 +29,13 @@ static __inline__ f32 value_of(const vu0_q *point) {
 
 /* Acts on the event value of the path point the vars stand at: sets a speed, a flag or a timed stop. */
 void moby_path_mover_apply_point_event(void *moby, Vars *vars) {
-    f32 value = value_of(&D_0026F740[vars->path]->points[vars->point]);
+    f32 value = value_of(&level_splines[vars->path]->points[vars->point]);
 
     if (value != -1.0f) {
         if (0.0f < value && value <= 1.0f) {
-            f32 old = vars->f14;
-            vars->f14 = value;
-            vars->f1C = old;
+            f32 old = vars->speed;
+            vars->speed = value;
+            vars->previous_speed = old;
         } else if (value == 2.0f) {
             vars->f24 = 0x40;
         } else if (value == 3.0f) {
@@ -42,9 +43,9 @@ void moby_path_mover_apply_point_event(void *moby, Vars *vars) {
         } else if (value == 4.0f) {
             vars->f24 = 2;
         } else if (value < 0.0f) {
-            vars->f1C = vars->f14;
-            vars->f14 = 0.0f;
-            vars->f2A = -value * 50.0f;
+            vars->previous_speed = vars->speed;
+            vars->speed = 0.0f;
+            vars->stop_frames = -value * 50.0f;
             func_00474368(moby, 6, -1);
         }
     }

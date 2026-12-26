@@ -7,12 +7,12 @@
 
 typedef struct {
     u8 pad0[0xF8];
-    f32 fF8;
+    f32 yaw;
 } Rider;
 
 typedef struct {
     u8 pad0[0xE0];
-    s32 fE0;
+    s32 point;
     s32 fE4;
     s32 path_index;
     u8 padEC[4];
@@ -25,20 +25,20 @@ typedef struct {
     Rider *rider;
     u8 pad120[0x1C];
     s32 start_point;
-    f32 f140;
-    f32 f144;
-    f32 f148;
-    f32 f14C;
+    f32 next_yaw;
+    f32 second_yaw;
+    f32 next_pitch;
+    f32 second_pitch;
     s32 f150;
 } Vars;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x8C];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0x48];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
 extern vu0_q *level_splines[];
@@ -73,7 +73,7 @@ static __inline__ void set_size(vu0_q *v, f32 size) {
 /* Puts an object at its start on its path: works out the length of every stretch, the turn and the slope of the next
  * two, and sets it down there at rest, looking along the path. */
 void path_mover_place_at_start(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     vu0_q *path = level_splines[vars->path_index];
     s32 i, next, after;
 
@@ -83,16 +83,16 @@ void path_mover_place_at_start(Moby *moby) {
     set_size(&path[i + 1], length(away(path[1], path[i + 1])));
     vars->fE4 = 0;
     vars->f150 = vars->start_point;
-    vars->fE0 = vars->start_point;
-    next = (vars->fE0 + 1) % *(s32 *)path;
+    vars->point = vars->start_point;
+    next = (vars->point + 1) % *(s32 *)path;
     after = (next + 1) % *(s32 *)path;
-    vars->f140 = heading(path[vars->fE0 + 1], path[next + 1]);
-    vars->f144 = heading(path[next + 1], path[after + 1]);
-    vars->f148 = math_atan2(length_xy(vu0_sub_xyz(path[vars->fE0 + 1], path[next + 1])), vu0_lane_z(path[next + 1]) - vu0_lane_z(path[vars->fE0 + 1]));
-    vars->f14C = math_atan2(length_xy(vu0_sub_xyz(path[next + 1], path[after + 1])), vu0_lane_z(path[after + 1]) - vu0_lane_z(path[next + 1]));
-    moby->f10 = path[vars->fE0 + 1];
-    moby->fF8 = heading(path[vars->fE0 + 1], path[next + 1]);
-    vars->rider->fF8 = moby->fF8;
+    vars->next_yaw = heading(path[vars->point + 1], path[next + 1]);
+    vars->second_yaw = heading(path[next + 1], path[after + 1]);
+    vars->next_pitch = math_atan2(length_xy(vu0_sub_xyz(path[vars->point + 1], path[next + 1])), vu0_lane_z(path[next + 1]) - vu0_lane_z(path[vars->point + 1]));
+    vars->second_pitch = math_atan2(length_xy(vu0_sub_xyz(path[next + 1], path[after + 1])), vu0_lane_z(path[after + 1]) - vu0_lane_z(path[next + 1]));
+    moby->position = path[vars->point + 1];
+    moby->yaw = heading(path[vars->point + 1], path[next + 1]);
+    vars->rider->yaw = moby->yaw;
     vars->velocity = vu0_set_xyz(vars->velocity, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0, 0)));
     vars->fF0 = vars->fF4 = vars->fF8 = 0.0f;
 }

@@ -8,10 +8,10 @@ typedef struct {
     u32 flags;
     s32 start;
     s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
+    s32 content;
+    s32 content_length;
+    s32 encoding;
+    s32 encoding_length;
     s32 error;
 } Asn1Value;
 
@@ -59,10 +59,10 @@ s32 asn1_decode_chunked_string(u32 *size, Asn1Item *item, void **slots, s32 data
     }
     value.flags = flags | 0x800;
     value.start = data + 1;
-    value.fC = *content;
-    value.f10 = *size - (*content - data);
-    value.f14 = data;
-    value.f18 = *size;
+    value.content = *content;
+    value.content_length = *size - (*content - data);
+    value.encoding = data;
+    value.encoding_length = *size;
     value.error = 0;
     while (1) {
         result = item->handler(&value, slots[item->slot_index]);
@@ -90,10 +90,10 @@ s32 asn1_decode_chunked_string(u32 *size, Asn1Item *item, void **slots, s32 data
             value.flags &= ~0x800;
             *size = remaining;
         }
-        value.f14 = data;
-        value.f18 = *size;
-        value.fC = data;
-        value.f10 = *size;
+        value.encoding = data;
+        value.encoding_length = *size;
+        value.content = data;
+        value.content_length = *size;
     }
     if (done != total_size) {
         return 0x804;

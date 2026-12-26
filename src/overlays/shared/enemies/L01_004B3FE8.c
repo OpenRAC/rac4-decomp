@@ -1,9 +1,10 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
+#include "names/levels.h"
 
-extern s64 func_L01_004B3D18(void *object);
+extern s64 route_trooper_is_destroyed(void *object);
 
-/* Returns 1 when the trooper is destroyed (func_L01_004B3D18) and the byte at 0x458 in its vars
+/* Returns 1 when the trooper is destroyed (`route_trooper_is_destroyed`) and the byte at 0x458 in its vars
    is clear, else 0. */
 u32 func_L01_004B3FE8(void *moby)
 {
@@ -15,7 +16,7 @@ u32 func_L01_004B3FE8(void *moby)
     blocked = ((u8 *)value)[0x458];
     result = 0;
     if (blocked == 0) {
-        value = func_L01_004B3D18(moby) != 0;
+        value = route_trooper_is_destroyed(moby) != 0;
         result = value;
     }
     value = result;

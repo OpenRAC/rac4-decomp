@@ -12,9 +12,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x54];
-    f32 f54;
-    f32 f58;
-    s32 f5C;
+    f32 damage;
+    f32 blast_radius;
+    s32 damage_flags;
 } Shot;
 
 typedef struct {
@@ -22,14 +22,14 @@ typedef struct {
     void *moby;
     s32 flags;
     u8 b18;
-    u8 b19;
-    u16 h1A;
-    f32 f1C;
+    u8 reaction;
+    u16 source_class;
+    f32 damage;
     s32 f20;
-} Record;
+} DamageRecord;
 
 extern vu0_q D_00222290;
-extern s32 coll_test_sphere(vu0_q *, f32, s32, s32, Record *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, s32, DamageRecord *);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -41,17 +41,17 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* Hurts everything around the object with the values of its shot. */
 void func_L00_00584C20(Moby *moby, Shot *shot) {
-    Record record;
+    DamageRecord record;
 
     record.moby = moby;
     record.direction = D_00222290;
-    record.flags = shot->f5C;
-    record.f1C = shot->f54;
+    record.flags = shot->damage_flags;
+    record.damage = shot->damage;
     record.f20 = 1;
     record.direction = unit_of(record.direction);
     record.direction = vu0_set_w(record.direction, vu0_w_bits(0x45AFDF66));
     record.b18 = 3;
-    record.b19 = 2;
-    record.h1A = moby->cls;
-    coll_test_sphere(&moby->position, shot->f58, 0, 0, &record);
+    record.reaction = 2;
+    record.source_class = moby->cls;
+    coll_test_sphere(&moby->position, shot->blast_radius, 0, 0, &record);
 }

@@ -15,7 +15,7 @@ typedef struct {
     vu0_q rows[3];
 } Moby;
 
-extern void func_004538E0(vu0_q *, s64);
+extern void vector_unpack_shorts(vu0_q *, s64);
 
 /* Writes the centre of bangle 'bangle' in world space and, when asked, its points scaled by the moby; returns the point count. */
 s32 moby_get_bangle_points(Moby *moby, vu0_q *center, vu0_q *points, s32 bangle) {
@@ -47,7 +47,7 @@ s32 moby_get_bangle_points(Moby *moby, vu0_q *center, vu0_q *points, s32 bangle)
         i = point_count;
         do {
             i--;
-            func_004538E0(p, *(s64 *)data);
+            vector_unpack_shorts(p, *(s64 *)data);
             data += 8;
             *p = vu0_scale_f(*p, moby->scale * (1.0f / 1024.0f));
             *p = vu0_set_w(*p, vu0_unit_r());

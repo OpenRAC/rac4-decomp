@@ -2,10 +2,10 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef union Type2 {
+typedef union LongWord {
     s64 l;
     s32 w;
-} Type2;
+} LongWord;
 
 typedef struct Asn1DecodeContext {
     s32 p;
@@ -14,7 +14,7 @@ typedef struct Asn1DecodeContext {
     s32 inf;
     s32 tag;
     s32 xclass;
-    Type2 slen;
+    LongWord slen;
     s32 max;
     s32 q;
     s32 *pp;
@@ -29,11 +29,11 @@ typedef struct X509Pubkey {
 
 extern void ERR_put_error(int, int, int, int, int);
 extern void evp_pkey_free(s32 object);
-extern X509Pubkey *func_L00_0052F9C0(void);
+extern X509Pubkey *X509_PUBKEY_new(void);
 extern void X509_PUBKEY_free(X509Pubkey *);
 extern s32 d2i_ASN1_BIT_STRING(void *, Asn1DecodeContext *, s64);
 extern s32 asn1_Finish(void *object);
-extern s32 func_L00_005360B8(Asn1DecodeContext *arg0, s64 *arg1);
+extern s32 asn1_GetSequence(Asn1DecodeContext *arg0, s64 *arg1);
 extern void asn1_add_error(s32 arg0, s32 arg1);
 extern s32 d2i_X509_ALGOR(X509Pubkey *, Asn1DecodeContext *, s64);
 
@@ -51,7 +51,7 @@ X509Pubkey *d2i_X509_PUBKEY(X509Pubkey **out, s32 *pp, s64 length) {
     if (out != NULL && *out != NULL) {
         public_key = *out;
     } else {
-        public_key = func_L00_0052F9C0();
+        public_key = X509_PUBKEY_new();
         if (public_key == NULL) {
             c.line = 0x2F;
             goto fail;
@@ -59,7 +59,7 @@ X509Pubkey *d2i_X509_PUBKEY(X509Pubkey **out, s32 *pp, s64 length) {
     }
     c.p = *pp;
     c.max = remaining ? *pp + (s32)remaining : 0;
-    if (func_L00_005360B8(&c, &remaining) == 0) {
+    if (asn1_GetSequence(&c, &remaining) == 0) {
         c.line = 0x32;
         goto fail;
     }

@@ -1,14 +1,14 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 
-typedef struct Inner {
+typedef struct StationScreenVars {
     char pad0[0x800];
     s32 f800;
-} Inner;
+} StationScreenVars;
 
 typedef struct Outer {
     char pad0[0xAC];
-    Inner *inner;
+    StationScreenVars *inner;
 } Outer;
 
 extern Outer *D_0021EBD0[];

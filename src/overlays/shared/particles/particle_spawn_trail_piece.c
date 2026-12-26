@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct Vars {
@@ -16,15 +17,15 @@ typedef struct Vars {
     s16 mode;
 } Vars;
 
-extern u8 *D_00276824;
+extern u8 *trail_piece_particle_textures;
 
-extern u8 *func_00490968(s32);
+extern u8 *particle_alloc(s32);
 extern s32 rand_below(s32);
 
 /* Spawns a particle of type 0x43 at pos with a lifetime, a mode, a color tint and an optional
    offset; mode 0 also gets the alpha step that fades it out over its life. Returns it, or 0. */
 u8 *particle_spawn_trail_piece(s32 target, vu0_q *pos, s32 duration, s32 mode, s32 colour, vu0_q *offset, f32 angle, f32 wobble_angle) {
-    u8 *particle = func_00490968(0x43);
+    u8 *particle = particle_alloc(0x43);
     Vars *vars;
 
     if (particle != NULL) {
@@ -42,9 +43,9 @@ u8 *particle_spawn_trail_piece(s32 target, vu0_q *pos, s32 duration, s32 mode, s
         vars->mode = mode;
         vars->scale = 0;
         if (mode == 0) {
-            particle[2] = D_00276824[0];
+            particle[2] = trail_piece_particle_textures[0];
         } else {
-            particle[2] = D_00276824[1];
+            particle[2] = trail_piece_particle_textures[1];
         }
         if (mode == 0) {
             vars->fade_step = 127.0f / duration;

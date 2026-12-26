@@ -14,7 +14,7 @@ typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[4];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x31 - 0x28];
     u8 f31;
     u8 pad32[2];
@@ -41,19 +41,19 @@ typedef struct {
     u8 f4D;
     u8 period;
     u8 phase;
-} Link;
+} MobyLink;
 
 extern s32 rand_int(s32, s32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern s32 nearest_matrix_find(Moby *, vu0_q (*)[4], s32, vu0_q, vu0_q, vu0_q *, vu0_q *);
-extern s16 **D_0021E884;
-extern s32 D_0021E888;
-extern s16 **D_0021E88C;
-extern s32 D_0021E890;
+extern s16 **tie_group_members;
+extern s32 tie_group_count;
+extern s16 **moby_link_shrub_groups;
+extern s32 moby_link_shrub_group_count;
 extern Moby *moby_array;
-extern s32 D_00222D60;
+extern s32 moby_group_last_index;
 extern Tie *D_00223604;
-extern Tie *D_00223690;
+extern Tie *level_tie_matrices;
 extern s16 *moby_group_lists[];
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -148,7 +148,7 @@ static __inline__ void place(vu0_q *out, const vu0_q *point, const vu0_q *origin
 
 /* Builds the links of a moby: the members of a group of mobys, of ties and of shrubs, each with its place and turn as
  * seen from the moby, or from the nearest joint of a parent. The last link is marked. */
-void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger_period, Moby *parent) {
+void moby_links_build(Moby *moby, MobyLink *links, s32 limit, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger_period, Moby *parent) {
     vu0_q joints[40][4];
     vu0_q inverse[3];
     vu0_q origin;
@@ -168,7 +168,7 @@ void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 ti
     for (n = 39; n != -1; n--) {
     }
     if (parent != 0) {
-        s32 *joints_of = parent->f24->joints;
+        s32 *joints_of = parent->class_data->joints;
         s32 i;
 
         if (joints_of != 0) {
@@ -186,12 +186,12 @@ void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 ti
     count = 0;
     inverse_turn(inverse, moby->angle);
     origin = moby->position;
-    if (moby_group != -1 && moby_group < D_00222D60) {
+    if (moby_group != -1 && moby_group < moby_group_last_index) {
         s16 *list = moby_group_lists[moby_group];
 
         if (list != 0) {
             s32 j = 0;
-            Link *link = &links[count];
+            MobyLink *link = &links[count];
 
             do {
                 s32 index = (u16)list[j] & 0x7FFF;
@@ -212,7 +212,7 @@ void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 ti
                     }
                 }
                 place(&link->position, &member->position, &origin, inverse);
-                if (member->f24 == 0) {
+                if (member->class_data == 0) {
                     euler_moby(member, member->angle);
                 }
                 multiply(link->basis, member->basis, inverse);
@@ -228,15 +228,15 @@ void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 ti
         if (stagger_period > 0) {
             phase = rand_int(0, stagger_period);
         }
-        if (tie_group < D_0021E888) {
-            s16 *list = D_0021E884[tie_group];
+        if (tie_group < tie_group_count) {
+            s16 *list = tie_group_members[tie_group];
 
             if (list != 0) {
                 s32 j = 0;
 
                 do {
                     s32 index = (u16)list[j] & 0x7FFF;
-                    Tie *member = &D_00223690[index];
+                    Tie *member = &level_tie_matrices[index];
                     u8 period;
 
                     if (count >= limit) {
@@ -274,8 +274,8 @@ void moby_links_build(Moby *moby, Link *links, s32 limit, s32 moby_group, s32 ti
             }
         }
     }
-    if (shrub_group != -1 && shrub_group < D_0021E890) {
-        s16 *list = D_0021E88C[shrub_group];
+    if (shrub_group != -1 && shrub_group < moby_link_shrub_group_count) {
+        s16 *list = moby_link_shrub_groups[shrub_group];
 
         if (list != 0) {
             s32 j = 0;

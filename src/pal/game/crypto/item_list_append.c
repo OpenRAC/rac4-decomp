@@ -4,7 +4,7 @@
 #include "names/pal/game.h"
 
 extern void *lib_malloc(s32);
-extern void func_00403330(void *, void *, s32);
+extern void mem_copy_checked(void *, void *, s32);
 extern void lib_free(void *);
 typedef struct { s32 count; u32 capacity; u32 items; } ItemList;
 
@@ -19,7 +19,7 @@ s32 item_list_append(ItemList *list, s32 size, s32 block, s32 destroy) {
         if (items == 0) {
             return 600;
         }
-        func_00403330((void *)items, (void *)list->items, (list->count * 3) << 2);
+        mem_copy_checked((void *)items, (void *)list->items, (list->count * 3) << 2);
         lib_free((void *)list->items);
         list->items = items;
         list->capacity = new_capacity;

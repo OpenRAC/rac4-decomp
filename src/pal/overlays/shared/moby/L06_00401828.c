@@ -1,6 +1,7 @@
 #include "pal/object_data.h"
+#include "names/pal/levels.h"
 
-extern u8 *func_L06_00401898(u8 *);
+extern u8 *proximity_link_spawn_beam_l06(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 
 void func_L06_00401828(u8 *moby) {
@@ -12,7 +13,7 @@ void func_L06_00401828(u8 *moby) {
     index = *(s32 *)(vars + 0x10);
     *(s16 *)(vars + 0x18) = -1;
     if (index != -1) {
-        *(u8 **)(vars + 0x14) = func_L06_00401898(moby);
+        *(u8 **)(vars + 0x14) = proximity_link_spawn_beam_l06(moby);
     }
     func_00474368(moby, 1, -1);
 }

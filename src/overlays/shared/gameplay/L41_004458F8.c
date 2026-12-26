@@ -2,18 +2,19 @@
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/l41_battledome_tower/gameplay/L41_004469F8.c, with the US names. */
 #include "common.h"
 #include "pal/l41_descriptor_state.h"
+#include "names/level_41.h"
 
-L41DescriptorObject *D_L41_00221960 = NULL;
+L41DescriptorObject *hill_moby_l41 = NULL;
 
 /* Returns 144 when the tracked object exists and its state status is not negative, otherwise 0. */
 s64 func_L41_004458F8(void)
 {
     s32 value;
 
-    if (D_L41_00221960 == NULL)
+    if (hill_moby_l41 == NULL)
         return 0;
     value = 144;
-    if (D_L41_00221960->state->status80 < 0)
+    if (hill_moby_l41->state->status80 < 0)
         return 0;
     return value;
 }

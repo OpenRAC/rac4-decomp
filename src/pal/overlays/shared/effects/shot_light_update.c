@@ -1,11 +1,12 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
 #include "pal/l01_callback_head.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 typedef int s128 __attribute__((mode(TI)));
-extern void func_0046C6B0(void *);
-extern void func_00449A28(void *, void (*)(), void *);
+extern void moby_delete_pal(void *);
+extern void callback_list_append_pal(void *, void (*)(), void *);
 extern void shot_light_draw();
 /* Updates a shot light: follows its source while the source has health, counts its age, and
    destroys it after 50 frames with a source or 20 without; until then queues its drawing. */
@@ -27,9 +28,9 @@ void shot_light_update(void *moby) {
     }
     if (age >= 18) {
     destroy:
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
         return;
     }
 call:
-    func_00449A28(&draw_callbacks, shot_light_draw, moby);
+    callback_list_append_pal(&draw_callbacks, shot_light_draw, moby);
 }

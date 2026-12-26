@@ -7,11 +7,11 @@ typedef struct {
     u32 count;
     f32 rate;
     f32 peak;
-} Rate_1EA8AC8;
+} TrafficCounter;
 
 /* Turns the counter total into a rate per second over the elapsed milliseconds, keeps the peak
    and clears the total. */
-void rt_sample_traffic_counter(Rate_1EA8AC8 *counter, u32 elapsed_ms) {
+void rt_sample_traffic_counter(TrafficCounter *counter, u32 elapsed_ms) {
     if (elapsed_ms != 0) {
         counter->rate = (f32)counter->count / ((f32)elapsed_ms / 1000.0f);
     } else {

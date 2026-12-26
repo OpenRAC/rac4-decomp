@@ -7,11 +7,11 @@
 /* declared by functions of L39_004BB4C0.c, which this file was cut from */
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-typedef struct B_004C1F40 {
+typedef struct ReadBuffer {
     u8 pad0[0x10];
     u32 len;
     u8 data[1];
-} B_004C1F40;
+} ReadBuffer;
 
 typedef struct A_004C1F40 {
     u8 pad0[0x6C];
@@ -23,12 +23,12 @@ typedef struct A_004C1F40 {
     u8 dataA8[1];
 } A_004C1F40;
 
-typedef struct S_004C1F40 {
+typedef struct Ssl2Connection {
     u8 pad0[0x50];
     A_004C1F40 *a;
     u8 pad54[0xB0 - 0x54];
-    B_004C1F40 *b;
-} S_004C1F40;
+    ReadBuffer *b;
+} Ssl2Connection;
 
 typedef struct L_004C1F40 {
     u8 c;
@@ -46,7 +46,7 @@ typedef struct Inner { int pad[12]; int ready; void *value; } Inner;
 typedef struct Outer { char pad[80]; Inner *inner; char pad2[188]; unsigned int size; int other; } Outer;
 
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern void *func_L00_004FAD00(void *, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
 typedef struct S1_004C2118 { char pad[48]; char *buf; } S1_004C2118;
 typedef struct S_004C2118 { char pad[72]; char *cur; char pad2[4]; S1_004C2118 *inner; char pad3[192]; s32 cap; } S_004C2118;
 
@@ -65,7 +65,7 @@ int ssl2_grow_read_buffer(void *ssl, int size)
         buffer = connection->inner->buf;
         position = connection->cur - buffer;
         if (buffer != 0) {
-            buffer = func_L00_004FAD00(buffer, size, connection->cap);
+            buffer = crypto_realloc(buffer, size, connection->cap);
         } else {
             buffer = ((char *(*)(s32))crypto_malloc)(size);
         }

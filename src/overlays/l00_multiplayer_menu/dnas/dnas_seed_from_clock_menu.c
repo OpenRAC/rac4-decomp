@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 /* C from the PAL source L00_0050CFE0 (same code), renamed to the US addresses retail uses. */
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef union {
@@ -13,9 +14,9 @@ typedef union {
     u32 word;
 } Type1;
 
-extern s32 func_L00_0050BD30(u8 *output);
+extern s32 dnas_get_clock(u8 *output);
 extern void dnas_set_random_seed(u32 seed);
-extern s32 func_003F5440(u8 *output);
+extern s32 dnas_get_driver_clock(u8 *output);
 extern void dnas_random_seed_mp(u32 seed);
 
 /* Pack the four seed bytes returned by the record routines. */
@@ -35,7 +36,7 @@ s32 dnas_seed_from_clock_menu(void)
 {
     u8 clock[8];
 
-    func_L00_0050BD30(clock);
+    dnas_get_clock(clock);
     dnas_set_random_seed(record_seed(clock));
     return 0;
 }

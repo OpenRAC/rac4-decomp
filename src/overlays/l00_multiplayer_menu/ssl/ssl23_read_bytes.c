@@ -15,7 +15,7 @@ typedef struct SslReadState {
     u32 packet_length;
 } SslReadState;
 
-extern s32 func_L00_00516990(s32, u8 *, s32);
+extern s32 bio_read(s32, u8 *, s32);
 
 /* Reads until `n` bytes of the packet are buffered and returns the count, or the failing read
    result. */
@@ -27,7 +27,7 @@ s32 ssl23_read_bytes(SslReadState *ssl, s32 n) {
         packet = ssl->packet;
         for (;;) {
             ssl->rwstate = 3;
-            received = func_L00_00516990(ssl->rbio, &packet[ssl->packet_length], n - ssl->packet_length);
+            received = bio_read(ssl->rbio, &packet[ssl->packet_length], n - ssl->packet_length);
             if (received <= 0) {
                 return received;
             }

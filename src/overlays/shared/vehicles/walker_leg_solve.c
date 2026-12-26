@@ -7,19 +7,19 @@
 
 typedef struct {
     u8 pad00[0x10];
-    s32 f10;
+    s32 collision;
 } Class;
 
 typedef struct Moby {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[4];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x98 - 0x28];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xC0 - 0x9C];
-    vu0_q fC0[3];
-    f32 fF0[4];
+    vu0_q basis[3];
+    f32 rotation[4];
 } Moby;
 
 typedef struct {
@@ -36,7 +36,7 @@ typedef struct {
     f32 f2C;
     u8 pad30[0xD0 - 0x30];
     Moby *parts[8];
-    Joint fF0[4];
+    Joint joints[4];
     u8 pad1F0[0x220 - 0x1F0];
     f32 leg_yaw[4];
     u8 pad230[0x2C8 - 0x230];
@@ -44,9 +44,9 @@ typedef struct {
 } Legs;
 
 extern f32 math_atan2(f32, f32);
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 angle_sub(f32, f32);
-extern f32 func_00453BA0(f32);
+extern f32 angle_wrap_floor(f32);
 extern f32 angle_add(f32, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern void moby_update_bounds(Moby *);
@@ -75,9 +75,9 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle, s32 *acc) {
     cz = sc[1];
     sxsy = sx * sy;
     cxsy = cx * sy;
-    part->fC0[0] = make_row(cy * cz, cy * sz, -sy);
-    part->fC0[1] = make_row(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
-    part->fC0[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
+    part->basis[0] = make_row(cy * cz, cy * sz, -sy);
+    part->basis[1] = make_row(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
+    part->basis[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
 }
 
 /* The basis of a turn by angle about any axis of length 1. */
@@ -170,7 +170,7 @@ s32 walker_leg_solve(Moby *moby, Legs *legs, s32 index, const vu0_q *hip, vu0_q 
     s32 vf15;
     s32 acc;
 
-    part->f10 = *hip;
+    part->position = *hip;
     from = *hip;
     way = vu0_sub_xyz(*foot, from);
     length = length_of(way);
@@ -191,31 +191,31 @@ s32 walker_leg_solve(Moby *moby, Legs *legs, s32 index, const vu0_q *hip, vu0_q 
         way = vu0_scale_xyz(dir, vu0_float_x(length));
         *foot = vu0_add_xyz(*hip, way);
     }
-    part->fF0[2] = math_atan2(vec_x(way), vec_y(way));
+    part->rotation[2] = math_atan2(vec_x(way), vec_y(way));
     slope = -math_atan2(length_xy(way), vec_z(way));
-    basis = part->fC0;
+    basis = part->basis;
     turn = 1.5707964f;
     power = lower * lower;
     x = legs->f00 * legs->f00 - power + length * length;
     x /= (legs->f00 + legs->f00) * length;
-    part->fF0[1] = angle_sub(slope, turn - func_00453958(x));
+    part->rotation[1] = angle_sub(slope, turn - fast_asin(x));
     x = legs->f00 * legs->f00 + power - length * length;
     x /= legs->f00 * lower + legs->f00 * lower;
-    bend = func_00453BA0(func_00453958(x) + turn);
+    bend = angle_wrap_floor(fast_asin(x) + turn);
     power += legs->f04 * legs->f04;
     power -= legs->f08 * legs->f08;
     x = power / ((lower + lower) * legs->f04);
-    turn -= func_00453958(x);
+    turn -= fast_asin(x);
     turn -= legs->f2C;
     bend += turn;
-    joint = &legs->fF0[index];
+    joint = &legs->joints[index];
     joint->turn = vu0_axis_quat_of(1, bend);
-    part->fF0[0] = 0.0f;
-    euler_basis(part, part->fF0, &acc);
+    part->rotation[0] = 0.0f;
+    euler_basis(part, part->rotation, &acc);
     {
         vu0_q m[3];
         f32 up = dot(z_axis(), dir, &acc);
-        f32 t = angle_sub(part->fF0[2], angle_add(legs->leg_yaw[index], moby->fF0[2]));
+        f32 t = angle_sub(part->rotation[2], angle_add(legs->leg_yaw[index], moby->rotation[2]));
         f32 square2 = t * 0.31830987f;
 
         square2 = square2 * square2 * 3.1415927f;
@@ -225,8 +225,8 @@ s32 walker_leg_solve(Moby *moby, Legs *legs, s32 index, const vu0_q *hip, vu0_q 
         axis_basis(m, dir, lerp_float(square2, t, up * up));
         turn_basis(basis, m);
     }
-    part->f98 = part->f24->f10;
+    part->collision = part->class_data->collision;
     moby_update_bounds(part);
-    part->f98 = 0;
+    part->collision = 0;
     return reached;
 }

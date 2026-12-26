@@ -1,8 +1,9 @@
 /* cflags: -fno-opt-stack */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-extern s32 *(*D_0016F740_[])(s32, s32);
+extern s32 *(*voice_alloc_view[])(s32, s32);
 
 /* Allocates the histogram record and its 33-bin array and clears the fields; returns 1 on
    failure. */
@@ -14,12 +15,12 @@ s32 voice_create_histogram(s32 **out) {
         return 1;
     }
     *out = 0;
-    histogram = D_0016F740_[0](1, 0xC);
+    histogram = voice_alloc_view[0](1, 0xC);
     if (histogram == 0) {
         return 1;
     }
     *out = histogram;
-    bins = D_0016F740_[0](0x21, 4);
+    bins = voice_alloc_view[0](0x21, 4);
     histogram[0] = bins;
     if (bins == 0) {
         return 1;

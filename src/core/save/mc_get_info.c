@@ -6,32 +6,32 @@
 
 typedef struct {
     u8 pad0[0x24];
-    s32 f24;
+    s32 server;
 } McRpcClient;
 
 typedef struct {
     s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
+    s32 port;
+    s32 slot;
+    s32 want_format;
+    s32 want_free;
+    s32 want_type;
     s32 f18;
-    void *f1C;
+    void *reply_buffer;
 } McRequest;
 
 extern McRpcClient mc_rpc_client;
-extern McRequest D_001AD900;
+extern McRequest mc_rpc_send_buffer;
 extern u8 D_001ADD80[];
-extern u8 D_001AEE40[];
-extern s32 *D_001AD8A8;
-extern s32 *D_001AD8AC;
-extern s32 *D_001AD8B0;
+extern u8 mc_rpc_reply_buffer[];
+extern s32 *mc_get_info_type_out;
+extern s32 *mc_get_info_free_out;
+extern s32 *mc_get_info_format_out;
 extern s32 mc_semaphore;
-extern s32 D_00167BF8[];
-extern s32 func_00126BF0(s32);
-extern s32 func_00126BC0(s32);
-extern void func_00129CE0(void *, s32);
+extern s32 mc_current_command[];
+extern s32 poll_sema(s32);
+extern s32 signal_sema(s32);
+extern void sif_write_back_dcache(void *, s32);
 extern s32 sce_sif_call_rpc();
 extern void mc_get_info_complete();
 
@@ -40,38 +40,38 @@ extern void mc_get_info_complete();
    another request holds the semaphore and -91 if the call fails. */
 s32 mc_get_info(s32 port, s32 slot, s32 *type_out, s32 *free_out, s32 *format_out)
 {
-    if (mc_rpc_client.f24 == 0) {
+    if (mc_rpc_client.server == 0) {
         return -100;
     }
-    if (func_00126BF0(mc_semaphore) < 0) {
+    if (poll_sema(mc_semaphore) < 0) {
         return -200;
     }
-    D_001AD900.f4 = port;
-    D_001AD900.f8 = slot;
-    D_001AD900.f1C = D_001ADD80;
+    mc_rpc_send_buffer.port = port;
+    mc_rpc_send_buffer.slot = slot;
+    mc_rpc_send_buffer.reply_buffer = D_001ADD80;
     if (type_out != 0) {
-        D_001AD900.f14 = 1;
+        mc_rpc_send_buffer.want_type = 1;
     } else {
-        D_001AD900.f14 = 0;
+        mc_rpc_send_buffer.want_type = 0;
     }
     if (free_out != 0) {
-        D_001AD900.f10 = 1;
+        mc_rpc_send_buffer.want_free = 1;
     } else {
-        D_001AD900.f10 = 0;
+        mc_rpc_send_buffer.want_free = 0;
     }
     if (format_out != 0) {
-        D_001AD900.fC = 1;
+        mc_rpc_send_buffer.want_format = 1;
     } else {
-        D_001AD900.fC = 0;
+        mc_rpc_send_buffer.want_format = 0;
     }
-    D_001AD8A8 = type_out;
-    D_001AD8AC = free_out;
-    D_001AD8B0 = format_out;
-    func_00129CE0(D_001ADD80, 0xC0);
-    if (sce_sif_call_rpc(&mc_rpc_client, 1, 1, &D_001AD900, 0x30, D_001AEE40, 4, mc_get_info_complete, D_001ADD80) != 0) {
-        func_00126BC0(mc_semaphore);
+    mc_get_info_type_out = type_out;
+    mc_get_info_free_out = free_out;
+    mc_get_info_format_out = format_out;
+    sif_write_back_dcache(D_001ADD80, 0xC0);
+    if (sce_sif_call_rpc(&mc_rpc_client, 1, 1, &mc_rpc_send_buffer, 0x30, mc_rpc_reply_buffer, 4, mc_get_info_complete, D_001ADD80) != 0) {
+        signal_sema(mc_semaphore);
         return -91;
     }
-    D_00167BF8[0] = 1;
+    mc_current_command[0] = 1;
     return 0;
 }

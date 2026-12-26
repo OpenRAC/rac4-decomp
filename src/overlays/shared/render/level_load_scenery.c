@@ -78,40 +78,40 @@ typedef struct {
 typedef struct {
     u8 pad0[0x14];
     s32 f14;
-} Profile;
+} OnlineSessionState;
 
 typedef struct {
     u8 pad0[0x14];
     u16 *f14;
     s32 f18;
     s32 f1C;
-} Type1;
+} ChunkState;
 
 typedef struct {
     u8 pad0[0x14];
-    s32 f14;
+    s32 tie_cache;
     u8 pad18[0x84 - 0x18];
     char *f84;
     char *f88;
-} Slots;
+} LevelAssetPointers;
 
 typedef struct {
     u8 pad0[0x10];
     s32 f10;
     s32 f14;
-} Coll;
+} CollisionHit;
 
-extern Profile online_session_state;
-extern Slots D_0023FF00;
-extern Coll collision_hit;
-extern Type1 chunk_state;
-extern s32 D_0021FAF0[];
+extern OnlineSessionState online_session_state;
+extern LevelAssetPointers level_asset_pointers;
+extern CollisionHit collision_hit;
+extern ChunkState chunk_state;
+extern s32 shrub_light_colors_upload_tag[];
 extern u8 D_00100AE0[];
-extern u8 D_0024DCE0[];
+extern u8 coll_object_grid[];
 extern u8 D_00269CE0[];
 extern u8 point_lights[];
 extern u8 point_light_state[];
-extern u8 D_00245080[];
+extern u8 level_directional_lights[];
 extern u8 D_0032C700[];
 extern TieClass *tie_classes[];
 extern ShrubClass *shrub_classes[];
@@ -122,45 +122,45 @@ extern s32 tie_count;
 extern Tie *tie_instances;
 extern Tie *tie_instances_end;
 extern Mtx *tie_matrices;
-extern s32 D_00222DE8;
-extern s32 D_00222E04;
-extern s32 D_00222E08;
-extern s32 D_00222E0C;
-extern u8 *D_00222E10;
-extern s32 D_00222E14;
-extern Tie *D_00222E30[];
-extern Tie *D_00222E40[];
-extern char *D_00222E58[];
-extern char *D_00222E5C[];
-extern s32 D_00222E60[];
-extern s32 D_00222E70[];
-extern s32 D_00222E80[];
-extern char *D_00222E90[];
+extern s32 tie_cache_memory;
+extern s32 tie_cache_head;
+extern s32 tie_cache_tail;
+extern s32 tie_cache_used_size;
+extern u8 *tie_cache_descriptors;
+extern s32 tie_color_cache_size;
+extern Tie *split_view_tie_instances[];
+extern Tie *view_tie_instances_ends[];
+extern char *split_screen_third_view_heap_block[];
+extern char *split_screen_fourth_view_heap_block[];
+extern s32 view_tie_color_heads[];
+extern s32 view_tie_color_tails[];
+extern s32 view_tie_color_sizes[];
+extern char *view_tie_color_slot_lists[];
 extern s32 shrub_count;
 extern Shrub *shrub_instances;
 extern Shrub *shrub_instances_end;
 extern Mtx *shrub_matrices;
-extern u8 *D_00222D58;
+extern u8 *shrub_light_colors;
 extern char **D_0021E714;
 extern s32 D_0021E718;
 extern char **D_0021E71C;
 extern s32 D_0021E720;
 extern s32 occlusion_enabled;
-extern s32 D_00222308;
+extern s32 occlusion_mode;
 extern u16 *moby_occlusion_pairs;
 s32 moby_occlusion_pair_count = 0;
 
-extern void func_004E7450(const void *);
-extern void func_00453630(void *, s32);
+extern void vif0_send_chain_once(const void *);
+extern void mem_clear_quadword_pairs(void *, s32);
 extern void copy_aligned(void *, const void *, s32);
 extern void fill_words(void *, s32, s32);
-extern void func_004537D0(void *, const void *, s32);
+extern void mem_copy_quadword_pairs(void *, const void *, s32);
 extern void func_004FE4A0(void);
-extern void func_004E4000(void *);
+extern void tfrag_apply_lighting(void *);
 extern void func_004FE4D8(void);
-extern s32 func_L00_00670610(s16 a0);
-extern u32 func_L00_00666F80(s32 arg0);
-extern void func_L00_00668B80(void *);
+extern s32 tie_class_find_index_level(s16 a0);
+extern u32 shrub_class_find_index_level(s32 arg0);
+extern void shrub_instances_compute_light_colors(void *);
 
 static __inline__ f32 vec_len(vu0_q v) {
     vu0_q saved[2];
@@ -184,14 +184,14 @@ static __inline__ void set_w_bits(s32 *v, s32 bits) {
 
 // Unpacks the level's instanced ties and shrubs, their tables and occlusion data into the heap.
 char *level_load_scenery(char *data, s32 unused, char *heap) {
-    func_004E7450(D_00100AE0);
+    vif0_send_chain_once(D_00100AE0);
     collision_hit.f10 = 0;
     collision_hit.f14 = 0;
-    func_00453630(D_0024DCE0, 0x1C000);
-    func_00453630(D_00269CE0, 0xC0);
-    func_00453630(point_lights, 0x100);
-    func_00453630(point_light_state, 0x180);
-    func_00453630(D_00245080, 0x400);
+    mem_clear_quadword_pairs(coll_object_grid, 0x1C000);
+    mem_clear_quadword_pairs(D_00269CE0, 0xC0);
+    mem_clear_quadword_pairs(point_lights, 0x100);
+    mem_clear_quadword_pairs(point_light_state, 0x180);
+    mem_clear_quadword_pairs(level_directional_lights, 0x400);
     {
         char *s = data + *(s32 *)data;
         s32 n = *(s32 *)s;
@@ -200,7 +200,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
         if (!(n < 0xC))
             n = 0xC;
         if (n)
-            copy_aligned(D_00245080, s, n << 6);
+            copy_aligned(level_directional_lights, s, n << 6);
     }
     {
         s32 i;
@@ -222,11 +222,11 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             }
             *q = 0xFFFF;
             func_004FE4A0();
-            func_004E4000((void *)0x70003000);
+            tfrag_apply_lighting((void *)0x70003000);
             func_004FE4D8();
         }
     }
-    D_0023FF00.f84 = heap;
+    level_asset_pointers.f84 = heap;
 
     /* the ties */
     {
@@ -241,13 +241,13 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
         if (n >= 0x1000)
             tie_count = 0xFFF;
         tie_instances = (Tie *)heap;
-        D_00222DE8 = D_0023FF00.f14;
+        tie_cache_memory = level_asset_pointers.tie_cache;
         heap += tie_count << 5;
-        D_00222E14 = 0x10000;
-        D_00222E10 = D_0032C700;
-        D_00222E04 = 0;
-        D_00222E08 = 0;
-        D_00222E0C = 0;
+        tie_color_cache_size = 0x10000;
+        tie_cache_descriptors = D_0032C700;
+        tie_cache_head = 0;
+        tie_cache_tail = 0;
+        tie_cache_used_size = 0;
         if (tie_count)
             fill_words(tie_instances, 0, tie_count << 5);
         heap = (char *)(((s32)heap + 0x3F) & 0xFFFFFFC0u);
@@ -265,7 +265,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             s32 occl;
             f32 scale;
 
-            tie->class_index = func_L00_00670610(*(s16 *)s);
+            tie->class_index = tie_class_find_index_level(*(s16 *)s);
             if (tie->class_index != last) {
                 tie_classes[tie->class_index]->first_instance = i;
                 tie_classes[tie->class_index]->instance_count = 0;
@@ -364,40 +364,40 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             }
         }
         if (size)
-            func_004537D0(base, (char *)(((s32)s + 0xF) & ~0xF), size);
+            mem_copy_quadword_pairs(base, (char *)(((s32)s + 0xF) & ~0xF), size);
     }
     if (online_session_state.f14 >= 2) {
         s32 i;
 
         if (online_session_state.f14 >= 3) {
-            D_00222E58[0] = heap;
+            split_screen_third_view_heap_block[0] = heap;
             heap += 0x80000;
         }
         if (online_session_state.f14 == 4) {
-            D_00222E5C[0] = heap;
+            split_screen_fourth_view_heap_block[0] = heap;
             heap += 0x80000;
         }
         for (i = 0; i < online_session_state.f14; i++) {
             if (i == 0) {
-                D_00222E30[0] = tie_instances;
-                D_00222E40[0] = tie_instances_end;
-                D_00222E90[0] = (char *)D_00222E10;
+                split_view_tie_instances[0] = tie_instances;
+                view_tie_instances_ends[0] = tie_instances_end;
+                view_tie_color_slot_lists[0] = (char *)tie_cache_descriptors;
             } else {
-                D_00222E30[i] = (Tie *)heap;
+                split_view_tie_instances[i] = (Tie *)heap;
                 heap += tie_count << 5;
                 heap = (char *)(((s32)heap + 0x3F) & 0xFFFFFFC0u);
                 if (tie_count)
-                    copy_aligned(D_00222E30[i], tie_instances, tie_count << 5);
-                D_00222E40[i] = D_00222E30[i] + tie_count;
-                D_00222E90[i] = heap;
+                    copy_aligned(split_view_tie_instances[i], tie_instances, tie_count << 5);
+                view_tie_instances_ends[i] = split_view_tie_instances[i] + tie_count;
+                view_tie_color_slot_lists[i] = heap;
                 heap += 0x2000;
             }
-            D_00222E60[i] = D_00222E04;
-            D_00222E70[i] = D_00222E08;
-            D_00222E80[i] = D_00222E0C;
+            view_tie_color_heads[i] = tie_cache_head;
+            view_tie_color_tails[i] = tie_cache_tail;
+            view_tie_color_sizes[i] = tie_cache_used_size;
         }
     }
-    D_0023FF00.f88 = heap;
+    level_asset_pointers.f88 = heap;
 
     /* the shrubs */
     {
@@ -418,13 +418,13 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
         heap += shrub_count << 6;
         if (shrub_count)
             fill_words(shrub_matrices, 0, shrub_count << 6);
-        D_00222D58 = (u8 *)heap;
+        shrub_light_colors = (u8 *)heap;
         heap += shrub_count * 0x60;
         heap = (char *)(((s32)heap + 0x3F) & 0xFFFFFFC0u);
         if (shrub_count)
-            fill_words(D_00222D58, 0, shrub_count * 0x60);
+            fill_words(shrub_light_colors, 0, shrub_count * 0x60);
         last = -1;
-        D_0021FAF0[1] = (s32)D_00222D58;
+        shrub_light_colors_upload_tag[1] = (s32)shrub_light_colors;
         shrub_instances_end = shrub_instances + shrub_count;
         for (i = 0; i < shrub_count; i++) {
             Shrub *shrub = shrub_instances + i;
@@ -433,7 +433,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             f32 a, b, scale, t, f;
             s32 w, h, r, g, bl;
 
-            cls = func_L00_00666F80(*(s16 *)s);
+            cls = shrub_class_find_index_level(*(s16 *)s);
             shrub->class_index = cls;
             if (cls != last) {
                 last = cls;
@@ -500,14 +500,14 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             }
             *q = 0xFFFF;
             func_004FE4A0();
-            func_L00_00668B80((void *)0x70000000);
+            shrub_instances_compute_light_colors((void *)0x70000000);
             func_004FE4D8();
         }
         {
             s32 c;
 
             for (c = 0; c < shrub_count; c++) {
-                u8 *q = D_00222D58 + c * 0x60;
+                u8 *q = shrub_light_colors + c * 0x60;
                 s32 r = 0;
                 s32 g = 0;
                 s32 b = 0;
@@ -558,7 +558,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             }
         }
         if (size)
-            func_004537D0(base, (char *)(((s32)s + 0xF) & ~0xF), size);
+            mem_copy_quadword_pairs(base, (char *)(((s32)s + 0xF) & ~0xF), size);
     }
 
     /* occlusion */
@@ -650,7 +650,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             u16 *table;
             s32 i;
 
-            table = (u16 *)(D_00222DE8 + 0xF0000);
+            table = (u16 *)(tie_cache_memory + 0xF0000);
             q = q0 + 4 + n1 * 2;
             fill_words(table, 0xFFFEFFFE, 0x8000);
             for (i = 0; i < n2; i++) {
@@ -682,7 +682,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
                 q += 2;
             }
         }
-        D_00222308 = 2;
+        occlusion_mode = 2;
     } else {
         Tie *tie;
         s32 i;
@@ -691,7 +691,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             *(u16 *)&tie->occlusion = 0x7F80;
         for (i = 0; i < tfrag_count; i++)
             *(u16 *)&tfrags[i].h3A = 0x7F80;
-        D_00222308 = 0;
+        occlusion_mode = 0;
         chunk_state.f1C = 0;
     }
     if (online_session_state.f14 >= 2) {
@@ -701,7 +701,7 @@ char *level_load_scenery(char *data, s32 unused, char *heap) {
             s32 j;
 
             for (j = 0; j < tie_count; j++)
-                *(u16 *)&D_00222E30[i][j].occlusion = D_00222E30[0][j].occlusion;
+                *(u16 *)&split_view_tie_instances[i][j].occlusion = split_view_tie_instances[0][j].occlusion;
         }
     }
     return heap;

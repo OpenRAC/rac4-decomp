@@ -22,44 +22,44 @@ typedef struct {
 } PostBuf;
 
 extern char *libc_strncpy(char *, char *, s32);
-extern void func_0015BC70(void *, s32);
+extern void net_upload_skill_record(void *, s32);
 extern s32 mp_account_login(u8 *, char *, char *);
 extern s32 mp_account_logout(u8 *, s32);
-extern s32 func_L00_0077A178(void *);
-extern s32 func_L00_00779E38(void *, void *, s32);
-extern u8 *func_L00_007766E8(void *, s32);
+extern s32 mp_session_disconnect(void *);
+extern s32 mp_session_connect_world(void *, void *, s32);
+extern u8 *mp_player_lookup_account_info(void *, s32);
 extern void mp_news_clear_license(void *);
 extern void mp_skill_apply_disconnect_penalty(void);
-extern s32 func_L00_00772630(void *, s32, s32, s32 *);
+extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
 extern s32 mp_stats_mode_block_index(s32);
 extern s32 func_L00_0076CE28(s32, s32, s32, s32, s32, s32, s32);
-extern void func_L00_007650B8(void);
+extern void mp_profile_settings_apply_reply(void);
 
 extern u8 *mp_session;
 typedef struct {
     u8 pad0[0x34];
     s32 f34;
     u8 pad38[0xFE - 0x38];
-    char fFE[0xF];
-    char f10D[0x10];
+    char account_name[0xF];
+    char password[0x10];
     u8 f11D;
     u8 pad11E[0x12C - 0x11E];
     u8 f12C;
     u8 pad12D[0x144 - 0x12D];
     u8 f144;
     u8 pad145[0x160 - 0x145];
-    Blk34 f160;
-} Profile;
-extern Profile online_session_state;
-extern Blk90 D_001720D0;
+    Blk34 skill_record;
+} OnlineSession;
+extern OnlineSession online_session_state;
+extern Blk90 net_default_skill_level_thresholds;
 extern s32 mp_cached_stats_first_id;
 extern s32 mp_cached_stats_second_id;
 static u8 s_b[11] = { 0x00, 0x00, 0x32, 0x00, 0x01, 0x05, 0x02, 0x03, 0x04, 0x02, 0x02 };
 static u8 s_a[11] = { 0x80, 0x80, 0x80, 0xC0, 0x40, 0xC0, 0x80, 0x80, 0x80, 0x40, 0xC0 };
-extern PostBuf D_003DC338;
-extern u8 D_003DC347[];
-extern Blk90 D_003DC354;
-extern char D_004C0D90[];
+extern PostBuf mp_profile_settings_buffer;
+extern u8 mp_profile_settings_password[];
+extern Blk90 mp_profile_settings_skill_thresholds;
+extern char str_post_score_11101001_post[];
 
 static inline void copy90(Blk90 *src, Blk90 *dst) { *dst = *src; }
 
@@ -103,20 +103,20 @@ s32 mp_account_sign_in(u8 *account, char *username, char *password) {
             return 0;
         }
     }
-    if (func_L00_0077A178(session_key) == 0) {
+    if (mp_session_disconnect(session_key) == 0) {
         return 0;
     }
-    if (func_L00_00779E38(session_key, (account[0x2C] == 0 && account[0x2D] == 0) ? (void *)(account + 0x78) : NULL, 0) == 0) {
+    if (mp_session_connect_world(session_key, (account[0x2C] == 0 && account[0x2D] == 0) ? (void *)(account + 0x78) : NULL, 0) == 0) {
         return 0;
     }
     libc_strncpy((char *)(account + 4), name, 0x20);
     account[0x23] = 0;
-    libc_strncpy(online_session_state.fFE, name, 0x20);
+    libc_strncpy(online_session_state.account_name, name, 0x20);
     online_session_state.f11D = 0;
-    libc_strncpy(online_session_state.f10D, password, 0x20);
+    libc_strncpy(online_session_state.password, password, 0x20);
     online_session_state.f12C = 0;
     online_session_state.f144 = 0;
-    record = func_L00_007766E8(*(void **)(lobby + 0x5C), online_session_state.f34);
+    record = mp_player_lookup_account_info(*(void **)(lobby + 0x5C), online_session_state.f34);
     if (record != NULL) {
         *(Blk34 *)((u8 *)&online_session_state + 0x160) = *(Blk34 *)(record + 0x48);
     }
@@ -126,17 +126,17 @@ s32 mp_account_sign_in(u8 *account, char *username, char *password) {
     mp_cached_stats_first_id = -1;
     mp_cached_stats_second_id = -1;
     mp_skill_apply_disconnect_penalty();
-    if (func_L00_00772630(*(void **)(lobby + 0x50), online_session_state.f34, 0, stats) != 0) {
+    if (mp_ladder_read_stats(*(void **)(lobby + 0x50), online_session_state.f34, 0, stats) != 0) {
         for (i = 0; i < 5; i++) {
-            online_session_state.f160.w[i + 1] = stats[mp_stats_mode_block_index(i)];
+            online_session_state.skill_record.w[i + 1] = stats[mp_stats_mode_block_index(i)];
         }
-        online_session_state.f160.w[6] = stats[2];
-        func_0015BC70(&online_session_state.f160, 1);
+        online_session_state.skill_record.w[6] = stats[2];
+        net_upload_skill_record(&online_session_state.skill_record, 1);
     }
     a3 = *(s32 *)(mp_session + 0x40);
-    D_003DC338.f0 = -1;
+    mp_profile_settings_buffer.f0 = -1;
     {
-        u8 *dst = D_003DC338.a;
+        u8 *dst = mp_profile_settings_buffer.a;
         u8 *src = s_a;
         s32 n = 10;
         do {
@@ -144,14 +144,14 @@ s32 mp_account_sign_in(u8 *account, char *username, char *password) {
         } while (--n != -1);
     }
     {
-        u8 *dst = D_003DC347;
+        u8 *dst = mp_profile_settings_password;
         u8 *src = s_b;
         s32 n = 10;
         do {
             *dst++ = *src++;
         } while (--n != -1);
     }
-    copy90(&D_001720D0, &D_003DC354);
-    func_L00_0076CE28(a3, (s32)D_004C0D90, -1, (s32)&D_003DC338, 0x1000, (s32)func_L00_007650B8, 0);
+    copy90(&net_default_skill_level_thresholds, &mp_profile_settings_skill_thresholds);
+    func_L00_0076CE28(a3, (s32)str_post_score_11101001_post, -1, (s32)&mp_profile_settings_buffer, 0x1000, (s32)mp_profile_settings_apply_reply, 0);
     return 1;
 }

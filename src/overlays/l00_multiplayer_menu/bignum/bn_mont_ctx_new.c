@@ -48,33 +48,33 @@ extern void func_L00_004F91D8(HashTable *table);
 extern void func_L00_004F9350(HashTable *table);
 extern HashNode **func_L00_004F9478(HashTable *table, s32 key, u64 *hash);
 
-typedef struct PalMenuHandleObject PalMenuHandleObject;
+typedef struct MontContext MontContext;
 typedef struct {
     u8 pad00[0x14];
-    s32 (*f14)(PalMenuHandleObject *object);
-} PalMenuHandleOps;
+    s32 (*f14)(MontContext *object);
+} MethodTable;
 
-struct PalMenuHandleObject {
-    PalMenuHandleOps *methods;
+struct MontContext {
+    MethodTable *methods;
     u8 pad04[0x4C];
-    s32 f50;
+    s32 heap_owned;
     u8 pad54[4];
 };
 
-extern void bn_mont_ctx_init(PalMenuHandleObject *object);
+extern void bn_mont_ctx_init(MontContext *object);
 
-s32 func_L00_00539040(PalMenuHandleObject *object);
+s32 func_L00_00539040(MontContext *object);
 
 /* Allocates and initializes a Montgomery context and marks it as heap-owned; returns null on
    failure. */
-PalMenuHandleObject *bn_mont_ctx_new(void)
+MontContext *bn_mont_ctx_new(void)
 {
-    PalMenuHandleObject *mont = crypto_malloc(sizeof(*mont));
+    MontContext *mont = crypto_malloc(sizeof(*mont));
 
     if (mont == NULL) {
         return NULL;
     }
     bn_mont_ctx_init(mont);
-    mont->f50 = 1;
+    mont->heap_owned = 1;
     return mont;
 }

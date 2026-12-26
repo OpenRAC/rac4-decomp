@@ -7,7 +7,7 @@ extern f32 func_L00_005BCE00(f32);
 extern u32 func_L00_005BD140(u32 a, u32 b, f32 t);
 extern void func_L00_005BC348(void *, s32, s32, s32, f32, f32, f32);
 extern void func_L00_005DE048(void *, s32, void *);
-extern void func_L01_003EC1F0(void *);
+extern void hook_glow_draw_arcs(void *);
 f32 hook_glow_phase = 0.0f;
 
 /* Draws the glow at the hook gadget's second joint: advances a shared pulse phase and draws
@@ -34,7 +34,7 @@ void hook_glow_draw(u8 *moby) {
     color_a = func_L00_005BD140(0x2F007F00, 0x3F007F00, pulse);
     color_b = func_L00_005BD140(0x2F7F7F7F, 0x5F7F7F7F, pulse);
     color_c = func_L00_005BD140(0x10208040, 0x10208040, pulse);
-    func_L01_003EC1F0(moby);
+    hook_glow_draw_arcs(moby);
     func_L00_005BC348(glow_position, 0x31, color_a, 1, size_a, 0.125f, 0.0f);
     func_L00_005BC348(glow_position, 0x31, color_b, 1, size_b, 0.12399999797f, 0.0f);
     func_L00_005BC348(glow_position, 0xB, color_c, 1, size_c, 0.12300000340f, 0.0f);

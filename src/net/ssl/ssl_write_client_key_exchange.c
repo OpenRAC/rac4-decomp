@@ -2,18 +2,19 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern char D_00199DF8[];
-extern char D_00199E40[];
+extern char str_client_msg_c[];
+extern char str_null_p_ssl_p_server_cert[];
 extern void libc_assert_fail(char *file, s32 line, char *expr);
-extern void *func_01EAEA48(void *,const void *,s32);
-extern void *func_01EB1C60(void *,const void *,s32);
+extern void *rt_sha1_update(void *,const void *,s32);
+extern void *rt_md5_update(void *,const void *,s32);
 extern s32 cert_key_length(void *arg0);
 extern s32 cert_public_encrypt(u8 *arg0, s32 arg1, s32 arg2);
 
 typedef struct {
     s32 w[12];
-} Type1;
+} PreMasterSecret;
 
 /* Writes the client key exchange record: makes a 48-byte pre-master secret (version 3.0 plus
    random bytes), encrypts it with the server's public key and updates the handshake digests.
@@ -34,7 +35,7 @@ s32 ssl_write_client_key_exchange(u8 *secure_link, u8 *buffer)
 
     link = *(void **)(secure_link + 0x34);
     if (link == 0) {
-        libc_assert_fail(D_00199DF8, 0x148, D_00199E40);
+        libc_assert_fail(str_client_msg_c, 0x148, str_null_p_ssl_p_server_cert);
         link = *(void **)(secure_link + 0x34);
         if (link == 0) {
             goto fail;
@@ -93,9 +94,9 @@ fail:
     d = p - 0x30;
     ret = p - buffer;
     d[-1] = 0;
-    *(Type1 *)d = *(Type1 *)(secure_link + 0xB0);
+    *(PreMasterSecret *)d = *(PreMasterSecret *)(secure_link + 0xB0);
     cert_public_encrypt(*(u8 **)(secure_link + 0x34), (s32)d9, key_length);
-    func_01EB1C60(secure_link + 0x1B0, q, len);
-    func_01EAEA48(secure_link + 0x150, q, len);
+    rt_md5_update(secure_link + 0x1B0, q, len);
+    rt_sha1_update(secure_link + 0x150, q, len);
     return ret;
 }

@@ -2,6 +2,30 @@
 #ifndef NAMES_LEVEL_08_H
 #define NAMES_LEVEL_08_H
 
+#define is_multiplayer D_0021E694
+#define vehicle_count_l08 D_002206C4
+#define spectator_wave_start_level D_002220C0
+#define spectator_return_idle_level D_002220C4
+#define spectator_cheer_start_level D_002220C8
+#define spectator_wave_period_frames D_002220CC
+#define spectator_wave_angle_window D_002220D0
+#define selector17_interface_methods D_002220F0
+#define zero_vector D_002224D0
+#define zero_vector_l08 D_L08_002224D0
 #define moby_list D_00222694
+#define moby_list_short D_222694
+#define moby_list_l08 D_L08_00222694
+#define moby_group_max D_002226E0
+#define moby_group_max_short D_2226E0
+#define level_cuboids D_00222720
+#define moby_group_max_l08 D_L08_00222760__pal
+#define hit_records D_0023EE00
+#define moby_group_lists D_00288A20
+#define moby_group_lists_short D_288A20
+#define moby_group_lists_l08 D_L08_00288A20
+#define level_splines D_002940C0
+#define rocket_drop_spark_particle_textures D_0029551C
+#define hero_list D_00362B38
+#define burst_trail_effect_defaults D_003A14C0
 
 #endif

@@ -42,7 +42,7 @@ typedef struct {
 extern s32 libc_impure_ptr[];
 
 extern s32 libc_fwalk(s32, s32 (*)(void *));
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 
 /* Flushes the pending output of one stream through its write callback, or of
    every stream when the pointer is null. */
@@ -61,7 +61,7 @@ s32 libc_fflush(void *arg0) {
             fp->data = (u8 *)libc_impure_ptr[0];
         }
         if (*(s32 *)(fp->data + 0x38) == 0) {
-            func_0011C6C0(fp->data);
+            libc_sinit(fp->data);
         }
     } while (0);
     t = fp->flags;

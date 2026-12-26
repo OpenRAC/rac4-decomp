@@ -14,16 +14,16 @@ typedef struct {
 } Type1;
 
 extern Type1 challenge_menus[];
-extern s32 D_002218C8;
+extern s32 challenge_menu_widgets;
 extern s32 gui_context_current(void);
 extern void func_004C7240(void);
-extern s32 func_00453CE8(s32 *);
-extern void func_005014B0(s32 *a0);
-extern s32 func_0044B728(f32);
+extern s32 timer_tick_pal(s32 *);
+extern void gui_id_base_clear_ntsc(s32 *a0);
+extern s32 scene_fade_in_advance(f32);
 extern s32 gui_element_set_alpha(u32 id, f32 amount);
 extern void challenge_menu_build_list(void);
 extern s32 ui_list_update(void *);
-extern void func_004C7BF8(void);
+extern void challenge_menu_refresh_details(void);
 extern void func_004C5FC8(void);
 
 static inline f32 unit_ratio(f32 x, f32 start, f32 length)
@@ -35,8 +35,8 @@ static inline f32 unit_ratio(f32 x, f32 start, f32 length)
 }
 
 /* Per-frame update of the current player's entry in `challenge_menus` (stride 0xB30). State 0 moves to 1, state 1
-   calls func_004C7240, state 2 calls func_00453CE8 on the timer at +8: if it returns nonzero,
-   func_005014B0(descriptor); otherwise func_0044B728(0.05f) and `gui_element_set_alpha` on D_002218C8 with
+   calls func_004C7240, state 2 calls `timer_tick_pal` on the timer at +8: if it returns nonzero,
+   `gui_id_base_clear_ntsc`(descriptor); otherwise `scene_fade_in_advance`(0.05f) and `gui_element_set_alpha` on `challenge_menu_widgets` with
    (timer - 10) / 20 clamped to [0, 1]. Then the flag bits at +0x10 select updates, and the list at +0xAB4 is run. */
 void challenge_menu_update(s32 *descriptor)
 {
@@ -51,11 +51,11 @@ void challenge_menu_update(s32 *descriptor)
         func_004C7240();
         break;
     case 2:
-        if (func_00453CE8(&p->f8)) {
-            func_005014B0(descriptor);
+        if (timer_tick_pal(&p->f8)) {
+            gui_id_base_clear_ntsc(descriptor);
         } else {
-            func_0044B728(0.05f);
-            gui_element_set_alpha(D_002218C8, unit_ratio(p->f8, 10.0f, 20.0f));
+            scene_fade_in_advance(0.05f);
+            gui_element_set_alpha(challenge_menu_widgets, unit_ratio(p->f8, 10.0f, 20.0f));
         }
         break;
     }
@@ -63,7 +63,7 @@ void challenge_menu_update(s32 *descriptor)
         challenge_menu_build_list();
     ui_list_update(p->fAB4);
     if (challenge_menus[idx].f10 & 2)
-        func_004C7BF8();
+        challenge_menu_refresh_details();
     if (challenge_menus[idx].f10 & 1)
         func_004C5FC8();
 }

@@ -46,7 +46,7 @@ PalDescriptorItem *X509_STORE_add_lookup(Type3 *owner, PalItemDescriptor *descri
         return 0;
     }
     item->f10 = owner;
-    if (func_L00_005081E0(owner->f8, (s32)item) != 0) {
+    if (ssl_session_list_add(owner->f8, (s32)item) != 0) {
         return item;
     }
     X509_LOOKUP_free(item);

@@ -29,7 +29,7 @@ extern void *libc_memcpy(void *, void *, s32);
 extern void *crypto_malloc(s32);
 extern void crypto_free(void *);
 extern long bio_ctrl(void *, s32, long, void *);
-extern s32 func_L00_00516C28(void *, s32, s32, s32);
+extern s32 bio_int_ctrl(void *, s32, s32, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* OpenSSL 0.9.x crypto/bio/bf_buff.c, buffer_ctrl */
@@ -169,8 +169,8 @@ long buffer_ctrl(BufferedBio *bio, s32 cmd, long argument, void *parg) {
         break;
     case 12:
         dup_bio = parg;
-        if (!func_L00_00516C28(dup_bio, 0x75, state->ibuf_size, 0) ||
-            !func_L00_00516C28(dup_bio, 0x75, state->obuf_size, 1)) {
+        if (!bio_int_ctrl(dup_bio, 0x75, state->ibuf_size, 0) ||
+            !bio_int_ctrl(dup_bio, 0x75, state->obuf_size, 1)) {
             result = 0;
         }
         break;

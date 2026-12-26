@@ -3,13 +3,13 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct { s32 cap; s32 n; long *d; } S_00510EF0;
+typedef struct { s32 cap; s32 n; long *d; } BigInt;
 extern s32 cancel_check(void *);
 extern s32 montgomery_square(void *, void *, void *, void *);
 extern s32 montgomery_multiply(void *, void *, void *, void *, void *);
 extern s32 bigint_from_montgomery(void *, void *, void *, void *);
 typedef struct { s32 cap; s32 n; long *d; } S_00511DB0;
-extern s32 bigint_copy(S_00510EF0 *, S_00510EF0 *);
+extern s32 bigint_copy(BigInt *, BigInt *);
 
 /* Runs the window plan of a modular exponentiation: for each pair in tbl it squares that many
    times and multiplies by the chosen table entry, then converts out of Montgomery form. Polls
@@ -25,7 +25,7 @@ s32 bigint_mod_exp_loop(void *powers, s32 base_index, s32 *plan, s32 plan_count,
     do {
         error = cancel_check(cancel);
         if (error != 0) break;
-        error = bigint_copy((S_00510EF0 *)table, work);
+        error = bigint_copy((BigInt *)table, work);
         if (error != 0) break;
         squarings = plan[0];
         multiplier = plan[1];

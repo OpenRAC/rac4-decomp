@@ -3,11 +3,11 @@
 typedef struct {
     u8 pad00[0x74];
     u16 f74;
-} Object;
+} PartMoby;
 
 /* Sets one bit in the +0x74 halfword of one of two objects and clears it in the other: index 0
    to 4 picks the first object, 5 to 7 the second. */
-void func_004D5BB0(Object *first, Object *second, u32 index)
+void func_004D5BB0(PartMoby *first, PartMoby *second, u32 index)
 {
     if (index < 5) {
         first->f74 = 1U << index;

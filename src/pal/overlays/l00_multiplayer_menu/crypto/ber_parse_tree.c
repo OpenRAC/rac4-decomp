@@ -25,7 +25,7 @@ typedef struct S {
     s32 flags;
 } S;
 
-extern s32 ber_node_alloc(S *, s32 *);
+extern s32 ber_node_alloc_ntsc(S *, s32 *);
 extern s32 ber_read_header_menu(N *, u8 *, s32);
 
 /* Parses BER encoded data into a tree of nodes in the node table, linking parents, siblings and
@@ -48,7 +48,7 @@ s32 ber_parse_tree(S *ctx, u8 *buf, long length, long *outlen) {
     for (;;) {
         switch (state) {
         case 1:
-            state = ber_node_alloc(ctx, &idx);
+            state = ber_node_alloc_ntsc(ctx, &idx);
             if (state != 0) {
                 goto done;
             }

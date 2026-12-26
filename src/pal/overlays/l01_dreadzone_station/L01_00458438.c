@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef union { u8 bytes[4]; s32 word; } PackedBytes;
@@ -11,12 +12,12 @@ typedef struct {
 } Type1;
 
 extern u8 D_L01_003A6AE0[];
-u8 *D_L01_00221818 = D_L01_003A6AE0;
-u32 D_L01_0022181C = 0x7F804020;
-PackedBytes D_L01_00221820 = { { 0x20, 0x40, 0x80, 0x00 } };
-f32 D_L01_00221828[2] = { 0.5f, 0.5f };
-f32 D_L01_00221830[2] = { 3.0f, 3.0f };
-f32 D_L01_00221838[2] = { 1.5f, 1.5f };
+u8 *scroll_glow_copy_glow_points = D_L01_003A6AE0;
+u32 scroll_glow_copy_near_color = 0x7F804020;
+PackedBytes scroll_glow_copy_far_color = { { 0x20, 0x40, 0x80, 0x00 } };
+f32 scroll_glow_copy_strip_widths[2] = { 0.5f, 0.5f };
+f32 scroll_glow_copy_strip_heights[2] = { 3.0f, 3.0f };
+f32 scroll_glow_copy_particle_sizes[2] = { 1.5f, 1.5f };
 
 extern s32 moby_pool_release(Type1 *);
 extern void func_L01_00516098(Type1 *);
@@ -27,15 +28,15 @@ void func_L01_00458438(Type1 *a0) {
 
     if (a0->f20 == 0) {
         a0->f20 = 1;
-        p[5] = (s32)D_L01_00221828;
-        p[4] = (s32)D_L01_00221830;
+        p[5] = (s32)scroll_glow_copy_strip_widths;
+        p[4] = (s32)scroll_glow_copy_strip_heights;
         p[3] = 2;
-        p[1] = (s32)D_L01_00221818;
-        p[6] = D_L01_0022181C;
-        p[7] = D_L01_00221820.word;
-        p[2] = (s32)D_L01_00221838;
+        p[1] = (s32)scroll_glow_copy_glow_points;
+        p[6] = scroll_glow_copy_near_color;
+        p[7] = scroll_glow_copy_far_color.word;
+        p[2] = (s32)scroll_glow_copy_particle_sizes;
         p[0] = 0;
-        p[8] = D_L01_0022181C;
+        p[8] = scroll_glow_copy_near_color;
         moby_pool_release(a0);
     }
     func_L01_00516098(a0);

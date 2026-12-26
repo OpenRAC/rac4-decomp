@@ -10,7 +10,7 @@ extern s32 D_002224A8;
 extern f32 lerp_float(f32, f32, f32);
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern s32 color_mix(s32, s32, f32);
-extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
+extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 
 static inline vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
@@ -59,7 +59,7 @@ void ship_draw_engine_flames(u8 *moby) {
             scale_to(&q[1], &m[1], side);
             scale_to(&q[2], &m[0], length);
             sub_to(&q[3], &m[3], &q[2]);
-            func_L00_005B7820(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
+            tube_draw(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
         }
     }
     for (i = 0; i < 3; i++) {
@@ -84,7 +84,7 @@ void ship_draw_engine_flames(u8 *moby) {
             scale_to(&q[1], &m[1], side);
             scale_to(&q[2], &m[0], length);
             sub_to(&q[3], &m[3], &q[2]);
-            func_L00_005B7820(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
+            tube_draw(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
         }
     }
     for (i = 0; i < 3; i++) {
@@ -109,7 +109,7 @@ void ship_draw_engine_flames(u8 *moby) {
             scale_to(&q[1], &m[1], side);
             scale_to(&q[2], &m[0], length);
             sub_to(&q[3], &m[3], &q[2]);
-            func_L00_005B7820(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
+            tube_draw(&D_002224A8, q, 0x15, color, 5, 1, scroll + flame_age + (f32)odd * 0.5f);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 typedef struct GuiElement GuiElement;
@@ -17,9 +18,9 @@ typedef struct {
     void *context;
 } GuiManager;
 extern GuiManager gui_manager_level[];
-extern GuiManager *func_005010E0(void);
-extern GuiElement *func_005005E8(void *, s32);
-extern u32 D_002203D0;
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, s32);
+extern u32 gui_element_type_key;
 /* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
 static inline GuiElement *resolve(s32 handle)
 {
@@ -29,17 +30,17 @@ static inline GuiElement *resolve(s32 handle)
     if (gui_manager_level[0].context)
         manager = gui_manager_level;
     else
-        manager = func_005010E0();
+        manager = gui_manager_init();
     page = 0;
     if (manager->context)
         page = *(void **)((u32)manager->context + ((u32) * (s32 *)((char *)manager->context + 0x14) << 2));
-    element = func_005005E8(page, handle);
-    if (element && element->vtable->supports(element, D_002203D0))
+    element = gui_page_find_element(page, handle);
+    if (element && element->vtable->supports(element, gui_element_type_key))
         return element;
     return 0;
 }
 typedef s32 (*Callback)(GuiElement *, u32);
-extern char D_003438F0[];
+extern char gui_set_color_by_id_handlers_level[];
 extern Callback gui_handlers_find_word_level(void *, u32);
 /* Finds the element with this id in the current page and passes it a color through the handler
    registered for its type. Returns the handler's result, or 0. */
@@ -49,7 +50,7 @@ s32 gui_element_set_color_by_id_level(s32 element_id, u32 color)
     GuiElement *element = resolve(element_id);
     if (element) {
         u32 type = element->vtable->type(element);
-        Callback callback = gui_handlers_find_word_level(D_003438F0, type);
+        Callback callback = gui_handlers_find_word_level(gui_set_color_by_id_handlers_level, type);
         if (callback)
             result = callback(element, color);
     }

@@ -2,17 +2,17 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
-    u64 f0;
-    s32 f8;
+typedef struct BerNode BerNode;
+struct BerNode {
+    u64 length;
+    s32 content;
     char _pC[0xA];
-    u8 f16;
+    u8 flags;
 };
 
 /* Sets the content pointer and length of a node and marks it changed. */
-void ber_node_set_content(Type1 *node, s32 content, s64 length) {
-    node->f8 = content;
-    node->f0 = (u64) ((u64) (length << 0x20) >> 0x20);
-    node->f16 = (u8) (node->f16 | 8);
+void ber_node_set_content(BerNode *node, s32 content, s64 length) {
+    node->content = content;
+    node->length = (u64) ((u64) (length << 0x20) >> 0x20);
+    node->flags = (u8) (node->flags | 8);
 }

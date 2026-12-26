@@ -2,7 +2,7 @@
 #include "names/core.h"
 #include "names/levels.h"
 
-extern s32 func_0011A2DC();
+extern s32 libc_memcmp();
 extern s32 libc_strcmp(void *, const u8 *);
 
 /* Compares two added-object index records by index kind, then by the object's DER bytes, short
@@ -24,7 +24,7 @@ s32 add_cmp(s32 *a, s32 *b) {
         if (ret != 0) {
             return ret;
         }
-        return func_0011A2DC(obj_a[4], obj_b[4], obj_a[3]);
+        return libc_memcmp(obj_a[4], obj_b[4], obj_a[3]);
     case 1:
         if (obj_a[0] == 0) {
             return -1;

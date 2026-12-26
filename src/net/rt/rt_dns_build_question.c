@@ -3,12 +3,12 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct DnsQuestionBuffer DnsQuestionBuffer;
+struct DnsQuestionBuffer {
     s8 f0[0x14];
-    u8 f14[0x200];
-    s32 f214;
-    u16 f218;
+    u8 packet[0x200];
+    s32 packet_size;
+    u16 query_id;
 };
 extern s32 dme_write_u8(u8 *arg0, s32 arg1);
 extern s32 dme_write_be16(u8 *arg0, s32 arg1);
@@ -16,7 +16,7 @@ extern u16 rt_dns_next_id[];
 
 /* Builds the DNS question packet for a dotted name in the pending query: a fresh ID, the header
    and the labels with their length prefixes. Returns 0. */
-s32 rt_dns_build_question(Type1 *query, s8 *name) {
+s32 rt_dns_build_question(DnsQuestionBuffer *query, s8 *name) {
     u16 *next_id;
     u16 i;
     u8 *packet;
@@ -26,10 +26,10 @@ s32 rt_dns_build_question(Type1 *query, s8 *name) {
     s32 length_at;
     s8 character;
 
-    packet = query->f14;
+    packet = query->packet;
     next_id = rt_dns_next_id;
-    query->f218 = (*next_id)++;
-    dme_write_be16(packet, query->f218);
+    query->query_id = (*next_id)++;
+    dme_write_be16(packet, query->query_id);
     dme_write_be16(packet + 2, 0x100);
     dme_write_be16(packet + 4, 1);
     dme_write_be16(packet + 6, 0);
@@ -66,6 +66,6 @@ s32 rt_dns_build_question(Type1 *query, s8 *name) {
     dme_write_be16(tail, 1);
     dme_write_be16(packet + offset, 1);
     offset += 2;
-    query->f214 = offset;
+    query->packet_size = offset;
     return 0;
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal/global_002234A4.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -18,16 +19,16 @@ typedef struct {
     u8 *service;
 } Type2;
 
-extern u8 *func_L00_00774558(u8 *, s32);
-extern s32 *func_L00_0070C368(s32 *);
+extern u8 *mp_game_get_info(u8 *, s32);
+extern s32 *mp_game_settings_construct_ntsc(s32 *);
 extern void func_L00_0070C8C0(s32, s32);
-extern s32 func_L00_0070C410(s32);
-extern s32 func_L00_0070C538(s32 *, s32);
-extern void func_L00_0070C3E0(s32 *, s32);
+extern s32 mp_game_setting_index(s32);
+extern s32 mp_game_setting_value_get(s32 *, s32);
+extern void mp_game_settings_destructor_ntsc(s32 *, s32);
 extern void *mp_channel_get_info(u8 *, s32);
-extern s32 func_L00_00778FF0(s32, u8 *, u32 *, u32 *);
+extern s32 mp_channel_name_parse(s32, u8 *, u32 *, u32 *);
 
-void *D_002234A4 = NULL;
+void *mp_session_pal = NULL;
 
 /* Determine whether the selected entry allows the current profile. */
 s32 func_L00_007556A0(Type1 *object)
@@ -37,24 +38,24 @@ s32 func_L00_007556A0(Type1 *object)
     u32 second;
     s32 result = 0;
     s32 identifier = object->identifier;
-    Type2 *context = D_002234A4;
+    Type2 *context = mp_session_pal;
 
     if (identifier >= 0 && identifier != *(s32 *)context->service && object->enabled) {
         s32 selected = identifier;
         u8 *entry;
 
         if (object->mode == 3) {
-            u8 *data = func_L00_00774558(context->entryList, identifier);
+            u8 *data = mp_game_get_info(context->entryList, identifier);
             if (data) {
-                func_L00_0070C368(workspace);
+                mp_game_settings_construct_ntsc(workspace);
                 func_L00_0070C8C0((s32)workspace, (s32)data);
-                selected = func_L00_0070C538(workspace, func_L00_0070C410(7));
-                func_L00_0070C3E0(workspace, 2);
+                selected = mp_game_setting_value_get(workspace, mp_game_setting_index(7));
+                mp_game_settings_destructor_ntsc(workspace, 2);
             }
         }
         entry = mp_channel_get_info(context->service, selected);
         if (entry) {
-            s32 type = func_L00_00778FF0((s32)context->service, entry + 0x1C, &first, &second);
+            s32 type = mp_channel_name_parse((s32)context->service, entry + 0x1C, &first, &second);
             u32 *profile = context->profile;
 
             switch (type) {

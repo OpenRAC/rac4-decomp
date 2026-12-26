@@ -2,10 +2,10 @@
 #include "net_word_pair.h"
 #include "names/net.h"
 
-extern s32 func_01EAB6A8(void *output);
+extern s32 net_clock_get_uptime(void *output);
 
-/* Reads the current clock time into output through func_01EAB6A8. */
+/* Reads the current clock time into output through `net_clock_get_uptime`. */
 s32 net_clock_read(void *output)
 {
-    return func_01EAB6A8(output);
+    return net_clock_get_uptime(output);
 }

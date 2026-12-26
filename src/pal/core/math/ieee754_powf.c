@@ -20,11 +20,12 @@
 
 #include "pal/fdlibm_word.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 
 
 
-extern const float D_00193B3C__pal;
+extern const float powf_overflow_value;
 
 static const float
 bp[] = {1.0, 1.5,},
@@ -131,8 +132,8 @@ float ieee754_powf(float x, float y)
     /* |y| is huge */
         if(iy>0x4d000000) { /* if |y| > 2**27 */
         /* over/underflow if x is not close to one */
-            if(ix<0x3f7ffff8) return (hy<0)? D_00193B3C__pal:tiny*tiny;
-            if(ix>0x3f800007) return (hy>0)? D_00193B3C__pal:tiny*tiny;
+            if(ix<0x3f7ffff8) return (hy<0)? powf_overflow_value:tiny*tiny;
+            if(ix>0x3f800007) return (hy>0)? powf_overflow_value:tiny*tiny;
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
             t = x-1;            /* t has 20 trailing zeros */

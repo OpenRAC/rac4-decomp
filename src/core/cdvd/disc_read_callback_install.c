@@ -3,10 +3,10 @@
 #include "common.h"
 #include "names/core.h"
 
-extern void func_001595B8(void (*)());
-extern void func_00163448();
+extern void snd_cd_set_callback(void (*)());
+extern void disc_read_on_drive_event();
 
 /* Installs the disc drive callback used for background reads. */
 void disc_read_callback_install(void) {
-    func_001595B8(func_00163448);
+    snd_cd_set_callback(disc_read_on_drive_event);
 }

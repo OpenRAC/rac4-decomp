@@ -14,7 +14,7 @@ typedef struct {
     void *q;
     void **pp;
     s32 line;
-} Type1;
+} Asn1DecodeContext;
 
 typedef struct {
     s32 valid;
@@ -30,7 +30,7 @@ extern s64 ERR_put_error();
 extern void *crypto_malloc(s32);
 extern void *X509_CINF_new(void);
 extern void *ASN1_STRING_type_new(s32 arg0);
-extern s32 func_L00_005423D8(void);
+extern s32 X509_ALGOR_new(void);
 
 /* Allocates an empty certificate with one reference and new info, algorithm and signature
    objects. Returns it, or null on failure. */
@@ -38,7 +38,7 @@ void *X509_new(void) {
     X509Certificate *certificate;
     void *signature;
 
-    Type1 c;
+    Asn1DecodeContext c;
 
     certificate = crypto_malloc(0x1C);
     if (certificate == 0) {
@@ -52,7 +52,7 @@ void *X509_new(void) {
     certificate->references = 1;
     certificate->cert_info = X509_CINF_new();
     if (certificate->cert_info == 0) return 0;
-    certificate->signature_algorithm = func_L00_005423D8();
+    certificate->signature_algorithm = X509_ALGOR_new();
     if (certificate->signature_algorithm == 0) return 0;
     signature = ASN1_STRING_type_new(3);
     certificate->signature = signature;

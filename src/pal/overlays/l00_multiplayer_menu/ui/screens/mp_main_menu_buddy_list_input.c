@@ -9,7 +9,7 @@ typedef struct {
     s32 count;
 } Screen;
 
-extern s32 func_L00_007697C0(s32);
+extern s32 mp_menu_play_sound(s32);
 
 /* Handles focus input for the buddy list in slot 12 of the main menu: inputs 3 and 4 move the
    focus to or from the list, and inputs 1 and 2 wrap the cursor at either end. Returns 1 when it
@@ -26,17 +26,17 @@ s32 mp_main_menu_buddy_list_input(Screen *screen, s32 action)
 
     if ((u32)action - 3 < 2) {
         if (screen->base.f230 == 12) {
-            func_L00_007697C0(0x77);
-            func_L00_0071F750(&screen->base, screen->previous_selection, 0);
+            mp_menu_play_sound(0x77);
+            mp_screen_set_selection(&screen->base, screen->previous_selection, 0);
             entry = screen->base.fB0[12];
             entry->f58->f20(entry, 2, 0);
             return 1;
         }
         if (screen->count > 0) {
-            func_L00_007697C0(0x76);
+            mp_menu_play_sound(0x76);
             entry = screen->base.fB0[12];
             entry->f58->f20(entry, 4, 0);
-            func_L00_0071F750(&screen->base, 12, 0);
+            mp_screen_set_selection(&screen->base, 12, 0);
             return 1;
         }
     }
@@ -48,7 +48,7 @@ s32 mp_main_menu_buddy_list_input(Screen *screen, s32 action)
         entry = screen->base.fB0[12];
         entries = screen->base.fB0;
         if (palMenuListMethods(entry)->getValue(entry) == 0) {
-            func_L00_007697C0(0x79);
+            mp_menu_play_sound(0x79);
             selected = screen->base.f230;
             index = screen->count;
             slot = entries + selected;
@@ -65,7 +65,7 @@ s32 mp_main_menu_buddy_list_input(Screen *screen, s32 action)
     entry = *(PalMenuItem **)(entry_bytes + ((u32)screen->base.f230 << 2));
     if (position != palMenuListMethods(entry)->getCount(entry) - 1)
         goto unhandled;
-    func_L00_007697C0(0x79);
+    mp_menu_play_sound(0x79);
     selected = screen->base.f230;
     index = 0;
     slot = entries + selected;

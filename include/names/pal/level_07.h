@@ -2,7 +2,56 @@
 #ifndef NAMES_PAL_LEVEL_07_H
 #define NAMES_PAL_LEVEL_07_H
 
+#define first_hero D_0021E6F8
+#define moby_sway_default_stiffness D_0021EB98
+#define moby_sway_default_damping D_L07_0021EBA8
+#define moby_sway_default_gain D_0021EBB8
+#define moby_sway_default_kick D_0021EBC8
+#define moby_sway_default_limits D_0021EBD8
+#define moby_sway_default_wave_rate D_0021EBE8
+#define arena_list_saved_selection_l07 D_0021F2A4
+#define arena_list_keep_selection_l07 D_0021F2A8
+#define arena_list_restore_saved_pending_l07 D_0021F2A9
+#define arena_list_restore_default_pending_l07 D_0021F2AA
+#define arena_list_force_saved_pending_l07 D_0021F2AB
 #define throw_gravity_l01 D_00221130
+#define platform_spark_count D_00222080
+#define platform_spark_spawn_spread D_00222084
+#define platform_spark_min_side_speed D_L07_00222088
+#define platform_spark_max_side_speed D_L07_0022208C
+#define platform_spark_fall_speed_min D_00222090
+#define platform_spark_fall_speed_max D_00222094
+#define platform_spark_camera_offset D_L07_00222098
+#define platform_waiting_spark_count D_L07_002220C0
+#define platform_waiting_spark_box_size D_L07_002220C4
+#define platform_waiting_spark_drift_min D_002220C8
+#define platform_waiting_spark_drift_max D_L07_002220CC
+#define platform_waiting_spark_rise_min D_L07_002220D0
+#define platform_waiting_spark_rise_max D_L07_002220D4
+#define platform_waiting_spark_camera_offset D_L07_002220D8
+#define draw_callbacks D_0022241C
+#define quad_corners D_00222490
+#define zero_vector D_002224D0
+#define level_areas D_L07_00222594
+#define moby_array D_00222694
+#define moby_array_l07 D_L07_00222694
+#define arena_list_widget_id_base D_00222B20
+#define level_cuboids D_00222EA0
+#define platform_spark_nozzle_offset D_00223620
+#define platform_waiting_spark_nozzle_offset D_00223630
+#define camera_position_l07 D_0022CC00
+#define damage_queue D_002424C0
+#define moby_class_table D_00242D00
+#define moby_class_slot_by_id D_00243850
+#define texture_bank_gs_registers D_L07_002663E0
+#define moby_group_lists D_L07_00288A20
+#define arena_list_widgets D_0032FCD8
+#define arena_list_entries D_0032FF30
+#define hero_list D_00362A38
+#define hero_list_l07 D_L07_00362A38
+#define score_display_state D_L07_0038B400
 #define announcer_comment_lines D_0039D350
+#define platform_spark_particle_spec D_003A5680
+#define platform_waiting_spark_particle_spec D_003A5698
 
 #endif

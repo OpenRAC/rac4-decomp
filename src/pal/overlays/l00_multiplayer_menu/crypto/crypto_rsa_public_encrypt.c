@@ -15,19 +15,19 @@ s32 crypto_rsa_public_encrypt(MenuCallbackContext *context, s32 first, s32 secon
     return crypto_method_public_encrypt(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }
 
-s32 func_L00_005186F0(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
+s32 crypto_rsa_public_decrypt(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
 {
     return crypto_method_public_decrypt(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }
 
-s32 func_L00_00518810(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
+s32 crypto_rsa_private_encrypt(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
 {
     return crypto_method_private_encrypt(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }
 
 /* Passes the input to the RSA method's private decrypt entry with padding mode -1 and returns
    its status. */
-s32 func_L00_00518930__pal(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
+s32 crypto_rsa_private_decrypt(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
 {
     return crypto_method_private_decrypt(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }

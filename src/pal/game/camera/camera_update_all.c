@@ -48,25 +48,25 @@ typedef struct {
     s32 count, timer, last;
 } Cam;
 
-extern Moby *D_002359D0[];
-extern s32 *hero_count_ptr, *D_0021DE30;
-extern vu0_q D_0022AF40[];
+extern Moby *camera_ignored_mobys[];
+extern s32 *hero_count_ptr, *bot_count_ptr;
+extern vu0_q camera_updated_positions[];
 extern Cam cameras[];
 extern s32 split_screen_mode;
-extern void func_0043D788(s32);
+extern void camera_update_scene_fade(s32);
 extern void func_0043D878(s32);
 extern void camera_update_collision_masks(s32);
 extern void camera_update_tracking(s32, s32);
-extern s32 func_0043B538(s32);
-extern void func_0043BCC8(s32);
+extern s32 camera_select_and_run(s32);
+extern void camera_blend_start(s32);
 extern void camera_update_transition(CameraSource *);
-extern void func_00477680__pal(vu0_q *, vu0_q *);
-extern void func_0043CE60(s32, vu0_q *, s32);
+extern void matrix_get_euler_angles_pal(vu0_q *, vu0_q *);
+extern void camera_apply_shake(s32, vu0_q *, s32);
 extern void func_0043CF28(s32);
 /* PAL passes the current camera at 0x43DCC4. The empty US definition omits the argument. */
 extern void func_0043D938(Cam *);
-extern void func_0043A7D8(s32);
-extern s32 func_00453CE8(s32 *);
+extern void camera_update_fov(s32);
+extern s32 timer_tick_pal(s32 *);
 extern void camera_update_view_matrix(s32);
 
 /* Temporarily detach the object fields while updating each active camera, then restore them. */
@@ -78,13 +78,13 @@ void camera_update_all(void) {
     CameraSource *src;
     s32 i, j, k;
     for (j = 0; j < 16; j++) {
-        moby = D_002359D0[j];
+        moby = camera_ignored_mobys[j];
         if (moby) {
             if (moby->type == 254)
                 goto detach;
             if (moby->type == 253) {
             detach:
-                D_002359D0[j] = NULL;
+                camera_ignored_mobys[j] = NULL;
             } else {
                 saved[j] = moby->value;
                 moby->value = NULL;
@@ -92,7 +92,7 @@ void camera_update_all(void) {
         }
     }
 
-    for (i = 0; i < *hero_count_ptr + *D_0021DE30; i++) {
+    for (i = 0; i < *hero_count_ptr + *bot_count_ptr; i++) {
         camera = &cameras[i];
         view = &camera->view;
         if (!view || !view->active)
@@ -100,16 +100,16 @@ void camera_update_all(void) {
         if (view->mode == 49 && view->obj)
             view->obj->value = NULL;
         camera->count++;
-        func_0043D788(i);
+        camera_update_scene_fade(i);
         func_0043D878(i);
         camera_update_collision_masks(i);
         camera_update_tracking(i, 0);
-        func_0043B538(i);
+        camera_select_and_run(i);
         src = camera->source;
         if (camera->timer > 0)
             camera->mode = 0;
         if (camera->mode == 1 || camera->mode == 2)
-            func_0043BCC8(camera->index);
+            camera_blend_start(camera->index);
         if (camera->mode == 3)
             camera_update_transition(src);
         else {
@@ -118,24 +118,24 @@ void camera_update_all(void) {
             camera->matrix[1] = src->basis[1];
             camera->matrix[2] = src->basis[2];
         }
-        func_00477680__pal(camera->matrix, camera->vectors);
-        func_0043CE60(i, camera->vectors + 1, 0);
-        func_0043CE60(i, camera->vectors + 2, 1);
-        func_0043CE60(i, camera->vectors + 3, 2);
+        matrix_get_euler_angles_pal(camera->matrix, camera->vectors);
+        camera_apply_shake(i, camera->vectors + 1, 0);
+        camera_apply_shake(i, camera->vectors + 2, 1);
+        camera_apply_shake(i, camera->vectors + 3, 2);
         func_0043CF28(i);
         func_0043D938(camera);
-        func_0043A7D8(i);
+        camera_update_fov(i);
         camera->clear = 0;
         if (view->mode == 49 && view->obj)
             view->obj->value = view->obj->data->value;
-        D_0022AF40[i] = camera->position;
-        func_00453CE8(&camera->timer);
+        camera_updated_positions[i] = camera->position;
+        timer_tick_pal(&camera->timer);
     }
 
     if (!split_screen_mode)
         camera_update_view_matrix(0);
     for (k = 0; k < 16; k++) {
-        moby = D_002359D0[k];
+        moby = camera_ignored_mobys[k];
         if (moby)
             moby->value = saved[k];
     }

@@ -4,7 +4,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern u16 func_00468BE0(const void *, s32);
+extern u16 save_checksum_bounded(const void *, s32);
 /* Returns nonzero when a saved block (size word, checksum word, data) has a nonzero checksum
    that matches its data. */
 s32 save_checksum_ok(const s32 *packet)
@@ -13,6 +13,6 @@ s32 save_checksum_ok(const s32 *packet)
     s32 checksum = packet[1];
     s32 size = packet[0];
     if (checksum != 0)
-        result = func_00468BE0(packet + 2, size) == checksum;
+        result = save_checksum_bounded(packet + 2, size) == checksum;
     return result;
 }

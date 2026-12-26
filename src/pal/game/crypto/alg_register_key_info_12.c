@@ -1,8 +1,9 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
-extern char D_003CD0B8[];
+extern char alg_iv_loader_hook_id[];
 extern s32 entry_list_append(void *, s32, void *);
 extern s32 crypto_pool_alloc(void *, void *, s32);
 extern s32 pool_alloc_copy(void *, s32 *, s32, s32);
@@ -32,7 +33,7 @@ s32 alg_register_key_info_12(s32 method, void *context, s32 *source)
     }
     loader[0] = (s32)record;
     loader[1] = (s32)cipher_session_load_iv;
-    result = entry_list_append(context, (s32)D_003CD0B8, loader);
+    result = entry_list_append(context, (s32)alg_iv_loader_hook_id, loader);
     if (result != 0) {
         return result;
     }

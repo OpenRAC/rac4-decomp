@@ -1,6 +1,8 @@
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/game_data.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x54C];
@@ -15,23 +17,23 @@ typedef struct {
 } HeroSettings;
 
 extern u8 D_0021EE98;
-extern s32 D_0021DE54;
-extern u8 D_00171DB8[];
-extern s32 func_00506BB8(void);
-extern void *func_00511CC0(s32);
-extern void func_004985F0(s32);
+extern s32 first_player_pad;
+extern u8 game_settings[];
+extern s32 gui_context_current_pal(void);
+extern void *local_hero_get_pal(s32);
+extern void ui_play_sound(s32);
 
 static inline SettingsSelection *settings_selection(s32 context)
 {
     if (D_0021EE98 != 0) {
-        return (SettingsSelection *)D_0021DE54;
+        return (SettingsSelection *)first_player_pad;
     }
-    return ((HeroSettings *)func_00511CC0(context))->settings;
+    return ((HeroSettings *)local_hero_get_pal(context))->settings;
 }
 
 extern s32 pause_menu_states[];
-extern char D_0021F8C0[];
-extern const char *func_0045E850(s32);
+extern char pause_menu_row_format[];
+extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 
 /* Formats a player's on/off setting row from the flag selected by two bytes of the pad or
@@ -50,10 +52,10 @@ void func_004B6B90(s32 player)
     selection = settings_selection(player);
     index = selection->group * 4 + selection->item;
     item += 0x114;
-    format = D_0021F8C0;
-    first = func_0045E850(0x3209);
-    table = (s32)D_00171DB8 - (0 - index);
-    second = func_0045E850(*(u8 *)(table + 0xB4) != 0 ? 0x175 : 0x176);
+    format = pause_menu_row_format;
+    first = text_get(0x3209);
+    table = (s32)game_settings - (0 - index);
+    second = text_get(*(u8 *)(table + 0xB4) != 0 ? 0x175 : 0x176);
     libc_sprintf((char *)item, format, first, second);
 }
 
@@ -61,7 +63,7 @@ void func_004B6B90(s32 player)
    sound 16 and redraws the row. */
 void func_004B8858(void)
 {
-    s32 context = func_00506BB8();
+    s32 context = gui_context_current_pal();
     SettingsSelection *selection;
     u8 *base;
     s32 group;
@@ -71,7 +73,7 @@ void func_004B8858(void)
     selection = settings_selection(context);
 
     group = selection->group;
-    base = D_00171DB8;
+    base = game_settings;
     item = selection->item;
     base += 0xB4;
     setting = base + (group * 4 + item);
@@ -79,6 +81,6 @@ void func_004B8858(void)
         *setting = 0;
     else
         *setting = 1;
-    func_004985F0(16);
+    ui_play_sound(16);
     func_004B6B90(context);
 }

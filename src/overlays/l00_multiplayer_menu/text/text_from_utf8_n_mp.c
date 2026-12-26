@@ -5,9 +5,9 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-void func_L00_005C1700(void *a0, void *a1);
+void text_from_utf8_mp(void *a0, void *a1);
 extern u8 text_from_utf8_scratch[];
-extern void func_L00_005C1700(void *, void *);
+extern void text_from_utf8_mp(void *, void *);
 extern void libc_strncpy(void *, s32, s32);
 
 /* Copies length bytes of UTF-8 text into a scratch buffer, ends it with 0 and converts it to the
@@ -17,5 +17,5 @@ void text_from_utf8_n_mp(s32 output, s32 text, s32 length) {
     end = length;
     libc_strncpy(text_from_utf8_scratch, text, length);
     text_from_utf8_scratch[end] = 0;
-    func_L00_005C1700(text_from_utf8_scratch, output);
+    text_from_utf8_mp(text_from_utf8_scratch, output);
 }

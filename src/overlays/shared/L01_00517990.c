@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -15,15 +17,15 @@ typedef struct {
 } Rows;
 
 extern const Rows D_003B3780;
-extern vu0_q D_003A0530[];
-extern s32 D_0021E824;
-extern s32 D_0021E828;
-f32 D_002227E8 = 1.0f;
-extern f32 D_002227EC[1];
+extern vu0_q item_dropship_exhaust_spark_positions[];
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
+f32 item_dropship_exhaust_glow_base_size = 1.0f;
+extern f32 item_dropship_glow_max_size[1];
 s32 D_002227F0 = 0x60;
 f32 D_002227F4 = 0.1f;
 
-extern void func_L01_0055CBE0(void);
+extern void draw_set_default_test(void);
 extern f32 rand_range(f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern f32 lerp_float(f32, f32, f32);
@@ -58,33 +60,33 @@ void func_L01_00517990(Moby *moby) {
     Rows rows = D_003B3780;
     s32 i, j;
 
-    if (D_0021E824 == 0 && D_0021E828 == 1) {
+    if (multiplayer_match_mode == 0 && coop_campaign_active == 1) {
         return;
     }
-    func_L01_0055CBE0();
+    draw_set_default_test();
     for (i = 0; i < 32; i++) {
         vu0_q at, end;
 
-        if (-8.0f > vu0_read_z(D_003A0530[i])) {
+        if (-8.0f > vu0_read_z(item_dropship_exhaust_spark_positions[i])) {
             at = nozzle_place(&rows, i, &side, near, far);
             end = shaken(&at);
         } else {
             vu0_q to;
 
-            at = vu0_add_xyz(D_003A0530[i], join(vu0_xy_const(0, 0), vu0_z_const(0xBE800000)));
+            at = vu0_add_xyz(item_dropship_exhaust_spark_positions[i], join(vu0_xy_const(0, 0), vu0_z_const(0xBE800000)));
             to = nozzle_place(&rows, i, &side, near, far);
             end = shaken(&to);
         }
-        D_003A0530[i] = at;
+        item_dropship_exhaust_spark_positions[i] = at;
         at = vu0_turn(at, moby->mtx);
         at = vu0_add_xyz(at, moby->pos);
         vu0_turn_dead(end, moby->mtx);
-        func_L01_0055CC10(&at, D_002227F0, lerp_float(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
+        func_L01_0055CC10(&at, D_002227F0, lerp_float(item_dropship_exhaust_glow_base_size, item_dropship_glow_max_size[0], 0.5f), D_002227F4, 0.08f, 0);
     }
     for (j = 32; j < 42; j++) {
         vu0_q at;
 
-        if (-26.4f > vu0_read_y(D_003A0530[j])) {
+        if (-26.4f > vu0_read_y(item_dropship_exhaust_spark_positions[j])) {
             f32 x, y, z;
 
             at = !(j & 1) ? join(vu0_xy_const(0x3FC00000, 0xC1BA6666), vu0_z_const(0x3F000000)) : join(vu0_xy_const(0xBFC00000, 0xC1BA6666), vu0_z_const(0x3F000000));
@@ -93,11 +95,11 @@ void func_L01_00517990(Moby *moby) {
             z = rand_range(-1.8f, 1.8f);
             at = vu0_add_xyz(at, vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(z)));
         } else {
-            at = vu0_add_xyz(D_003A0530[j], join(vu0_xy_const(0, 0xBE99999A), vu0_z_const(0)));
+            at = vu0_add_xyz(item_dropship_exhaust_spark_positions[j], join(vu0_xy_const(0, 0xBE99999A), vu0_z_const(0)));
         }
-        D_003A0530[j] = at;
+        item_dropship_exhaust_spark_positions[j] = at;
         at = vu0_turn(at, moby->mtx);
         at = vu0_add_xyz(at, moby->pos);
-        func_L01_0055CC10(&at, D_002227F0, lerp_float(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
+        func_L01_0055CC10(&at, D_002227F0, lerp_float(item_dropship_exhaust_glow_base_size, item_dropship_glow_max_size[0], 0.5f), D_002227F4, 0.08f, 0);
     }
 }

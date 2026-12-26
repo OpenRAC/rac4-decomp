@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/pal/game.h"
+#include "names/pal/level_15.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -18,18 +19,18 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern u32 func_00454480(u32, u32, f32);
+extern u32 color_mix_pal(u32, u32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
-extern void func_0044E158(void *, s32);
-extern vu0_q *D_00222590;
+extern void draw_buffers_submit_quad_pal(void *, s32);
+extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     void *texcoords;
-} D_L15_00222594;
-extern u8 D_003AAEA0[];
-extern vu0_q D_003AAE60[];
+} quad_colors;
+extern u8 billboard_texture_coords[];
+extern vu0_q billboard_corner_offsets[];
 extern s32 game_frame_count;
 
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -101,16 +102,16 @@ void spinning_glow_draw(Moby *moby) {
     u32 color;
     s32 i;
 
-    gs_set_blend_mode(&D_00222590, 1, 1, 1);
-    func_0044DBE0(&D_00222590, 0x27);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    gs_set_texture_pal(&quad_corners, 0x27);
     fade = fade < 1.0f ? fade : 1.0f;
     fade = fade > 0.0f ? fade : 0.0f;
-    color = func_00454480(0x80, 0xFF0000FF, fade);
-    D_L15_00222594.colors[0] = color;
-    D_L15_00222594.colors[1] = color;
-    D_L15_00222594.colors[2] = color;
-    D_L15_00222594.colors[3] = color;
-    copy_aligned(D_L15_00222594.texcoords, entry(D_003AAEA0, 3), 0x20);
+    color = color_mix_pal(0x80, 0xFF0000FF, fade);
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
+    copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
     angle[0] = (f32)(game_frame_count % 50 - 25) / period * 3.1415927f;
     angle[1] = 1.57079f;
     angle[2] = 0.0f;
@@ -121,7 +122,7 @@ void spinning_glow_draw(Moby *moby) {
     for (i = 0; i < 4; i++) {
         const vu0_q *turn = m;
 
-        turn_to(&D_00222590[i], &D_003AAE60[i], turn);
+        turn_to(&quad_corners[i], &billboard_corner_offsets[i], turn);
     }
-    func_0044E158(&D_00222590, 1);
+    draw_buffers_submit_quad_pal(&quad_corners, 1);
 }

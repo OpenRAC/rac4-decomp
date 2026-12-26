@@ -19,13 +19,13 @@ struct Object {
     Pair position, size, offset;
     u32 spare, first_handle, second_handle;
 };
-extern s32 func_005015E0(Object *, const Object *);
+extern s32 ui_widget_copy(Object *, const Object *);
 /* Copies the base element fields from source to destination when the source passes the base type
    check; returns 1, otherwise 0. */
 s32 gui_element_copy(Object *destination, Object *source)
 {
     if (source->vtable->supports(source, 1)) {
-        func_005015E0(destination, source);
+        ui_widget_copy(destination, source);
         destination->options = source->options;
         destination->scale = source->scale;
         destination->position = source->position;

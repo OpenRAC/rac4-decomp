@@ -16,7 +16,7 @@ typedef struct ErrState {
     s32 bottom;
 } ErrState;
 
-extern void *func_L00_004F86B0(void);
+extern void *ERR_get_state(void);
 extern void crypto_free(void *);
 
 /* Pushes an error onto the calling thread's 16-entry ring: the packed library, function and
@@ -38,7 +38,7 @@ s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line) {
         file = (s32)base_name;
     }
 
-    state = func_L00_004F86B0();
+    state = ERR_get_state();
     state->top = (state->top + 1) % 16;
     if (state->top == state->bottom) {
         state->bottom = (state->bottom + 1) % 16;

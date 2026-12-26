@@ -31,16 +31,16 @@ struct S_004C3E28 {
 typedef struct S_004C3F68 S_004C3F68;
 typedef struct {
     char _p0[0x34];
-    s64 (*f34)(S_004C3F68 *, s32, s64, s32);
+    s64 (*ctx_ctrl)(S_004C3F68 *, s32, s64, s32);
 } V_004C3F68;
 typedef struct {
     char _p0[0x30];
     s64 f30;
 } H_004C3F68;
 struct S_004C3F68 {
-    V_004C3F68 *f0;
+    V_004C3F68 *method;
     char _p4[0x8 - 0x4];
-    s64 f8;
+    s64 options;
     char _p10[0x1C - 0x10];
     H_004C3F68 *f1C;
     s64 f20;
@@ -60,7 +60,7 @@ struct S_004C3F68 {
     s32 f74;
     s32 f78;
     char _p7C[0xA4 - 0x7C];
-    s32 fA4;
+    s32 read_ahead;
     char _pA8[0xE8 - 0xA8];
     s64 fE8;
     s64 fF0;
@@ -76,10 +76,10 @@ s64 SSL_CTX_ctrl(S_004C3F68 *ctx, s32 cmd, s64 larg, s32 parg) {
 
     switch (cmd) {
     case 0x28:
-        return ctx->fA4;
+        return ctx->read_ahead;
     case 0x29:
-        ret = ctx->fA4;
-        ctx->fA4 = larg;
+        ret = ctx->read_ahead;
+        ctx->read_ahead = larg;
         return ret;
     case 0x2E:
         ret = 0;
@@ -143,7 +143,7 @@ s64 SSL_CTX_ctrl(S_004C3F68 *ctx, s32 cmd, s64 larg, s32 parg) {
     case 0x1F:
         return ctx->f6C;
     case 0x20:
-        return ctx->f8 |= larg;
+        return ctx->options |= larg;
     case 0x33:
         return ctx->f114;
     case 0x32:
@@ -159,6 +159,6 @@ s64 SSL_CTX_ctrl(S_004C3F68 *ctx, s32 cmd, s64 larg, s32 parg) {
     case 0x37:
         return ctx->f78;
     default:
-        return ctx->f0->f34(ctx, cmd, larg, parg);
+        return ctx->method->ctx_ctrl(ctx, cmd, larg, parg);
     }
 }

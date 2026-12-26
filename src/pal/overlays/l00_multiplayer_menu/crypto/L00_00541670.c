@@ -1,5 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 
 typedef struct PalTransformContext PalTransformContext;
 
@@ -19,10 +21,10 @@ s32 func_L00_00541670(PalTransformContext *context, u8 *output, s32 outputLength
     return context->methods->transform(context, 10, output, outputLength, resultSize, input, inputLength, flags);
 }
 
-extern u8 D_L00_004A31B0[];
+extern u8 rsa_crypto_method_table[];
 
 /* Returns the address of a static table. */
-void *func_L00_005416C0(void)
+void *rsa_default_method(void)
 {
-    return D_L00_004A31B0;
+    return rsa_crypto_method_table;
 }

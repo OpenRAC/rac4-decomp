@@ -4,10 +4,11 @@
 #include "network_diagnostic.h"
 #include "names/pal/core.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-extern char D_0019B460[];
-extern const char D_0019B538__pal[];
-extern const char D_0019B540__pal[];
+extern char str_cpage_cpp[];
+extern const char web_parent_directory_prefix[];
+extern const char web_current_directory_prefix[];
 extern s32 libc_strncmp(const char *, const char *, u32);
 extern char *libc_strrchr(char *, s32);
 
@@ -19,14 +20,14 @@ s32 func_01EE67DC__pal(void *context, char *path, char *relative)
     char *end;
 
     if (!*path || !relative)
-        assert_fail(D_0019B460, 0x291);
+        assert_fail(str_cpage_cpp, 0x291);
     parents = 0;
     cursor = relative;
     for (;;) {
-        if (libc_strncmp(D_0019B538__pal, cursor, 3) == 0) {
+        if (libc_strncmp(web_parent_directory_prefix, cursor, 3) == 0) {
             cursor += 3;
             ++parents;
-        } else if (libc_strncmp(D_0019B540__pal, cursor, 2) == 0) {
+        } else if (libc_strncmp(web_current_directory_prefix, cursor, 2) == 0) {
             cursor += 2;
         } else {
             break;
@@ -37,7 +38,7 @@ s32 func_01EE67DC__pal(void *context, char *path, char *relative)
         do {
             end = libc_strrchr(path, '/');
             if (end == NULL)
-                assert_fail(D_0019B460, 0x2AB);
+                assert_fail(str_cpage_cpp, 0x2AB);
             *end = '-';
         } while (--remaining);
     }

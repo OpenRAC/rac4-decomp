@@ -14,7 +14,7 @@ typedef struct {
 } Spark;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -35,7 +35,7 @@ typedef struct {
     u8 fB;
     u8 padC[4];
     vu0_q f10;
-} Sub;
+} SplashSmokeData;
 
 typedef struct {
     u8 pad0[3];
@@ -47,22 +47,22 @@ typedef struct {
         u8 b;
     } fA;
     u8 padC[0x14];
-    Sub f20;
-} Smoke;
+    SplashSmokeData f20;
+} SplashSmokeParticle;
 
 extern vu0_q coll_hit_point[];
 extern struct { s32 v; } D_0021E708;
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, s32);
 extern s32 color_mix(s32, s32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
 extern void particle_spawn_drifting_puff(vu0_q *, f32, f32, s32, s32);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern SplashSmokeParticle *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 extern s32 timer_tick_short(s16 *);
-extern s32 func_L00_006953D8(vu0_q, f32);
+extern s32 vector_any_component_below(vu0_q, f32);
 extern void particle_free(Particle *);
 
 /* Update of a falling spark particle: it falls while its colour fades; where its path hits something it stops,
@@ -76,7 +76,7 @@ void particle_update_falling_splash(Particle *p) {
         return;
     }
     vars = &p->spark;
-    func_004EDD90(&p->position, &p->position, 0);
+    platform_carry_point(&p->position, &p->position, 0);
     p->size += -100.0f;
     {
         vu0_q velocity = vars->velocity;
@@ -131,18 +131,18 @@ void particle_update_falling_splash(Particle *p) {
                 vu0_q *pos = &spawn;
                 vu0_q *vel = &puff;
                 s32 i, spin;
-                Smoke *q;
+                SplashSmokeParticle *q;
                 f32 speed, size;
                 spawn = p->position;
                 spawn = vu0_add_z(spawn, vu0_const_x(0x3CA3D70A));
                 for (i = 0; i < 5; i++) {
                     speed = rand_range(0.1f, 0.2f);
-                    puff = vu0_scale_xyz(func_0047ACC0(p->position, 1), vu0_float_x(-(speed * 0.016666668f)));
+                    puff = vu0_scale_xyz(gravity_get_direction(p->position, 1), vu0_float_x(-(speed * 0.016666668f)));
                     spin = rand_range_signed(1.0f, 2.0f);
                     size = rand_range(0.15f, 0.25f) * 210000.0f;
-                    q = func_00492368(pos, 0.0f, 1.0f, 1.01f, size, spin, vel, 0x7F202020, 0);
+                    q = particle_spawn_drifting_smoke(pos, 0.0f, 1.0f, 1.01f, size, spin, vel, 0x7F202020, 0);
                     if (q) {
-                        Sub *e = &q->f20;
+                        SplashSmokeData *e = &q->f20;
                         q->f3 = 0x44;
                         q->fA.s = 90;
                         q->f9 = 0x44;
@@ -161,7 +161,7 @@ void particle_update_falling_splash(Particle *p) {
                 vu0_q dir, step;
                 f32 accel;
 
-                step = dir = func_0047ACC0(p->position, 0);
+                step = dir = gravity_get_direction(p->position, 0);
                 accel = ((f32 *)&vars->velocity)[3];
                 if (accel != 0.0f) {
                     dir = vu0_from_quad(vu0_float_x(-accel));
@@ -181,7 +181,7 @@ void particle_update_falling_splash(Particle *p) {
             }
         }
     }
-    if (timer_tick_short(&p->life) || p->size < 0.0f || func_L00_006953D8(next, 0.01f)) {
+    if (timer_tick_short(&p->life) || p->size < 0.0f || vector_any_component_below(next, 0.01f)) {
         particle_free(p);
     } else {
         p->angle--;

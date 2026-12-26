@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/core.h"
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
 #include "names/pal/resident_data.h"
@@ -19,7 +20,7 @@ typedef struct {
     void (*f40)(Hero *, vu0_q *, s32, s32, s32);
     u8 pad44[8];
     s32 (*player_index)(Hero *);
-} HeroOps;
+} HeroMethods;
 
 typedef struct {
     u8 pad0[0x49];
@@ -67,7 +68,7 @@ typedef struct {
 typedef struct {
     s32 f0;
     u8 pad4[0x2DC - 4];
-    s16 f2DC;
+    s16 kind;
 } Vehicle;
 
 typedef struct {
@@ -88,9 +89,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1E];
-    u8 f1E;
+    u8 multiplier_level;
     u8 f1F;
-} Xp;
+} PlayerProgress;
 
 typedef struct {
     u8 pad0[0x2C4];
@@ -105,7 +106,7 @@ typedef struct {
 
 struct Hero {
     u8 pad0[0x14];
-    HeroOps *ops;
+    HeroMethods *ops;
     u8 pad18[8];
     vu0_q m[4];
     u8 pad60[0xA0 - 0x60];
@@ -117,11 +118,11 @@ struct Hero {
     u8 pad160[0x39C - 0x160];
     s16 invulnerable_timer;
     u8 pad39E[0x3BA - 0x39E];
-    s16 h3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x3DA - 0x3BC];
     s16 hit_pause_timer;
     u8 pad3DC[0x410 - 0x3DC];
-    s16 h410;
+    s16 reveal_timer;
     u8 pad412[2];
     s16 poison_timer;
     s16 slow_timer;
@@ -129,13 +130,13 @@ struct Hero {
     s16 spark_timer;
     u8 pad41C[4];
     s16 h420;
-    s16 h422;
+    s16 hit_immunity_timer;
     u8 pad424[0x437 - 0x424];
     u8 b437;
     u8 pad438[0x4FE - 0x438];
-    s16 h4FE;
+    s16 rail_hit_pending;
     u8 pad500[0x534 - 0x500];
-    Hit *f534;
+    Hit *rail_pending_hit;
     u8 pad538[0x25C4 - 0x538];
     f32 scale;
     u8 pad25C8[4];
@@ -149,12 +150,12 @@ struct Hero {
     OtherHero *killer;
     Moby *poison_source;
     s32 poison_weapon;
-    u8 b2E04;
+    u8 poison_hit_pending;
     u8 b2E05;
     u8 pad2E06[0x2E20 - 0x2E06];
     f32 health;
     u8 pad2E24[0x2E78 - 0x2E24];
-    s32 f2E78;
+    s32 attacker_uid;
     s32 hit_weapon;
     f32 protected_damage;
     u8 pad2E84[0x2EBC - 0x2E84];
@@ -163,19 +164,19 @@ struct Hero {
     s8 attacker_team;
     u8 pad2ED6[0x2EF0 - 0x2ED6];
     Moby *moby;
-    Vehicle *f2EF4;
+    Vehicle *vehicle;
     u8 pad2EF8[4];
-    vu0_q *f2EFC;
+    vu0_q *view_camera;
     void *pad2F00;
     u8 pad2F04[0x2F10 - 0x2F04];
     s32 index;
     u8 pad2F14[4];
-    s32 f2F18;
+    s32 seat_state;
     u8 pad2F1C[0x2FB4 - 0x2F1C];
     s32 f2FB4;
 };
 
-extern s32 D_0021DE3C;
+extern s32 game_state;
 extern s32 is_online_game;
 extern s32 D_0021EE58;
 typedef struct {
@@ -184,34 +185,34 @@ typedef struct {
 
 extern Rate seconds_per_frame;
 s32 D_00220C58 = 1;
-extern s32 D_00220C20;
-extern u32 D_00220C28;
+extern s32 object_id_type_shift;
+extern u32 object_id_type_mask;
 extern Hit damage_queue[];
-extern Xp D_00171BC0;
+extern PlayerProgress player_progress;
 extern PlayerStat hero_stats[];
 extern Counts match_stats;
 
 extern void hero_update_status_effects(Hero *);
-extern void func_00519010(Hero *);
-extern Moby *func_00476F70(Moby *);
-extern s32 func_0045D348(void);
-extern void func_00497B68(s32, s32);
-extern s32 func_00518C90(Hero *, Moby *, s32);
+extern void hero_clear_last_attacker(Hero *);
+extern Moby *moby_get_damage_vars_pal(Moby *);
+extern s32 game_is_challenge_mode(void);
+extern void hud_multiplier_set_forward(s32, s32);
+extern s32 hero_record_attacker(Hero *, Moby *, s32);
 extern Owner *guber_find_by_id(s32);
-extern s32 func_00547E88(u32);
-extern WeaponData *func_0054B068(s32);
-extern s32 func_001633D8(void);
-extern void *func_0053DDA0(Hero *, s32, s32);
-extern void *func_0053DCD0(Hero *, s32, s32, s32);
+extern s32 weapon_get_stat_column(u32);
+extern WeaponData *omega_mod_def_get(s32);
+extern s32 random_next_int(void);
+extern void *guber_event_find(Hero *, s32, s32);
+extern void *guber_event_create(Hero *, s32, s32, s32);
 extern void guber_event_write(void *, void *, s32);
 extern void hero_take_damage(Hero *, f32);
-extern void func_00514048(Hero *);
+extern void hero_stop_moby_loop_sounds(Hero *);
 extern Hit *moby_damage_get(Moby *, s32, s32);
-extern void func_00439288(s32, void *);
+extern void rumble_start_id(s32, void *);
 extern void hero_play_sound(Hero *, s32, s32);
 extern void camera_shake_in_range(s32, vu0_q, s32, f32, f32, f32);
 extern void hero_shape_knockback(Hero *, vu0_q *, f32, f32, s32);
-extern void func_00525FB8(Hero *, vu0_q *, vu0_q *, f32);
+extern void hero_scale_point_height(Hero *, vu0_q *, vu0_q *, f32);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_00477F78(Moby *, s32 *);
 
@@ -272,7 +273,7 @@ static __inline__ s32 carried_by_vehicle(Moby *a) {
 }
 
 static __inline__ void send_death(Hero *hero, s32 kind) {
-    void *msg = func_0053DCD0(hero, kind, 0, 0);
+    void *msg = guber_event_create(hero, kind, 0, 0);
 
     if (hero->killer != 0)
         put_byte(msg, hero->killer->index);
@@ -310,16 +311,16 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         return 0;
     if (hero->state == 0x71)
         return 0;
-    if (D_0021DE3C != 0)
+    if (game_state != 0)
         return 0;
-    if (hero->h422 != 0)
+    if (hero->hit_immunity_timer != 0)
         return 0;
     hero_update_status_effects(hero);
     if (hero->state == 0x31)
         return 0;
     if (hero->invulnerable_timer == 0 && 0.0f < hero->health && hero->state != 6 && hero->state != 0x16
         && hero->state != 0x98 && hero->state != 0x8E)
-        func_00519010(hero);
+        hero_clear_last_attacker(hero);
     team = -1;
     if (hero->moby->hit == 0xFF)
         return 0;
@@ -370,20 +371,20 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         source_root = source;
         while (source_root->parent != 0)
             source_root = source_root->parent;
-        root_vars = func_00476F70(source_root);
+        root_vars = moby_get_damage_vars_pal(source_root);
         if (root_vars != 0) {
-            Moby *own_vars = func_00476F70(hero->moby);
+            Moby *own_vars = moby_get_damage_vars_pal(hero->moby);
             if (source_root->classId == 0x23F7 && root_vars->f2E == own_vars->f2E)
                 return 0;
         }
     }
-    if (hit->damage != 0.0f && func_0045D348()) {
-        D_00171BC0.f1E = 0;
-        D_00171BC0.f1F = 0;
-        func_00497B68(hero->ops->player_index(hero), D_00171BC0.f1E + 1);
+    if (hit->damage != 0.0f && game_is_challenge_mode()) {
+        player_progress.multiplier_level = 0;
+        player_progress.f1F = 0;
+        hud_multiplier_set_forward(hero->ops->player_index(hero), player_progress.multiplier_level + 1);
         if (is_online_game == 0 && D_0021EE58 == 1) {
-            func_00497B68(0, D_00171BC0.f1E + 1);
-            func_00497B68(1, D_00171BC0.f1E + 1);
+            hud_multiplier_set_forward(0, player_progress.multiplier_level + 1);
+            hud_multiplier_set_forward(1, player_progress.multiplier_level + 1);
         }
     }
     if (hit->damage != 0.0f) {
@@ -392,10 +393,10 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         if (hero->index < 2)
             hero_stats[hero->index].damage += damage;
     }
-    if (D_00220C58 != 0 && !func_00518C90(hero, source, forced) && !forced)
+    if (D_00220C58 != 0 && !hero_record_attacker(hero, source, forced) && !forced)
         return 0;
-    if (hero->b2E04 && (hit->flags & 0x200)) {
-        hero->b2E04 = 0;
+    if (hero->poison_hit_pending && (hit->flags & 0x200)) {
+        hero->poison_hit_pending = 0;
         hero->hit_weapon = hero->poison_weapon;
     }
     {
@@ -417,20 +418,20 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
             Owner *owner;
 
             team = hero->attacker->team;
-            owner = guber_find_by_id(hero->f2E78);
-            if (owner != 0 && !((owner->mask & D_00220C28) >> D_00220C20) && owner->local)
+            owner = guber_find_by_id(hero->attacker_uid);
+            if (owner != 0 && !((owner->mask & object_id_type_mask) >> object_id_type_shift) && owner->local)
                 hero->attacker_team = team;
         }
         weapon = hero->hit_weapon;
         if (weapon < 0x14) {
-            u32 kind = func_00547E88(weapon);
+            u32 kind = weapon_get_stat_column(weapon);
             if (kind < 9)
                 match_stats.count[hero->index][kind]++;
         }
-        hero->h410 = 0xB4;
+        hero->reveal_timer = 0xB4;
 
         if (hit != 0 && (hit->flags & 0x80)) {
-            WeaponData data = *func_0054B068(7);
+            WeaponData data = *omega_mod_def_get(7);
             s32 time;
 
             time = hero->poison_timer;
@@ -449,33 +450,33 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         if (!forced && ok)
             return 0;
     }
-    record = func_00476F70(hero->moby);
+    record = moby_get_damage_vars_pal(hero->moby);
     if (hit != 0 && (hit->flags & 0x400) && hit->damage >= hero->health) {
         if (hero->local) {
-            if (hero->f2F18 == 0 || (hero->f2F18 == 5 && hero->f2EF4 != 0 && hero->f2EF4->f2DC == 2)) {
+            if (hero->seat_state == 0 || (hero->seat_state == 5 && hero->vehicle != 0 && hero->vehicle->kind == 2)) {
                 hero->invulnerable_timer = 0x27;
-                switch (func_001633D8() % 4) {
+                switch (random_next_int() % 4) {
                 case 0:
-                    if (func_0053DDA0(hero, 5, 0) || func_0053DDA0(hero, 7, 0) || func_0053DDA0(hero, 8, 0)
-                        || func_0053DDA0(hero, 9, 0))
+                    if (guber_event_find(hero, 5, 0) || guber_event_find(hero, 7, 0) || guber_event_find(hero, 8, 0)
+                        || guber_event_find(hero, 9, 0))
                         goto done;
                     send_death(hero, 5);
                     break;
                 case 1:
-                    if (func_0053DDA0(hero, 5, 0) || func_0053DDA0(hero, 7, 0) || func_0053DDA0(hero, 8, 0)
-                        || func_0053DDA0(hero, 9, 0))
+                    if (guber_event_find(hero, 5, 0) || guber_event_find(hero, 7, 0) || guber_event_find(hero, 8, 0)
+                        || guber_event_find(hero, 9, 0))
                         goto done;
                     send_death(hero, 7);
                     break;
                 case 2:
-                    if (func_0053DDA0(hero, 5, 0) || func_0053DDA0(hero, 7, 0) || func_0053DDA0(hero, 8, 0)
-                        || func_0053DDA0(hero, 9, 0))
+                    if (guber_event_find(hero, 5, 0) || guber_event_find(hero, 7, 0) || guber_event_find(hero, 8, 0)
+                        || guber_event_find(hero, 9, 0))
                         goto done;
                     send_death(hero, 8);
                     break;
                 case 3:
-                    if (func_0053DDA0(hero, 5, 0) || func_0053DDA0(hero, 7, 0) || func_0053DDA0(hero, 8, 0)
-                        || func_0053DDA0(hero, 9, 0))
+                    if (guber_event_find(hero, 5, 0) || guber_event_find(hero, 7, 0) || guber_event_find(hero, 8, 0)
+                        || guber_event_find(hero, 9, 0))
                         goto done;
                     send_death(hero, 9);
                     break;
@@ -495,13 +496,13 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
     if (hero->hit_weapon == 5)
         special = lacks(hit->flags, 0x80000);
     if (hero->type == 0xF) {
-        hero->f534 = hit;
-        hero->h4FE = 1;
+        hero->rail_pending_hit = hit;
+        hero->rail_hit_pending = 1;
         return 0;
     }
     if (!apply)
         return 1;
-    func_00514048(hero);
+    hero_stop_moby_loop_sounds(hero);
     light = 0;
     big = 0;
     held = 0;
@@ -520,7 +521,7 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         Hit *q = queued_hit(hero->moby, 1, 0);
         if (q != 0) {
             hero_take_damage(hero, q->damage);
-            func_00439288(0x12, hero->pad2F00);
+            rumble_start_id(0x12, hero->pad2F00);
         }
         if (hero->health == 0.0f)
             hero->ops->set_state(hero, 0x16, 1, 0, 1);
@@ -538,7 +539,7 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         } else {
             light = 1;
             hero_take_damage(hero, q->damage);
-            func_00439288(0x12, hero->pad2F00);
+            rumble_start_id(0x12, hero->pad2F00);
             hero->moby->hit = 0xFF;
         }
     } else if (hero->type == 0x11) {
@@ -549,12 +550,12 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         } else {
             light = 1;
             hero_take_damage(hero, q->damage);
-            func_00439288(0x12, hero->pad2F00);
+            rumble_start_id(0x12, hero->pad2F00);
             hero->moby->hit = 0xFF;
         }
     } else if (hit->flags & 8) {
         hero->ops->set_state(hero, 0x8E, 1, 0, 1);
-        hero->h3BA = 0xA7;
+        hero->input_lock_timer = 0xA7;
     } else {
         Hit *q = queued_hit(hero->moby, 1, 1);
         if (!((hero->hit_weapon == 3 && (q == 0 || (s32)q->damage < 2))
@@ -563,16 +564,16 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
                 || (source != 0 && source->classId == 0x23FA && 0.0f < (f32)hero->invulnerable_timer)
                 || (hit->flags & 0x200)) {
                 if (hero->state == 0x1D && hero->local)
-                    camera_shake_in_range(0x1E, *hero->f2EFC, 0, 0.5f, 1.0f, 1.0f);
+                    camera_shake_in_range(0x1E, *hero->view_camera, 0, 0.5f, 1.0f, 1.0f);
                 hero_take_damage(hero, q->damage);
                 light = 1;
                 hero->moby->hit = 0xFF;
                 push = (vu0_q)0;
                 if (!(hit->flags & 0x200)) {
                     hero->invulnerable_timer = 0x27;
-                    func_00439288(0x12, hero->pad2F00);
+                    rumble_start_id(0x12, hero->pad2F00);
                 } else {
-                    func_00439288(3, hero->pad2F00);
+                    rumble_start_id(3, hero->pad2F00);
                 }
             } else if (hero->state != 0x91 && (f32)hero->invulnerable_timer <= 0.0f) {
                 hero->ops->set_state(hero, 0x16, 1, 0, 1);
@@ -589,7 +590,7 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
         } else {
             light = 1;
             hero_take_damage(hero, q->damage);
-            func_00439288(0x12, hero->pad2F00);
+            rumble_start_id(0x12, hero->pad2F00);
             hero->moby->hit = 0xFF;
         }
     }
@@ -605,7 +606,7 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
             side = 0.0f;
         hero_shape_knockback(hero, &push, side, up, big);
         if (big && hit->type == 4 && hero->f2FB4 == 0)
-            func_00525FB8(hero, &push, &push, 2.0f);
+            hero_scale_point_height(hero, &push, &push, 2.0f);
     }
     if (light)
         push = (vu0_q)0;

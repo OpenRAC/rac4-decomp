@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00501638(s32 *group, s32 type, s32 owner);
+extern void gui_layout_instantiate(s32 *group, s32 type, s32 owner);
 extern s32 gui_element_set_visible(u32 id, s32 enabled);
 extern s32 gui_group_append_element(u32 id, s32 amount);
 
@@ -24,7 +24,7 @@ void ui_list_insert_row(void *list, s32 value, s32 index) {
     temp_v0 = (u8 *)(*(s32 *)((u8 *)list + 0x50) * 0x18 + *(s32 *)((u8 *)list + 0x34));
     if (*(u8 *)(temp_v0 + 0xD) == 0) {
         *(u8 *)(temp_v0 + 0xD) = 1;
-        func_00501638((s32 *)(*(s32 *)((u8 *)list + 0x34) + *(s32 *)((u8 *)list + 0x50) * 0x18 + 4), *(s32 *)((u8 *)list + 0x3C), -1);
+        gui_layout_instantiate((s32 *)(*(s32 *)((u8 *)list + 0x34) + *(s32 *)((u8 *)list + 0x50) * 0x18 + 4), *(s32 *)((u8 *)list + 0x3C), -1);
         gui_group_append_element(*(s32 *)((u8 *)list + 0x2C) + 2, *(s32 *)(*(s32 *)((u8 *)list + 0x50) * 0x18 + *(s32 *)((u8 *)list + 0x34) + 4));
     }
     gui_element_set_visible(*(s32 *)(*(s32 *)((u8 *)list + 0x50) * 0x18 + *(s32 *)((u8 *)list + 0x34) + 4), 1);

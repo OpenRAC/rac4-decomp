@@ -11,25 +11,25 @@ typedef struct {
 } Obj1;
 typedef struct {
     f32 x, y, z, w;
-} F4;
+} Vector4f;
 typedef struct {
     u8 pad0;
-    u8 f1;
+    u8 is_attached;
     u8 pad2[0xE];
-    vu0_q f10;
-    vu0_q f20;
+    vu0_q rotation_quat;
+    vu0_q scale;
     u8 pad30[0x10];
-    F4 f40;
-    F4 f50;
-    F4 f60;
-    f32 f70;
+    Vector4f angles;
+    Vector4f angle_velocities;
+    Vector4f target_angles;
+    f32 target_scale;
     u8 pad74[4];
-    Obj1 *f78;
-} Layer1;
+    Obj1 *moby;
+} JointLayer;
 
-extern void func_0046C7D0(s32, long);
+extern void moby_remove_joint_modifier(s32, long);
 extern void angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
-extern void func_0046C718(Obj1 *, void *, Layer1 *);
+extern void moby_add_joint_modifier(Obj1 *, void *, JointLayer *);
 
 static __inline__ void quat_of(vu0_q *out, f32 *rot) {
     f32 sc[2];
@@ -59,32 +59,32 @@ static __inline__ void quat_of(vu0_q *out, f32 *rot) {
 }
 
 /* Drives a joint layer for one frame: springs its rotation to the target angles and applies the target scale. */
-void joint_layer_update(Obj1 *moby, Layer1 *layer, void *point, f32 gain, f32 damping) {
-    if (layer->f78 != 0) {
-        if (layer->f78 == moby) goto test;
-        if (layer->f1 != 0 && layer->f78->state < 127) {
-            func_0046C7D0((s32)layer->f78, (long)layer);
+void joint_layer_update(Obj1 *moby, JointLayer *layer, void *point, f32 gain, f32 damping) {
+    if (layer->moby != 0) {
+        if (layer->moby == moby) goto test;
+        if (layer->is_attached != 0 && layer->moby->state < 127) {
+            moby_remove_joint_modifier((s32)layer->moby, (long)layer);
         }
-        layer->f1 = 0;
+        layer->is_attached = 0;
     }
-    layer->f78 = moby;
+    layer->moby = moby;
 test:
-    if (layer->f60.x == 0.0f && layer->f60.y == 0.0f && layer->f60.z == 0.0f && layer->f70 == 1.0f &&
-        fabs_asm(layer->f40.x) < 0.005f && fabs_asm(layer->f40.y) < 0.005f && fabs_asm(layer->f40.z) < 0.005f) {
-        if (layer->f1 != 0) func_0046C7D0((s32)moby, (long)layer);
+    if (layer->target_angles.x == 0.0f && layer->target_angles.y == 0.0f && layer->target_angles.z == 0.0f && layer->target_scale == 1.0f &&
+        fabs_asm(layer->angles.x) < 0.005f && fabs_asm(layer->angles.y) < 0.005f && fabs_asm(layer->angles.z) < 0.005f) {
+        if (layer->is_attached != 0) moby_remove_joint_modifier((s32)moby, (long)layer);
     } else {
         s32 bits;
         vu0_q xy, zw;
-        angle_spring_step(&layer->f40.x, &layer->f50.x, layer->f60.x, gain, damping, 0.0f, 0);
-        angle_spring_step(&layer->f40.y, &layer->f50.y, layer->f60.y, gain, damping, 0.0f, 0);
-        angle_spring_step(&layer->f40.z, &layer->f50.z, layer->f60.z, gain, damping, 0.0f, 0);
-        if (layer->f1 == 0) func_0046C718(moby, point, layer);
-        quat_of(&layer->f10, &layer->f40.x);
-        bits = *(s32 *)&layer->f70;
+        angle_spring_step(&layer->angles.x, &layer->angle_velocities.x, layer->target_angles.x, gain, damping, 0.0f, 0);
+        angle_spring_step(&layer->angles.y, &layer->angle_velocities.y, layer->target_angles.y, gain, damping, 0.0f, 0);
+        angle_spring_step(&layer->angles.z, &layer->angle_velocities.z, layer->target_angles.z, gain, damping, 0.0f, 0);
+        if (layer->is_attached == 0) moby_add_joint_modifier(moby, point, layer);
+        quat_of(&layer->rotation_quat, &layer->angles.x);
+        bits = *(s32 *)&layer->target_scale;
         xy = vu0_pair_mixed(bits, bits);
         zw = vu0_pair_mixed(bits, 0);
-        layer->f20 = vu0_set_xyz(layer->f20, vu0_join(xy, zw));
-        qzero_r(&layer->f60);
-        layer->f70 = 1.0f;
+        layer->scale = vu0_set_xyz(layer->scale, vu0_join(xy, zw));
+        qzero_r(&layer->target_angles);
+        layer->target_scale = 1.0f;
     }
 }

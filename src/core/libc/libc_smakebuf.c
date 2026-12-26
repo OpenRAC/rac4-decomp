@@ -48,7 +48,7 @@ typedef struct {
     u8 *data;
 } FILE2_;
 
-extern s32 func_0011BFE0(u8 *, s32, s32 *);
+extern s32 libc_fstat_r(u8 *, s32, s32 *);
 extern s32 libc_sseek();
 
 void libc_smakebuf(FILE_ *fp) {
@@ -59,7 +59,7 @@ void libc_smakebuf(FILE_ *fp) {
         fp->bfsize = 1;
         return;
     }
-    if (fp->file >= 0 && func_0011BFE0(((FILE2_ *)fp)->data, fp->file, st) >= 0) {
+    if (fp->file >= 0 && libc_fstat_r(((FILE2_ *)fp)->data, fp->file, st) >= 0) {
         if ((st[1] & 0xF000) == 0x8000 && fp->seek == libc_sseek) {
             fp->blksize = 0x400;
             fp->flags |= 0x400;

@@ -3,7 +3,7 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-extern s32 D_003284A0[][4];
+extern s32 player_moby_lists[][4];
 extern s32 is_online_game;
 
 
@@ -18,7 +18,7 @@ void func_004EE150(void)
 
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 4; j++) {
-            moby = D_003284A0[i][j];
+            moby = player_moby_lists[i][j];
             if (moby != 0) {
                 *(s32 *)(moby + 0x98) = 0;
             }

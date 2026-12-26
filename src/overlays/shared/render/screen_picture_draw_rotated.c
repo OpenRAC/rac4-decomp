@@ -14,7 +14,7 @@ typedef struct {
 } Screen;
 
 extern Screen screen_info;
-extern s32 D_00222250;
+extern s32 quad_draw_context_full;
 extern u8 *dma_packet_ptr;
 extern void gs_state_cache_update(void *, u32, s64);
 extern f32 math_cos(f32);
@@ -88,5 +88,5 @@ void screen_picture_draw_rotated(f32 x, f32 y, f32 width, f32 height, f32 angle,
     packet[12] = CORNER(corner);
     packet[13] = 0;
     dma_packet_ptr += 0x70;
-    gs_state_cache_update(&D_00222250, 6, texture);
+    gs_state_cache_update(&quad_draw_context_full, 6, texture);
 }

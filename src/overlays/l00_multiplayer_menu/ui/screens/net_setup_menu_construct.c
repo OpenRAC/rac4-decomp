@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -48,11 +49,11 @@ typedef struct {
     s32 f40;
     s32 f44;
     void *f48[98];
-} Lists;
+} NetSetupLayout;
 
 typedef struct {
     char pad0[0x58];
-    void *f58;
+    void *vtable;
     char pad5C[0x238 - 0x5C];
     u32 f238;
     s32 f23C;
@@ -69,15 +70,15 @@ typedef struct {
     s32 f13A0;
     s32 f13A4;
     u8 f13A8;
-} Type5;
+} NetSetupMenuInit;
 
 extern s32 text_get(s32);
 extern void mp_widget_desc_set(void *, u32, s32, void *);
-extern void func_L00_0071AE38(void *record, u32 param_a, s32 param_b, s32 text_a, s32 param_c, void *text_b);
+extern void mp_text_row_desc_set(void *record, u32 param_a, s32 param_b, s32 text_a, s32 param_c, void *text_b);
 extern void *mp_screen_new(void *);
 extern void mp_screen_create_widgets(void *, void *);
-extern u8 D_004BC558[];
-extern char D_00220FF8[];
+extern u8 net_setup_menu_vtable[];
+extern char net_setup_empty_label[];
 
 static inline void init_r2(Rec2 *p, s32 a, s32 b, void *c, s32 d, s32 e) {
     p->f0 = -1;
@@ -99,14 +100,14 @@ static inline void init_t1(Type1 *p, u32 id, s32 a, void *b) {
 static inline void init_rec(Rec *p, s32 a, void *b) {
     p->f0 = -1;
     mp_widget_desc_set(p, 0xFFFFFFFF, 0, 0);
-    func_L00_0071AE38(p, 0xFFFFFFFF, 0, 0, a, b);
+    mp_text_row_desc_set(p, 0xFFFFFFFF, 0, 0, a, b);
 }
 
 /* Builds the network setup screen: a selection list, four buttons and five two-text items in a
    layout of ten, then puts its state machine in state 1. */
-void *net_setup_menu_construct(Type5 *menu) {
+void *net_setup_menu_construct(NetSetupMenuInit *menu) {
     mp_screen_new(menu);
-    menu->f58 = D_004BC558;
+    menu->vtable = net_setup_menu_vtable;
     menu->f238 = 0xFFFFFFFFU;
     menu->f23C = 0x11;
     menu->gui_id_base = 0x59000000;
@@ -123,15 +124,15 @@ void *net_setup_menu_construct(Type5 *menu) {
         Rec r6;
         Rec r7;
         Rec r8;
-        Lists layout;
-        Lists *layout_ptr;
+        NetSetupLayout layout;
+        NetSetupLayout *layout_ptr;
 
         init_r2(&r0, menu->gui_id_base | 0x10, 7, config_ids, 0, 0);
         init_t1(&t0, 0xD, menu->gui_id_base | 0x22, 0);
         init_t1(&t1, 0xC, menu->gui_id_base | 0x21, 0);
         init_t1(&t2, 0xB, menu->gui_id_base | 0x20, 0);
         init_t1(&t3, 0xA, menu->gui_id_base | 0x1F, 0);
-        init_rec(&r4, menu->gui_id_base | 0x1D, D_00220FF8);
+        init_rec(&r4, menu->gui_id_base | 0x1D, net_setup_empty_label);
         init_rec(&r5, menu->gui_id_base | 0x1C, (void *)text_get(0x2EAD));
         init_rec(&r6, menu->gui_id_base | 0x1B, (void *)text_get(0x12C1));
         init_rec(&r7, menu->gui_id_base | 0x1A, (void *)text_get(0x23C6));

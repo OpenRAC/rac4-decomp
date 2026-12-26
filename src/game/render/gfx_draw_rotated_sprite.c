@@ -7,7 +7,7 @@
 
 extern u8 *display_list_cursor;
 extern s32 screen_info[];
-extern s32 D_0023F430[];
+extern s32 hud_texture_tables[];
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
 
@@ -19,7 +19,7 @@ static __inline__ vu0_q flat(vu0_q v, f32 x, f32 y) {
 /* The packet word of a corner: x, y and the depth. */
 static __inline__ u64 vertex(vu0_q corner) {
     return (u64)(((s32)vec_x(corner) + screen_info[4] - 8) | ((s64)((s32)vec_y(corner) + screen_info[5] - 8) << 16))
-           | ((s64)D_0023F430[0] << 32);
+           | ((s64)hud_texture_tables[0] << 32);
 }
 
 /* Draws the texture given by tex0, texels 0 to (tw, th), as a blended quad centred on (x, y) and rotated

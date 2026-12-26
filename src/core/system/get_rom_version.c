@@ -5,7 +5,7 @@
 #include "names/resident_data.h"
 
 extern s8 rom_version[];
-extern char D_001A4618[];
+extern char str_rom0_romver_2[];
 extern s32 sceOpen();
 extern void sceRead();
 extern void sceClose();
@@ -15,7 +15,7 @@ extern void sceClose();
 s8 *get_rom_version(void) {
     s32 fd;
     if (rom_version[0] == 0) {
-        fd = sceOpen(D_001A4618, 1);
+        fd = sceOpen(str_rom0_romver_2, 1);
         if (fd >= 0) {
             sceRead(fd, rom_version, 0xE);
             sceClose(fd);

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/level_00.h"
 
 typedef struct {
@@ -25,8 +26,8 @@ typedef struct {
     u8 pad2B2;
     u8 flag2B3;
     u8 pad2B4[0x2C8 - 0x2B4];
-    f32 unk2C8;
-    f32 unk2CC;
+    f32 ground_height;
+    f32 height_above_ground;
     f32 unk2D0;
     u8 pad2D4[4];
     f32 unk2D8;
@@ -43,7 +44,7 @@ typedef struct {
 } Object;
 
 extern Player mp_players[];
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 
 /* The x lane of a sum, kept on the stack as well. */
 static __inline__ f32 keep_x(vu0_q sum) {
@@ -72,9 +73,9 @@ static __inline__ f32 length(vu0_q v) {
 static __inline__ void release(Object *object, Player *player) {
     object->mode = 2;
     mp_players[object->index].unk2DC = 0.25f;
-    mp_players[object->index].unk2CC = 0.25f;
+    mp_players[object->index].height_above_ground = 0.25f;
     mp_players[object->index].unk2D8 = 0.018f;
-    mp_players[object->index].unk2C8 = 0.018f;
+    mp_players[object->index].ground_height = 0.018f;
     player->unk2D0 = 0.5f;
 }
 
@@ -107,7 +108,7 @@ void func_L00_00591160(Object *object) {
             product = size * length(across);
         }
         if (product != 0.0f) {
-            if (1.3962634f <= 1.5707964f - func_00453958(dot(wanted, across) / product)) {
+            if (1.3962634f <= 1.5707964f - fast_asin(dot(wanted, across) / product)) {
                 player->holding = 0;
                 object->mode = 4;
                 return;

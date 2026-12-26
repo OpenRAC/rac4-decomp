@@ -79,12 +79,12 @@ typedef struct {
 extern s32 libc_srefill(FILE_ *);
 extern s32 libc_ungetc(s32, FILE_ *);
 extern u32 libc_fread(char *, u32, u32, FILE_ *);
-extern char *func_0011E858(char *, char *);
-extern double func_0011EB70(char *);
+extern char *libc_sccl(char *, char *);
+extern double libc_atof(char *);
 extern s32 libc_mbtowc_r(s32, s32 *, char *, s32, s32 *);
 extern s64 libc_strtoul(char *, char **, s32);
 extern s64 libc_strtol(char *, char **, s32);
-extern s32 D_00163B80[];
+extern s32 libc_mb_cur_max[];
 extern s32 libc_impure_ptr[];
 extern u8 libc_ctype_table[];
 /* Base to use once a digit follows: 10 for an undecided base. */
@@ -114,7 +114,7 @@ s32 libc_svfscanf(FILE_ *fp, char *fmt, char *ap) {
     nassigned = 0;
     nread = 0;
     for (;;) {
-        nbytes = libc_mbtowc_r(libc_impure_ptr[0], &wc, fmt, D_00163B80[0], &state);
+        nbytes = libc_mbtowc_r(libc_impure_ptr[0], &wc, fmt, libc_mb_cur_max[0], &state);
         fmt += nbytes;
         if (wc == 0) {
             return nassigned;
@@ -234,7 +234,7 @@ s32 libc_svfscanf(FILE_ *fp, char *fmt, char *ap) {
             break;
 
         case '[':
-            fmt = func_0011E858(table, fmt);
+            fmt = libc_sccl(table, fmt);
             flags |= NOSKIP;
             c = CT_CCL;
             break;
@@ -602,7 +602,7 @@ s32 libc_svfscanf(FILE_ *fp, char *fmt, char *ap) {
                 double value;
 
                 *p = 0;
-                value = func_0011EB70(buf);
+                value = libc_atof(buf);
                 if (flags & LONG) {
                     *VA_ARG(ap, double *) = value;
                 } else if (flags & LONGDBL) {

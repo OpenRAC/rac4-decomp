@@ -1,34 +1,35 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* C adapted from OpenRAC/rac3-decomp func_L39_004FE328. */
 #include "common.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
-extern s32 D_L00_004A3054[];
+extern s32 range_table_count_l00[];
 
-typedef struct S {
+typedef struct RangeTableObject {
     s32 f0;
     s32 f4;
-    s32 (*f8)(struct S *);
-} S;
+    s32 (*f8)(struct RangeTableObject *);
+} RangeTableObject;
 
-typedef struct E {
+typedef struct IdRange {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 fC;
-} E;
+} IdRange;
 
-extern E D_L00_00476F88[];
+extern IdRange D_L00_00476F88[];
 
-s32 func_L00_00539FD8(s32 idx);
+s32 range_table_remove_ntsc(s32 idx);
 s32 range_table_insert(s32 a, s32 b, s32 c, s32 d, s32 pos);
 
 /* Calls the getter to obtain a table object and runs its setup method, then registers an ID
    range for it (blocks of 64 unless flag 2 is set), inserting in order and trimming or removing
    overlapped entries. Returns nonzero on failure. */
 s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
-    S *(*get_object)(void) = (S *(*)(void))getter;
-    S *object;
+    RangeTableObject *(*get_object)(void) = (RangeTableObject *(*)(void))getter;
+    RangeTableObject *object;
     s32 result;
     s32 i;
     s32 insert_position = -1;
@@ -67,7 +68,7 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
     flags |= 2;
     f = flags & 1;
     insert_position = -1;
-    for (i = 0; i < D_L00_004A3054[0]; i++) {
+    for (i = 0; i < range_table_count_l00[0]; i++) {
         u = D_L00_00476F88[i].fC & 1;
         if (!u && insert_position == -1) {
             insert_position = i;
@@ -78,7 +79,7 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
             }
         }
     }
-    if (i == D_L00_004A3054[0]) {
+    if (i == range_table_count_l00[0]) {
         if (f) {
             i = (insert_position != -1) ? insert_position : 0;
         }
@@ -90,7 +91,7 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
     }
     i++;
     insert_position++;
-    if (i == D_L00_004A3054[0]) {
+    if (i == range_table_count_l00[0]) {
         return 0;
     }
     if (f) {
@@ -101,7 +102,7 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
                     break;
                 }
             } else {
-                func_L00_00539FD8(i);
+                range_table_remove_ntsc(i);
                 insert_position--;
             }
             if (!(i < insert_position)) {
@@ -111,8 +112,8 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
     } else {
         for (;;) {
             if (!(high < D_L00_00476F88[i].f8)) {
-                func_L00_00539FD8(i);
-                if (!(i < D_L00_004A3054[0])) {
+                range_table_remove_ntsc(i);
+                if (!(i < range_table_count_l00[0])) {
                     goto done;
                 }
                 continue;

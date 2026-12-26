@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-extern void func_00410468(s32 *);
+extern void bigint_init(s32 *);
 extern s32 bigint_shift_words_right();
 extern void bigint_free(void *);
 extern s32 bigint_copy(void *, void *);
@@ -32,8 +32,8 @@ s32 func_00411710__pal(void *dividend, void *divisor, void *digit, void *product
     s32 k, c, k2, c2;
     s32 error;
 
-    func_00410468((s32 *) &x);
-    func_00410468((s32 *) &y);
+    bigint_init((s32 *) &x);
+    bigint_init((s32 *) &y);
     goto test;
 body:
     if ((error = bigint_copy(a, &x)) != 0) goto end;

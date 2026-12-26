@@ -28,12 +28,12 @@ typedef struct {
 } Fire;
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 type;
+    u8 flags;
+    u8 texture;
+    u8 blend_mode;
     u32 color;
-    u8 f8;
+    u8 angle;
     u8 f9;
     s16 timer;
     f32 size;
@@ -46,11 +46,11 @@ extern void particle_free(Particle *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
-extern vu0_q func_00477B90(f32);
+extern vu0_q vector_random_in_box(f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Particle *func_L00_0061B1E0(Moby *, vu0_q *, vu0_q *, u32, f32, s32, u8, u8, u8, f32, f32);
+extern Particle *particle_spawn_owner_puff(Moby *, vu0_q *, vu0_q *, u32, f32, s32, u8, u8, u8, f32, f32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
 u8 flame_spin_step = 10;
@@ -90,7 +90,7 @@ void particle_update_burning_flame(Particle *p) {
         return;
     }
     fire = &p->fire;
-    p->f8 += flame_spin_step;
+    p->angle += flame_spin_step;
     rate = vu0_lane_w(p->pos);
     life_fraction = p->timer * rate;
     alpha = (u8)(s32)(fire->alpha * life_fraction);
@@ -120,9 +120,9 @@ void particle_update_burning_flame(Particle *p) {
         if (rand_below(flame_smoke_chance) == 0) {
             vu0_q up = vu0_join(vu0_pair_const_q(0, 0), vu0_z_and_zero(radius * 0.16666667f));
 
-            child = func_L00_0061B1E0(fire->owner, &p->pos, &up, ((s32)(life_fraction * 64.0f) << 24) | 0x202020, 0.0f, 0x28, 0, 0, 1, p->size, p->size * 0.8f);
+            child = particle_spawn_owner_puff(fire->owner, &p->pos, &up, ((s32)(life_fraction * 64.0f) << 24) | 0x202020, 0.0f, 0x28, 0, 0, 1, p->size, p->size * 0.8f);
             if (child != 0) {
-                child->f3 = 0x44;
+                child->blend_mode = 0x44;
             }
         } else {
             vu0_q start, way;
@@ -130,7 +130,7 @@ void particle_update_burning_flame(Particle *p) {
             s32 time;
 
             start = p->pos;
-            start = func_00477B90(radius);
+            start = vector_random_in_box(radius);
             speed = flame_child_speed_scale * radius;
             heading = math_atan2(vec_x(fire->vel), vec_y(fire->vel));
             yaw = angle_add(heading, rand_range(-(flame_child_spread_degrees * 0.017453292f), flame_child_spread_degrees * 0.017453292f));
@@ -138,9 +138,9 @@ void particle_update_burning_flame(Particle *p) {
             pitch = angle_add(pitch, rand_range(0.0f, flame_child_spread_degrees * 0.017453292f));
             way = vector_from_angles(D_00223120, speed, yaw, pitch);
             time = rand_int(flame_child_life_min, flame_child_life_max);
-            child = func_L00_0061B1E0(fire->owner, &start, &way, p->color, 0.0f, time, 0, 0, 0, p->size, p->size * flame_child_size_scale);
+            child = particle_spawn_owner_puff(fire->owner, &start, &way, p->color, 0.0f, time, 0, 0, 0, p->size, p->size * flame_child_size_scale);
             if (child != 0) {
-                child->f2 = p->f2;
+                child->texture = p->texture;
             }
         }
     }

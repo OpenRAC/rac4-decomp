@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/level_41.h"
 
-typedef struct Type1 {
+typedef struct LeaderScoreEntry {
     u8 pad0[0x30];
-    s32 f30;
-} Type1;
+    s32 third_value;
+} LeaderScoreEntry;
 
 extern void func_L00_00638070();
-extern u8 D_00310178[];
-extern Type1 D_00310190[];
+extern u8 leader_score_entries_changed[];
+extern LeaderScoreEntry leader_score_entries[];
 
 // Map the id to slot 0 or 1 by the two fetched pointers, then store the value into that slot and flag a change.
 void func_L41_0055AEB0(s32 id, s32 value) {
@@ -19,8 +20,8 @@ void func_L41_0055AEB0(s32 id, s32 value) {
     } else if (*p[1] == id) {
         id = 1;
     }
-    if (D_00310190[id].f30 != value) {
-        D_00310190[id].f30 = value;
-        D_00310178[0] = 1;
+    if (leader_score_entries[id].third_value != value) {
+        leader_score_entries[id].third_value = value;
+        leader_score_entries_changed[0] = 1;
     }
 }

@@ -1,9 +1,10 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 s32 assert_fail(void *, s32);
-extern u8 D_0019D208[];
+extern u8 str_static_image_tag_cpp[];
 
 typedef struct Drawer Drawer;
 typedef struct {
@@ -27,20 +28,20 @@ struct Obj {
     u8 pad84[0xB0 - 0x84];
     ObjVt *vt;
     u8 padB4[0x134 - 0xB4];
-    u8 f134[0x154 - 0x134];
+    u8 image_name[0x154 - 0x134];
     f32 f154;
     f32 f158;
-    s32 f15C;
-    s32 f160;
-    s32 f164;
-    s32 f168;
-    s32 f16C;
+    s32 image_width;
+    s32 image_height;
+    s32 image_x;
+    s32 image_y;
+    s32 image_index;
 };
 
 /* Draws the static image tag by its image name, passing whether it is highlighted. */
 void static_image_tag_draw(Obj *tag) {
     Drawer *drawer = *tag->drawer;
-    void *image_name = tag->f134;
+    void *image_name = tag->image_name;
     s32 highlighted;
     s32 a1, a3, t0, t1, t2, t3;
     f32 x, y;
@@ -48,16 +49,16 @@ void static_image_tag_draw(Obj *tag) {
     s32 alpha;
 
     if (drawer == NULL) {
-        assert_fail(D_0019D208, 0x87);
+        assert_fail(str_static_image_tag_cpp, 0x87);
     }
     alpha = 0xFF;
     highlighted = tag->vt->check(tag);
     a1 = tag->f4;
-    a3 = tag->f16C;
-    t0 = tag->f164;
-    t1 = tag->f168;
-    t2 = tag->f15C;
-    t3 = tag->f160;
+    a3 = tag->image_index;
+    t0 = tag->image_x;
+    t1 = tag->image_y;
+    t2 = tag->image_width;
+    t3 = tag->image_height;
     x = tag->f154;
     y = tag->f158;
     vt = drawer->vt;

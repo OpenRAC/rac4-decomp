@@ -3,8 +3,8 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 func_01EA47E8(s32 *table, u32 index);
-extern s32 func_01ECC958(void *arg0, s32 arg1);
+extern s32 dme_get_client(s32 *table, u32 index);
+extern s32 net_set_host_index(void *arg0, s32 arg1);
 extern void net_assign_peer_ranges(void *, s32, s32, s32);
 extern u8 *net_object_context[];
 
@@ -35,7 +35,7 @@ s32 net_select_new_host(s32 *conn, u32 leaving_client, s32 *out_host) {
         if (leaving_client == i) {
             continue;
         }
-        peer = (u8 *)func_01EA47E8(conn, i);
+        peer = (u8 *)dme_get_client(conn, i);
         if (peer == 0 || *(s32 *)(peer + 0xC) != 4) {
             continue;
         }
@@ -46,13 +46,13 @@ s32 net_select_new_host(s32 *conn, u32 leaving_client, s32 *out_host) {
         }
     }
     if (*out_host != 0x100) {
-        peer = (u8 *)func_01EA47E8(conn, *out_host);
+        peer = (u8 *)dme_get_client(conn, *out_host);
         if (peer == 0) {
             return 0x17;
         }
         k = *out_host;
         *(s32 *)(peer + 0xC) = 5;
-        func_01ECC958(conn, k);
+        net_set_host_index(conn, k);
         callback = *(void (**)(s32 *))(net_object_context[0] + 0x150);
         if (callback != 0) {
             event[2] = *(s32 *)(net_object_context[0] + 0x154);
@@ -63,7 +63,7 @@ s32 net_select_new_host(s32 *conn, u32 leaving_client, s32 *out_host) {
         i = 0;
         if (*(s32 *)((u8 *)conn + 0x460) > 0) {
             do {
-                peer = (u8 *)func_01EA47E8(conn, i);
+                peer = (u8 *)dme_get_client(conn, i);
                 if (peer != 0 && *(s32 *)(peer + 0x20) != 0 && *(s32 *)(peer + 0xC) == 3 && *out_host != i) {
                     net_assign_peer_ranges(conn, i, *(s32 *)(peer + 0x10), *(s32 *)(peer + 0x14));
                 }

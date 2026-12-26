@@ -1,155 +1,156 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
-typedef struct Widget Widget;
-typedef struct Menu Menu;
-typedef struct WidgetVt {
+typedef struct MpWidget MpWidget;
+typedef struct MpScreen MpScreen;
+typedef struct MpWidgetVtable {
     u8 pad0[0x20];
-    s32 (*x20)(Widget *, s32, s32);
-} WidgetVt;
-struct Widget {
+    s32 (*set_state)(MpWidget *, s32, s32);
+} MpWidgetVtable;
+struct MpWidget {
     u8 pad0[0xC];
-    Menu *xC;
+    MpScreen *screen;
     u8 pad10[0x58 - 0x10];
-    WidgetVt *vt;
+    MpWidgetVtable *vt;
 };
 
 typedef struct Item {
     s32 type;
 } Item;
 
-typedef struct Desc {
+typedef struct MpScreenDesc {
     u8 pad0[0x44];
-    s32 x44;
-    Item *x48[1];
-} Desc;
+    s32 widget_count;
+    Item *widgets[1];
+} MpScreenDesc;
 
-struct Menu {
+struct MpScreen {
     u8 pad0[0xAC];
-    s32 xAC;
-    Widget *xB0[(0x244 - 0xB0) / 4];
-    u8 *x244;
-    s32 x248;
-    u8 *x24C;
+    s32 widget_count;
+    MpWidget *widgets[(0x244 - 0xB0) / 4];
+    u8 *memory_end;
+    s32 memory_used;
+    u8 *memory_block;
 };
 
-extern void *func_0015DB80(u32, void *);
-extern Widget *mp_widget_construct(void *, Desc *);
-extern Widget *func_L00_00710CB8(void *, Desc *);
-extern Widget *func_L00_007110A8(void *, Desc *);
-extern Widget *func_L00_00711618(void *, Desc *);
-extern Widget *func_L00_007120B8(void *, Desc *);
-extern Widget *func_L00_00711F28(void *, Desc *);
-extern Widget *func_L00_007125B8(void *, Desc *);
-extern Widget *func_L00_00713440(void *, Desc *);
-extern Widget *func_L00_00714388(void *, Desc *);
-extern Widget *func_L00_007132A0(void *, Desc *);
-extern Widget *func_L00_00714A08(void *, Desc *);
-extern Widget *func_L00_00714E00(void *, Desc *);
-extern Widget *func_L00_00716828(void *, Desc *);
-extern Widget *func_L00_00715710(void *, Desc *);
-extern s32 mp_screen_first_selectable(Menu *);
-extern void mp_screen_set_selection(Menu *, s32, s32);
+extern void *placement_new(u32, void *);
+extern MpWidget *mp_widget_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_label_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_toggle_row_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_choice_row_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_image_widget_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_sprite_widget_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_menu_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_list_box_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_spinner_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_text_line_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_slider_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_text_row_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_text_field_construct(void *, MpScreenDesc *);
+extern MpWidget *mp_text_box_construct(void *, MpScreenDesc *);
+extern s32 mp_screen_first_selectable(MpScreen *);
+extern void mp_screen_set_selection(MpScreen *, s32, s32);
 
 /* Creates one widget per descriptor in the screen's memory block, choosing the widget class from
    the descriptor type, then selects the first selectable one. */
-void mp_screen_create_widgets(Menu *screen, Desc *desc) {
+void mp_screen_create_widgets(MpScreen *screen, MpScreenDesc *desc) {
     u8 *cursor;
     void *p;
-    Widget *w;
+    MpWidget *w;
     s32 i;
 
-    cursor = screen->x24C;
-    screen->xAC = desc->x44;
-    for (i = 0; i < screen->xAC; i++) {
-        if (desc->x48[i]->type == -1) {
-            p = func_0015DB80(0x5C, cursor);
+    cursor = screen->memory_block;
+    screen->widget_count = desc->widget_count;
+    for (i = 0; i < screen->widget_count; i++) {
+        if (desc->widgets[i]->type == -1) {
+            p = placement_new(0x5C, cursor);
             cursor += 0x5C;
-            w = mp_widget_construct(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 0) {
-            p = func_0015DB80(0x60, cursor);
+            w = mp_widget_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 0) {
+            p = placement_new(0x60, cursor);
             cursor += 0x60;
-            w = func_L00_00710CB8(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 1) {
-            p = func_0015DB80(0x74, cursor);
+            w = mp_label_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 1) {
+            p = placement_new(0x74, cursor);
             cursor += 0x74;
-            w = func_L00_007110A8(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 2) {
-            p = func_0015DB80(0x14B0, cursor);
+            w = mp_toggle_row_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 2) {
+            p = placement_new(0x14B0, cursor);
             cursor += 0x14B0;
-            w = func_L00_00711618(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 4) {
-            p = func_0015DB80(0x80, cursor);
+            w = mp_choice_row_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 4) {
+            p = placement_new(0x80, cursor);
             cursor += 0x80;
-            w = func_L00_007120B8(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 2, 0);
-        } else if (desc->x48[i]->type == 3) {
-            p = func_0015DB80(0x7C, cursor);
+            w = mp_image_widget_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 2, 0);
+        } else if (desc->widgets[i]->type == 3) {
+            p = placement_new(0x7C, cursor);
             cursor += 0x7C;
-            w = func_L00_00711F28(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 2, 0);
-        } else if (desc->x48[i]->type == 5) {
-            p = func_0015DB80(0x534, cursor);
+            w = mp_sprite_widget_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 2, 0);
+        } else if (desc->widgets[i]->type == 5) {
+            p = placement_new(0x534, cursor);
             cursor += 0x534;
-            w = func_L00_007125B8(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 7) {
-            p = func_0015DB80(0x10E98, cursor);
-            w = func_L00_00713440(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
+            w = mp_menu_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 7) {
+            p = placement_new(0x10E98, cursor);
+            w = mp_list_box_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
             cursor += 0x10E98;
-        } else if (desc->x48[i]->type == 8) {
-            p = func_0015DB80(0xAC, cursor);
+        } else if (desc->widgets[i]->type == 8) {
+            p = placement_new(0xAC, cursor);
             cursor += 0xAC;
-            w = func_L00_00714388(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 6) {
-            p = func_0015DB80(0x60, cursor);
+            w = mp_spinner_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 6) {
+            p = placement_new(0x60, cursor);
             cursor += 0x60;
-            w = func_L00_007132A0(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 2, 0);
-        } else if (desc->x48[i]->type == 9) {
-            p = func_0015DB80(0x80, cursor);
+            w = mp_text_line_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 2, 0);
+        } else if (desc->widgets[i]->type == 9) {
+            p = placement_new(0x80, cursor);
             cursor += 0x80;
-            w = func_L00_00714A08(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 10) {
-            p = func_0015DB80(0x138, cursor);
+            w = mp_slider_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 10) {
+            p = placement_new(0x138, cursor);
             cursor += 0x138;
-            w = func_L00_00714E00(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 2, 0);
-        } else if (desc->x48[i]->type == 11) {
-            p = func_0015DB80(0x4A0, cursor);
+            w = mp_text_row_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 2, 0);
+        } else if (desc->widgets[i]->type == 11) {
+            p = placement_new(0x4A0, cursor);
             cursor += 0x4A0;
-            w = func_L00_00716828(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
-        } else if (desc->x48[i]->type == 12) {
-            p = func_0015DB80(0xF84, cursor);
+            w = mp_text_field_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
+        } else if (desc->widgets[i]->type == 12) {
+            p = placement_new(0xF84, cursor);
             cursor += 0xF84;
-            w = func_L00_00715710(p, desc->x48[i]);
-            screen->xB0[i] = w;
-            w->vt->x20(w, 4, 0);
+            w = mp_text_box_construct(p, desc->widgets[i]);
+            screen->widgets[i] = w;
+            w->vt->set_state(w, 4, 0);
         }
-        screen->xB0[i]->xC = screen;
+        screen->widgets[i]->screen = screen;
     }
-    screen->x244 = cursor;
-    screen->x248 = cursor - screen->x24C;
+    screen->memory_end = cursor;
+    screen->memory_used = cursor - screen->memory_block;
     mp_screen_set_selection(screen, mp_screen_first_selectable(screen), 0);
 }

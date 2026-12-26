@@ -1,13 +1,14 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00620600();
+void menu_close_all_request();
 s32 func_00622C00(s32, s32);
 s32 func_0069DC90();
 
 /* Sets the flag D_0021EEBF and sends the current context's menu to page -1, which probably
    closes the menu. */
 void func_L00_00662EA0(void) {
-    func_L00_00620600();
+    menu_close_all_request();
     func_00622C00(func_0069DC90(), -1);
 }

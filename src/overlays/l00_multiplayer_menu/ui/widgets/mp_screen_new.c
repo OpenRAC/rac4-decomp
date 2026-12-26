@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
-extern void *func_L00_00710750(void *arg0);
-extern s32 D_004B9E90[];
+extern void *mp_widget_construct_base(void *arg0);
+extern s32 mp_screen_vtable[];
 
 /* Constructs the base menu screen: sets its vtable, clears the 96 widget pointers ending at
    +0x22C and sets the selection, help and other ids to none. */
@@ -10,8 +11,8 @@ void *mp_screen_new(void *screen) {
     s32 *widget_slot;
     s32 i;
 
-    func_L00_00710750(screen);
-    *(s32 *)((u8 *)screen + 0x58) = (s32)D_004B9E90;
+    mp_widget_construct_base(screen);
+    *(s32 *)((u8 *)screen + 0x58) = (s32)mp_screen_vtable;
     i = 0x5F;
     widget_slot = (s32 *)((u8 *)screen + 0x22C);
     *((u8 *)screen + 0x234) = 0;

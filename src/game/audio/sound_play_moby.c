@@ -1,8 +1,9 @@
 #include "common.h"
 #include "names/game.h"
-extern s32 func_004DFEC8(s32);
-extern s32 func_004E1C00(s32, s32, void *, s32, s32);
-extern u8 D_1D2200[];
+#include "names/resident_data.h"
+extern s32 sound_voice_make_handle(s32);
+extern s32 sound_voice_start(s32, s32, void *, s32, s32);
+extern u8 sound_system_short[];
 /* Plays sound number index from the moby's own class on that moby and returns the handle, or -1. */
 s32 sound_play_moby(s32 sound_index, s32 flags, void *moby) {
     u8 *moby_class;
@@ -16,12 +17,12 @@ s32 sound_play_moby(s32 sound_index, s32 flags, void *moby) {
     if (sounds == 0) return -1;
     sound_count = moby_class[0xD];
     if (sound_index >= sound_count) return -1;
-    result = func_004E1C00(sounds + (sound_index << 5), flags, moby, 0, 0x400);
+    result = sound_voice_start(sounds + (sound_index << 5), flags, moby, 0, 0x400);
     if (result >= 0) {
-        u8 *voice = D_1D2200 + (result << 7);
+        u8 *voice = sound_system_short + (result << 7);
         *(volatile s32 *)(voice + 0x308) = -1;
         *(void * volatile *)(voice + 0x2DC) = moby;
         *(volatile s16 *)(voice + 0x2CA) = sound_index;
     }
-    return func_004DFEC8(result);
+    return sound_voice_make_handle(result);
 }

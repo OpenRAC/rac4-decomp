@@ -1,12 +1,13 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 extern u8 *match_rules;
 extern s32 func_L00_005BCA78(s32);
 extern void func_L00_005DD4A0(void *);
 extern void func_L00_005E77D0(void *, s32, s32);
-extern s32 func_L41_00445E10(s32 arg0, s32 arg1);
+extern s32 moby_group_add_by_key(s32 arg0, s32 arg1);
 
 // Acts on one object by its kind byte at +0x20: kind 0 flags it, kind 1 updates its float field when a helper matches.
 void func_L41_00445EE8(u8 *obj) {
@@ -26,7 +27,7 @@ void func_L41_00445EE8(u8 *obj) {
         return;
     case 1:
         if (func_L00_005BCA78((s32)(sub + 0x44)) != 0) {
-            func_L41_00445E10((s32)obj, *(s32 *)(sub + 0x40));
+            moby_group_add_by_key((s32)obj, *(s32 *)(sub + 0x40));
             *(f32 *)(sub + 0x44) = 10.0f;
         }
         return;

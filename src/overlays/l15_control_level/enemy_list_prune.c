@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 
 typedef struct Moby Moby;
@@ -22,11 +23,11 @@ struct Moby {
 };
 typedef struct Link {
     s32 f0;
-    s32 f4;
+    s32 state;
 } Link;
 
-extern vu0_q D_002236A0;
-extern Link *func_004765F0(Moby *);
+extern vu0_q control_boss_arena_center;
+extern Link *moby_get_motion_vars(Moby *);
 extern void moby_damage_queue_hit(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 
 static __inline__ s32 higher(f32 a, f32 b) {
@@ -56,11 +57,11 @@ s32 enemy_list_prune(Moby *moby) {
         if (enemy != 0) {
             if (enemy->state == 0xFE) {
                 *slot = 0;
-            } else if (enemy->state == 0xFD || func_004765F0(enemy) == 0 ||
-                       (func_004765F0(enemy)->f4 & 0x100)) {
+            } else if (enemy->state == 0xFD || moby_get_motion_vars(enemy) == 0 ||
+                       (moby_get_motion_vars(enemy)->state & 0x100)) {
                 *slot = 0;
             } else {
-                if (higher(vu0_lane_z(D_002236A0) - 10.0f, vu0_lane_z((*slot)->position))) {
+                if (higher(vu0_lane_z(control_boss_arena_center) - 10.0f, vu0_lane_z((*slot)->position))) {
                     moby_damage_queue_hit(*slot, moby, 1000.0f, 0x800, moby->position,
                                   unit_w());
                 }

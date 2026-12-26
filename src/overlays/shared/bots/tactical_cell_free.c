@@ -9,13 +9,13 @@ typedef struct {
     u8 pad2B[5];
 } Cell;
 
-extern u8 D_0024F120[];
+extern u8 tactical_cells[];
 extern s32 tactical_used_cells;
 extern s32 tactical_free_cells;
 
 static inline Cell *cell_at(u16 index)
 {
-    Cell *cells = (Cell *)D_0024F120;
+    Cell *cells = (Cell *)tactical_cells;
     return cells + index;
 }
 

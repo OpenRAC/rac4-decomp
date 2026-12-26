@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -10,7 +11,7 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222B50[2];
-extern u8 *D_00298958[];
+extern u8 *particle_texture_table[];
 extern f32 rand_range(f32, f32);
 extern f64 func_00131918(f32);
 extern s32 func_001313B8(f64, f64);
@@ -18,8 +19,8 @@ extern f64 func_00130E28(f64, f64);
 extern f64 func_00130E90(f64, f64);
 extern s32 func_001314C0(f64);
 extern s32 rand_int(s32, s32);
-extern void func_00492248(vu0_q *, vu0_q *, s32, s32, s32, f32);
-extern u8 *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern void particle_spawn_growing(vu0_q *, vu0_q *, s32, s32, s32, f32);
+extern u8 *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 
 static __inline__ void set_x(vu0_q *v, f32 x) {
     *v = vu0_set_x(*v, vu0_float_x(x));
@@ -87,7 +88,7 @@ void moby_emit_smoke_and_ash(Moby *moby, f32 chance) {
             middle = func_00130E28(0.0, middle);
         }
         life += func_001314C0(func_00130E90(func_00130E28(0.5, middle), 100.0));
-        func_00492248(&position, &velocity, 0x60202020, 0x101010, life, size);
+        particle_spawn_growing(&position, &velocity, 0x60202020, 0x101010, life, size);
     }
     count = rand_range(0.0f, 1.0f) < chance ? 2 : 1;
     for (j = 0; j < count; j++) {
@@ -100,9 +101,9 @@ void moby_emit_smoke_and_ash(Moby *moby, f32 chance) {
         position = vu0_add_z_lit(position, 0.85f);
         velocity = *(vu0_q *)D_00222B50;
         set_z(&velocity, rand_range(0.02f, 0.04f));
-        particle = func_00492368(&position, 0.0f, 0.95f, 0.99f, 105000.0f, 1, &velocity, 0x307F7F7F, 0);
+        particle = particle_spawn_drifting_smoke(&position, 0.0f, 0.95f, 0.99f, 105000.0f, 1, &velocity, 0x307F7F7F, 0);
         if (particle != 0) {
-            particle[2] = D_00298958[0x5B][0];
+            particle[2] = particle_texture_table[0x5B][0];
         }
     }
 }

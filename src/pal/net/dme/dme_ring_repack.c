@@ -14,9 +14,9 @@ typedef struct {
     u8 *scratch;
 } DmeRing;
 
-extern s32 func_01EA6D50(DmeRing *);
+extern s32 dme_ring_reset(DmeRing *);
 extern s32 dme_ring_append(DmeRing *, u8 *, u32);
-extern s32 func_01EA71C8(DmeRing *, u32 *);
+extern s32 dme_ring_used_bytes(DmeRing *, u32 *);
 extern s32 dme_ring_read_span(DmeRing *, u32 *);
 extern void *libc_memcpy(void *, const void *, u32);
 
@@ -36,7 +36,7 @@ s32 func_01EA6FD0__pal(u8 *dst, DmeRing *ring, u32 length) {
     if (!length) {
         return 2;
     }
-    status = func_01EA71C8(ring, &available);
+    status = dme_ring_used_bytes(ring, &available);
     if (status) {
         return status;
     }
@@ -69,7 +69,7 @@ s32 dme_ring_repack(DmeRing *ring, s32 compact, u8 *scratch) {
         return 2;
     }
     if (ring->readIndex) {
-        status = func_01EA71C8(ring, &available);
+        status = dme_ring_used_bytes(ring, &available);
         if (status) {
             return status;
         }
@@ -81,7 +81,7 @@ s32 dme_ring_repack(DmeRing *ring, s32 compact, u8 *scratch) {
             if (status) {
                 return status;
             }
-            status = func_01EA6D50(ring);
+            status = dme_ring_reset(ring);
             if (status) {
                 return status;
             }

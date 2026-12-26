@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403330(s32 arg0, s32 arg1, u32 arg2);
+extern void mem_copy_checked(s32 arg0, s32 arg1, u32 arg2);
 extern s32 alg_cipher_slot_update(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
 /* Encrypts input into output, holding a partial block in the session buffer, and stores the
@@ -40,7 +40,7 @@ s32 cipher_session_encrypt_update(u8 *session, s32 output, u32 *output_length, u
     }
     temp_s6 = temp_s2 + temp_fp;
     if (temp_s6 < temp_s1) {
-        func_00403330(*(s32 *)(session + 0x70) + temp_s2, temp_s7, temp_fp);
+        mem_copy_checked(*(s32 *)(session + 0x70) + temp_s2, temp_s7, temp_fp);
         *(u32 *)(session + 0x6C) = *(u32 *)(session + 0x6C) + temp_fp;
         return 0;
     }
@@ -54,7 +54,7 @@ s32 cipher_session_encrypt_update(u8 *session, s32 output, u32 *output_length, u
     temp_s3 = temp_s7;
     if (temp_s2 != 0) {
         temp_s3 = *(u32 *)(session + 0x70);
-        func_00403330(temp_s3 + temp_s2, temp_s7, temp_s1 - temp_s2);
+        mem_copy_checked(temp_s3 + temp_s2, temp_s7, temp_s1 - temp_s2);
         var_v0 = alg_cipher_slot_update(session + 0x10, *(s32 *)(session + 0x48), *(s32 *)(session + 0x58), var_s4, (s32)&sp0, (s32)temp_s3, (s32)temp_s1, sp8);
         if (var_v0 != 0) {
             return var_v0;
@@ -75,7 +75,7 @@ s32 cipher_session_encrypt_update(u8 *session, s32 output, u32 *output_length, u
     }
     if (temp_s5 < temp_s6) {
         temp_s2 = temp_s6 - temp_s5;
-        func_00403330(*(s32 *)(session + 0x70), temp_s7 + temp_fp - temp_s2, temp_s2);
+        mem_copy_checked(*(s32 *)(session + 0x70), temp_s7 + temp_fp - temp_s2, temp_s2);
         *(u32 *)(session + 0x6C) = temp_s2;
     } else {
         *(u32 *)(session + 0x6C) = 0;

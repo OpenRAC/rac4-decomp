@@ -5,22 +5,22 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    s32 (*f0)(s32 *, s32, s32);
-    s32 (*f4)(void *, s32, s32, s32, Connection *, s32, s32);
+    s32 (*get_state_size)(s32 *, s32, s32);
+    s32 (*setup)(void *, s32, s32, s32, Connection *, s32, s32);
     char _p8[0x10];
     s32 (*f18)(void **);
 } Operations;
 
 struct Connection {
     char _p0[0xC];
-    Operations *fC;
+    Operations *operations;
 };
 
 typedef struct {
     char _p0[8];
     s32 f8;
     char _pC[4];
-    void *f10;
+    void *state_buffer;
 } Object;
 
 extern s32 buffer_record_resize(void **, s32);
@@ -33,21 +33,21 @@ s32 alg_object_run_method(Object *object, s32 key, s32 argument, Connection *con
     s32 value;
     s32 result;
 
-    result = connection->fC->f0(&value, key, object->f8);
+    result = connection->operations->get_state_size(&value, key, object->f8);
     if (result != 0) {
         return crypto_error_to_status(result);
     }
-    result = buffer_record_resize(&object->f10, value);
+    result = buffer_record_resize(&object->state_buffer, value);
     if (result != 0) {
         return result;
     }
-    if (connection->fC->f18 != NULL) {
-        result = connection->fC->f18(&object->f10);
+    if (connection->operations->f18 != NULL) {
+        result = connection->operations->f18(&object->state_buffer);
         if (result != 0) {
             return crypto_error_to_status(result);
         }
     }
-    result = connection->fC->f4(object->f10, key, object->f8, argument, connection, extra_a, extra_b);
+    result = connection->operations->setup(object->state_buffer, key, object->f8, argument, connection, extra_a, extra_b);
     if (result != 0) {
         return crypto_error_to_status(result);
     }

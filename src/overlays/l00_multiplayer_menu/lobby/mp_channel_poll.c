@@ -23,12 +23,12 @@ typedef struct {
     u8 list_refresh;
     u8 pad1A5[3];
     s32 list_interval;
-} Type1;
-s32 mp_channel_request_players(Type1 *);
+} ChannelLists;
+s32 mp_channel_request_players(ChannelLists *);
 s32 mp_channel_request_list();
 /* Refreshes the player list and the channel list on their own intervals and resends a request
    that has waited more than 15000 ms. Returns the last request result, 1 if nothing was sent. */
-s32 mp_channel_poll(Type1 *channels) {
+s32 mp_channel_poll(ChannelLists *channels) {
     s32 result = 1;
     if (channels->players_enabled) {
         if (channels->players_pending == 0) {

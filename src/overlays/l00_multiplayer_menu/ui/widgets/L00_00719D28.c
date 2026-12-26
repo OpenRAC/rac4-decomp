@@ -1,26 +1,27 @@
 #include "common.h"
+#include "names/levels.h"
 
-// When there is an object at +0xEC, store arg1 at its +0x284 and call func_L00_00719880(arg0, 0x22).
+// When there is an object at +0xEC, store arg1 at its +0x284 and call `mp_menu_run_modal_page`(arg0, 0x22).
 
 typedef struct Type2 {
     char _p0[0x284];
-    s32 f284;
+    s32 value;
 } Type2;
 
-typedef struct Type1 {
+typedef struct MpMenuManager {
     char _p0[0xEC];
-    Type2 * fEC;
-} Type1;
+    Type2 * value_popup;
+} MpMenuManager;
 
-extern void func_L00_00719880(Type1 *arg0, s32 arg1);
+extern void mp_menu_run_modal_page(MpMenuManager *arg0, s32 arg1);
 
 /* Stores `arg1` at +0x284 of the object at +0xEC and runs menu page 0x22 modally; does nothing
    without the object. */
-void func_L00_00719D28(Type1 *menu, s32 arg1) {
-    Type2 *popup = menu->fEC;
+void func_L00_00719D28(MpMenuManager *menu, s32 arg1) {
+    Type2 *popup = menu->value_popup;
 
     if (popup != 0) {
-        popup->f284 = arg1;
-        func_L00_00719880(menu, 0x22);
+        popup->value = arg1;
+        mp_menu_run_modal_page(menu, 0x22);
     }
 }

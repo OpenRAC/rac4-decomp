@@ -6,16 +6,16 @@ typedef struct {
     char _p0[0x30];
     void *buffer;
     s32 block_size;
-} Object;
+} RsaCipher;
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
-extern void func_0040A0D0__pal(Object *);
+extern void rsa_object_release_buffer(RsaCipher *);
 
 /* Wipes and frees the RSA block buffer, then releases the base object. */
-void rsa_object_free(Object *rsa)
+void rsa_object_free(RsaCipher *rsa)
 {
-    func_00403308(rsa->buffer, 0, rsa->block_size);
+    mem_set_checked(rsa->buffer, 0, rsa->block_size);
     lib_free(rsa->buffer);
-    func_0040A0D0__pal(rsa);
+    rsa_object_release_buffer(rsa);
 }

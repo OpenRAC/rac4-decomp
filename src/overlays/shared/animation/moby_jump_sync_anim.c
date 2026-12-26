@@ -21,25 +21,25 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x48];
-    Animation *f48[1];
+    Animation *sequences[1];
 } Class;
 
 typedef struct {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x4];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x20];
-    f32 f48;
+    f32 anim_speed;
     u8 pad4C[0x8];
-    u8 f54;
+    u8 anim_id;
     u8 pad55[0xA3];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
 typedef struct {
     u8 pad00[0x24];
-    f32 f24;
+    f32 gravity;
     u8 pad28[0xB];
     u8 f33;
     u8 pad34[0x28];
@@ -47,29 +47,29 @@ typedef struct {
     u8 pad60[0x5C];
     f32 fBC;
     u8 padC0[0x40];
-    f32 f100;
-    f32 f104;
+    f32 ground_height;
+    f32 anim_rate;
     u8 pad108[0x18];
-    vu0_q f120;
+    vu0_q velocity;
     u8 pad130[0x20];
-    vu0_q f150;
+    vu0_q saved_velocity;
 } JumpMotion;
 
 extern f32 func_0046C060(Moby *);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern JumpMotion *func_004765F0(Moby *);
-extern s32 func_00480F40(Moby *);
+extern JumpMotion *moby_get_motion_vars(Moby *);
+extern s32 moby_mover_hold_position(Moby *);
 extern void moby_motion_move(Moby *, vu0_q, f32);
 
 static __inline__ Header *header_of(Moby *moby) {
-    return moby->f24->f48[moby->f54]->f18->f4;
+    return moby->class_data->sequences[moby->anim_id]->f18->f4;
 }
 
 static __inline__ void set_rate(JumpMotion *walker, f32 rate) {
-    walker->f104 = rate;
+    walker->anim_rate = rate;
     if (walker->f5C != 0) {
-        walker->f5C->f48 = rate;
+        walker->f5C->anim_speed = rate;
     }
 }
 
@@ -89,7 +89,7 @@ static __inline__ s32 is_above(f32 depth, f32 rise) {
 /* Runs a walker's jump against its animation: between the two outer frames it moves and falls, and sets the
    animation's rate so that the middle frame meets the highest point and the last one the landing. */
 s32 moby_jump_sync_anim(Moby *moby, f32 start_frame, f32 apex_frame, f32 land_frame) {
-    JumpMotion *motion = func_004765F0(moby);
+    JumpMotion *motion = moby_get_motion_vars(moby);
     f32 frame;
     f32 part;
 
@@ -119,28 +119,28 @@ run:
         f32 rise;
         vu0_q step;
 
-        motion->f120 = motion->f150;
-        step = vu0_float_x(motion->f24 * scale);
-        motion->f120 = vu0_sub_z(motion->f120, step);
-        moby_motion_move(moby, motion->f120, moby->fF8);
-        rise = ((f32 *)&motion->f120)[2];
+        motion->velocity = motion->saved_velocity;
+        step = vu0_float_x(motion->gravity * scale);
+        motion->velocity = vu0_sub_z(motion->velocity, step);
+        moby_motion_move(moby, motion->velocity, moby->yaw);
+        rise = ((f32 *)&motion->velocity)[2];
         if (rise > 0.0f) {
             f32 left = (apex_frame - frame) * 2.0f;
-            f32 time = rise / (motion->f24 * scale);
+            f32 time = rise / (motion->gravity * scale);
 
             set_rate(motion, ratio(left, time));
 
         } else {
             f32 depth;
 
-            if (motion->f100 <= 0.0f) {
-                motion->f100 = collision_ground_height(moby->f10, 0, 0, 0.5f, 32.0f);
+            if (motion->ground_height <= 0.0f) {
+                motion->ground_height = collision_ground_height(moby->position, 0, 0, 0.5f, 32.0f);
             }
-            depth = vec_z(moby->f10) - motion->f100;
+            depth = vec_z(moby->position) - motion->ground_height;
             if ((u8)is_above(depth, rise)) {
                 f32 roots[2];
                 f32 time;
-                f32 fall = motion->f24 * scale * -0.5f;
+                f32 fall = motion->gravity * scale * -0.5f;
 
                 quadratic_solve(roots, roots + 1, fall, rise - fall, depth);
                 time = 600.0f;
@@ -149,25 +149,25 @@ run:
                 }
                 set_rate(motion, ratio((land_frame - frame) * 2.0f, time));
             } else {
-                step = vu0_float_x(motion->f100);
-                moby->f10 = vu0_set_z(moby->f10, step);
+                step = vu0_float_x(motion->ground_height);
+                moby->position = vu0_set_z(moby->position, step);
                 set_rate(motion, 1.0f);
                 motion->fBC = 0.0f;
-                motion->f120 = vu0_zero_q();
+                motion->velocity = vu0_zero_q();
             }
-            motion->f104 = clamp(motion->f104, 5.0f, 0.0f);
+            motion->anim_rate = clamp(motion->anim_rate, 5.0f, 0.0f);
             if (motion->f5C != 0) {
-                motion->f5C->f48 = clamp(motion->f5C->f48, 5.0f, 0.0f);
+                motion->f5C->anim_speed = clamp(motion->f5C->anim_speed, 5.0f, 0.0f);
             }
         }
-        motion->f150 = motion->f120;
+        motion->saved_velocity = motion->velocity;
     } else {
-        func_00480F40(moby);
+        moby_mover_hold_position(moby);
         set_rate(motion, 1.0f);
     }
-    moby->f48 = clamp(moby->f48, 10.0f, 0.0f);
+    moby->anim_speed = clamp(moby->anim_speed, 10.0f, 0.0f);
     if (motion->f5C != 0) {
-        motion->f5C->f48 = clamp(motion->f5C->f48, 10.0f, 0.0f);
+        motion->f5C->anim_speed = clamp(motion->f5C->anim_speed, 10.0f, 0.0f);
     }
     return 1;
 }

@@ -15,7 +15,7 @@ typedef struct {
     union { s32 w; f32 f; } c;
     vu0_q position;
     u8 *parent;
-    u8 b24, b25, b26, b27, b28, b29, b2A, b2B, b2C, b2D, b2E, b2F, b30, b31, b32, b33;
+    u8 intensity_percent, red_start, red_max, red_min, red_rise, red_fall, green_start, green_max, green_min, green_rise, green_fall, blue_start, blue_max, blue_min, blue_rise, blue_fall;
     f32 start_radius, max_radius, min_radius, radius_rise, radius_fall;
     union {
         u64 q;
@@ -48,14 +48,14 @@ typedef struct {
 
 extern s32 D_00222E14__pal;
 extern Light D_002677C0[];
-extern s32 func_00453CE8(s32 *);
+extern s32 timer_tick_pal(s32 *);
 extern s32 timer_tick_short(s16 *);
-extern s32 func_00453D80(void *);
-extern s32 func_004544C8(vu0_q *, f32);
-extern void func_00461A80(u32);
+extern s32 timer_tick_byte(void *);
+extern s32 view_classify_sphere(vu0_q *, f32);
+extern void point_light_remove(u32);
 extern s32 point_light_add(const void *, f32, f32, f32, f32, f32);
-extern void func_0046C6B0(void *);
-extern f32 func_00472EB8(f32, f32);
+extern void moby_delete_pal(void *);
+extern f32 rand_range_pal(f32, f32);
 
 /* A time in frames of the 60 Hz version, in frames of this one. */
 static __inline__ s32 frames(s32 n) {
@@ -96,9 +96,9 @@ void light_moby_update(LightMoby *moby) {
         pvars->green_timer = pvars->green_period;
         pvars->blue_timer = pvars->blue_period;
         pvars->radius_timer = pvars->radius_period;
-        pvars->red = (f32)pvars->b25 / 100.0f;
-        pvars->green = (f32)pvars->b2A / 100.0f;
-        pvars->blue = (f32)pvars->b2F / 100.0f;
+        pvars->red = (f32)pvars->red_start / 100.0f;
+        pvars->green = (f32)pvars->green_start / 100.0f;
+        pvars->blue = (f32)pvars->blue_start / 100.0f;
         pvars->radius = pvars->start_radius;
         pvars->light_slot = -1;
         if (pvars->parent_index != -1) {
@@ -116,17 +116,17 @@ void light_moby_update(LightMoby *moby) {
         moby->delay--;
         return;
     }
-    if (pvars->u.s.w48 != -1 && func_00453CE8(&pvars->u.s.w48)) {
+    if (pvars->u.s.w48 != -1 && timer_tick_pal(&pvars->u.s.w48)) {
         if (pvars->light_slot != -1) {
-            func_00461A80(pvars->light_slot);
+            point_light_remove(pvars->light_slot);
             pvars->light_slot = -1;
         }
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
         return;
     }
     sphere.q = moby->position;
     sphere.q = vu0_set_w(sphere.q, vu0_load_w(pvars->radius));
-    if (func_004544C8(&sphere.q, 255.0f) != -1) {
+    if (view_classify_sphere(&sphere.q, 255.0f) != -1) {
         base = pvars->parent ? *(vu0_q *)(pvars->parent + 0x10) : pvars->position;
         if (!(pvars->u.s.w4C & 0x800000)) {
             vu0_q offset;
@@ -134,16 +134,16 @@ void light_moby_update(LightMoby *moby) {
                 if (pvars->u.s.w4C & 0x200000) {
                     f32 x, y, z;
                     tmp.q = *(vu0_q *)pvars;
-                    x = func_00472EB8(-tmp.f[0], tmp.f[0]);
-                    y = func_00472EB8(-tmp.f[1], tmp.f[1]);
-                    z = func_00472EB8(-tmp.f[2], tmp.f[2]);
+                    x = rand_range_pal(-tmp.f[0], tmp.f[0]);
+                    y = rand_range_pal(-tmp.f[1], tmp.f[1]);
+                    z = rand_range_pal(-tmp.f[2], tmp.f[2]);
                     offset = vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
                 } else {
                     vu0_q v = *(vu0_q *)pvars;
                     s32 w = vec_w_word(v);
                     f32 r;
                     *(vu0_q *)pvars = vu0_set_w(v, vu0_w_bits(0));
-                    r = func_00472EB8(0.0f, 1.0f);
+                    r = rand_range_pal(0.0f, 1.0f);
                     offset = vu0_scale_xyz(*(vu0_q *)pvars, vu0_float_x(r));
                     tmp.q = *(vu0_q *)pvars;
                     tmp.i[3] = w;
@@ -206,18 +206,18 @@ void light_moby_update(LightMoby *moby) {
                     }
                 }
             } else {
-                if (pvars->radius_pause != 0 && func_00453D80(&pvars->radius_pause_timer)) {
+                if (pvars->radius_pause != 0 && timer_tick_byte(&pvars->radius_pause_timer)) {
                     pvars->u.s.w4C ^= 2;
                 }
             }
         } else if (pvars->radius_period == 0 || radius_jumped == 1) {
-            pvars->radius = func_00472EB8(pvars->min_radius, pvars->max_radius);
+            pvars->radius = rand_range_pal(pvars->min_radius, pvars->max_radius);
         }
 
         if (pvars->red_period != 0) {
             if (timer_tick_short((s16 *)&pvars->red_timer)) {
                 pvars->red_timer = frames(pvars->red_period);
-                pvars->red = (f32)pvars->b27;
+                pvars->red = (f32)pvars->red_min;
                 pvars->u.s.w4C &= ~0x80;
             }
         }
@@ -227,9 +227,9 @@ void light_moby_update(LightMoby *moby) {
             }
             if (!(pvars->u.s.w4C & 0x20)) {
                 if (pvars->u.s.w4C & 0x80) {
-                    pvars->red = pvars->red - (f32)pvars->b29 / 100.0f * 1.2f;
-                    if (pvars->red <= (f32)pvars->b27 / 100.0f) {
-                        pvars->red = (f32)pvars->b27 / 100.0f;
+                    pvars->red = pvars->red - (f32)pvars->red_fall / 100.0f * 1.2f;
+                    if (pvars->red <= (f32)pvars->red_min / 100.0f) {
+                        pvars->red = (f32)pvars->red_min / 100.0f;
                         if (pvars->u.s.w4C & 0x40) {
                             if (pvars->red_period == 0) {
                                 pvars->u.s.w4C ^= 0x80;
@@ -237,9 +237,9 @@ void light_moby_update(LightMoby *moby) {
                         }
                     }
                 } else {
-                    pvars->red = pvars->red + (f32)pvars->b28 / 100.0f * 1.2f;
-                    if ((f32)pvars->b26 / 100.0f <= pvars->red) {
-                        pvars->red = (f32)pvars->b26 / 100.0f;
+                    pvars->red = pvars->red + (f32)pvars->red_rise / 100.0f * 1.2f;
+                    if ((f32)pvars->red_max / 100.0f <= pvars->red) {
+                        pvars->red = (f32)pvars->red_max / 100.0f;
                         if (!(pvars->u.s.w4C & 0x10)) {
                             pvars->u.s.w4C ^= 0x80;
                         } else {
@@ -249,18 +249,18 @@ void light_moby_update(LightMoby *moby) {
                     }
                 }
             } else {
-                if (pvars->red_pause != 0 && func_00453D80(&pvars->red_pause_timer)) {
+                if (pvars->red_pause != 0 && timer_tick_byte(&pvars->red_pause_timer)) {
                     pvars->u.s.w4C ^= 0x20;
                 }
             }
         } else if (pvars->red_period == 0 || red_jumped == 1) {
-            pvars->red = func_00472EB8((f32)pvars->b27 / 100.0f, (f32)pvars->b26 / 100.0f);
+            pvars->red = rand_range_pal((f32)pvars->red_min / 100.0f, (f32)pvars->red_max / 100.0f);
         }
 
         if (pvars->green_period != 0) {
             if (timer_tick_short((s16 *)&pvars->green_timer)) {
                 pvars->green_timer = frames(pvars->green_period);
-                pvars->green = (f32)pvars->b2C;
+                pvars->green = (f32)pvars->green_min;
                 pvars->u.s.w4C &= ~0x800;
             }
         }
@@ -270,9 +270,9 @@ void light_moby_update(LightMoby *moby) {
             }
             if (!(pvars->u.s.w4C & 0x200)) {
                 if (pvars->u.s.w4C & 0x800) {
-                    pvars->green = pvars->green - (f32)pvars->b2E / 100.0f * 1.2f;
-                    if (pvars->green <= (f32)pvars->b2C / 100.0f) {
-                        pvars->green = (f32)pvars->b2C / 100.0f;
+                    pvars->green = pvars->green - (f32)pvars->green_fall / 100.0f * 1.2f;
+                    if (pvars->green <= (f32)pvars->green_min / 100.0f) {
+                        pvars->green = (f32)pvars->green_min / 100.0f;
                         if (pvars->u.s.w4C & 0x400) {
                             if (pvars->green_period == 0) {
                                 pvars->u.s.w4C ^= 0x800;
@@ -280,9 +280,9 @@ void light_moby_update(LightMoby *moby) {
                         }
                     }
                 } else {
-                    pvars->green = pvars->green + (f32)pvars->b2D / 100.0f * 1.2f;
-                    if ((f32)pvars->b2B / 100.0f <= pvars->green) {
-                        pvars->green = (f32)pvars->b2B / 100.0f;
+                    pvars->green = pvars->green + (f32)pvars->green_rise / 100.0f * 1.2f;
+                    if ((f32)pvars->green_max / 100.0f <= pvars->green) {
+                        pvars->green = (f32)pvars->green_max / 100.0f;
                         if (!(pvars->u.s.w4C & 0x100)) {
                             pvars->u.s.w4C ^= 0x800;
                         } else {
@@ -292,18 +292,18 @@ void light_moby_update(LightMoby *moby) {
                     }
                 }
             } else {
-                if (pvars->green_pause != 0 && func_00453D80(&pvars->green_pause_timer)) {
+                if (pvars->green_pause != 0 && timer_tick_byte(&pvars->green_pause_timer)) {
                     pvars->u.s.w4C ^= 0x200;
                 }
             }
         } else if (pvars->green_period == 0 || green_jumped == 1) {
-            pvars->green = func_00472EB8((f32)pvars->b2C / 100.0f, (f32)pvars->b2B / 100.0f);
+            pvars->green = rand_range_pal((f32)pvars->green_min / 100.0f, (f32)pvars->green_max / 100.0f);
         }
 
         if (pvars->blue_period != 0) {
             if (timer_tick_short((s16 *)&pvars->blue_timer)) {
                 pvars->blue_timer = frames(pvars->blue_period);
-                pvars->blue = (f32)pvars->b31;
+                pvars->blue = (f32)pvars->blue_min;
                 pvars->u.s.w4C &= ~0x8000;
             }
         }
@@ -313,9 +313,9 @@ void light_moby_update(LightMoby *moby) {
             }
             if (!(pvars->u.s.w4C & 0x2000)) {
                 if (pvars->u.s.w4C & 0x8000) {
-                    pvars->blue = pvars->blue - (f32)pvars->b33 / 100.0f * 1.2f;
-                    if (pvars->blue <= (f32)pvars->b31 / 100.0f) {
-                        pvars->blue = (f32)pvars->b31 / 100.0f;
+                    pvars->blue = pvars->blue - (f32)pvars->blue_fall / 100.0f * 1.2f;
+                    if (pvars->blue <= (f32)pvars->blue_min / 100.0f) {
+                        pvars->blue = (f32)pvars->blue_min / 100.0f;
                         if (pvars->u.s.w4C & 0x4000) {
                             if (pvars->blue_period == 0) {
                                 pvars->u.s.w4C ^= 0x8000;
@@ -323,9 +323,9 @@ void light_moby_update(LightMoby *moby) {
                         }
                     }
                 } else {
-                    pvars->blue = pvars->blue + (f32)pvars->b32 / 100.0f * 1.2f;
-                    if ((f32)pvars->b30 / 100.0f <= pvars->blue) {
-                        pvars->blue = (f32)pvars->b30 / 100.0f;
+                    pvars->blue = pvars->blue + (f32)pvars->blue_rise / 100.0f * 1.2f;
+                    if ((f32)pvars->blue_max / 100.0f <= pvars->blue) {
+                        pvars->blue = (f32)pvars->blue_max / 100.0f;
                         if (!(pvars->u.s.w4C & 0x1000)) {
                             pvars->u.s.w4C ^= 0x8000;
                         } else {
@@ -335,24 +335,24 @@ void light_moby_update(LightMoby *moby) {
                     }
                 }
             } else {
-                if (pvars->blue_pause != 0 && func_00453D80(&pvars->blue_pause_timer)) {
+                if (pvars->blue_pause != 0 && timer_tick_byte(&pvars->blue_pause_timer)) {
                     pvars->u.s.w4C ^= 0x2000;
                 }
             }
         } else if (pvars->blue_period == 0 || blue_jumped == 1) {
-            pvars->blue = func_00472EB8((f32)pvars->b31 / 100.0f, (f32)pvars->b30 / 100.0f);
+            pvars->blue = rand_range_pal((f32)pvars->blue_min / 100.0f, (f32)pvars->blue_max / 100.0f);
         }
 
         if (pvars->light_slot == -1) {
-            pvars->light_slot = point_light_add(&moby->position, pvars->radius * 0.8f, (f32)pvars->b24 / 100.0f, pvars->red, pvars->green, pvars->blue);
+            pvars->light_slot = point_light_add(&moby->position, pvars->radius * 0.8f, (f32)pvars->intensity_percent / 100.0f, pvars->red, pvars->green, pvars->blue);
         } else {
             Light *light = &D_002677C0[pvars->light_slot];
             light->position = moby->position;
             light->position = vu0_set_w(light->position, vu0_w_float(pvars->radius * 0.8f));
-            light->color = vu0_join(vu0_load_pair(pvars->red, pvars->green), vu0_pair_mixed(pvars->blue, (f32)pvars->b24 / 100.0f));
+            light->color = vu0_join(vu0_load_pair(pvars->red, pvars->green), vu0_pair_mixed(pvars->blue, (f32)pvars->intensity_percent / 100.0f));
         }
     } else if (pvars->light_slot != -1) {
-        func_00461A80(pvars->light_slot);
+        point_light_remove(pvars->light_slot);
         pvars->light_slot = -1;
     }
 }

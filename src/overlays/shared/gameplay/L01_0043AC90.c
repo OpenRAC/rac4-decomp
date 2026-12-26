@@ -8,7 +8,7 @@
 extern f32 func_0046C060(u8 *);
 extern f32 angle_add(f32, f32);
 extern s32 moby_motion_move(u8 *, vu0_q, f32);
-extern s32 func_00480F40(u8 *);
+extern s32 moby_mover_hold_position(u8 *);
 extern s32 rand_int(s32, s32);
 extern s32 moby_start_action(u8 *, s32, s32, s32, s32, s32, f32);
 
@@ -44,7 +44,7 @@ s32 func_L01_0043AC90(u8 *moby, s32 state) {
             *(s32 *)(vars + 0x1AC) = 0;
             *(vu0_q *)(vars + 0x210) = 0;
         } else {
-            func_00480F40(moby);
+            moby_mover_hold_position(moby);
         }
         break;
     case 4:

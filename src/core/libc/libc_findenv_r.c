@@ -25,8 +25,8 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern void func_0011ECF0(s32);
-extern void func_0011ECF8(s32);
+extern void libc_env_lock(s32);
+extern void libc_env_unlock(s32);
 extern s32 libc_strncmp(char *, char *, s32);
 extern char **libc_environ[];
 
@@ -35,7 +35,7 @@ char *libc_findenv_r(s32 reent_ptr, char *name, s32 *offset) {
     char **p;
     char *c;
 
-    func_0011ECF0(reent_ptr);
+    libc_env_lock(reent_ptr);
     if (libc_environ[0] == 0) {
         return 0;
     }
@@ -49,11 +49,11 @@ char *libc_findenv_r(s32 reent_ptr, char *name, s32 *offset) {
         if (!libc_strncmp(*p, name, len)) {
             if (*(c = *p + len) == '=') {
                 *offset = p - libc_environ[0];
-                func_0011ECF8(reent_ptr);
+                libc_env_unlock(reent_ptr);
                 return ++c;
             }
         }
     }
-    func_0011ECF8(reent_ptr);
+    libc_env_unlock(reent_ptr);
     return 0;
 }

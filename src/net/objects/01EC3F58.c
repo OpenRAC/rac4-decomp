@@ -7,14 +7,14 @@ typedef struct {
     u8 flags;
 } Session;
 
-extern s32 func_01EC3460(void);
-extern s32 func_01EC3498(void);
+extern s32 net_session_lock(void);
+extern s32 net_session_unlock(void);
 extern Session *net_session_find(u32 handle);
-extern s32 func_01EC3EC8(u32 handle, u8 flags);
+extern s32 net_session_send_flags(u32 handle, u8 flags);
 
 /* Turns the two low bits of a session's flags on or off, under the lock. Returns 2 for an unknown handle. */
 s32 func_01EC3F58(u32 handle, s32 enable) {
-    s32 err = func_01EC3460();
+    s32 err = net_session_lock();
     s32 result;
     s32 ret;
     Session *session;
@@ -36,9 +36,9 @@ s32 func_01EC3F58(u32 handle, s32 enable) {
                     flags &= 0xFC;
                 }
             }
-            result = func_01EC3EC8(handle, flags);
+            result = net_session_send_flags(handle, flags);
         }
-        func_01EC3498();
+        net_session_unlock();
         ret = result;
     }
     return ret;

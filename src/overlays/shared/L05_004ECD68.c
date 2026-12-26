@@ -1,30 +1,32 @@
 #include "common.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0xAC];
-    u8 *fAC;
+    u8 *vars;
     u8 padB0[0xBC - 0xB0];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0x100 - 0xBE];
-} Type1;
+} Moby;
 typedef struct {
-    s32 f0[4];
+    s32 turret_indices[4];
     s32 f10[4];
-    s32 f20[4];
-} Type2;
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
-extern s32 func_L05_004DBBB0(Type1 *);
-extern Type1 *D_222B14;
+    s32 area_indices[4];
+} TurretAreaRows;
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
+extern s32 turret_area_is_clear(Moby *);
+extern Moby *moby_array_short;
 extern s32 game_frame_count;
 
 /* For state 0, clear the flag of each linked row and hand the object to state 1; for state 1, mark the matching rows. */
 void func_L05_004ECD68(u8 *arg0) {
-    Type2 *rows;
+    TurretAreaRows *rows;
     u8 *o;
     s32 i;
 
-    rows = *(Type2 **)(arg0 + 0xAC);
+    rows = *(TurretAreaRows **)(arg0 + 0xAC);
     switch (arg0[0x20]) {
     case 0:
         arg0[0x30] = 0xFF;
@@ -32,9 +34,9 @@ void func_L05_004ECD68(u8 *arg0) {
             return;
         }
         for (i = 0; i < 4; i++) {
-            if (rows->f0[i] != -1 && rows->f10[i] != -1 && rows->f20[i] != -1) {
-                if (D_222B14[rows->f0[i]].fBC == 0x2075) {
-                    o = D_222B14[rows->f0[i]].fAC;
+            if (rows->turret_indices[i] != -1 && rows->f10[i] != -1 && rows->area_indices[i] != -1) {
+                if (moby_array_short[rows->turret_indices[i]].class_id == 0x2075) {
+                    o = moby_array_short[rows->turret_indices[i]].vars;
                     if (o != NULL) {
                         o = *(u8 **)(o + 0xC);
                         if (o != NULL) {
@@ -47,13 +49,13 @@ void func_L05_004ECD68(u8 *arg0) {
                 }
             }
         }
-        func_L01_00591BD8(arg0, 1, -1);
+        moby_set_state_level(arg0, 1, -1);
         return;
     case 1:
         for (i = 0; i < 4; i++) {
-            if (rows->f0[i] != -1 && rows->f10[i] != -1 && rows->f20[i] != -1
-                && D_222B14[rows->f0[i]].fBC == 0x2075 && func_L05_004DBBB0(&D_222B14[rows->f20[i]]) != 0) {
-                o = D_222B14[rows->f0[i]].fAC;
+            if (rows->turret_indices[i] != -1 && rows->f10[i] != -1 && rows->area_indices[i] != -1
+                && moby_array_short[rows->turret_indices[i]].class_id == 0x2075 && turret_area_is_clear(&moby_array_short[rows->area_indices[i]]) != 0) {
+                o = moby_array_short[rows->turret_indices[i]].vars;
                 if (o != NULL) {
                     o = *(u8 **)(o + 0xC);
                     if (o != NULL) {

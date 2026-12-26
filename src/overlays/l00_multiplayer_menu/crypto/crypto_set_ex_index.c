@@ -16,7 +16,7 @@ typedef struct ExDataFuncs {
 
 extern PtrStack *sk_new(int);
 extern void ERR_put_error(int, int, int, int, int);
-extern int func_L00_005081E0(PtrStack *, int);
+extern int sk_push(PtrStack *, int);
 extern void *crypto_malloc(s32);
 extern void crypto_free(void *);
 
@@ -44,7 +44,7 @@ int crypto_set_ex_index(int idx, PtrStack **list_ptr, long argl, void *argp, voi
     funcs->dup_func = dup_func;
     funcs->free_func = free_func;
     while ((*list_ptr)->count <= idx) {
-        if (!func_L00_005081E0(*list_ptr, 0)) {
+        if (!sk_push(*list_ptr, 0)) {
             ERR_put_error(0x26, 0x64, 0x21, 0, 0);
             crypto_free(funcs);
             goto err;

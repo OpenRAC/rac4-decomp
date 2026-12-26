@@ -17,7 +17,7 @@ typedef struct Moby {
     u8 pad28[0x70 - 0x28];
     f32 scale;
     u8 pad74[0xAC - 0x74];
-    struct Chain *vars;
+    struct PathChainVars *vars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q basis[3];
     f32 angle[4];
@@ -34,11 +34,11 @@ typedef struct {
     Path *path;
 } Rope;
 
-typedef struct Chain {
+typedef struct PathChainVars {
     s32 f0;
     Moby *links[63];
     Rope *rope;
-} Chain;
+} PathChainVars;
 
 extern f32 math_atan2(f32, f32);
 extern void moby_update_bounds(Moby *);
@@ -103,7 +103,7 @@ static __inline__ void stretch(Moby *link, f32 length, f32 part) {
 
 /* Lays the links of a chain along its path: each one is placed, turned and stretched to the next point. */
 void path_chain_update(Moby *moby) {
-    Chain *chain = moby->vars;
+    PathChainVars *chain = moby->vars;
     Path *path = chain->rope->path;
     s32 i, n;
 

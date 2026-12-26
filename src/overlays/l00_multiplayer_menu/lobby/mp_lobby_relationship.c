@@ -8,13 +8,13 @@
 typedef struct {
     char _p0[0x1C];
     s32 f1C;
-} Type1;
+} Account;
 
 typedef struct {
     s32 f0;
     s32 f4;
-    Type1 **f8;
-} Type2;
+    Account **f8;
+} AccountPage;
 
 typedef struct {
     char _p0[0x3D0];
@@ -22,35 +22,35 @@ typedef struct {
     char _p3D1[0x3D4 - 0x3D1];
     s32 f3D4;
     char _p3D8[0x3E8 - 0x3D8];
-    Type2 f3E8[1];
-} Type3;
+    AccountPage f3E8[1];
+} ClanList;
 
 typedef struct {
     u8 f0;
     char _p1[0x4 - 0x1];
     s32 f4;
     char _p8[0x28 - 0x8];
-    Type2 f28[1];
-} Type4;
+    AccountPage f28[1];
+} BuddyList;
 
 typedef struct {
     char _p0[0x34];
     s32 *f34;
-    Type4 *f38;
-    Type3 *f3C;
-} Type5;
+    BuddyList *f38;
+    ClanList *f3C;
+} MultiplayerSession;
 
-extern Type5 *mp_session[];
+extern MultiplayerSession *mp_session[];
 
 /* Returns how an account relates to the local player: bit 1 for a member of the first list, bit
    0 for the second, both if in both or if it is the local account without being listed. */
 s32 mp_lobby_relationship(s32 account_id) {
-    Type5 *g = mp_session[0];
+    MultiplayerSession *g = mp_session[0];
     s32 *local_id = g->f34;
-    Type4 *buddies = g->f38;
-    Type3 *clan = g->f3C;
-    Type2 *clan_page;
-    Type2 *buddy_page;
+    BuddyList *buddies = g->f38;
+    ClanList *clan = g->f3C;
+    AccountPage *clan_page;
+    AccountPage *buddy_page;
     s32 foundA;
     s32 foundB;
     s32 i;

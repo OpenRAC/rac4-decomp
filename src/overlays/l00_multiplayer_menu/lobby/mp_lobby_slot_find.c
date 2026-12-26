@@ -5,9 +5,9 @@
 typedef struct {
     s32 id;
     u8 pad[0x28];
-} Type1;
+} LobbyPlayerSlot;
 
-extern Type1 mp_lobby_slots[];
+extern LobbyPlayerSlot mp_lobby_slots[];
 
 /* Returns the lobby slot holding this player id, or -1. */
 s32 mp_lobby_slot_find(s32 player_id) {

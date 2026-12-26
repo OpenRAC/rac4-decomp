@@ -3,10 +3,10 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern void func_00147AE0(void *arg0);
-extern void func_00147AF0(void *arg0);
-extern s32 func_00147638(void);
-extern void func_0014F450(f32, s32, f32, s32, f32, s32, s32, s32, s32, s32, s32);
+extern void voice_begin_mode_three(void *arg0);
+extern void voice_end_mode_three(void *arg0);
+extern s32 voice_vu_reload_program(void);
+extern void voice_synthesize_mix(f32, s32, f32, s32, f32, s32, s32, s32, s32, s32, s32);
 extern void voice_decode_three_frames(void *, void *, void *, void *, void *, s32, s32, s32, void *, void *, s32, s32, s32, void *, void *, s32, s32, s32);
 extern s32 voice_vu_mode[];
 
@@ -131,17 +131,17 @@ s32 voice_decode_mix_checked(void *decoder0, void *decoder1, void *decoder2, voi
     *(void **)((u8 *)decoder1 + 0x28) = request1;
     *(void **)((u8 *)decoder2 + 0x28) = request2;
     if (voice_vu_mode[0] == 3) {
-        func_00147AE0(decoder2);
-        func_00147AE0(decoder1);
-        func_00147AE0(decoder0);
+        voice_begin_mode_three(decoder2);
+        voice_begin_mode_three(decoder1);
+        voice_begin_mode_three(decoder0);
     }
-    func_00147638();
+    voice_vu_reload_program();
     voice_decode_three_frames(decoder0, decoder1, decoder2, &sp50, &sp54, 0, 0, 0, &sp58, &sp5C, 0, 0, 0, &sp60, &sp64, 0, 0, 0);
-    func_0014F450(sp50, sp54, sp58, sp5C, sp60, sp64, 0xA0, *(s32 *)request0, *(s32 *)((u8 *)decoder0 + 0x1C), *(s32 *)((u8 *)decoder1 + 0x1C), *(s32 *)((u8 *)decoder2 + 0x1C));
+    voice_synthesize_mix(sp50, sp54, sp58, sp5C, sp60, sp64, 0xA0, *(s32 *)request0, *(s32 *)((u8 *)decoder0 + 0x1C), *(s32 *)((u8 *)decoder1 + 0x1C), *(s32 *)((u8 *)decoder2 + 0x1C));
     if (voice_vu_mode[0] == 3) {
-        func_00147AF0(decoder2);
-        func_00147AF0(decoder1);
-        func_00147AF0(decoder0);
+        voice_end_mode_three(decoder2);
+        voice_end_mode_three(decoder1);
+        voice_end_mode_three(decoder0);
     }
     return 0;
 }

@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x50];
     u8 f50;
-} Mode;
+} HoverbikeWork;
 
 typedef struct {
     u8 pad0[0xC0];
@@ -36,7 +36,7 @@ typedef struct {
 } Rider;
 
 extern Probe hoverbike_ground_probes[];
-extern Mode hoverbike_work;
+extern HoverbikeWork hoverbike_work;
 extern f32 math_atan2(f32, f32);
 extern f32 hoverbike_ground_speed_fraction(Moby *, Rider *);
 

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-u32 func_L00_005664E8(const char *s, char **end, s32 base, s32 *err);
+u32 dnas_strtoul_r(const char *s, char **end, s32 base, s32 *err);
 u32 func_005664A8(u32 x);
 
 /* Parses a dotted address of one to four numeric parts, stores the byte-swapped 32-bit address
@@ -21,7 +21,7 @@ s32 inet_aton_mp(const char *text, u32 *addr) {
     done = 0;
     while (!done) {
         err = 0;
-        value = func_L00_005664E8(cursor, &endptr, 0, &err);
+        value = dnas_strtoul_r(cursor, &endptr, 0, &err);
         if (err == 0x22) {
             return 0;
         }

@@ -23,7 +23,7 @@ extern vu0_q *quad_corners;
 extern Tables quad_colors;
 extern vu0_q camera_position;
 extern View D_00230450[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -81,7 +81,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     side = vu0_set_w_one(vu0_add_xyz(up, *at));
     set_rows(m, view, right, top, side);
     for (i = 0; i < 4; i++) {
-        place(&quad_corners[i], D_003AC880[i], m);
+        place(&quad_corners[i], unit_square_corners[i], m);
     }
 }
 

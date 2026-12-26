@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 
-void func_003F7478(unsigned int *p);
+void dnas_sha1_init_game(unsigned int *p);
 void dnas_sha1_compress(unsigned int *w, unsigned int *h);
 
 static inline void copy_bytes(u8 *dst, u8 *src, s32 n) {
@@ -26,7 +26,7 @@ void dnas_sha1_update(u8 *data, s32 length, u8 *digest, s32 total_length, s32 fl
     s32 bit_length = total_length << 3;
 
     if (flags & 1) {
-        func_003F7478(state);
+        dnas_sha1_init_game(state);
     } else {
         p = digest;
         for (i = 0; i < 5; i++) {

@@ -1,5 +1,5 @@
 /* cflags: */
-/* Same code as func_L00_005FA0E0 (catalogue fingerprint), renamed to the US addresses retail uses. */
+/* Same code as `anim_passed_frame` (catalogue fingerprint), renamed to the US addresses retail uses. */
 #include "common.h"
 #include "names/levels.h"
 

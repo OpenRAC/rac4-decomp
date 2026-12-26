@@ -4,37 +4,38 @@
 #include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 /* The state of the bomb: velocity, spin, fuses and its sound. */
 typedef struct {
-    vu0_q f0;
+    vu0_q velocity;
     vu0_q f10;
-    s16 f20;
+    s16 spin_degrees;
     s16 f22;
     s32 f24;
-    s32 f28;
-} Vars;
+    s32 path_slot;
+} BouncingBombVars;
 
 /* The class of an object; f46 is 5 for enemies. */
 typedef struct {
     u8 pad0[0x46];
-    u8 f46;
+    u8 kind;
 } Class;
 
 /* An object in the level. */
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x24 - 0x21];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x31 - 0x28];
     u8 f31;
     u8 pad32[0xAC - 0x32];
-    Vars *fAC;
+    BouncingBombVars *pvars;
     u8 padB0[0xBC - 0xB0];
-    s16 fBC;
-    vu0_q fC0[3];
+    s16 class_id;
+    vu0_q basis[3];
 } Moby;
 
 /* Health and size of a living object. */
@@ -49,7 +50,7 @@ typedef struct {
 /* The player who threw the bomb. */
 typedef struct {
     u8 pad0[0x2EF0];
-    Moby *f2EF0;
+    Moby *moby;
 } Player;
 
 /* Options of the collision test. */
@@ -74,7 +75,7 @@ typedef struct {
     s32 f54;
     s32 f58;
     f32 f5C;
-} Sweep;
+} ProjectileSweep;
 
 /* The damage the blast hands out. */
 typedef struct {
@@ -86,7 +87,7 @@ typedef struct {
     s16 f1A;
     f32 f1C;
     s32 f20;
-} Hit;
+} DamageRecord;
 
 /* The weapon entry with the damage. */
 typedef struct {
@@ -97,45 +98,45 @@ typedef struct {
 /* Settings: friction and bounce of the bomb, and the sizes of its shadow. */
 f32 D_00221278 = 0.89f;
 f32 D_00221284 = 0.0075f;
-f32 D_00221288 = 0.15f;
-f32 D_00221298 = 0.5f;
+f32 thrown_bomb_shadow_scale = 0.15f;
+f32 thrown_bomb_large_shadow_size = 0.5f;
 /* Tables and counters of the engine. */
 extern Options D_002212A0;
 extern Player *current_hero;
 extern s32 D_0021E878;
 extern Moby *sphere_hit_mobys[];
-extern Weapon D_00171B40;
+extern Weapon player_progress;
 extern s32 D_002202CC;
 extern s32 D_00222B50[2];
-extern u8 *D_00298958[];
+extern u8 *particle_texture_table[];
 
 /* Ground and collision tests. */
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_004EA8D0(s32, vu0_q *, s32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
 extern void func_004EA168(vu0_q *, vu0_q *, f32);
-extern s32 func_L01_006369E8(Sweep *, s32);
+extern s32 projectile_collide_bounce(ProjectileSweep *, s32);
 extern s32 func_L01_0063B370(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern s32 func_004776D8(void *);
-extern Body *func_00476690(Moby *);
+extern Body *moby_get_damage_vars(Moby *);
 /* Random numbers. */
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 /* Sounds, damage and effects. */
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 timer_tick_short(s16 *);
-extern void moby_damage_queue(Moby *, Hit *);
+extern void moby_damage_queue(Moby *, DamageRecord *);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_004EA8B0(s32);
+extern void projectile_path_release(s32);
 extern void moby_delete(Moby *);
 extern void shadow_blob_add(Moby *, f32, f32);
-extern vu0_q func_00477B90(f32);
-extern void func_004EA1C8(vu0_q *, vu0_q *, s32);
+extern vu0_q vector_random_in_box(f32);
+extern void up_vector_at(vu0_q *, vu0_q *, s32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern u8 *func_00492368(vu0_q *, s32, vu0_q *, s32, s32, f32, f32, f32, f32);
+extern u8 *particle_spawn_drifting_smoke(vu0_q *, s32, vu0_q *, s32, s32, f32, f32, f32, f32);
 
 /* A vector times a number. */
 static __inline__ vu0_q times(vu0_q v, f32 factor) {
@@ -211,7 +212,7 @@ static __inline__ void turn_rows(vu0_q *m, const vu0_q *quat) {
 
 /* Moves a point by up to range on each axis. */
 static __inline__ void jitter(vu0_q *point, f32 range) {
-    vu0_q offset = func_00477B90(range);
+    vu0_q offset = vector_random_in_box(range);
 
     *point = sum_of(*point, offset);
 }
@@ -239,7 +240,7 @@ static __inline__ vu0_q cross(vu0_q a, vu0_q b) {
 }
 
 /* The radius of the blast. */
-static __inline__ f32 blast_radius(Vars *vars) {
+static __inline__ f32 blast_radius(BouncingBombVars *vars) {
     f32 radius = 5.0f;
 
     if (vars->f24) {
@@ -249,11 +250,11 @@ static __inline__ f32 blast_radius(Vars *vars) {
 }
 
 /* The size of the shadow. */
-static __inline__ f32 shadow_size(Vars *vars) {
-    f32 scale = D_00221288;
+static __inline__ f32 shadow_size(BouncingBombVars *vars) {
+    f32 scale = thrown_bomb_shadow_scale;
 
     if (vars->f24) {
-        scale = D_00221298;
+        scale = thrown_bomb_large_shadow_size;
     }
     return scale;
 }
@@ -289,8 +290,8 @@ static __inline__ void turn_about(vu0_q *v, vu0_q axis, f32 angle) {
 }
 
 /* The speed of the spin: faster with a longer fuse. */
-static __inline__ f32 spin_speed(Vars *vars) {
-    return ((f32)vars->f20 + 1.0f) * 0.017453292f * 0.016666668f;
+static __inline__ f32 spin_speed(BouncingBombVars *vars) {
+    return ((f32)vars->spin_degrees + 1.0f) * 0.017453292f * 0.016666668f;
 }
 
 /* Takes one from a timer that stops at 0. */
@@ -302,13 +303,13 @@ static __inline__ void count_down(s16 *timer) {
 
 /* Gives a particle its texture. */
 static __inline__ void set_texture(u8 *particle, s32 index) {
-    particle[2] = *D_00298958[index];
+    particle[2] = *particle_texture_table[index];
 }
 
 /* The distance between two objects. */
 static __inline__ f32 distance_to(const Moby *a, const Moby *b) {
-    vu0_q from = a->f10;
-    vu0_q to = b->f10;
+    vu0_q from = a->position;
+    vu0_q to = b->position;
 
     return distance(from, to);
 }
@@ -328,7 +329,7 @@ static __inline__ void keep_above(f32 *x, f32 limit) {
 
 /* The up direction where an object stands. */
 static __inline__ void get_up(vu0_q *up, Moby *moby) {
-    *up = func_0047ACC0(moby->f10, 1);
+    *up = gravity_get_direction(moby->position, 1);
 }
 
 /* The part of a vector along an axis, written to out. */
@@ -352,8 +353,8 @@ static __inline__ void flatten(vu0_q *v) {
 
 /* Per-frame update of a thrown bomb: flies, spins and bounces, steers to the nearest enemy at each bounce, and
  * blows up on its timer or near an enemy; leaves smoke behind it. */
-void func_L01_0042C730(Moby *moby) {
-    Vars *vars = moby->fAC;
+void thrown_bomb_bouncing_update(Moby *moby) {
+    BouncingBombVars *vars = moby->pvars;
     vu0_q up;
     vu0_q pos;
     vu0_q rise;
@@ -362,23 +363,23 @@ void func_L01_0042C730(Moby *moby) {
     u8 *smoke;
 
     get_up(&up, moby);
-    if (moby->f20 == 0) {
+    if (moby->state == 0) {
         vu0_q previous;
 
-        previous = moby->f10;
-        move_by(&moby->f10, previous, vars->f0);
-        func_004EA8D0(vars->f28, &vars->f0, 0, 0);
-        vars->f0 = vu0_resize_at(&vars->f0, length(vars->f0) * 0.995f);
-        func_004EA168(&moby->f10, &vars->f0, 0.004055556f);
+        previous = moby->position;
+        move_by(&moby->position, previous, vars->velocity);
+        projectile_path_follow_ground(vars->path_slot, &vars->velocity, 0, 0);
+        vars->velocity = vu0_resize_at(&vars->velocity, length(vars->velocity) * 0.995f);
+        func_004EA168(&moby->position, &vars->velocity, 0.004055556f);
         {
             Options options;
-            Sweep move;
+            ProjectileSweep move;
             s32 hits, surface, explode;
 
             options = D_002212A0;
             move.f0 = previous;
-            move.f10 = moby->f10;
-            move.f20 = vars->f0;
+            move.f10 = moby->position;
+            move.f20 = vars->velocity;
             move.f34 = options.f0;
             move.f38 = 3;
             move.f3C = D_00221284;
@@ -390,13 +391,13 @@ void func_L01_0042C730(Moby *moby) {
             move.f4C = 0;
             move.f58 = 1;
             move.f50 = 1;
-            hits = func_L01_006369E8(&move, 0);
+            hits = projectile_collide_bounce(&move, 0);
             surface = func_L01_0063B370(move.f54);
-            moby->f10 = move.f10;
-            vars->f0 = move.f20;
-            turn_rows(moby->fC0, &vars->f10);
+            moby->position = move.f10;
+            vars->velocity = move.f20;
+            turn_rows(moby->basis, &vars->f10);
             if (hits > 0) {
-                s32 n = coll_test_sphere(&moby->f10, 1, current_hero->f2EF0, 0, 7.0f);
+                s32 n = coll_test_sphere(&moby->position, 1, current_hero->moby, 0, 7.0f);
                 vu0_q way;
                 f32 angle, speed;
 
@@ -409,8 +410,8 @@ void func_L01_0042C730(Moby *moby) {
                         Moby *t = sphere_hit_mobys[i];
                         Body *body;
 
-                        if (t->f31 != 0 && !func_004776D8(t) && (body = func_00476690(t)) != 0 && !(body->f0 <= 0.0f) &&
-                        t != 0 && t->f24 != 0 && t->f24->f46 == 5) {
+                        if (t->f31 != 0 && !func_004776D8(t) && (body = moby_get_damage_vars(t)) != 0 && !(body->f0 <= 0.0f) &&
+                        t != 0 && t->class_data != 0 && t->class_data->kind == 5) {
                             f32 d = distance_to(t, moby);
 
                             keep_nearest(d, i, &nearest, &best);
@@ -418,29 +419,29 @@ void func_L01_0042C730(Moby *moby) {
                     }
                     if (best >= 0) {
                         Moby *t = sphere_hit_mobys[best];
-                        Body *body = func_00476690(t);
-                        vu0_q target = t->f10;
+                        Body *body = moby_get_damage_vars(t);
+                        vu0_q target = t->position;
                         vu0_q along, side;
                         f32 len;
 
                         if (D_0021E878) {
-                            target = sum_of(target, vu0_scale_xyz(t->fC0[2], vu0_load_x(body->f14)));
+                            target = sum_of(target, vu0_scale_xyz(t->basis[2], vu0_load_x(body->f14)));
                         } else {
                             target = vu0_add_z(target, vu0_load_x(body->f14));
                         }
-                        set_along(&along, up, vars->f0);
-                        side = difference(vars->f0, along);
+                        set_along(&along, up, vars->velocity);
+                        side = difference(vars->velocity, along);
                         len = length(side);
                         if (len != 0.0f) {
-                            target = difference(target, moby->f10);
+                            target = difference(target, moby->position);
                             target = part_across(target, up);
                             keep_above(&len, 0.06666667f);
                             target = vu0_resize_at(&target, len);
-                            vars->f0 = sum_of(target, along);
+                            vars->velocity = sum_of(target, along);
                         }
                     }
                 }
-                way = vars->f0;
+                way = vars->velocity;
                 flatten(&way);
                 way = cross(up, way);
                 way = unit_of(way);
@@ -449,38 +450,38 @@ void func_L01_0042C730(Moby *moby) {
                 speed = spin_speed(vars);
                 vars->f10 = axis_quat(way, random_about(speed));
                 sound_play_moby(0, 0, moby);
-                if (length(vars->f0) <= 0.008333334f) {
-                    vars->f20 = 0;
+                if (length(vars->velocity) <= 0.008333334f) {
+                    vars->spin_degrees = 0;
                 }
             }
             {
-                Hit hit;
+                DamageRecord hit;
                 f32 radius;
 
                 hit.f10 = moby;
                 hit.f14 = 0x89800;
                 hit.f20 = 1;
-                hit.f1C = (f32)D_00171B40.f10 / 5.0f;
-                hit.f0 = vars->f0;
+                hit.f1C = (f32)player_progress.f10 / 5.0f;
+                hit.f0 = vars->velocity;
                 hit.f0 = unit_of(hit.f0);
                 explode = 0;
                 hit.f0 = vu0_set_w(hit.f0, vu0_w_bits(0x45AFDF66));
                 hit.f18 = 3;
                 hit.f19 = 1;
-                hit.f1A = moby->fBC;
+                hit.f1A = moby->class_id;
                 radius = blast_radius(vars);
-                if (timer_tick_short(&vars->f20) || (hits > 0 && is_deadly(surface))) {
+                if (timer_tick_short(&vars->spin_degrees) || (hits > 0 && is_deadly(surface))) {
                     explode = 1;
                 } else if (vars->f22 == 0) {
-                    s32 n = coll_test_sphere(&moby->f10, 1, current_hero->f2EF0, 0, radius);
+                    s32 n = coll_test_sphere(&moby->position, 1, current_hero->moby, 0, radius);
                     s32 i;
 
                     for (i = 0; i < n; i++) {
                         Moby *t = sphere_hit_mobys[i];
-                        Body *body = func_00476690(t);
+                        Body *body = moby_get_damage_vars(t);
 
                         if (func_004776D8(t) || (body != 0 && 0.0f < body->f0 && body->f2A == 0)) {
-                            if (t->fBC != 0x189B && t->fBC != 0x1BC3) {
+                            if (t->class_id != 0x189B && t->class_id != 0x1BC3) {
                                 moby_damage_queue(t, &hit);
                                 explode = 1;
                                 break;
@@ -492,10 +493,10 @@ void func_L01_0042C730(Moby *moby) {
                 }
                 if (explode) {
                     sound_play_moby(1, 0, moby);
-                    explosion_spawn(moby->f10, 0, 5, 5, 5, 10, 0, 3, 0.3f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0x800,
+                    explosion_spawn(moby->position, 0, 5, 5, 5, 10, 0, 3, 0.3f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0x800,
                           D_002202CC, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                           0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
-                    func_004EA8B0(vars->f28);
+                    projectile_path_release(vars->path_slot);
                     moby_delete(moby);
                     return;
                 }
@@ -511,9 +512,9 @@ void func_L01_0042C730(Moby *moby) {
             s32 color;
             u8 *spark;
 
-            pos = moby->f10;
+            pos = moby->position;
             jitter(&pos, 0.02f);
-            func_004EA1C8(&moby->f10, &rise, 0);
+            up_vector_at(&moby->position, &rise, 0);
             scale_by(&rise, rand_range(0.4f, 1.0f) * 0.016666668f);
             color = spark_color();
             spark = particle_type_61_spawn(&pos, &rise, rand_int(10, 15), color, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
@@ -522,14 +523,14 @@ void func_L01_0042C730(Moby *moby) {
             }
         }
     }
-    func_004EA1C8(&moby->f10, &drift, 0);
+    up_vector_at(&moby->position, &drift, 0);
     scale_by(&drift, rand_range(0.4f, 1.0f) * 0.016666668f);
     jitter(&pos, 0.02f);
     {
         s32 count = rand_below(5) + 1;
         f32 size = rand_range(0.25f, 0.4f) * 210000.0f;
 
-        smoke = func_00492368(&pos, count, &drift, rand_int(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
+        smoke = particle_spawn_drifting_smoke(&pos, count, &drift, rand_int(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
     }
     if (smoke != 0) {
         set_smoke(smoke);

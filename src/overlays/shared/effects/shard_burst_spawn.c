@@ -25,12 +25,12 @@ typedef struct {
     Part *part;
 } Moby;
 
-extern void func_004726D8(void *, f32, f32);
+extern void vector_random_in_shell(void *, f32, f32);
 extern f32 rand_angle(void);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern void func_004700B0(Moby *, s32, s32, s32);
-extern void func_L01_003D2B98(void);
+extern void moby_set_rgb(Moby *, s32, s32, s32);
+extern void fading_shard_update(void);
 extern Moby *moby_spawn_debris(void *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
 
 static __inline__ void add_xyz(vu0_q *d, vu0_q *s) {
@@ -53,9 +53,9 @@ void shard_burst_spawn(void *owner, vu0_q origin, f32 radius, s32 count, s32 mod
     f32 life;
 
     for (i = 0; i < count; i++) {
-        func_004726D8(&velocity, 0.0f, speed * 0.016666668f);
+        vector_random_in_shell(&velocity, 0.0f, speed * 0.016666668f);
         add_xyz(&velocity, &base_velocity);
-        func_004726D8(&position, 0.0f, radius);
+        vector_random_in_shell(&position, 0.0f, radius);
         add_xyz(&position, &origin);
         { Vec *q = &rotation; f32 x = rand_angle(); f32 z = rand_angle(); q->x = x; q->y = 0.0f; q->z = z; q->w = 0.0f; }
         if (fixed_rotation != 0)
@@ -65,14 +65,14 @@ void shard_burst_spawn(void *owner, vu0_q origin, f32 radius, s32 count, s32 mod
         effect = moby_spawn_debris(owner, mode ? 2 : 1, 0x1C32, variant, position, &rotation, velocity, 0xFF, life,
                                rand_range(10.0f, 20.0f), extra, 0, 0x80, 0);
         if (effect != 0) {
-            effect->update = func_L01_003D2B98;
+            effect->update = fading_shard_update;
             r = color & 0xFF;
             t = (u32)color >> 24;
             effect->scale = *(f32 *)(effect->cls + 0x24) * rand_range(min_scale, max_scale);
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             payload = effect->part;
-            func_004700B0(effect, r, g, b);
+            moby_set_rgb(effect, r, g, b);
             effect->alpha = t;
             if (r != g || r != b)
                 t = 1;

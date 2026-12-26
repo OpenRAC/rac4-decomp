@@ -13,7 +13,7 @@ typedef struct {
 } Vehicle;
 /* One packed number in a quadword of its own. */
 typedef union { s16 s; u16 u; u8 raw[16]; } Packed;
-extern Vehicle *func_L00_006F0C48(s32);
+extern Vehicle *vehicle_find_mp_menu(s32);
 
 
 /* The three packed numbers are written to memory as signed halves and read back as unsigned ones. */
@@ -32,7 +32,7 @@ static __inline__ vu0_q unpack_point(s16 a, s16 b, s16 c) {
 
 /* Applies a received vehicle state message: an aim-only message stores the aim, otherwise it stores the target position and angles and marks them new, to snap (flag 1) or blend over 30 frames (flag 2). */
 void vehicle_state_receive(Msg *msg) {
-    Vehicle *vehicle = func_L00_006F0C48(msg->uid);
+    Vehicle *vehicle = vehicle_find_mp_menu(msg->uid);
     s32 flags;
 
     if (vehicle == 0) {

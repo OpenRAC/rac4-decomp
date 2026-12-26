@@ -1,17 +1,19 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
 
-extern const char *func_0045E850(s32 id);
+extern const char *text_get(s32 id);
 extern const char *D_L00_00221818;
-extern const char *D_L00_0022181C[];
-extern const char *D_L00_00221820[];
-extern const char *D_L00_00221824[];
+extern const char *mp_four_toggle_first_string[];
+extern const char *mp_four_toggle_second_string[];
+extern const char *mp_four_toggle_third_string[];
 
 /* Cache the four consecutive menu labels. */
 void func_L00_00769D98(void)
 {
-    D_L00_00221818 = func_0045E850(0x3444);
-    D_L00_0022181C[0] = func_0045E850(0x3445);
-    D_L00_00221820[0] = func_0045E850(0x3446);
-    D_L00_00221824[0] = func_0045E850(0x3447);
+    D_L00_00221818 = text_get(0x3444);
+    mp_four_toggle_first_string[0] = text_get(0x3445);
+    mp_four_toggle_second_string[0] = text_get(0x3446);
+    mp_four_toggle_third_string[0] = text_get(0x3447);
 }

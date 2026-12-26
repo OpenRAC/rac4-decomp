@@ -1,25 +1,26 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
 extern u8 *mp_session;
-typedef struct Prof {
+typedef struct OnlineSession {
     u8 pad0[0x34];
-    s32 x34;
+    s32 account_id;
     u8 pad38[0x160 - 0x38];
     u8 x160[4];
     s32 x164[5];
     s32 x178;
-} Prof;
+} OnlineSession;
 
-extern Prof online_session_state;
-extern s32 func_L00_00772630(void *, s32, s32, s32 *);
+extern OnlineSession online_session_state;
+extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
 extern s32 mp_stats_mode_block_index(s32);
-extern s32 func_L00_0077AD90(s32 *);
-extern s32 func_L00_00772480(void *, s32, s32 *);
-extern void func_0015BC70(void *, s32);
+extern s32 mp_skill_average_rating(s32 *);
+extern s32 mp_ladder_write_stats(void *, s32, s32 *);
+extern void net_upload_skill_record(void *, s32);
 
 /* If the stats hold a marker for a match that was never finished (mode + 0x100), counts it as a
    loss and a disconnect, scales the rating down by 0.2% to 10% according to the disconnect
@@ -34,7 +35,7 @@ void mp_skill_apply_disconnect_penalty(void) {
     f32 rating_scale;
 
     ladder = *(void **)(mp_session + 0x50);
-    if (func_L00_00772630(ladder, online_session_state.x34, 0, stats) == 0) {
+    if (mp_ladder_read_stats(ladder, online_session_state.account_id, 0, stats) == 0) {
         return;
     }
     if (stats[10] < 0x100) {
@@ -65,14 +66,14 @@ void mp_skill_apply_disconnect_penalty(void) {
         rating_scale = 0.9f;
     }
     stats[i] = stats[i] * rating_scale;
-    stats[2] = func_L00_0077AD90(stats);
+    stats[2] = mp_skill_average_rating(stats);
     stats[10] = 0;
-    written = func_L00_00772480(ladder, 0, stats);
+    written = mp_ladder_write_stats(ladder, 0, stats);
     for (j = 0; j < 5; j++) {
         online_session_state.x164[j] = stats[mp_stats_mode_block_index(j)];
     }
     online_session_state.x178 = stats[2];
     if (written != 0) {
-        func_0015BC70(online_session_state.x160, 1);
+        net_upload_skill_record(online_session_state.x160, 1);
     }
 }

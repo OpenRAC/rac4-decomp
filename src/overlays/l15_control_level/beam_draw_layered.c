@@ -18,14 +18,14 @@ typedef struct {
 f32 beam_brightness = 0.0f;
 
 extern s32 D_002202F8;
-extern vu0_q *D_00222490;
+extern vu0_q *quad_corners;
 extern struct {
     s32 *colors;
     void *texcoords;
-} D_00222494;
-extern vu0_q D_0022CCC0;
-extern vu0_q D_0022CCE0[];
-extern u8 D_003AAEA0[];
+} quad_colors;
+extern vu0_q camera_eye_position;
+extern vu0_q camera_view_axes[];
+extern u8 billboard_texture_coords[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
@@ -46,10 +46,10 @@ static __inline__ const u8 *entry(const u8 *table, s32 index) {
 
 /* Gives the four corners of a sheet one colour. */
 static __inline__ void set_colors(s32 color) {
-    D_00222494.colors[0] = color;
-    D_00222494.colors[1] = color;
-    D_00222494.colors[2] = color;
-    D_00222494.colors[3] = color;
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
 }
 
 /* Draws a beam between two points as three strips, each a little nearer to the camera; its brightness fades out. */
@@ -76,31 +76,31 @@ void beam_draw_layered(Moby *moby, f32 power, s32 frame, vu0_q from, vu0_q to) {
         middle = ((s32)(beam_brightness * 63.0f) << 24) | 0xFF0000;
         inner = ((s32)(beam_brightness * 255.0f) << 24) | 0xFF0000;
     }
-    gs_set_blend_mode(&D_00222490, 1, 1, 1);
-    gs_set_texture(&D_00222490, 16);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    gs_set_texture(&quad_corners, 16);
     set_colors(outer);
-    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
-    points = D_00222490;
+    copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
+    points = quad_corners;
     points[0] = vu0_set_xyz(points[0], from);
     points[2] = vu0_set_xyz(points[2], to);
-    push = vu0_resize_own(vu0_sub_xyz(D_0022CCC0, from), 0.2f);
+    push = vu0_resize_own(vu0_sub_xyz(camera_eye_position, from), 0.2f);
     near_from = push;
     points[0] = vu0_add_xyz(points[0], near_from);
-    push = vu0_resize_own(vu0_sub_xyz(D_0022CCC0, to), 0.2f);
+    push = vu0_resize_own(vu0_sub_xyz(camera_eye_position, to), 0.2f);
     near_to = push;
     push = points[2];
     push = vu0_add_xyz(push, near_to);
     points[2] = push;
     set_xyz(&points[1], points[0]);
     set_xyz(&points[3], points[2]);
-    side = vu0_scale_xyz(D_0022CCE0[2], vu0_float_x(power * 5.0f));
+    side = vu0_scale_xyz(camera_view_axes[2], vu0_float_x(power * 5.0f));
     points[0] = vu0_sub_xyz(points[0], side);
     points[1] = vu0_add_xyz(points[1], side);
     points[2] = vu0_sub_xyz(points[2], side);
     points[3] = vu0_add_xyz(points[3], side);
     D_002202F8 |= 1;
-    draw_buffers_submit_quad(&D_00222490, 1);
-    gs_set_texture(&D_00222490, 16);
+    draw_buffers_submit_quad(&quad_corners, 1);
+    gs_set_texture(&quad_corners, 16);
     set_colors(middle);
     points[0] = vu0_set_xyz(points[0], from);
     points[2] = vu0_set_xyz(points[2], to);
@@ -114,14 +114,14 @@ void beam_draw_layered(Moby *moby, f32 power, s32 frame, vu0_q from, vu0_q to) {
     points[2] = shift;
     set_xyz(&points[1], points[0]);
     set_xyz(&points[3], points[2]);
-    side = vu0_scale_xyz(D_0022CCE0[2], vu0_float_x(power * 2.4f));
+    side = vu0_scale_xyz(camera_view_axes[2], vu0_float_x(power * 2.4f));
     points[0] = vu0_sub_xyz(points[0], side);
     points[1] = vu0_add_xyz(points[1], side);
     points[2] = vu0_sub_xyz(points[2], side);
     points[3] = vu0_add_xyz(points[3], side);
     D_002202F8 |= 1;
-    draw_buffers_submit_quad(&D_00222490, 1);
-    gs_set_texture(&D_00222490, 44);
+    draw_buffers_submit_quad(&quad_corners, 1);
+    gs_set_texture(&quad_corners, 44);
     set_colors(inner);
     points[0] = vu0_set_xyz(points[0], to);
     points[2] = vu0_set_xyz(points[2], from);
@@ -129,7 +129,7 @@ void beam_draw_layered(Moby *moby, f32 power, s32 frame, vu0_q from, vu0_q to) {
     add_to(&points[0], vu0_resize_at_acc(&mid_to, 0.29f, &acc));
     set_xyz(&points[1], points[0]);
     set_xyz(&points[3], points[2]);
-    side = vu0_scale_xyz(D_0022CCE0[2], vu0_float_x(power * 0.5f));
+    side = vu0_scale_xyz(camera_view_axes[2], vu0_float_x(power * 0.5f));
     points[0] = vu0_sub_xyz(points[0], side);
     points[1] = vu0_add_xyz(points[1], side);
     points[2] = vu0_sub_xyz(points[2], side);
@@ -139,11 +139,11 @@ void beam_draw_layered(Moby *moby, f32 power, s32 frame, vu0_q from, vu0_q to) {
     if (scroll > 8.0f) {
         scroll -= (f32)((s32)(scroll * 0.125f) << 3);
     }
-    ((TexCoord *)D_00222494.texcoords)[0].u = scroll + 0.0f;
-    ((TexCoord *)D_00222494.texcoords)[1].u = scroll + 0.0f;
-    ((TexCoord *)D_00222494.texcoords)[2].u = scroll + 1.0f;
-    ((TexCoord *)D_00222494.texcoords)[3].u = scroll + 1.0f;
-    D_00222494.colors[0] = inner & 0xFFFFFF;
-    D_00222494.colors[1] = inner & 0xFFFFFF;
-    draw_buffers_submit_quad(&D_00222490, 1);
+    ((TexCoord *)quad_colors.texcoords)[0].u = scroll + 0.0f;
+    ((TexCoord *)quad_colors.texcoords)[1].u = scroll + 0.0f;
+    ((TexCoord *)quad_colors.texcoords)[2].u = scroll + 1.0f;
+    ((TexCoord *)quad_colors.texcoords)[3].u = scroll + 1.0f;
+    quad_colors.colors[0] = inner & 0xFFFFFF;
+    quad_colors.colors[1] = inner & 0xFFFFFF;
+    draw_buffers_submit_quad(&quad_corners, 1);
 }

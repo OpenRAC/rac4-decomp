@@ -4,7 +4,7 @@
 
 typedef int u128 __attribute__((mode(TI)));
 
-s32 func_00474198(u128 arg0, u128 arg1, u128 arg2, u128 arg3, f32 *out);
+s32 segment_intersect_2d(u128 arg0, u128 arg1, u128 arg2, u128 arg3, f32 *out);
 
 extern u128 *level_splines[];
 
@@ -18,12 +18,12 @@ f32 spline_segment_crossing_fraction(u128 from, u128 to, s32 spline_index, s64 c
 
     spline = level_splines[spline_index];
     for (i = 1; i < *(s32 *)spline; i++) {
-        if (func_00474198(from, to, spline[i], spline[i + 1], &result)) {
+        if (segment_intersect_2d(from, to, spline[i], spline[i + 1], &result)) {
             return result;
         }
     }
     if (closed != 0) {
-        if (func_00474198(from, to, spline[*(s32 *)spline], spline[1], &result)) {
+        if (segment_intersect_2d(from, to, spline[*(s32 *)spline], spline[1], &result)) {
             return result;
         }
     }

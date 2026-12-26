@@ -18,37 +18,37 @@ typedef struct Type4 {
 } Type4;
 typedef struct Type5 {
     u8 pad0[0x44];
-    s32 f44;
+    s32 session_id_length;
     u8 pad48[0x90 - 0x48];
     Type4 *f90;
     s32 f94;
     u8 pad98[0xAC - 0x98];
-    s32 fAC;
+    s32 cipher;
     u8 padB0[0xB8 - 0xB0];
-    s32 fB8;
+    s32 ciphers;
 } Type5;
 typedef struct Type6 {
     u8 pad0[0x90];
-    s32 f90;
+    s32 connection_id_length;
     u8 conn_id[0xE8 - 0x94];
     s32 fE8;
     s32 fEC;
     s32 fF0;
     s32 fF4;
 } Type6;
-typedef struct D_004C04D0 {
+typedef struct SslContext {
     u8 pad0[0x80];
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
-} D_004C04D0;
+} SslContext;
 typedef struct Type7 {
-    s32 f0;
+    s32 version;
     u8 pad4[0x30 - 4];
     s32 state;
     u8 pad34[0x3C - 0x34];
     Type2 *init_buf;
-    s32 f40;
-    s32 f44;
+    s32 init_num;
+    s32 init_off;
     u8 pad48[0x50 - 0x48];
     Type6 *s2;
     u8 pad54[0x5C - 0x54];
@@ -59,39 +59,39 @@ typedef struct Type7 {
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
     u8 padCC[0xDC - 0xCC];
-    D_004C04D0 *fDC;
+    SslContext *ctx;
     u8 padE0[0x100 - 0xE0];
     unsigned long flags;
 } Type7;
-typedef struct Type8 {
+typedef struct SslMethod {
     u8 pad0[0x3C];
     s32 (*put_cipher_by_char)(void *cipher, u8 *p);
-} Type8;
+} SslMethod;
 typedef struct Type9 {
     s32 length;
     u8 *data;
 } Type9;
-typedef struct Type10 {
+typedef struct Ssl2State {
     u8 pad0[0xC];
     s32 ssl2_rollback;
-} Type10;
-typedef struct Type11 {
+} Ssl2State;
+typedef struct SslCipher {
     u8 pad0[0x18];
     unsigned long f18;
-} Type11;
-typedef struct Type12 {
+} SslCipher;
+typedef struct SslSession {
     u8 pad0[4];
     s32 key_arg_length;
     u8 key_arg[8];
     s32 master_key_length;
     u8 master_key[0x7C];
-    void *f90;
+    void *session_cert;
     u8 pad94[0xAC - 0x94];
-    Type11 *cipher;
-} Type12;
-typedef struct Type13 {
+    SslCipher *cipher;
+} SslSession;
+typedef struct SslConnection {
     u8 pad0[8];
-    Type8 *method;
+    SslMethod *method;
     u8 pad0C[0x30 - 0xC];
     s32 state;
     u8 pad34[0x3C - 0x34];
@@ -99,12 +99,12 @@ typedef struct Type13 {
     s32 init_num;
     s32 init_off;
     u8 pad48[0x50 - 0x48];
-    Type10 *s2;
+    Ssl2State *s2;
     u8 pad54[0xB0 - 0x54];
-    Type12 *session;
+    SslSession *session;
     u8 padB4[0x100 - 0xB4];
     long options;
-} Type13;
+} SslConnection;
 
 /* OpenSSL SSLv2 client_hello (s2_clnt.c), with an info-callback on the error path */
 typedef struct SslHello SslHello;
@@ -128,7 +128,7 @@ typedef struct {
 typedef struct {
     s32 length;
     u8 *data;
-} Type18;
+} BufMem;
 
 typedef struct {
     u8 pad0[0x80];
@@ -141,7 +141,7 @@ struct SslHello {
     u8 pad4[0x2C];
     s32 state;
     u8 pad34[0x8];
-    Type18 *init_buf;
+    BufMem *init_buf;
     s32 init_num;
     s32 init_off;
     u8 pad48[0x8];
@@ -159,9 +159,9 @@ extern void *libc_memcpy(void *, void *, s32);
 extern void *memcpy(void *, const void *, unsigned int);
 extern void *ssl_get_ciphers(SslHello *);
 extern s32 ssl_encode_cipher_list(SslHello *, void *, u8 *);
-extern void *func_L00_00520E90(void);
-extern s32 func_L00_00520DC8(void *, void *, s32);
-extern s32 ssl2_do_write(struct Type13 *);
+extern void *crypto_random_get_method(void);
+extern s32 crypto_random_bytes(void *, void *, s32);
+extern s32 ssl2_do_write(struct SslConnection *);
 
 /* Builds the SSLv2 client hello with cipher list, session id and random challenge, then writes
    it. Returns the write result or -1. */
@@ -179,7 +179,7 @@ s32 ssl2_client_hello(SslHello *ssl) {
         if (ssl->session == 0 || ssl->session->ssl_version != ssl->version ||
             ssl->session->not_resumable) {
             if (!ssl_get_new_session((Type7 *)ssl, 0)) {
-                ssl2_send_error((struct Type13 *)ssl, 0);
+                ssl2_send_error((struct SslConnection *)ssl, 0);
                 return -1;
             }
         }
@@ -220,7 +220,7 @@ s32 ssl2_client_hello(SslHello *ssl) {
 
         ssl->s2->challenge_length = 0x10;
         (p[0] = (u8)((0x10 >> 8) & 0xff), p[1] = (u8)(0x10 & 0xff)), p += 2;
-        func_L00_00520DC8(func_L00_00520E90(), ssl->s2->challenge, 0x10);
+        crypto_random_bytes(crypto_random_get_method(), ssl->s2->challenge, 0x10);
         memcpy(body, ssl->s2->challenge, 0x10);
         body += 0x10;
 
@@ -228,5 +228,5 @@ s32 ssl2_client_hello(SslHello *ssl) {
         ssl->init_num = body - buf;
         ssl->init_off = 0;
     }
-    return ssl2_do_write((struct Type13 *)ssl);
+    return ssl2_do_write((struct SslConnection *)ssl);
 }

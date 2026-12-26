@@ -4,20 +4,20 @@
 
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
-typedef struct { u16 f0; u16 f2; u16 f4; u8 f6; u16 f8; } Header;
-typedef struct { u8 pad0[0x36]; u16 f36[4]; u8 pad3E[0x50 - 0x3E]; } Slot;
-typedef struct { Slot **f0; Slot *f4[3]; u8 pad10[4]; s32 f14; } Entry;
+typedef struct { u16 f0; u16 sequence; u16 sender_index; u8 group_and_stream; u16 send_flags; } Header;
+typedef struct { u8 pad0[0x36]; u16 received_sequences[4]; u8 pad3E[0x50 - 0x3E]; } Slot;
+typedef struct { Slot **member_peers; Slot *relay_peers[3]; u8 pad10[4]; s32 relay_mode; } Entry;
 typedef struct Conn {
     u8 pad0[0x184];
-    Slot *f184;
-    Entry *f188;
+    Slot *peers;
+    Entry *groups;
     u8 pad18C[0x1EC - 0x18C];
-    void (*f1EC)(u16, u8, s32, u8, u16, u8 *, s32, s32);
+    void (*group_data_callback)(u16, u8, s32, u8, u16, u8 *, s32, s32);
     u8 pad1F0[0x218 - 0x1F0];
-    s32 f218;
+    s32 callback_context;
 } Conn;
 
-extern s32 func_01EA9800(u8 *, u8 *);
+extern s32 dme_read_u8(u8 *, u8 *);
 extern s32 dme_read_le16(u8 *, u16 *);
 extern s32 net_session_send_to_peers(void *, Slot **, u32, u16, IovList *);
 
@@ -43,42 +43,42 @@ s32 net_group_on_data(Conn *session, u16 sender, u8 *data, s32 size) {
     spans.v[spans.count].n = size;
     spans.total += size;
     spans.count++;
-    dme_read_le16(data + 2, &h.f2);
-    dme_read_le16(data + 4, &h.f4);
-    func_01EA9800(data + 6, &h.f6);
-    kind = h.f6 >> 6;
-    h.f6 &= 0x3F;
-    func_01EA9800(data + 7, &priority);
-    h.f8 = priority & 0xF;
+    dme_read_le16(data + 2, &h.sequence);
+    dme_read_le16(data + 4, &h.sender_index);
+    dme_read_u8(data + 6, &h.group_and_stream);
+    kind = h.group_and_stream >> 6;
+    h.group_and_stream &= 0x3F;
+    dme_read_u8(data + 7, &priority);
+    h.send_flags = priority & 0xF;
     priority = (priority & 0xF0) >> 4;
     data += 8;
     size -= 8;
-    if (session->f188 != NULL) {
-        group = &session->f188[h.f6];
-        if (group->f0[sender] != &session->f184[sender]) {
+    if (session->groups != NULL) {
+        group = &session->groups[h.group_and_stream];
+        if (group->member_peers[sender] != &session->peers[sender]) {
             return 0;
         }
-        if (group->f14 == relay_mode) {
-            origin = (Slot *)(h.f4 * sizeof(Slot) + (s32)session->f184);
+        if (group->relay_mode == relay_mode) {
+            origin = (Slot *)(h.sender_index * sizeof(Slot) + (s32)session->peers);
             last_sequence = (u16 *)(kind * 2 + (s32)origin) + 0x1B;
-            if ((s16)(*last_sequence - h.f2) >= 0) {
-                if (*last_sequence >= 0x7FFF || (s16)h.f2 >= 0) {
+            if ((s16)(*last_sequence - h.sequence) >= 0) {
+                if (*last_sequence >= 0x7FFF || (s16)h.sequence >= 0) {
                     return 0;
                 }
-                *last_sequence = h.f2;
+                *last_sequence = h.sequence;
             }
             for (i = 0; i < 3; i++) {
-                link_peer = group->f4[i];
-                if (link_peer != &session->f184[sender] && link_peer != &session->f184[h.f4] && link_peer != NULL) {
+                link_peer = group->relay_peers[i];
+                if (link_peer != &session->peers[sender] && link_peer != &session->peers[h.sender_index] && link_peer != NULL) {
                     targets[target_count++] = link_peer;
                 }
             }
             if (target_count != 0) {
-                net_session_send_to_peers(session, targets, target_count, h.f8, &spans);
+                net_session_send_to_peers(session, targets, target_count, h.send_flags, &spans);
             }
         }
-        session->f1EC(h.f4, h.f6, kind, priority, h.f2, data, size, session->f218);
-        session->f184[h.f4].f36[kind] = h.f2;
+        session->group_data_callback(h.sender_index, h.group_and_stream, kind, priority, h.sequence, data, size, session->callback_context);
+        session->peers[h.sender_index].received_sequences[kind] = h.sequence;
     }
     return 0;
 }

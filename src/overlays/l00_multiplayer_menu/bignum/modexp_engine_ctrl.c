@@ -6,7 +6,7 @@
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern void func_004FAD28(s32);
 extern void *crypto_malloc();
-extern void func_L00_00538098(void *, s32);
+extern void bn_zero_extend(void *, s32);
 extern s32 bn_mont_ctx_set(void *arg0, void *arg1, s32 arg2);
 extern s32 bn_exp_recipe_select(void *a0, u8 **out, s32 a2, void *a3);
 
@@ -25,8 +25,8 @@ s32 modexp_engine_ctrl(void *engine, void *value, s32 request, s32 flags, s32 ct
         set_ok = bn_mont_ctx_set(mont, value, ctx);
         temp_s0 = *(s32 *)*(u8 **)engine;
         if (*(s32 *)((u8 *)value + 4) < temp_s0) {
-            func_L00_00538098(mont + 0xC, temp_s0);
-            func_L00_00538098(mont + 0x20, temp_s0);
+            bn_zero_extend(mont + 0xC, temp_s0);
+            bn_zero_extend(mont + 0x20, temp_s0);
         }
         return set_ok == 0;
     }

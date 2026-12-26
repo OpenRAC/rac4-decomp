@@ -2,6 +2,30 @@
 #ifndef NAMES_LEVEL_14_H
 #define NAMES_LEVEL_14_H
 
+#define is_multiplayer D_0021E694
+#define local_play_mode D_0021E698
+#define tie_group_members D_0021E6F4
+#define tie_group_count D_0021E6F8
+#define arena_planet_list_saved_selection D_0021F204
+#define texture_scroll_matrices D_0021FF70
+#define scroll_glow_color D_00220D44
+#define spinning_shell_draw_callbacks D_0022259C
+#define trigger_path_search_entries D_L14_00222714
+#define trigger_search_group_max D_L14_00222860
+#define arena_menu_widgets D_00222CA0
+#define level_ties D_00223190
 #define spinning_shell_heading_l14 D_00223618
+#define video_setup_clip D_L14_0023CA40
+#define hit_records D_0023EFC0
+#define video_setup_image D_L14_00240400
+#define message_playback_state D_00247920
+#define message_event_queue D_00247948
+#define trigger_search_group_lists D_L14_00288BE0
+#define arena_planet_list_entries D_003301F0
+#define hero_list D_00362CF8
+#define hero_list_l14 D_L14_00362CF8
+#define score_state_block D_L14_0038B6C0
+#define score_ready_row_points D_L14_0038BD0C
+#define spinning_shell_style D_0039BDC0
 
 #endif

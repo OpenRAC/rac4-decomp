@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -34,7 +35,7 @@ typedef struct {
     f32 strafe;
 } Frame;
 
-extern Frame D_L02_0039AE70;
+extern Frame hoverbike_work_l02;
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 
 static __inline__ f32 ratio(f32 a, f32 b) {
@@ -73,16 +74,16 @@ void hoverbike_update_roll(Body *body, Vars *vars) {
     f32 most;
     f32 target;
 
-    slide = share(dot(D_L02_0039AE70.axes[0], car->velocity), 0.48000002f);
+    slide = share(dot(hoverbike_work_l02.axes[0], car->velocity), 0.48000002f);
     most = -(slide * 0.139626324f + 0.261799395f);
     quick = MAX(slide, 0.25f);
-    side = dot(D_L02_0039AE70.axes[1], car->velocity);
+    side = dot(hoverbike_work_l02.axes[1], car->velocity);
     body->lean -= vars->turn + vars->sway;
     slide = share(side, 0.20000002f);
     slow = MAX(slide, 0.25f);
-    target = most * D_L02_0039AE70.steer;
+    target = most * hoverbike_work_l02.steer;
     FOLLOW(vars->turn, vars->turn_speed, target, quick);
-    target = D_L02_0039AE70.strafe * 0.296705961f;
+    target = hoverbike_work_l02.strafe * 0.296705961f;
     FOLLOW(vars->sway, vars->sway_speed, target, slow);
     body->lean += vars->turn + vars->sway;
     target = vars->turn + vars->sway * 0.5f;

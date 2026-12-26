@@ -1,5 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct Rc6Context Rc6Context;
@@ -16,8 +17,8 @@ typedef struct {
 } Key;
 
 typedef s32 (*Setup)(Rc6Context *, const Key *, s32);
-extern s32 func_L00_0055D678(Rc6Context *, u32 *, const u32 *);
-extern s32 func_003FE3B0__pal(Rc6Context *, u32 *, const u32 *);
+extern s32 rc6_encrypt_block_pal(Rc6Context *, u32 *, const u32 *);
+extern s32 rc6_call_encrypt(Rc6Context *, u32 *, const u32 *);
 extern s32 func_L00_0055E768(Rc6Context *, const Key *, s32);
 extern s32 func_L00_0055E9A0(Rc6Context *, const Key *, s32);
 extern s32 func_L00_0055F500(Rc6Context *, const Key *, s32);
@@ -33,8 +34,8 @@ s32 rc6_setup_mp(Rc6Context *ctx, const Key *key, const s32 *rounds)
 
     ctx->rounds = count;
     if (count == 20) {
-        ctx->encrypt = func_L00_0055D678;
-        ctx->decrypt = func_003FE3B0__pal;
+        ctx->encrypt = rc6_encrypt_block_pal;
+        ctx->decrypt = rc6_call_encrypt;
     } else {
         return 9;
     }

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q q;
@@ -45,14 +46,14 @@ typedef struct Moby {
     vu0_q up;
 } Moby;
 
-extern void *func_00511CC0(s32);
+extern void *local_hero_get_pal(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern Moby *func_L01_00447B90(s32, vu0_q, vu0_q, vu0_q, f32, f32, s32, s32);
-extern void func_L01_00447EC0(Moby *, vu0_q, s32);
-extern void func_L01_00448380(Moby *, vu0_q, s32);
-extern void func_L01_00441040(Moby *, s32, vu0_q, f32, s32);
+extern Moby *bubble_spawn(s32, vu0_q, vu0_q, vu0_q, f32, f32, s32, s32);
+extern void bubble_set_up_axis(Moby *, vu0_q, s32);
+extern void bubble_hit_surface(Moby *, vu0_q, s32);
+extern void vehicle_wreck_spawn(Moby *, s32, vu0_q, f32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern vu0_q D_00239860[];
+extern vu0_q collision_hit_point[];
 extern vu0_q coll_normal[];
 
 /* The dot product of two vectors. */
@@ -69,11 +70,11 @@ static __inline__ void launch(Moby *moby) {
     vu0_q back = vu0_const_x(0xBF800000);
     Vars *own = moby->vars;
 
-    func_L01_00447B90(own->kind, moby->pos,
+    bubble_spawn(own->kind, moby->pos,
                       vu0_scale_here(vu0_scale_here(own->velocity, vu0_const_x(0x3CA3D70B)), back),
                       own->velocity, moby->scale / moby->model->size * 0.65f,
                       own->damage, own->time, 0x64);
-    func_L01_00447EC0(moby, vu0_scale_here(own->velocity, back), 1);
+    bubble_set_up_axis(moby, vu0_scale_here(own->velocity, back), 1);
     own->half = moby->scale * 0.5f;
     own->drag = 0.95f;
     if (own->half / moby->model->size < 0.85f) {
@@ -99,14 +100,14 @@ void func_L01_00448438__pal(Moby *moby) {
         start.q = vu0_add_xyz(vu0_add_xyz(moby->pos, lead), vu0_scale_here(((vu0_q *)axes)[2], half));
         end.q = vu0_sub_xyz(vu0_sub_xyz(moby->pos, lead), vu0_scale_here(((vu0_q *)axes)[2], half));
     }
-    if (coll_test_line(&start.q, &end.q, 0x80, func_00511CC0(0), 0) != 0) {
+    if (coll_test_line(&start.q, &end.q, 0x80, local_hero_get_pal(0), 0) != 0) {
         hit = 1;
     } else {
         start.q = vu0_add_xyz(moby->pos, vu0_scale_here(vars->velocity, half));
         end.q = vu0_sub_xyz(moby->pos, vu0_scale_here(vars->velocity, half));
-        if (coll_test_line(&start.q, &end.q, 2, func_00511CC0(0), 0) != 0) {
+        if (coll_test_line(&start.q, &end.q, 2, local_hero_get_pal(0), 0) != 0) {
             hit = 1;
-            moby->pos = D_00239860[0];
+            moby->pos = collision_hit_point[0];
         } else {
             launch(moby);
         }
@@ -118,13 +119,13 @@ void func_L01_00448438__pal(Moby *moby) {
         vu0_normalize(&up);
         n = up;
         if (!(0.999f < dot_of(n, moby->up))) {
-            func_L01_00447EC0(moby, n, 0);
-            func_L01_00448380(moby, n, 0);
+            bubble_set_up_axis(moby, n, 0);
+            bubble_hit_surface(moby, n, 0);
             if (moby->state == 8) {
-                func_L01_00441040(moby, vars->kind, n, vars->damage, vars->time);
+                vehicle_wreck_spawn(moby, vars->kind, n, vars->damage, vars->time);
             }
             if (vars->remove != 0) {
-                moby->pos = D_00239860[0];
+                moby->pos = collision_hit_point[0];
             }
         }
     }

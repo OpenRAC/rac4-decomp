@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/boot_elf/core/12C128.c (func_0012C138). */
@@ -11,7 +12,7 @@ typedef struct {
     u16 version;
     int vsc;
     int vscid;
-} GParam_12BEE8;
+} GsSystemParams;
 
 /* libgraph sceGsSetDefDispEnv (graph003.o), as rac1-decomp and rac2-decomp have it */
 typedef struct {
@@ -20,23 +21,23 @@ typedef struct {
     u64 dispfb;
     u64 display;
     u64 bgcolor;
-} DispEnv_12C138;
-extern char D_00194A90[];
+} GsDisplayEnv;
+extern char str_sce_gs_def_disp_env_not[];
 
 /* Fills a GS display environment for the pixel format, size and screen offset, choosing register
    values by video output mode and interlace. */
-void sceGsDefDispEnv(DispEnv_12C138 *env, s16 psm, s16 width, s16 height, s16 dx, s16 dy) {
+void sceGsDefDispEnv(GsDisplayEnv *env, s16 psm, s16 width, s16 height, s16 dx, s16 dy) {
     extern s32 checkModelVersion(void);
-    extern void func_00138590(s32, s32 *, s32 *, s32 *, s32 *);
-    GParam_12BEE8 *param;
+    extern void kernel_syscall_128(s32, s32 *, s32 *, s32 *, s32 *);
+    GsSystemParams *param;
     int dx1, dy1, dx2, dy2;
     int mode;
     short omode;
     unsigned short imode;
 
-    param = func_001384E0();
+    param = sce_gs_get_gparam();
     if (param->omode != 2 && param->omode != 3 && checkModelVersion() != 0) {
-        func_00138590(param->omode, &dx1, &dy1, &dx2, &dy2);
+        kernel_syscall_128(param->omode, &dx1, &dy1, &dx2, &dy2);
     } else {
         dy2 = 0;
         dx2 = 0;
@@ -99,7 +100,7 @@ void sceGsDefDispEnv(DispEnv_12C138 *env, s16 psm, s16 width, s16 height, s16 dx
              (((unsigned long)(dy + dy1 + 35) & 0xFFF) << 12)) |
             ((unsigned long)(width * 2 - 1) << 32);
     } else {
-        kprintf(D_00194A90);
+        kprintf(str_sce_gs_def_disp_env_not);
     }
     env->bgcolor = 0;
 }

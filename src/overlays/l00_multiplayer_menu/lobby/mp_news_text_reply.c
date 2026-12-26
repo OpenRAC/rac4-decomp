@@ -10,22 +10,22 @@ extern void *mp_session;
 extern void *mp_session;
 typedef struct {
     s32 x[0x5C / 4];
-} Type1;
+} NewsTextResult;
 typedef struct {
     u8 b0;
-    Type1 blk;
-} Type2;
+    NewsTextResult blk;
+} NewsText;
 typedef struct {
     char _p0[0x1D];
     u8 b1D;
     char _p1E[0x68 - 0x1E];
-    Type2 *f54;
+    NewsText *f54;
 } Type3;
 /* Reply callback for the text check: unless replies are suppressed, stores the 0x5C-byte result
    and ends the wait. */
-void mp_news_text_reply(Type1 *reply) {
+void mp_news_text_reply(NewsTextResult *reply) {
     Type3 *lobby = (Type3 *)mp_session;
-    Type2 *news = lobby->f54;
+    NewsText *news = lobby->f54;
     if (lobby->b1D == 0) {
         news->b0 = 0;
         news->blk = *reply;

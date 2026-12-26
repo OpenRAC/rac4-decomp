@@ -1,19 +1,21 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 /* The frames until the effect starts again. */
-s32 D_00222474 = 0;
+s32 cannon_boss_joint_glow_timer = 0;
 
 extern s32 D_00222C20[2];
 extern s32 D_00223AD0[2];
 extern u8 D_003AB7C0[];
 
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern s32 timer_tick_pal(s32 *);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Copies a vector. */
@@ -117,14 +119,14 @@ void func_L01_004E5980(vu0_q place, f32 scale) {
     s32 i, j;
 
     step = vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0));
-    if (func_00453CE8(&D_00222474)) {
-        D_00222474 = 0x12C;
+    if (timer_tick_pal(&cannon_boss_joint_glow_timer)) {
+        cannon_boss_joint_glow_timer = 0x12C;
     }
-    if (D_00222474 == D_00222474 / 4 * 4) {
+    if (cannon_boss_joint_glow_timer == cannon_boss_joint_glow_timer / 4 * 4) {
         for (i = 0; i < 20; i++) {
-            f32 yaw = func_00472E70(0, 0x168) * 0.017453292f;
-            f32 pitch = func_00472E70(0, 0x168) * 0.017453292f;
-            vu0_q offset = func_004FF8C0(D_00223AD0, scale * 0.43f, yaw, pitch);
+            f32 yaw = rand_int_pal(0, 0x168) * 0.017453292f;
+            f32 pitch = rand_int_pal(0, 0x168) * 0.017453292f;
+            vu0_q offset = vector_from_angles_pal(D_00223AD0, scale * 0.43f, yaw, pitch);
 
             start_spark(&step, &point, offset, place);
             func_L00_0061AB40(&point, &step, 8, 0x80404020, 0x23, 0x60, 0, scale * 0.3f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 6);
@@ -133,7 +135,7 @@ void func_L01_004E5980(vu0_q place, f32 scale) {
             f32 pair[2];
             s32 vf15;
             f32 radius = scale * 0.2f;
-            vu0_q lanes = vu0_call_c60(func_00472EB8(0.0f, 360.0f) * 0.017453292f, vf15);
+            vu0_q lanes = vu0_call_c60(rand_range_pal(0.0f, 360.0f) * 0.017453292f, vf15);
             f32 x, y;
 
             pair[0] = vec_x(lanes);
@@ -141,7 +143,7 @@ void func_L01_004E5980(vu0_q place, f32 scale) {
             y = pair[0] * radius;
             x = pair[1] * radius;
             rim = vu0_set_xyz(rim, vu0_join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)));
-            turn_about_y(&rim, rim, func_00472EB8(0.0f, 360.0f) * 0.017453292f);
+            turn_about_y(&rim, rim, rand_range_pal(0.0f, 360.0f) * 0.017453292f);
         }
         turn_about_y(&point, rim, 3.1415927f);
         {

@@ -22,6 +22,6 @@ void func_01EB94B0__pal(PalNetPeerState *state, PalNetTransportPeer *target)
         }
         net_session_on_peer_link_ready(state, peer, index);
     } else {
-        func_01EBE4D8(state->transport, target);
+        net_conn_disconnect(state->transport, target);
     }
 }

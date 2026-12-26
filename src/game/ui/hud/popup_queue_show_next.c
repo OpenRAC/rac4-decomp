@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/resident_data.h"
 extern int game_state;
-extern int popup_queue_pop(char *, int *, int *), func_0047F568(s32, s32, s32, s32, u8 *);
+extern int popup_queue_pop(char *, int *, int *), game_state_request(s32, s32, s32, s32, u8 *);
 extern void popup_queue_clear(char *);
 /* Takes the next popup off the queue and opens it, as overlay type 1 or 2 by its kind. Resets
    the queue if opening fails; returns 1 only when the open call returns 0. */
@@ -16,9 +16,9 @@ int popup_queue_show_next(char *queue)
         mode = (((u32)game_state - 1) <= 1) ? 2 : 1;
         *(int *)(queue + 0x68) = mode;
         if (kind == 0)
-            status = func_0047F568(1, mode, 0, id, 0);
+            status = game_state_request(1, mode, 0, id, 0);
         else if (kind == 1)
-            status = func_0047F568(2, mode, id, 0, 0);
+            status = game_state_request(2, mode, id, 0, 0);
         if (status < 0)
             popup_queue_clear(queue);
         return status == 0;

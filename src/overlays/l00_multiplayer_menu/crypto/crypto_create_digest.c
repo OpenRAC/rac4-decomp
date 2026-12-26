@@ -5,26 +5,26 @@
 typedef union {
     s32 i;
     void *p;
-} Type3;
+} HmacContext;
 
 typedef struct {
     s32 pad[8];
-    s32 (*f20)(void);
-} Type2;
+    s32 (*get_digest)(void);
+} CryptoMethodTable;
 
 typedef struct {
     void *f0;
-    Type2 *method_table;
+    CryptoMethodTable *method_table;
     s32 pad[5];
-    Type3 *context;
-} Type1;
+    HmacContext *context;
+} CryptoOperation;
 
-extern void hmac_ctx_free(Type3 *);
-extern Type3 *hmac_ctx_new(void);
+extern void hmac_ctx_free(HmacContext *);
+extern HmacContext *hmac_ctx_new(void);
 
 /* Replaces the operation's HMAC context and selects its digest method. Returns 0, 0x2715 if
    allocation fails or 0x2711 without a method. */
-s32 crypto_create_digest(Type1 *operation) {
+s32 crypto_create_digest(CryptoOperation *operation) {
     s32 ret;
     s32 digest;
 
@@ -36,7 +36,7 @@ s32 crypto_create_digest(Type1 *operation) {
     if (operation->context == 0) {
         ret = 0x2715;
     } else {
-        digest = operation->method_table->f20();
+        digest = operation->method_table->get_digest();
         operation->context->i = digest;
         ret = (digest == 0) ? 0x2711 : 0;
     }

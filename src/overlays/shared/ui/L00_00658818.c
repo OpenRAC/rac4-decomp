@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_004D0038();                                  /* extern */
+void cheat_menu_change_value();                                  /* extern */
 
-/* Steps a cheat option through func_004D0038, passing its arguments along. */
+/* Steps a cheat option through `cheat_menu_change_value`, passing its arguments along. */
 void func_L00_00658818(void) {
-    func_004D0038();
+    cheat_menu_change_value();
 }

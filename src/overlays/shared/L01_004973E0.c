@@ -15,9 +15,9 @@ static __inline__ void turn(vu0_q *v, const vu0_q *m) {
 
 typedef struct {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0xC0 - 0x20];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 /* The kinds of spark; one is picked at random. */
@@ -46,13 +46,13 @@ static __inline__ vu0_q aimed(f32 side, f32 up) {
 }
 
 /* Throws ten sparks back along the object's first axis, then draws one flash just behind it. */
-void func_L01_004973E0(Moby *moby) {
+void exhaust_spark_burst_spawn(Moby *moby) {
     vu0_q position;
     vu0_q velocity;
-    vu0_q start = moby->f10;
+    vu0_q start = moby->position;
     s32 i;
 
-    start = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_const_x(0xBF000000)));
+    start = vu0_add_xyz(start, vu0_scale_xyz(moby->basis[0], vu0_const_x(0xBF000000)));
     for (i = 0; i < 10; i++) {
         s32 life;
         s32 colour;
@@ -61,11 +61,11 @@ void func_L01_004973E0(Moby *moby) {
         f32 side;
         f32 up;
 
-        position = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_float_x(-rand_range(0.0f, 1.0f))));
+        position = vu0_add_xyz(start, vu0_scale_xyz(moby->basis[0], vu0_float_x(-rand_range(0.0f, 1.0f))));
         side = rand_range(-1.0f, 1.0f);
         up = rand_range(-1.0f, 1.0f);
         velocity = aimed(side, up);
-        turn(&velocity, moby->fC0);
+        turn(&velocity, moby->basis);
         velocity = vu0_resize_at(&velocity, rand_range(1.0f / 30.0f, 1.0f / 15.0f));
         life = rand_int(0xA, 0x1E);
         dir = -1;

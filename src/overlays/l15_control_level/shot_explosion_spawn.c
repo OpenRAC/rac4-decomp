@@ -2,10 +2,11 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
     vu0_q f20;
     f32 f30;
@@ -41,14 +42,14 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern Trail D_003A6990;
-extern s32 D_002224D0[2];
+extern Trail shot_trail_effect_defaults;
+extern s32 zero_vector[2];
 
-extern s32 func_004765F0(Moby *);
-extern void func_004329D8(Trail *, s32);
+extern s32 moby_get_motion_vars(Moby *);
+extern void shatter_explosion_spawn_simple(Trail *, s32);
 extern s32 explosion_spawn(vu0_q, f32, f32, f32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
+extern void moby_spawn_particles(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
@@ -74,11 +75,11 @@ void shot_explosion_spawn(Moby *moby) {
     s32 count;
     s32 i;
     vu0_q pos;
-    vu0_q *color = (vu0_q *)D_002224D0;
+    vu0_q *color = (vu0_q *)zero_vector;
     vu0_q lift = vu0_const_x(0xC0000000);
 
-    func_004765F0(moby);
-    trail = D_003A6990;
+    moby_get_motion_vars(moby);
+    trail = shot_trail_effect_defaults;
     trail.f38 = rand_range(2.4f, 6.0f);
     pos = moby->pos;
     pos = vu0_add_z(pos, lift);
@@ -95,8 +96,8 @@ void shot_explosion_spawn(Moby *moby) {
     trail.f3E = 0x14;
     trail.f3C = 0x1E;
     trail.f50 = 14.0f;
-    trail.f0 = pos;
-    func_004329D8(&trail, 0xF);
+    trail.position = pos;
+    shatter_explosion_spawn_simple(&trail, 0xF);
     count = rand_int(3, 7);
     for (i = 0; i < count; i++) {
         f32 rate = 0.016666668f;
@@ -115,7 +116,7 @@ void shot_explosion_spawn(Moby *moby) {
         velocity = vu0_scale_xyz(b, vu0_float_x(rand_range(15.0f, -15.0f) * rate));
         velocity = vu0_scale_xyz(trail.f20, vu0_lit_x(0.083333336f));
         mode = rand_below(3) ? 0 : 2;
-        piece = func_00414308(&trail.f0, v, rand_int(0x50, 0x73), mode, 0, 1);
+        piece = func_00414308(&trail.position, v, rand_int(0x50, 0x73), mode, 0, 1);
         if (piece != NULL) {
             *(f32 *)(piece + 0x70) *= rand_range(0.90000004f, 1.5f);
         }
@@ -123,7 +124,7 @@ void shot_explosion_spawn(Moby *moby) {
     explosion_spawn(pos, 2.0f, 0.0f, 0.0f, 0, 0x19, 0x14, 0x14, 2.0f, 0x14, 0x2D, 2, 0, 1, 0, 0, 0, 0, 0x80800,
                   0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
                   *color);
-    func_0047B6A8(moby, 0xFFFF, *color, 1, 0x23, -1.0f, 10.0f, 20.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xF0, 1, 0);
-    func_0047B6A8(moby, 0xFFFF, *color, 1, 0x23, -1.0f, 10.0f, 20.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xF0, 1, 0);
+    moby_spawn_particles(moby, 0xFFFF, *color, 1, 0x23, -1.0f, 10.0f, 20.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xF0, 1, 0);
+    moby_spawn_particles(moby, 0xFFFF, *color, 1, 0x23, -1.0f, 10.0f, 20.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xF0, 1, 0);
     sound_play_moby(0, 0, moby);
 }

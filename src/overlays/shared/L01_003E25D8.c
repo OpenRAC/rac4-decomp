@@ -11,9 +11,9 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     u64 f70;
-    u64 f78;
+    u64 tex0;
     u64 f80;
-    u64 f88;
+    u64 alpha_register;
 } Quad;
 
 /* Three axes. */
@@ -41,20 +41,20 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
 extern vu0_q camera_position;
-extern Corner D_003A2B60[50][4];
-extern f32 D_003A2E80[][2];
+extern Corner quad_mesh_a_faces[50][4];
+extern f32 quad_mesh_a_texcoords[][2];
 extern s32 quad_corners;
 
 /* The points of the mesh, the direction each quad faces, and the middle of each quad. */
-extern vu0_q D_003A2520[];
-extern vu0_q D_003A31B0[];
-extern vu0_q D_003A34D0[];
-vu0_q *quad_mesh_a_points = D_003A2520;
-vu0_q *quad_mesh_a_normals = D_003A31B0;
-vu0_q *quad_mesh_a_centers = D_003A34D0;
+extern vu0_q quad_mesh_a_points_array[];
+extern vu0_q quad_mesh_a_normals_array[];
+extern vu0_q quad_mesh_a_centers_array[];
+vu0_q *quad_mesh_a_points = quad_mesh_a_points_array;
+vu0_q *quad_mesh_a_normals = quad_mesh_a_normals_array;
+vu0_q *quad_mesh_a_centers = quad_mesh_a_centers_array;
 
 /* A vector scaled to length 1. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -110,9 +110,9 @@ void quad_mesh_a_draw(Moby *moby) {
     for (n = 3; n != -1; n--) {
     }
     vars = moby->vars;
-    quad.f78 = func_00448F98(0xF, 1);
+    quad.tex0 = texture_cache_get_tex0(0xF, 1);
     quad.f80 = 0xFF9000000260UL;
-    quad.f88 = 0x8000000048UL;
+    quad.alpha_register = 0x8000000048UL;
     quad.f70 = 0;
     place(matrix, moby->basis, &moby->position);
     ((f32 *)&matrix[3])[3] = 1.0f;
@@ -129,14 +129,14 @@ void quad_mesh_a_draw(Moby *moby) {
         point = vu0_turn(quad_mesh_a_normals[i], m);
         dot(way, point);
         for (j = 0; j < 4; j++) {
-            s32 a = D_003A2B60[i][j].vertex;
-            s32 b = D_003A2B60[i][j].uv;
+            s32 a = quad_mesh_a_faces[i][j].vertex;
+            s32 b = quad_mesh_a_faces[i][j].uv;
             const f32 *v = (const f32 *)((a << 4) + (s32)quad_mesh_a_points);
 
             put_unit(&turned, v);
             quad.corner[j] = turned;
-            quad.uv[j][0] = D_003A2E80[b][0];
-            quad.uv[j][1] = D_003A2E80[b][1];
+            quad.uv[j][0] = quad_mesh_a_texcoords[b][0];
+            quad.uv[j][1] = quad_mesh_a_texcoords[b][1];
             if (((f32 *)v)[2] == -0.002112f) {
                 quad.color[j] = 0xFF0000;
             }

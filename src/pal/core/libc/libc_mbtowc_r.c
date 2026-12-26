@@ -10,9 +10,9 @@ typedef struct {
 
 extern u32 libc_strlen(char *);
 extern s32 libc_strcmp(char *, char *);
-extern char D_00192690[];
-extern char D_00192698[];
-extern char D_001926A0[];
+extern char str_c_sjis[];
+extern char str_c_eucjp[];
+extern char str_c_jis[];
 /* JIS decoder tables: [state][char class] */
 extern s32 libc_jis_state_table[][9];
 extern s32 libc_jis_action_table[][9];
@@ -30,7 +30,7 @@ s32 libc_mbtowc_r(Reent *reent, s32 *wide_out, u8 *string, u32 max_bytes, s32 *s
         return -1;
     }
     if (reent->locale == 0 || libc_strlen(reent->locale) <= 1) {
-    } else if (!libc_strcmp(reent->locale, D_00192690)) {
+    } else if (!libc_strcmp(reent->locale, str_c_sjis)) {
         s32 char1 = *t;
         if (string == 0) {
             return 0;
@@ -46,7 +46,7 @@ s32 libc_mbtowc_r(Reent *reent, s32 *wide_out, u8 *string, u32 max_bytes, s32 *s
             }
             return -1;
         }
-    } else if (!libc_strcmp(reent->locale, D_00192698)) {
+    } else if (!libc_strcmp(reent->locale, str_c_eucjp)) {
         s32 char1 = *t;
         if (string == 0) {
             return 0;
@@ -62,7 +62,7 @@ s32 libc_mbtowc_r(Reent *reent, s32 *wide_out, u8 *string, u32 max_bytes, s32 *s
             }
             return -1;
         }
-    } else if (!libc_strcmp(reent->locale, D_001926A0)) {
+    } else if (!libc_strcmp(reent->locale, str_c_jis)) {
         s32 curr_state;
         s32 action;
         s32 ch;

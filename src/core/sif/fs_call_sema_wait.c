@@ -6,11 +6,11 @@
 extern s32 fs_call_sema[];
 
 void fs_call_sema_init(void);
-void func_00126BE0(s32 arg0);
+void wait_sema(s32 arg0);
 
 /* Takes the file RPC call semaphore, creating it on first use, and returns 0. */
 s32 fs_call_sema_wait(void) {
 	fs_call_sema_init();
-	func_00126BE0(fs_call_sema[0]);
+	wait_sema(fs_call_sema[0]);
 	return 0;
 }

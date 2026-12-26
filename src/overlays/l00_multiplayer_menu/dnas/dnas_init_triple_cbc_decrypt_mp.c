@@ -1,14 +1,15 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 /* C from the PAL source L00_0050DCA0 (same code), renamed to the US addresses retail uses. */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 extern u8 D_004A1E68[];
 extern u8 D_004A1EF8[];
-extern u8 D_004A8258[];
-extern u8 *func_L00_00559B50(u8 *, u8 *);
+extern u8 dnas_identifier_mask_mp[];
+extern u8 *dnas_mix_identifier_mp_menu_2(u8 *, u8 *);
 extern s32 dnas_init_decrypt_mp(void *, void **, u8 *, u8 *, s32 *, u8 *, void *);
-extern s32 func_L00_00532E50(s32 *);
+extern s32 crypto_get_triple_key_param_methods(s32 *);
 
 static inline void copy8(u8 *dst, u8 *src)
 {
@@ -42,7 +43,7 @@ s32 dnas_init_triple_cbc_decrypt_mp(u8 *a, u8 *b, u8 *c, s32 d, void *out)
     copy8(buf + 16, c);
     info[0] = d;
     info[1] = 8;
-    r = dnas_init_decrypt_mp(buf, tables, func_L00_00559B50(D_004A8258, key1), func_L00_00559B50(D_004A8258, key2), info, (u8 *)func_L00_00532E50, out);
+    r = dnas_init_decrypt_mp(buf, tables, dnas_mix_identifier_mp_menu_2(dnas_identifier_mask_mp, key1), dnas_mix_identifier_mp_menu_2(dnas_identifier_mask_mp, key2), info, (u8 *)crypto_get_triple_key_param_methods, out);
     wipe(buf, 24);
     return r;
 }

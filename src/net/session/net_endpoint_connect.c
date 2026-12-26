@@ -2,8 +2,8 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EA8BD0(s64 arg0, s64 arg1);
-extern s32 func_01EBE248(void *arg0, void *arg1, void **arg2);
+extern s32 rt_addresses_equal(s64 arg0, s64 arg1);
+extern s32 net_endpoint_open_connection(void *arg0, void *arg1, void **arg2);
 extern s32 net_connection_accept(void *arg0, void *arg1);
 
 typedef struct __attribute__((packed)) {
@@ -30,10 +30,10 @@ typedef struct {
 
 typedef struct {
     char _a[8];
-    Ent *f8;
+    Ent *connections;
     char _b[0x60 - 0xC];
-    u32 f60;
-} Tab;
+    u32 connection_count;
+} NetEndpoint;
 
 typedef struct {
     Type2 f0;
@@ -48,7 +48,7 @@ typedef struct {
 
 /* Connects to the address in the request. An incoming connection that matches address, port and
    token is accepted with the request's callbacks; otherwise a new one is opened. */
-s32 net_endpoint_connect(Tab *endpoint, Req *request, Ent **out_connection) {
+s32 net_endpoint_connect(NetEndpoint *endpoint, Req *request, Ent **out_connection) {
     s32 result;
     u32 i;
     Ent *connection;
@@ -58,11 +58,11 @@ s32 net_endpoint_connect(Tab *endpoint, Req *request, Ent **out_connection) {
         return 0xD2F2;
     }
     i = 0;
-    connection = endpoint->f8;
-    if (endpoint->f60 != 0) {
+    connection = endpoint->connections;
+    if (endpoint->connection_count != 0) {
         do {
             if (connection->f0 == 8) {
-                if (func_01EA8BD0(connection->f8.v, request->f0.v) != 0) {
+                if (rt_addresses_equal(connection->f8.v, request->f0.v) != 0) {
                     if (connection->f10 == request->f8) {
                         if (connection->f5C == request->f10) {
                             s32 a2 = request->fC;
@@ -81,9 +81,9 @@ s32 net_endpoint_connect(Tab *endpoint, Req *request, Ent **out_connection) {
             }
             i++;
             connection++;
-        } while (i < endpoint->f60);
+        } while (i < endpoint->connection_count);
     }
-    result = func_01EBE248(endpoint, request, out_connection);
+    result = net_endpoint_open_connection(endpoint, request, out_connection);
     if (result == 0) {
         (*out_connection)->f5E = 0;
     }

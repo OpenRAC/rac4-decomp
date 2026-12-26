@@ -2,36 +2,36 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Type1 Type1;
-typedef struct Type2 Type2;
-struct Type2 {
+typedef struct TextAreaTag TextAreaTag;
+typedef struct TagContext TagContext;
+struct TagContext {
     char _p0[0x8];
-    s32 f8;
+    s32 heap;
 };
-struct Type1 {
+struct TextAreaTag {
     char _p0[0x80];
-    Type2 *f80;
+    TagContext *context;
     char _p84[0x30];
-    s32 fB4;
+    s32 text;
     char _pB8[0x60];
-    s32 f118;
+    s32 lines;
 };
 
-s32 func_01EF0550(s32, s32);
+s32 heap_free(s32, s32);
 
 /* Frees the two buffers of a text area tag, at +0xB4 and +0x118, and clears the pointers. */
-void text_area_tag_free_buffers(Type1 *tag) {
+void text_area_tag_free_buffers(TextAreaTag *tag) {
     s32 lines;
     s32 text;
 
-    text = tag->fB4;
+    text = tag->text;
     if (text != 0) {
-        func_01EF0550(tag->f80->f8, text);
-        tag->fB4 = 0;
+        heap_free(tag->context->heap, text);
+        tag->text = 0;
     }
-    lines = tag->f118;
+    lines = tag->lines;
     if (lines != 0) {
-        func_01EF0550(tag->f80->f8, lines);
-        tag->f118 = 0;
+        heap_free(tag->context->heap, lines);
+        tag->lines = 0;
     }
 }

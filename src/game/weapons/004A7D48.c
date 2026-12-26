@@ -1,18 +1,20 @@
 #include "game_mode_queries.h"
+#include "names/game.h"
+#include "names/game_data.h"
 
-extern s32 func_004981F8(s32 a0, s32 a1);
-extern s32 *func_004A8C68(s32);
-extern s32 D_308108[];
+extern s32 ui_player_try_equip_weapon(s32 a0, s32 a1);
+extern s32 *weapon_current_slot(s32);
+extern s32 quick_select_short[];
 
-// Clear the word at 0x28 of record arg0 of D_308108; if it was the value func_00498120 returns, notify func_004981F8.
+// Clear the word at 0x28 of record arg0 of `quick_select_short`; if it was the value `ui_player_get_equipped_weapon` returns, notify `ui_player_try_equip_weapon`.
 void func_004A7D48(s32 arg0) {
     s32 temp_s0;
     s32 *rec;
 
-    rec = (s32 *)((u8 *)D_308108 + arg0 * 0xB8);
+    rec = (s32 *)((u8 *)quick_select_short + arg0 * 0xB8);
     temp_s0 = rec[10];
     rec[10] = 0;
-    if (func_00498120(arg0) == temp_s0) {
-        func_004981F8(arg0, *func_004A8C68(arg0));
+    if (ui_player_get_equipped_weapon(arg0) == temp_s0) {
+        ui_player_try_equip_weapon(arg0, *weapon_current_slot(arg0));
     }
 }

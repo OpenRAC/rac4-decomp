@@ -12,7 +12,7 @@ typedef struct {
 
 extern s32 obj_name_table[];
 extern s32 lh_retrieve(void *self, s32 a1);
-extern s32 func_L00_0051C080(void);
+extern s32 obj_name_init(void);
 
 /* Looks up a name of the given type and returns its data, following up to ten aliases unless bit
    0x8000 of the type asks for the alias itself. C adapted from rac3-decomp's func_L39_004E03B8. */
@@ -26,7 +26,7 @@ const char *obj_name_get(const char *name, s32 type)
     if (name == 0) {
         return 0;
     }
-    if (obj_name_table[0] == 0 && !func_L00_0051C080()) {
+    if (obj_name_table[0] == 0 && !obj_name_init()) {
         return 0;
     }
     keep_alias = type & 0x8000;

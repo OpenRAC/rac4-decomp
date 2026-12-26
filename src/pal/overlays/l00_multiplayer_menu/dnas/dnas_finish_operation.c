@@ -1,5 +1,6 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -14,7 +15,7 @@ typedef struct {
 } MenuState;
 
 extern MenuState D_L00_004885B0;
-extern s32 func_00126BE0(s32);
+extern s32 wait_sema(s32);
 extern s32 dnas_transition(s32 state, s32 mode, u32 value);
 
 /* Reset pending flags and dispatch a state change after taking the semaphore. */
@@ -28,6 +29,6 @@ void dnas_finish_operation(s32 mode, s32 closing)
     for (i = 0; i < 32; ++i) {
         pending[i] = 0;
     }
-    func_00126BE0(D_L00_004885B0.semaphore);
+    wait_sema(D_L00_004885B0.semaphore);
     dnas_transition(0, closing ? -1 : D_L00_004885B0.state, mode);
 }

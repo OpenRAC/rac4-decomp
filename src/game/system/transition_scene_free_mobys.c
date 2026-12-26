@@ -7,14 +7,14 @@ typedef struct SceneMoby {
     s32 fAC;
 } SceneMoby;
 
-typedef struct Type1 {
+typedef struct LevelLoadState {
     u8 pad0[0x84];
-    s16 f84;
+    s16 moby_count;
     u8 pad86[0x1F0 - 0x86];
-    SceneMoby *f1F0[1];
-} Type1;
+    SceneMoby *mobys[1];
+} LevelLoadState;
 
-extern Type1 level_load_state;
+extern LevelLoadState level_load_state;
 
 extern void moby_delete(SceneMoby *arg0);
 
@@ -23,12 +23,12 @@ void transition_scene_free_mobys(void) {
     s32 i;
     SceneMoby *moby;
 
-    for (i = 0; i < level_load_state.f84; i++) {
-        moby = level_load_state.f1F0[i];
+    for (i = 0; i < level_load_state.moby_count; i++) {
+        moby = level_load_state.mobys[i];
         if (moby != 0) {
             moby->fAC = 0;
             moby_delete(moby);
-            level_load_state.f1F0[i] = 0;
+            level_load_state.mobys[i] = 0;
         }
     }
 }

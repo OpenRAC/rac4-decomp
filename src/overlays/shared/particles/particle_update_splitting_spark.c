@@ -14,13 +14,13 @@ typedef struct {
 
 typedef struct {
     u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    s32 f4;
-    u8 f8;
+    u8 texture;
+    u8 blend_mode;
+    s32 color;
+    u8 angle;
     u8 pad9;
-    s16 fA;
-    f32 fC;
+    s16 life;
+    f32 size;
     vu0_q position;
     SplitVars motion;
 } Particle;
@@ -30,7 +30,7 @@ extern void particle_free(void *);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern void func_00491FC8(vu0_q *, void *, s32, s32, s32, s32, u8, u8, s32, f32);
+extern void particle_spawn_falling_spark(vu0_q *, void *, s32, s32, s32, s32, u8, u8, s32, f32);
 s32 spark_split_chance = 15;
 
 static __inline__ s32 below(f32 a, f32 b) {
@@ -47,11 +47,11 @@ void particle_update_splitting_spark(Particle *particle) {
     s32 life;
     f32 r;
 
-    if (timer_tick_short(&particle->fA)) {
+    if (timer_tick_short(&particle->life)) {
         vars->velocity = vu0_sub_z(vars->velocity, vu0_load_x(vars->gravity));
     }
     position_next = vu0_add_xyz(particle->position, vars->velocity);
-    particle->f8 += 2;
+    particle->angle += 2;
     particle->position = position_next;
     if (below(vec_z(position_next), vars->floor_z)) {
         if (rand_below(spark_split_chance - 1) == 0) {
@@ -65,7 +65,7 @@ void particle_update_splitting_spark(Particle *particle) {
             z = rand_range(-1.0f, -1.5f);
             vars->velocity = vu0_mul_xyz(vars->velocity, vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z)));
             life = rand_int(60, 120);
-            func_00491FC8(position, vars, particle->f4, vars->texture, life, 0, particle->f2, particle->f3, 0, particle->fC * 0.5f);
+            particle_spawn_falling_spark(position, vars, particle->color, vars->texture, life, 0, particle->texture, particle->blend_mode, 0, particle->size * 0.5f);
         } else {
             vu0_q *position;
 
@@ -78,7 +78,7 @@ void particle_update_splitting_spark(Particle *particle) {
             r = rand_range(-0.5f, -1.0f);
             vars->velocity = vu0_scale_z(vars->velocity, vu0_float_x(r));
             life = rand_int(30, 60);
-            func_00491FC8(position, vars, particle->f4, vars->texture, life, 0, particle->f2, particle->f3, 0, particle->fC * 0.25f);
+            particle_spawn_falling_spark(position, vars, particle->color, vars->texture, life, 0, particle->texture, particle->blend_mode, 0, particle->size * 0.25f);
         }
         particle_free(particle);
     }

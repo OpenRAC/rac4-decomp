@@ -8,15 +8,15 @@ typedef struct {
     u32 block_size;
     s32 used;
     u32 capacity;
-} Object;
+} RsaBlockBuffer;
 
-extern s32 alg_vt14_call_checked(Object *, u32 *);
-extern void func_00403308(void *, s32, u32);
+extern s32 alg_vt14_call_checked(RsaBlockBuffer *, u32 *);
+extern void mem_set_checked(void *, s32, u32);
 extern void *lib_realloc(void *, u32);
 
 /* Resizes the block buffer to the key's modulus size; with trim the usable length is 11 bytes
    less, for padding. Returns 0, 0x217 for a key under 12 bytes or 0x206 when out of memory. */
-s32 rsa_set_block_size(Object *rsa, s32 trim)
+s32 rsa_set_block_size(RsaBlockBuffer *rsa, s32 trim)
 {
     u32 size;
     s32 error;
@@ -31,7 +31,7 @@ s32 rsa_set_block_size(Object *rsa, s32 trim)
     }
     rsa->capacity = trim ? size - 0xB : size;
     rsa->used = 0;
-    func_00403308(rsa->buffer, 0, rsa->block_size);
+    mem_set_checked(rsa->buffer, 0, rsa->block_size);
     buffer = lib_realloc(rsa->buffer, size);
     rsa->buffer = buffer;
     if (buffer == NULL) {

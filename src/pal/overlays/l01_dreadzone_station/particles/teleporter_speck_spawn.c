@@ -1,10 +1,11 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E40(s32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_below_pal(s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 static __inline__ void set_x(vu0_q *v, f32 x) {
@@ -76,14 +77,14 @@ void teleporter_speck_spawn(u8 *moby, f32 scale) {
     f32 radius;
     s32 vf15;
 
-    func_00472EB8(0.1f, 0.2f);
-    radius = func_00472EB8(scale * 0.1f, scale * 0.5f);
-    vu0_sin_cos(func_00472EB8(0.0f, 6.2831855f), turn, vf15);
+    rand_range_pal(0.1f, 0.2f);
+    radius = rand_range_pal(scale * 0.1f, scale * 0.5f);
+    vu0_sin_cos(rand_range_pal(0.0f, 6.2831855f), turn, vf15);
     position = vu0_set_xyz(position, vu0_join(vu0_quad_floats(turn[1] * radius, turn[0] * radius), vu0_pair_const(0, 0)));
-    add_to_z(&position, func_00472EB8(scale * 0.35f, scale * 1.5f));
-    set_x(&velocity, func_00472EB8(-0.02f, 0.02f));
-    set_y(&velocity, func_00472EB8(-0.02f, 0.02f));
-    set_z(&velocity, func_00472EB8(-0.02f, 0.05f));
+    add_to_z(&position, rand_range_pal(scale * 0.35f, scale * 1.5f));
+    set_x(&velocity, rand_range_pal(-0.02f, 0.02f));
+    set_y(&velocity, rand_range_pal(-0.02f, 0.02f));
+    set_z(&velocity, rand_range_pal(-0.02f, 0.05f));
     if (both_below_x(&position, &velocity)) {
         set_x(&velocity, -vec_x(velocity));
     }
@@ -97,7 +98,7 @@ void teleporter_speck_spawn(u8 *moby, f32 scale) {
         set_y(&velocity, -vec_y(velocity));
     }
     position = vu0_add_xyz(position, *(vu0_q *)(moby + 0x10));
-    func_00472E40(16);
-    func_00472E40(2);
+    rand_below_pal(16);
+    rand_below_pal(2);
     func_L00_0061AB40(&position, &velocity, 25, 0x50FFFF, 1, 0x30, 0, 42000.0f, 420000.0f, 0.001f, 14);
 }

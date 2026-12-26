@@ -21,7 +21,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -34,15 +34,15 @@ typedef struct {
     Vars vars;
 } Particle;
 
-extern f32 D_002222C8;
-extern vu0_q camera_position[];
+extern f32 frame_load_ratio;
+extern vu0_q camera_position_l00_menu[];
 extern s32 timer_tick_short(s16 *);
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern s32 color_mix(s32, s32, f32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void particle_free(Particle *);
-extern Particle *func_00491CC0(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, s32, f32);
+extern Particle *particle_spawn_random_velocity(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, s32, f32);
 
 /* The length of v. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -83,7 +83,7 @@ void particle_update_fireball(Particle *p) {
                 life = duration * jitter;
                 spin = vars->spin;
                 speed = vu0_load_f(&((Vec4 *)&vars->velocity)->w) * rand_range(0.85f, 1.0f);
-                func_00491CC0(position, &vars->velocity, vars->color, vars->end_color, life, spin,
+                particle_spawn_random_velocity(position, &vars->velocity, vars->color, vars->end_color, life, spin,
                               vars->generation + 1, vars->end_size, vars->flags, speed);
             }
         }
@@ -105,7 +105,7 @@ void particle_update_fireball(Particle *p) {
             } else {
                 p->size = low;
             }
-            distance = length_of(vu0_sub_xyz(p->position, camera_position[0]));
+            distance = length_of(vu0_sub_xyz(p->position, camera_position_l00_menu[0]));
             if (distance < 10.0f) {
                 p->size *= distance * 0.075f + 0.25f;
             }
@@ -115,7 +115,7 @@ void particle_update_fireball(Particle *p) {
         } else {
             p->color = color_mix(vars->end_color, vars->color, (f32)p->life / (f32)vars->duration);
         }
-        func_00453568(&vars->spin);
+        timer_tick_byte(&vars->spin);
         if (timer_tick_short(&p->life)) {
             if (vars->flags & 2) {
                 s32 frames = vars->duration * 3;
@@ -151,7 +151,7 @@ void particle_update_fireball(Particle *p) {
         } else {
             p->color = (p->color & 0xFFFFFF) | ((p->life * 15 / second) << 24);
         }
-        if (D_002222C8 > 1.0f) {
+        if (frame_load_ratio > 1.0f) {
             timer_tick_short(&p->life);
         }
         if (timer_tick_short(&p->life)) {

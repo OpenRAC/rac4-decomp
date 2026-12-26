@@ -25,7 +25,7 @@ typedef struct {
 
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(MobyRelativeParticle *);
-extern s32 func_00454480(s32, s32, f32);
+extern s32 color_mix_pal(s32, s32, f32);
 
 /* The low halves of two quadwords as one vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -52,8 +52,8 @@ void particle_update_ride_moby(MobyRelativeParticle *particle) {
         return;
     }
     if (data->moby != NULL) {
-        particle->color = func_00454480(particle->color & 0xFFFFFF, particle->color, (f32)(particle->life - 1) / (f32)particle->life);
+        particle->color = color_mix_pal(particle->color & 0xFFFFFF, particle->color, (f32)(particle->life - 1) / (f32)particle->life);
     } else {
-        particle->color = func_00454480(0, particle->color, (f32)(particle->life - 1) / (f32)particle->life);
+        particle->color = color_mix_pal(0, particle->color, (f32)(particle->life - 1) / (f32)particle->life);
     }
 }

@@ -7,7 +7,7 @@
 #include "names/net.h"
 
 typedef struct Moby Moby;
-typedef struct Vars Vars;
+typedef struct HomingRocketPvars HomingRocketPvars;
 
 struct Moby {
     s32 f0;
@@ -18,13 +18,13 @@ struct Moby {
     u8 f30;
     u8 f31;
     u16 f32;
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x70 - 0x36];
     f32 scale;
     u8 pad74[0x90 - 0x74];
-    s32 f90;
+    s32 owner;
     u8 pad94[0xAC - 0x94];
-    Vars *vars;
+    HomingRocketPvars *vars;
     u8 padB0[0xB8 - 0xB0];
     Moby *parent;
     s16 cls;
@@ -40,17 +40,17 @@ typedef struct {
 } Info;
 
 typedef struct {
-    s32 f0;
+    s32 id;
     u8 pad4[0xA0 - 4];
     vu0_q pos;
     u8 padB0[0x5B0 - 0xB0];
     vu0_q up;
     u8 pad5C0[0x1AE0 - 0x5C0];
-    s32 f1AE0;
+    s32 view_mode;
     u8 pad1AE4[0x25CC - 0x1AE4];
     s32 state;
     u8 pad25D0[0x2660 - 0x25D0];
-    u8 f2660;
+    u8 weapon_lowered;
     u8 pad2661[0x266D - 0x2661];
     u8 remote;
     u8 pad266E[0x26E4 - 0x266E];
@@ -58,13 +58,13 @@ typedef struct {
     u8 pad26E8[0x2EF0 - 0x26E8];
     Moby *moby;
     u8 pad2EF4[0x2F10 - 0x2EF4];
-    s32 f2F10;
+    s32 player_index;
     s32 team;
     u8 pad2F18[0x2F28 - 0x2F18];
     Info *info;
 } Hero;
 
-struct Vars {
+struct HomingRocketPvars {
     u8 pad0[0x40];
     f32 aim[4];
     Moby *target;
@@ -77,14 +77,14 @@ struct Vars {
     u8 f67;
     f32 f68;
     s32 slot;
-    vu0_q f70;
+    vu0_q forward;
     vu0_q f80;
     vu0_q f90;
-    s32 fA0;
+    s32 path;
     u8 padA4[4];
     Hero *owner;
     f32 fAC;
-    f32 fB0;
+    f32 lock_radius_squared;
     s32 id;
     s32 team;
     u8 padBC;
@@ -110,35 +110,35 @@ typedef struct {
 } Counter;
 
 Counter rocket_slot_counter = {0};
-extern u32 D_00220628;
-extern u32 D_00220620;
-extern vu0_q D_00220F90[];
-extern s32 D_0021E824;
+extern u32 guber_uid_type_mask;
+extern u32 guber_uid_type_shift;
+extern vu0_q homing_rocket_default_aim[];
+extern s32 multiplayer_match_mode;
 extern s32 team_rockets[][6];
 extern Hero *hero_pointers[];
 extern Hit trace_result;
-extern vu0_q D_00242360[];
+extern vu0_q collision_hit_point[];
 extern vu0_q rocket_trail_points[][4];
 
 extern Moby *moby_spawn(s32, s32);
 extern f32 func_00548550(s32);
-extern s32 func_0054A810(s32, s32);
-extern void func_L00_005846B8(s32);
-extern Hero *func_005112C8(Moby *);
+extern s32 weapon_get_special_mod(s32, s32);
+extern void homing_rocket_slot_unreserve_level(s32);
+extern Hero *moby_get_guber(Moby *);
 extern s32 dme_get_median_ping(u32 *, s32);
-extern void func_L01_0063ACA8(Hero *, vu0_q *, vu0_q *, f32, f32, f32);
+extern void homing_rocket_get_launch_direction(Hero *, vu0_q *, vu0_q *, f32, f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_angle(void);
-extern Health *func_00476690(Moby *);
+extern Health *moby_get_damage_vars(Moby *);
 extern void func_004EE000(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_004EE150(void);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_L00_00584BA8(Moby *, vu0_q *);
-extern void func_00421AD8(Vars *);
+extern void homing_rocket_get_tail_position_level(Moby *, vu0_q *);
+extern void func_00421AD8(HomingRocketPvars *);
 extern void moby_update_bounds(Moby *);
-extern s32 func_004EA7C0(Moby *, vu0_q *, void *, f32, f32, f32);
+extern s32 projectile_path_alloc(Moby *, vu0_q *, void *, f32, f32, f32);
 
 /* v scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -169,11 +169,11 @@ static __inline__ vu0_q above(Moby *moby, f32 height) {
 
 /* The player that owns the object, 0 for none. */
 static __inline__ Hero *player_of(Moby *moby) {
-    Hero *object = func_005112C8(moby);
+    Hero *object = moby_get_guber(moby);
     Hero *player = 0;
 
     if (object != 0) {
-        player = ((object->f0 & D_00220628) >> D_00220620) == 0 ? object : 0;
+        player = ((object->id & guber_uid_type_mask) >> guber_uid_type_shift) == 0 ? object : 0;
     }
     return player;
 }
@@ -182,8 +182,8 @@ static __inline__ Hero *player_of(Moby *moby) {
 static __inline__ s64 is_slow(Hero *hero) {
     s64 r = 0;
 
-    if (hero != 0 && hero->weapons != 0 && func_0054A810(hero->weapons, 4) == 1) {
-        s32 set = hero->f1AE0 != 0;
+    if (hero != 0 && hero->weapons != 0 && weapon_get_special_mod(hero->weapons, 4) == 1) {
+        s32 set = hero->view_mode != 0;
         r = set;
     }
     return r;
@@ -213,7 +213,7 @@ static __inline__ s32 is_remote(Hero *hero) {
 
 /* The team of the player's vehicle or partner, -1 for none. */
 static __inline__ s32 team_of(Hero *hero) {
-    s32 id = hero->f2F10;
+    s32 id = hero->player_index;
 
     if (id >= 0) {
         Hero *other = hero_pointers[id];
@@ -289,7 +289,7 @@ static __inline__ void look_along(vu0_q *m, vu0_q up, vu0_q front) {
 Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q direction, Hero *hero, s32 shot_id, s32 kind, f32 height,
                         f32 lock_radius) {
     Moby *rocket;
-    Vars *vars;
+    HomingRocketPvars *vars;
     f32 speed;
     vu0_q start;
     s32 time;
@@ -302,7 +302,7 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         rocket->f30 = 0xFF;
         rocket->f32 = 0xFF;
         rocket->f31 = 1;
-        rocket->f34 |= 0x100;
+        rocket->mode_flags |= 0x100;
         rocket->state = 0;
         rocket->parent = launcher;
         vars = rocket->vars;
@@ -312,7 +312,7 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         vars->slot = rocket_slot_counter.value;
         rocket_slot_counter.value = (s32)(rocket_slot_counter.value + 1) % 0x30;
         vars->owner = hero;
-        rocket->f90 = hero->f0;
+        rocket->owner = hero->id;
         speed = func_00548550(4);
         if (is_slow(hero) & 0xFF) {
             speed = 0.5f;
@@ -322,7 +322,7 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         vars->id = -1;
         qzero_f4(&vars->f80);
         if (hero->remote != 0) {
-            func_L00_005846B8(shot_id);
+            homing_rocket_slot_unreserve_level(shot_id);
         }
         if (target != 0) {
             Hero *other = player_of(target);
@@ -365,7 +365,7 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
             if (target != 0) {
                 aim = above(target, height);
             } else {
-                aim = D_00220F90[0];
+                aim = homing_rocket_default_aim[0];
             }
             if (target != 0) {
                 vu0_q *basis = rocket->basis;
@@ -375,15 +375,15 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
                 look(basis, up, unit_of(aim));
             } else {
                 look_along(rocket->basis, hero->up, direction);
-                if (D_0021E824 == 1 && hero->f1AE0 != 0 && hero->f2660 == 0) {
-                    func_L01_0063ACA8(hero, rocket->basis, pos, 1.0f, 75.0f, 0.5235988f);
+                if (multiplayer_match_mode == 1 && hero->view_mode != 0 && hero->weapon_lowered == 0) {
+                    homing_rocket_get_launch_direction(hero, rocket->basis, pos, 1.0f, 75.0f, 0.5235988f);
                 }
             }
         }
         ((f32 *)&rocket->basis[0])[3] = 0.0f;
         ((f32 *)&rocket->basis[1])[3] = 0.0f;
         ((f32 *)&rocket->basis[2])[3] = 0.0f;
-        vars->fB0 = lock_radius * lock_radius;
+        vars->lock_radius_squared = lock_radius * lock_radius;
         vars->f5C = rand_range(2.0f, 5.0f);
         if (target != 0) {
             vars->f5C = 0.0f;
@@ -398,10 +398,10 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         if (hero->remote != 0) {
             vars->fAC = 1.0f;
         }
-        vars->f70 = rocket->basis[0];
+        vars->forward = rocket->basis[0];
         vars->f90 = 0;
         if (target != 0) {
-            Health *health = func_00476690(target);
+            Health *health = moby_get_damage_vars(target);
 
             if (health != 0) {
                 health->f10 |= 0x80;
@@ -426,13 +426,13 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         start = vu0_copy_z(start, *pos);
         if (trace_for(hero, &start, pos)) {
             moby_set_state(rocket, 4, -1);
-            rocket->pos = D_00242360[0];
+            rocket->pos = collision_hit_point[0];
         }
-        func_L00_00584BA8(rocket, rocket_trail_points[vars->slot]);
+        homing_rocket_get_tail_position_level(rocket, rocket_trail_points[vars->slot]);
         func_00421AD8(vars);
         moby_update_bounds(rocket);
         rocket->scale *= 2.5f;
-        vars->fA0 = func_004EA7C0(rocket, 0, 0, 1.0f, 1.0f, 1.0f);
+        vars->path = projectile_path_alloc(rocket, 0, 0, 1.0f, 1.0f, 1.0f);
     }
     return rocket;
 }

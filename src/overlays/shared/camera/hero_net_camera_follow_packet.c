@@ -49,7 +49,7 @@ typedef struct Player {
     Net *net;
 } Player;
 
-extern vu0_q func_L00_005EE0F0(s32 *);
+extern vu0_q angles_unpack_bytes(s32 *);
 extern s32 game_frame_count;
 
 /* Builds the three axis rows of a rotation from three Euler angles. */
@@ -88,7 +88,7 @@ void hero_net_camera_follow_packet(Player *player) {
         u8 frame = player->net->frame;
 
         if ((packet->kind & 0xC000000) != 0x4000000) {
-            player->angle = func_L00_005EE0F0(&packet->samples[frame]);
+            player->angle = angles_unpack_bytes(&packet->samples[frame]);
         }
         ((s32 *)&player->angle)[3] = 0;
         euler_basis(player, (f32 *)&player->angle);

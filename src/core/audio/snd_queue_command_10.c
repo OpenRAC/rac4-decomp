@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/core.h"
 
-extern s32 func_00158C60(s32, s32, void *, s32, long);
+extern s32 snd_queue_command(s32, s32, void *, s32, long);
 /* Queues sound command 0x10 with four words and no callback. */
 s32 snd_queue_command_10(s32 a, s32 b, s32 c, s32 d) {
     s32 payload[4];
@@ -11,5 +11,5 @@ s32 snd_queue_command_10(s32 a, s32 b, s32 c, s32 d) {
     payload[1] = b;
     payload[2] = c;
     payload[3] = d;
-    return func_00158C60(0x10, 0x10, payload, 0, 0);
+    return snd_queue_command(0x10, 0x10, payload, 0, 0);
 }

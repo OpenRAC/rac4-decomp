@@ -36,8 +36,8 @@ extern struct {
 extern f32 (*D_L00_00222358)[2];
 extern u8 quad_uv_table[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
-extern void func_0044E158(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 
 /* A little more than the same width. */
 static __inline__ vu0_q wider(vu0_q v) {
@@ -65,7 +65,7 @@ static __inline__ void draw(const Corner *uv, f32 u, f32 v) {
         D_L00_00222358[i][0] = uv[i][0] + u;
         D_L00_00222358[i][1] = uv[i][1] + v;
     }
-    func_0044E158(&D_L00_00222350, 1);
+    draw_buffers_submit_quad_pal(&D_L00_00222350, 1);
 }
 
 /* Draws an energy field between two posts: the field itself, a thin line at each side and a wider halo. */
@@ -76,7 +76,7 @@ void energy_field_draw(Moby *moby) {
     f32 scroll;
     s32 period;
 
-    func_0044DBE0(&D_L00_00222350, 0x4D);
+    gs_set_texture_pal(&D_L00_00222350, 0x4D);
     up = vars->post->basis[2];
     k = vu0_load_x(vars->size);
     up = vu0_scale_xyz(up, k);
@@ -99,7 +99,7 @@ void energy_field_draw(Moby *moby) {
     draw(entry(quad_uv_table, 3), 0.0f, scroll);
     draw(entry(quad_uv_table, 4), 0.0f, scroll);
 
-    func_0044DBE0(&D_L00_00222350, 0xD);
+    gs_set_texture_pal(&D_L00_00222350, 0xD);
     a = vu0_add_xyz(vars->post->position, up);
     b = wider(side);
     D_L00_00222350.corners[0] = vu0_add_xyz(a, side);
@@ -112,7 +112,7 @@ void energy_field_draw(Moby *moby) {
     draw(entry(quad_uv_table, 3), 0.0f, scroll);
     draw(entry(quad_uv_table, 4), 0.0f, scroll);
 
-    func_0044DBE0(&D_L00_00222350, 0xD);
+    gs_set_texture_pal(&D_L00_00222350, 0xD);
     a = vu0_add_xyz(vars->post->position, up);
     b = wider(side);
     D_L00_00222350.corners[0] = vu0_sub_xyz(a, side);
@@ -125,7 +125,7 @@ void energy_field_draw(Moby *moby) {
     draw(entry(quad_uv_table, 3), 0.0f, scroll);
     draw(entry(quad_uv_table, 4), 0.0f, scroll);
 
-    func_0044DBE0(&D_L00_00222350, 0xD);
+    gs_set_texture_pal(&D_L00_00222350, 0xD);
     c = wider(up);
     b = wider(side);
     a = vu0_add_xyz(vars->post->position, c);

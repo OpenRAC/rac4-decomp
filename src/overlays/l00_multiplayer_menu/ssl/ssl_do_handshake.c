@@ -6,13 +6,13 @@
 typedef struct Type1 Type1;
 typedef struct {
     char _p0[0x2C];
-    s32 (*f2C)(Type1 *);
+    s32 (*renegotiate_check)(Type1 *);
 } V_004C4B30;
 struct Type1 {
     char _p0[0x8];
-    V_004C4B30 *f8;
+    V_004C4B30 *method;
     char _pC[0x20 - 0xC];
-    s32 (*f20)(Type1 *);
+    s32 (*handshake_func)(Type1 *);
 };
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 SSL_state(Type1 *);
@@ -20,13 +20,13 @@ extern s32 SSL_state(Type1 *);
    -1 if neither connect nor accept state was set. */
 s32 ssl_do_handshake(Type1 *ssl) {
     s32 ret = 1;
-    if (ssl->f20 == 0) {
+    if (ssl->handshake_func == 0) {
         ERR_put_error(0x14, 0xB4, 0x90, 0, 0);
         return -1;
     }
-    ssl->f8->f2C(ssl);
+    ssl->method->renegotiate_check(ssl);
     if ((SSL_state(ssl) & 0x3000) || (SSL_state(ssl) & 0x4000)) {
-        ret = ssl->f20(ssl);
+        ret = ssl->handshake_func(ssl);
     }
     return ret;
 }

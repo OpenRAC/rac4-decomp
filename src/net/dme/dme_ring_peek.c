@@ -4,7 +4,7 @@
 #include "names/net.h"
 
 extern void libc_memcpy(u8 *, u8 *, s32);
-extern s32 func_01EA71C8(void *object, s32 *out);
+extern s32 dme_ring_used_bytes(void *object, s32 *out);
 extern s32 dme_ring_read_span(void *arg0, s32 *arg1);
 
 /* Copies length bytes from the ring into arg0 without consuming them, in two parts when they wrap.
@@ -18,7 +18,7 @@ s32 dme_ring_peek(u8 *destination, void *ring, u32 length) {
     used = 0;
     span = 0;
     if (destination != 0 && ring != 0 && length != 0) {
-        result = func_01EA71C8(ring, (s32 *)&used);
+        result = dme_ring_used_bytes(ring, (s32 *)&used);
         if (result == 0) {
             if (used >= length) {
                 result = dme_ring_read_span(ring, (s32 *)&span);

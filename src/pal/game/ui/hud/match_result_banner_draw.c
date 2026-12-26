@@ -33,10 +33,10 @@ typedef struct {
     u8 pad26, active;
 } Display;
 
-extern s32 D_0023F550[];
+extern s32 hud_hidden[];
 extern Result match_results;
 extern Name *D_L00_0021E070;
-extern char D_00220EB0[], D_00220EB8[];
+extern char match_result_winner_format[], match_result_banner_text_format[];
 extern s32 *hero_count_ptr;
 extern Player local_heroes[];
 extern s32 D_00354690[];
@@ -44,22 +44,22 @@ extern s32 current_level;
 extern Message message_records[];
 extern Display message_state;
 extern s32 split_screen_mode, font_current;
-extern u8 D_00171E75[];
+extern u8 language_setting[];
 extern s32 screen_info[];
 
-extern const char *func_0045E850(s32);
+extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
-extern const char *func_0053FB68(s32);
+extern const char *team_get_name(s32);
 extern s32 message_request_once_per_level(s16, s16, s32);
-extern s32 func_0045E0A0(s16);
-extern void func_00496E78(s32, u32, s32);
-extern s32 func_00496E38(s32);
-extern void func_00496E18(s32);
-extern void func_00454B68(s32);
+extern s32 message_is_pending(s16);
+extern void ui_overlays_request_forward(s32, u32, s32);
+extern s32 map_selection_is_active_forward_ntsc(s32);
+extern void map_selection_cancel_forward_ntsc(s32);
+extern void font_select(s32);
 extern s32 font_string_width_unscaled(const char *, s32);
-extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
+extern void draw_rounded_box_ntsc(s32, s32, s32, s32, s32, s32);
 extern void func_00469610(f32, f32, f32, f32, s32, s32);
-extern void func_00455288(f32, f32, f32, u64, const char *, s32, f32, s32, s32, u64, f32, f32);
+extern void font_draw_string(f32, f32, f32, u64, const char *, s32, f32, s32, s32, u64, f32, f32);
 
 /* Draws the banner at the end of a match naming the winning player or team, or a tie or time
    limit, and requests the matching voice message. */
@@ -78,13 +78,13 @@ s32 match_result_banner_draw(void)
     s32 x, y, height, width, old, font;
     f32 scale;
 
-    if (D_0023F550[0])
+    if (hud_hidden[0])
         return 0;
     color = 0x80D6CBBE;
     message_index = -1;
     id = -1;
     if (match_results.winning_player != -1) {
-        libc_sprintf(text, D_00220EB0, D_L00_0021E070[match_results.winning_player].name, func_0045E850(0x2CF0));
+        libc_sprintf(text, match_result_winner_format, D_L00_0021E070[match_results.winning_player].name, text_get(0x2CF0));
         local_won = 0;
         for (i = 0, player = local_heroes; i < *hero_count_ptr; i++, player = &local_heroes[i]) {
             if (player->id == match_results.winning_player) {
@@ -102,7 +102,7 @@ s32 match_result_banner_draw(void)
             message_request_once_per_level(id, message_index, 2);
         }
     } else if (match_results.winning_team != -1) {
-        libc_sprintf(text, func_0045E850(0x1B9F), func_0053FB68(match_results.winning_team));
+        libc_sprintf(text, text_get(0x1B9F), team_get_name(match_results.winning_team));
         switch (match_results.winning_team) {
         case 0:
             id = 0x33A1;
@@ -167,15 +167,15 @@ s32 match_result_banner_draw(void)
         id = 0x34F3;
         message_index = 0x7FE;
         message_request_once_per_level(id, message_index, 2);
-        libc_sprintf(text, D_00220EB8, func_0045E850(0x3477));
+        libc_sprintf(text, match_result_banner_text_format, text_get(0x3477));
     } else {
         id = 0x34F4;
         message_index = 0x7FF;
         message_request_once_per_level(id, message_index, 2);
-        libc_sprintf(text, D_00220EB8, func_0045E850(0x185E));
+        libc_sprintf(text, match_result_banner_text_format, text_get(0x185E));
     }
     if (id != -1 && message_index != -1) {
-        if ((message_records[message_index].flags & (1U << ((current_level - 1) % 20))) && !message_state.active && !func_0045E0A0(id)) {
+        if ((message_records[message_index].flags & (1U << ((current_level - 1) % 20))) && !message_state.active && !message_is_pending(id)) {
             message_state.active = 1;
             message_state.timer = 50;
         }
@@ -185,9 +185,9 @@ s32 match_result_banner_draw(void)
         message_records[0x800].flags |= (1U << ((current_level - 1) % 20));
     }
     for (j = 0, local = local_heroes; j < *hero_count_ptr; j++, local = &local_heroes[j]) {
-        func_00496E78(local->controller, 32, 0);
-        if (func_00496E38(local->controller))
-            func_00496E18(local->controller);
+        ui_overlays_request_forward(local->controller, 32, 0);
+        if (map_selection_is_active_forward_ntsc(local->controller))
+            map_selection_cancel_forward_ntsc(local->controller);
     }
     old = font_current;
     x = 0;
@@ -199,7 +199,7 @@ s32 match_result_banner_draw(void)
     case 0:
         y = -140;
         height = 40;
-        if ((u32)(D_00171E75[0] - 2) < 4) {
+        if ((u32)(language_setting[0] - 2) < 4) {
             height = 20;
             font = 0;
         }
@@ -217,19 +217,19 @@ s32 match_result_banner_draw(void)
         font = 0;
         break;
     }
-    func_00454B68(font);
+    font_select(font);
     width = font_string_width_unscaled(text, -1) + 10;
-    if ((split_screen_mode == 2 || split_screen_mode == 3) && D_00171E75[0] == 5) {
+    if ((split_screen_mode == 2 || split_screen_mode == 3) && language_setting[0] == 5) {
         scale = 0.85f;
         width *= scale;
         height *= scale;
     }
-    draw_rounded_box(screen_info[1] / 2 + y, screen_info[1] / 2 + y + height,
+    draw_rounded_box_ntsc(screen_info[1] / 2 + y, screen_info[1] / 2 + y + height,
                  screen_info[0] / 2 - width / 2 + x, screen_info[0] / 2 + width / 2 + x, 51, 0x33423E39);
     func_00469610(screen_info[1] / 2 + y, screen_info[1] / 2 + y + height,
                   screen_info[0] / 2 - width / 2 + x, screen_info[0] / 2 + width / 2 + x, 51, 0x6080786D);
-    func_00455288(screen_info[0] / 2 + x, screen_info[1] / 2 + y + 2.0f * scale, scale,
+    font_draw_string(screen_info[0] / 2 + x, screen_info[1] / 2 + y + 2.0f * scale, scale,
                   color, text, -1, scale, 1, 1, 0x80000000ULL, 2.0f, 2.0f);
-    func_00454B68(old);
+    font_select(old);
     return 0;
 }

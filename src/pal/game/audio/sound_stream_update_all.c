@@ -23,17 +23,17 @@ typedef struct AudioEntry {
 
 typedef void (*AudioCallback)(s32 result, u64 userdata);
 extern AudioEntry voice_streams[];
-extern s32 func_0048B4E8(void *manager, AudioEntry *entry);
+extern s32 sound_stream_queue_read(void *manager, AudioEntry *entry);
 extern void voice_stream_free(AudioEntry *entry);
 extern void sound_stream_apply_volume(void *manager, AudioEntry *entry);
-extern void func_0048B700(void *manager, AudioEntry *entry);
+extern void sound_stream_resume(void *manager, AudioEntry *entry);
 extern void sound_stream_on_buffered(s32 result, u64 userdata);
 extern void sound_stream_on_status(s32 result, u64 userdata);
 extern void snd_queue_command_4f(s32 handle, AudioCallback callback, u64 userdata);
 extern void snd_queue_command_19(s32 handle, AudioCallback callback, u64 userdata);
-extern void func_001592E8(s32 handle);
-extern void func_001587F0(s32 handle);
-extern void func_00159318(s32 handle);
+extern void snd_queue_command_2d(s32 handle);
+extern void snd_queue_command_15(s32 handle);
+extern void snd_queue_command_2e_pal(s32 handle);
 
 /* Advances the state machine of the three sound streams: starts pending ones, applies the stop,
    pause and resume flags, updates their volume and fades out stopping ones by dt. */
@@ -43,7 +43,7 @@ void sound_stream_update_all(void *manager, f32 delta)
     for (i = 0; i < 3; i++) {
         AudioEntry *entry = voice_streams + i;
         if (entry->state == 1) {
-            if ((entry->flags & 8) || !func_0048B4E8(manager, entry)) {
+            if ((entry->flags & 8) || !sound_stream_queue_read(manager, entry)) {
                 voice_stream_free(entry);
                 continue;
             }
@@ -71,7 +71,7 @@ void sound_stream_update_all(void *manager, f32 delta)
                 entry->state = 6;
             } else if (entry->flags & 1) {
                 sound_stream_apply_volume(manager, entry);
-                func_0048B700(manager, entry);
+                sound_stream_resume(manager, entry);
                 entry->state = 5;
                 entry->flags &= ~1;
             }
@@ -81,7 +81,7 @@ void sound_stream_update_all(void *manager, f32 delta)
                 entry->state = 7;
                 entry->flags &= ~8;
             } else if (entry->flags & 2) {
-                func_001592E8(entry->handle);
+                snd_queue_command_2d(entry->handle);
                 entry->previous = entry->state;
                 entry->state = 6;
                 entry->flags &= ~2;
@@ -98,7 +98,7 @@ void sound_stream_update_all(void *manager, f32 delta)
                 entry->envelope = remaining * entry->rate;
                 sound_stream_apply_volume(manager, entry);
             } else {
-                func_001587F0(entry->handle);
+                snd_queue_command_15(entry->handle);
             }
             snd_queue_command_19(entry->handle, sound_stream_on_status, entry->userdata);
         }
@@ -108,7 +108,7 @@ void sound_stream_update_all(void *manager, f32 delta)
                 entry->flags &= ~8;
             } else if (entry->flags & 4) {
                 if (entry->previous == 5)
-                    func_00159318(entry->handle);
+                    snd_queue_command_2e_pal(entry->handle);
                 entry->state = entry->previous;
                 entry->flags &= ~4;
             }

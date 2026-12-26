@@ -41,7 +41,7 @@ typedef struct {
     u64 data[16];
     s32 num;
     void (*block)();
-} S_004ED888;
+} Sha1Context;
 
 #define c2nl_004ED888(c, l) (l = (((u64)(*((c)++))) << 24), \
                              l |= (((u64)(*((c)++))) << 16), \
@@ -50,7 +50,7 @@ typedef struct {
 
 /* Adds data to a SHA-1 computation: updates the bit count, completes any partly filled block,
    processes whole 64-byte blocks and keeps the rest. */
-void SHA1_Update(S_004ED888 *ctx, u8 *data, u64 length) {
+void SHA1_Update(Sha1Context *ctx, u8 *data, u64 length) {
     u64 *words;
     s32 ew, ec, sw, sc;
     u64 word;

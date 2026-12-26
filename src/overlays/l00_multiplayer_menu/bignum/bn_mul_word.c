@@ -8,7 +8,7 @@ typedef struct Bignum {
     s32 capacity;
 } Bignum;
 extern int bn_expand(int a1, int a2);
-extern unsigned long func_L00_00539898(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
+extern unsigned long bn_mul_words(unsigned long *rp, unsigned long *ap, int num, unsigned long w);
 
 /* Multiplies a bignum in place by a 64-bit word, appending the carry word. Returns 0 if it
    cannot grow. */
@@ -18,7 +18,7 @@ s32 bn_mul_word(Bignum *bn, unsigned long word) {
     if (bn->word_count == 0) {
         return 1;
     }
-    carry = func_L00_00539898(bn->words, bn->words, bn->word_count, word);
+    carry = bn_mul_words(bn->words, bn->words, bn->word_count, word);
     if (carry != 0) {
         if (bn->capacity < bn->word_count + 1 && bn_expand((int)bn, bn->word_count + 1) == 0) {
             return 0;

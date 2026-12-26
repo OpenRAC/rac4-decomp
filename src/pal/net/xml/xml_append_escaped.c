@@ -1,12 +1,13 @@
 /* cflags: @ee296 @eeas -Os -G0 */
 #include "common.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-extern const char D_0019AF38[];
-extern const char D_0019AF40[];
-extern const char D_0019AF48[];
-extern const char D_0019AF50[];
-extern const char D_0019AF58[];
+extern const char str_amp[];
+extern const char str_apos[];
+extern const char str_quot[];
+extern const char xml_less_than_entity[];
+extern const char xml_greater_than_entity[];
 extern char *xml_append(char *, const char *, u32);
 
 /* Copies text to out, replacing the five XML delimiters with their entities, and returns the end
@@ -21,11 +22,11 @@ char *xml_append_escaped(char *out, const char *text, u32 length)
                 out = xml_append(out, text + start, i - start);
             start = i + 1;
             switch (c) {
-            case '&':  out = xml_append(out, D_0019AF38, 5); break;
-            case '\'': out = xml_append(out, D_0019AF40, 6); break;
-            case '"':  out = xml_append(out, D_0019AF48, 6); break;
-            case '<':  out = xml_append(out, D_0019AF50, 4); break;
-            case '>':  out = xml_append(out, D_0019AF58, 4); break;
+            case '&':  out = xml_append(out, str_amp, 5); break;
+            case '\'': out = xml_append(out, str_apos, 6); break;
+            case '"':  out = xml_append(out, str_quot, 6); break;
+            case '<':  out = xml_append(out, xml_less_than_entity, 4); break;
+            case '>':  out = xml_append(out, xml_greater_than_entity, 4); break;
             }
         }
     }

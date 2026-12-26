@@ -3,19 +3,19 @@
 #include "common.h"
 #include "names/core.h"
 
-extern s32 func_001384E0();
+extern s32 sce_gs_get_gparam();
 /* libgraph: 2.9-ee-991111, @ee29 -O2 -G0 */
-extern long func_001270C0();
-extern void func_00127030();
+extern long wait_vblank_flag();
+extern void wait_vblank_start();
 
 /* Waits for vertical blank and returns the current field when interlaced, or 1 otherwise. */
 s32 sce_gs_sync_v(void)
 {
     u8 *param;
-    param = func_001384E0();
+    param = sce_gs_get_gparam();
     if (*(s32 *)(param + 8) == 0)
     {
-        func_00127030();
+        wait_vblank_start();
         if (*(s16 *)param != 1)
         {
             return 1;
@@ -24,7 +24,7 @@ s32 sce_gs_sync_v(void)
     }
     else
     {
-        long csr = func_001270C0();
+        long csr = wait_vblank_flag();
         long field = (csr >> 13) & 1;
         if (*(s16 *)param != 1)
         {

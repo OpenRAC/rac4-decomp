@@ -24,7 +24,7 @@ typedef struct {
     u8 pad148[0x10];
     s32 selected;
     u8 pad15C[0x14];
-} State;
+} MapView;
 
 typedef struct {
     f32 low;
@@ -32,12 +32,12 @@ typedef struct {
 } Scale;
 
 typedef struct {
-    s16 f0;
+    s16 kind;
     u8 pad2[6];
     f32 x;
     f32 y;
     u8 pad10[0xC];
-} Slot;
+} MapMark;
 
 typedef struct {
     u8 pad0[0x10];
@@ -67,23 +67,23 @@ typedef struct {
     Vehicle *vehicle;
 } Player;
 
-extern State map_views[];
-extern Slot map_marks[];
-extern Bounds D_00308C60;
+extern MapView map_views[];
+extern MapMark map_marks[];
+extern Bounds map_state;
 extern Heading D_0022A110[];
-extern const Scale D_003D1A70[];
+extern const Scale map_view_zoom_scales[];
 extern s32 current_level;
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00454370(f32, f32);
-extern f32 func_00475FB0(f32, f32, f32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
+extern f32 lerp_float_pal(f32, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 func_00498468(s32);
-extern s32 func_004ABFE8(s32);
+extern s32 ui_player_get_layout(s32);
+extern s32 map_mark_is_selectable(s32);
 extern void map_ease_value(f32 *, f32);
 extern void gui_element_get_size(s32, f32 *, f32 *);
-extern s32 func_00506BB8(void);
-extern Player *func_00511CC0(s32);
+extern s32 gui_context_current_pal(void);
+extern Player *local_hero_get_pal(s32);
 
 /* The length of a vector in the xy plane. */
 static __inline__ f32 length_xy(vu0_q v) {
@@ -108,9 +108,9 @@ static __inline__ f32 load_y(const Heading *p) {
 
 /* Moves and scales the player's map: around the player, or so that every shown player fits on it. */
 void map_view_update(s32 snap) {
-    s32 player_index = func_00506BB8();
-    Player *hero = func_00511CC0(player_index);
-    s32 zoom = func_00498468(player_index);
+    s32 player_index = gui_context_current_pal();
+    Player *hero = local_hero_get_pal(player_index);
+    s32 zoom = ui_player_get_layout(player_index);
     f32 x, y, scale, angle;
 
     if (map_views[player_index].selected == -1) {
@@ -120,18 +120,18 @@ void map_view_update(s32 snap) {
             speed = part_of(speed, 0.14500001f);
             speed = speed > 1.0f ? 1.0f : speed;
             speed = speed < 0.0f ? 0.0f : speed;
-            scale = func_00475FB0(D_003D1A70[zoom].low, D_003D1A70[zoom].high, speed);
+            scale = lerp_float_pal(map_view_zoom_scales[zoom].low, map_view_zoom_scales[zoom].high, speed);
         } else {
-            scale = D_003D1A70[zoom].low;
+            scale = map_view_zoom_scales[zoom].low;
         }
-        angle = func_00454370(1.57079637f, func_00454208(load_x(&D_0022A110[player_index]), load_y(&D_0022A110[player_index])));
+        angle = angle_sub_pal(1.57079637f, math_atan2_pal(load_x(&D_0022A110[player_index]), load_y(&D_0022A110[player_index])));
         x = vec_x(hero->pos);
         y = vec_y(hero->pos);
     } else {
-        f32 left = D_00308C60.x + D_00308C60.half_width;
-        f32 right = D_00308C60.x - D_00308C60.half_width;
-        f32 top = D_00308C60.y + D_00308C60.half_height;
-        f32 bottom = D_00308C60.y - D_00308C60.half_height;
+        f32 left = map_state.x + map_state.half_width;
+        f32 right = map_state.x - map_state.half_width;
+        f32 top = map_state.y + map_state.half_height;
+        f32 bottom = map_state.y - map_state.half_height;
         f32 width, height;
         f32 window_width, window_height;
         s32 upright, window_upright;
@@ -140,7 +140,7 @@ void map_view_update(s32 snap) {
 
         angle = 0.0f;
         for (i = 0; i < 64; i++) {
-            if (func_004ABFE8(i) || i == map_views[player_index].f18) {
+            if (map_mark_is_selectable(i) || i == map_views[player_index].f18) {
                 right = map_marks[i].x > right ? map_marks[i].x : right;
                 left = map_marks[i].x < left ? map_marks[i].x : left;
                 bottom = map_marks[i].y > bottom ? map_marks[i].y : bottom;
@@ -170,7 +170,7 @@ void map_view_update(s32 snap) {
         } else {
             scale = height / window_height;
         }
-        scale = scale < D_003D1A70[zoom].low ? D_003D1A70[zoom].low : scale;
+        scale = scale < map_view_zoom_scales[zoom].low ? map_view_zoom_scales[zoom].low : scale;
     }
     if (snap != 0) {
         map_views[player_index].scale = scale;
@@ -187,10 +187,10 @@ void map_view_update(s32 snap) {
         }
         map_ease_value(&map_views[player_index].place.x, x);
         map_ease_value(&map_views[player_index].place.y, y);
-        angle = func_00454370(angle, map_views[player_index].angle);
+        angle = angle_sub_pal(angle, map_views[player_index].angle);
         step = 0.0f;
         map_ease_value(&step, angle);
-        map_views[player_index].angle = func_00454328(map_views[player_index].angle, step);
+        map_views[player_index].angle = angle_add_pal(map_views[player_index].angle, step);
     }
     gui_element_get_size(0x70001, &map_views[player_index].half[0], &map_views[player_index].half[1]);
     map_views[player_index].half[0] *= 0.5f;

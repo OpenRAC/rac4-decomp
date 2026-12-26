@@ -7,49 +7,49 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
+    f32 x;
+    f32 x_velocity;
+    f32 y;
+    f32 y_velocity;
     s32 f10;
-    f32 f14;
+    f32 turn_rate;
     s32 f18;
     f32 f1C;
     f32 f20;
-} Look;
+} CameraLookStick;
 
 typedef struct {
-    vu0_q f0;
+    vu0_q offset;
     u8 pad10[0x24];
-    f32 f34;
-    f32 f38;
-} Arm;
+    f32 yaw_turn;
+    f32 pitch_turn;
+} CameraArm;
 
 typedef struct {
     u8 pad00[0x22];
     s16 f22;
     u8 pad24[0x15C];
-    Arm f180;
+    CameraArm arm;
     u8 pad1C0[0x20];
-    Look f1E0;
+    CameraLookStick look_stick;
     u8 pad204[0x44];
     s16 f248;
-} Follow;
+} CameraFollowData;
 
 typedef struct {
     u8 pad00[0x70];
-    Follow *f70;
+    CameraFollowData *follow_data;
     u8 pad74[0x20];
-    s32 f94;
+    s32 player_index;
 } Camera;
 
 typedef struct {
     u8 pad00[0x20];
-    vu0_q f20;
+    vu0_q up;
     u8 pad30[0x440];
-} Body;
+} PlayerCameraBasis;
 
-extern Body D_0022CAE0[];
+extern PlayerCameraBasis player_camera_views[];
 typedef struct {
     s32 f0;
 } Mode;
@@ -57,7 +57,7 @@ typedef struct {
 extern Mode is_multiplayer;
 extern s32 *hero_count_ptr;
 extern s32 D_0021DDA0;
-f32 D_00221FE8[3];
+f32 camera_arm_look_step_limits[3];
 
 extern f32 camera_spring_value(f32, f32 *, f32, f32, f32, f32);
 extern f32 math_atan2(f32, f32);
@@ -127,19 +127,19 @@ void camera_arm_apply_look(Camera *camera, f32 x, f32 y) __attribute__((register
 /* Turns the camera arm by the look input: x, smoothed, about the body's up axis, y, outside a dead zone of 0.3, up or
  * down within a limit per frame. */
 void camera_arm_apply_look(Camera *camera, f32 x, f32 y) {
-    Body *body = &D_0022CAE0[camera->f94];
-    Follow *follow = camera->f70;
-    Look *look = &follow->f1E0;
-    Arm *arm = &follow->f180;
-    f32 rate = look->f14;
+    PlayerCameraBasis *body = &player_camera_views[camera->player_index];
+    CameraFollowData *follow = camera->follow_data;
+    CameraLookStick *look = &follow->look_stick;
+    CameraArm *arm = &follow->arm;
+    f32 rate = look->turn_rate;
     f32 drag, tilt, angle;
     vu0_q side;
 
-    follow->f1E0.f0 = camera_spring_value(follow->f1E0.f0, &follow->f1E0.f4, x, 2.0f, 4.0f, 0.0f);
+    follow->look_stick.x = camera_spring_value(follow->look_stick.x, &follow->look_stick.x_velocity, x, 2.0f, 4.0f, 0.0f);
     if (is_multiplayer.f0 == 1 && *hero_count_ptr >= 2 && D_0021DDA0 == 1) {
         rate = rate * 60.0f / 30.0f;
     }
-    arm->f34 = rate * look->f0;
+    arm->yaw_turn = rate * look->x;
     if (y < -0.3f) {
         y = (y + 0.3f) * 1.4285715f;
     } else if (y > 0.3f) {
@@ -147,48 +147,48 @@ void camera_arm_apply_look(Camera *camera, f32 x, f32 y) {
     } else {
         y = 0.0f;
     }
-    if (y == 0.0f || (__builtin_fabsf(y) < __builtin_fabsf(look->f8) && ((y > 0.0f && look->f8 > 0.0f) || (y < 0.0f && look->f8 < 0.0f)))) {
+    if (y == 0.0f || (__builtin_fabsf(y) < __builtin_fabsf(look->y) && ((y > 0.0f && look->y > 0.0f) || (y < 0.0f && look->y < 0.0f)))) {
         drag = 0.01f;
     } else {
         drag = 0.02f;
     }
-    look->f8 = camera_spring_value(look->f8, &look->fC, y, 2.0f, 4.0f, drag);
-    tilt = look->f8 * 0.6981317f;
+    look->y = camera_spring_value(look->y, &look->y_velocity, y, 2.0f, 4.0f, drag);
+    tilt = look->y * 0.6981317f;
     if (x == 0.0f) {
-        turn_about(&arm->f0, body->f20, look->f20, arm->f0);
+        turn_about(&arm->offset, body->up, look->f20, arm->offset);
     } else {
-        turn_about(&arm->f0, body->f20, arm->f34, arm->f0);
+        turn_about(&arm->offset, body->up, arm->yaw_turn, arm->offset);
     }
-    angle = dot(arm->f0, body->f20);
-    y = length(arm->f0);
-    side = cross_unit(arm->f0, body->f20);
+    angle = dot(arm->offset, body->up);
+    y = length(arm->offset);
+    side = cross_unit(arm->offset, body->up);
     y = math_atan2(y, angle);
     if (__builtin_fabsf(y) < __builtin_fabsf(tilt)) {
         if (drag == 0.01f) {
-            look->f8 = y / 0.6981317f;
+            look->y = y / 0.6981317f;
         }
     }
     if (y < tilt) {
-        if (tilt < angle_add(y, D_00221FE8[D_0021DDA0])) {
-            arm->f38 = angle_sub(tilt, y);
+        if (tilt < angle_add(y, camera_arm_look_step_limits[D_0021DDA0])) {
+            arm->pitch_turn = angle_sub(tilt, y);
         } else {
-            arm->f38 = D_00221FE8[D_0021DDA0];
+            arm->pitch_turn = camera_arm_look_step_limits[D_0021DDA0];
         }
     } else if (tilt < y) {
-        if (camera->f70->f248 >= 0) {
-            if (angle_add(y, -D_00221FE8[D_0021DDA0]) < tilt) {
-                arm->f38 = angle_sub(tilt, y);
+        if (camera->follow_data->f248 >= 0) {
+            if (angle_add(y, -camera_arm_look_step_limits[D_0021DDA0]) < tilt) {
+                arm->pitch_turn = angle_sub(tilt, y);
             } else {
-                arm->f38 = -D_00221FE8[D_0021DDA0];
+                arm->pitch_turn = -camera_arm_look_step_limits[D_0021DDA0];
             }
         } else {
-            arm->f38 = 0.0f;
+            arm->pitch_turn = 0.0f;
         }
     } else {
-        arm->f38 = 0.0f;
+        arm->pitch_turn = 0.0f;
     }
     if (tilt < 0.0f) {
-        camera->f70->f22 = 1;
+        camera->follow_data->f22 = 1;
     }
-    turn_about(&arm->f0, side, arm->f38, arm->f0);
+    turn_about(&arm->offset, side, arm->pitch_turn, arm->offset);
 }

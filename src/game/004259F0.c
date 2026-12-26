@@ -21,19 +21,19 @@ typedef struct {
  * f2C the size of the two glowing squares. */
 typedef struct {
     u8 pad00[4];
-    s32 f04;
+    s32 nozzle;
     u8 pad08[0x20 - 8];
-    f32 f20;
+    f32 cone_size;
     u8 pad24[0x2C - 0x24];
-    f32 f2C;
-} Flame;
+    f32 glow_square_size;
+} ThrusterFlameVars;
 
 /* An object of the game: its place, what its class keeps, its class and its axes. */
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Flame *vars;
+    ThrusterFlameVars *vars;
     u8 padB0[0xBC - 0xB0];
     s16 classId;
     u8 padBE[0xC0 - 0xBE];
@@ -44,11 +44,11 @@ typedef struct {
  * back. */
 typedef struct {
     u8 pad00[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x270 - 0xB0];
-    vu0_q f270;
+    vu0_q down;
     u8 pad280[0x19B0 - 0x280];
-    f32 f19B0;
+    f32 camera_heading;
     u8 pad19B4[0x23E0 - 0x19B4];
     Moby *f23E0;
 } Player;
@@ -182,7 +182,7 @@ void func_004259F0(Moby *moby) {
     vu0_q up;
     vu0_q right;
     Moby *pack;
-    Flame *flame;
+    ThrusterFlameVars *flame;
     s32 left;
     s32 i;
     s32 acc;
@@ -209,14 +209,14 @@ void func_004259F0(Moby *moby) {
     quad.registers[0] = 0;
 
     if (func_00525190(D_0021EDB8) == 2) {
-        offset = at_angle(offset, func_00453B10(D_0021EDB8->f19B0, flame->f04 ? 1.5707964f : -1.5707964f), D_0021E6E4);
-        back = at_angle(back, func_00453B10(D_0021EDB8->f19B0, 3.1415927f), D_0021E6DC);
-        back = vu0_add_xyz(back, D_0021EDB8->fA0);
+        offset = at_angle(offset, func_00453B10(D_0021EDB8->camera_heading, flame->nozzle ? 1.5707964f : -1.5707964f), D_0021E6E4);
+        back = at_angle(back, func_00453B10(D_0021EDB8->camera_heading, 3.1415927f), D_0021E6DC);
+        back = vu0_add_xyz(back, D_0021EDB8->position);
         back = vu0_add_xyz(back, offset);
         back = vu0_add_z(back, vu0_load_x(D_0021E6E0));
         points[0] = points[1] = back;
         points[1] = vu0_add_z(points[1], vu0_load_x(D_0021E6E8));
-    } else if (flame->f04 != 0) {
+    } else if (flame->nozzle != 0) {
         joint_points(pack, D_0021E6F0, points);
     } else {
         joint_points(pack, D_0021E6F8, points);
@@ -272,9 +272,9 @@ void func_004259F0(Moby *moby) {
         for (i = 0; i < 4; i++) {
             quad.color[i] = 0x80808080;
             if (i == 0 || i == two) {
-                quad.corner[i] = vu0_scale_xyz(D_0021E6D4[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(D_0021E6D4[i], vu0_load_x(flame->glow_square_size));
             } else {
-                quad.corner[i] = vu0_scale_xyz(D_0021E6D4[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(D_0021E6D4[i], vu0_load_x(flame->glow_square_size));
                 lower(&quad.corner[i], func_004725D8(0.0f, 0.1f));
             }
             quad.uv[i][0] = D_003CEDB0[i][0];
@@ -285,9 +285,9 @@ void func_004259F0(Moby *moby) {
         /* The second one. */
         for (i = 0; i < 4; i++) {
             if (i == 0 || i == 2) {
-                quad.corner[i] = vu0_scale_xyz(D_0021E6D8[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(D_0021E6D8[i], vu0_load_x(flame->glow_square_size));
             } else {
-                quad.corner[i] = vu0_scale_xyz(D_0021E6D8[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(D_0021E6D8[i], vu0_load_x(flame->glow_square_size));
                 lower(&quad.corner[i], func_004725D8(0.0f, 0.1f));
             }
         }
@@ -298,7 +298,7 @@ void func_004259F0(Moby *moby) {
         forward = apart(D_00229BC0[0], glow[3]);
         vu0_normalize(&forward);
 
-        right = vu0_cross_xyz(forward, D_0021EDB8->f270, forward);
+        right = vu0_cross_xyz(forward, D_0021EDB8->down, forward);
         right = vu0_resize_at_slot(&right, -1.0f);
         up = vu0_cross_xyz(right, forward, right);
 
@@ -325,7 +325,7 @@ void func_004259F0(Moby *moby) {
 
         /* The cone. */
         for (i = 0; i < 196; i++) {
-            turn_vertex(&D_002224A0[i], vu0_scale_xyz(D_0021E6D0[i], vu0_load_x(flame->f20)), matrix);
+            turn_vertex(&D_002224A0[i], vu0_scale_xyz(D_0021E6D0[i], vu0_load_x(flame->cone_size)), matrix);
 
             D_003CE400[i][1] -= 0.025f;
             if (D_003CE400[i][1] < -7.0f) {

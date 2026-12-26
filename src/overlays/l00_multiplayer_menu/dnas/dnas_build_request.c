@@ -7,22 +7,22 @@
 
 typedef struct S_004D7740 { char pad[0x24]; u32 val; } S_004D7740;
 
-typedef struct S_004D7770 {
+typedef struct DnasSendState {
     /* 0x00000 */ u8 pad0[0x1069C];
     /* 0x1069C */ s32 header_buffer;
     /* 0x106A0 */ s32 header_length;
     /* 0x106A4 */ s32 body_buffer;
     /* 0x106A8 */ s32 body_length;
-} S_004D7770;
+} DnasSendState;
 
-extern S_004D7770 dnas_session;
+extern DnasSendState dnas_session;
 extern s32 dnas_write_message_header(s32, s32, s32);
-extern s32 func_L00_00513368(s32);
+extern s32 dnas_write_initial_request(s32);
 extern s32 dnas_write_challenge_reply(s32);
 extern s32 dnas_write_tagged_request(s32, s32);
-extern s32 func_L00_00513500(s32, s32);
-extern s32 func_L00_00513520(s32, s32);
-extern s32 func_L00_00512C78(s32, s32, s32);
+extern s32 dnas_request_write_size_word(s32, s32);
+extern s32 dnas_request_copy_block(s32, s32);
+extern s32 dnas_build_http_headers(s32, s32, s32);
 extern s32 dnas_random_menu(void);
 
 static __inline__ void wipe_004D7770(void *buf, u32 n) {
@@ -42,7 +42,7 @@ s32 dnas_build_request(s32 op, s32 arg1, s32 arg2) {
     s32 total_length;
     s32 cursor;
     s32 result;
-    S_004D7770 *p;
+    DnasSendState *p;
 
     status = 0;
     cursor = dnas_session.body_buffer;
@@ -52,7 +52,7 @@ s32 dnas_build_request(s32 op, s32 arg1, s32 arg2) {
     total_length += header_length;
     switch (op) {
     case 0:
-        status = func_L00_00513368(cursor);
+        status = dnas_write_initial_request(cursor);
         if (status < 0) {
             result = status;
             goto wipe;
@@ -79,7 +79,7 @@ s32 dnas_build_request(s32 op, s32 arg1, s32 arg2) {
         total_length += status;
         break;
     case 8:
-        status = func_L00_00513500(cursor, arg1);
+        status = dnas_request_write_size_word(cursor, arg1);
         if (status < 0) {
             result = status;
             goto wipe;
@@ -88,7 +88,7 @@ s32 dnas_build_request(s32 op, s32 arg1, s32 arg2) {
         total_length += status;
         break;
     case 2:
-        status = func_L00_00513520(cursor, arg1);
+        status = dnas_request_copy_block(cursor, arg1);
         if (status < 0) {
             result = status;
             goto wipe;
@@ -104,7 +104,7 @@ s32 dnas_build_request(s32 op, s32 arg1, s32 arg2) {
     cursor = p->body_buffer;
     dnas_set_payload_length((S_004D7740 *)cursor, status);
     p->body_length = header_length + status;
-    status = func_L00_00512C78(op, total_length, p->header_buffer);
+    status = dnas_build_http_headers(op, total_length, p->header_buffer);
     if (status < 0) {
         result = status;
         goto wipe;

@@ -30,7 +30,7 @@ struct Object {
 };
 
 extern s32 moby_anim_passed_time(Object *, f32);
-extern void func_00481A48(Object *, u8, s32);
+extern void moby_stop_action(Object *, u8, s32);
 
 static inline Animation *get_animation(Object *obj)
 {
@@ -91,7 +91,7 @@ void moby_update_action(Object *moby, Object *motion)
                 }
                 motion->flags &= ~0x40000;
             } else {
-                func_00481A48(moby, motion->action, 0);
+                moby_stop_action(moby, motion->action, 0);
             }
         }
     } else {

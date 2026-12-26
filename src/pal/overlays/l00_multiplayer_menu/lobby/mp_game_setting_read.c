@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal/menu_options.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 /* Returns the value of a game setting from a packed settings record, choosing the word by the
@@ -8,7 +9,7 @@ s32 mp_game_setting_read(s32 setting, const MenuOptionValues *values)
 {
     const s32 *word = NULL;
     s32 result;
-    switch (D_L00_004B7310[setting].kind) {
+    switch (mp_game_setting_table_l00[setting].kind) {
     case 2:
         word = &values->f148[0];
         break;

@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "pal/menu_transfer.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef s32 (*PrepareRequest)(u32 source, Request **request);
@@ -12,20 +13,20 @@ typedef s32 (*PrepareRequestFromFields)(const void *field0, const void *field8,
 typedef s32 (*TransferRequest)(Request *request, void *buffer, u32 position, u32 count);
 typedef s32 (*FinishRequest)(Request *request);
 
-extern s32 func_L00_0050D1F8(u32 source, Request **request);
+extern s32 dnas_encrypt_blocks(u32 source, Request **request);
 extern s32 func_L00_0050D2E8(u32 source, u32 options, Request **request);
 extern s32 func_L00_0050D780(Request *request);
 
-extern s32 func_L00_0050D930(u32 source, Request **request);
-extern s32 func_L00_0050CDE8(u32 source, u32 options, Request **request);
+extern s32 dnas_decrypt_blocks_menu(u32 source, Request **request);
+extern s32 dnas_init_des_cbc_encrypt_mp_menu(u32 source, u32 options, Request **request);
 extern s32 dnas_finish_encrypt(Request *request);
 
-extern s32 func_L00_0055A770(u32 source, Request **request);
+extern s32 dnas_decrypt_blocks_mp(u32 source, Request **request);
 extern s32 func_L00_0055ACF8(Request *request);
 
-extern s32 func_003F66F0(u32 source, u32 options, Request **request);
-extern s32 func_003F6978(Request *request, void *buffer, u32 position, u32 count);
-extern s32 func_003F69F0(Request *request);
+extern s32 dnas_init_des_cbc_encrypt(u32 source, u32 options, Request **request);
+extern s32 dnas_encrypt_update(Request *request, void *buffer, u32 position, u32 count);
+extern s32 dnas_finish_encrypt_resident(Request *request);
 
 extern s32 func_L00_0050D568(const void *field0, const void *field8,
                              const void *field10, u32 options, Request **request);
@@ -86,5 +87,5 @@ static inline s32 run_transfer_from_fields(void *buffer, const void *field0,
 s32 dnas_des_cbc_encrypt_menu(void *buffer, u32 key, u32 position, u32 iv, u32 count)
 {
     return run_transfer_with_options(buffer, key, position, iv, count,
-                                     func_L00_0050CDE8, func_L00_0050D1F8, dnas_finish_encrypt);
+                                     dnas_init_des_cbc_encrypt_mp_menu, dnas_encrypt_blocks, dnas_finish_encrypt);
 }

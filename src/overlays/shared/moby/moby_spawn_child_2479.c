@@ -1,5 +1,5 @@
 /* cflags: */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/moby/L01_0048B1C0.c, with the US names. */
+/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/moby/moby_spawn_child_2087.c, with the US names. */
 #include "common.h"
 #include "names/game.h"
 #include "names/levels.h"

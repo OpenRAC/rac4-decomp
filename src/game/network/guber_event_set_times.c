@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/resident_data.h"
 typedef struct {
-    u32 f0;
+    u32 header;
     u32 created_tick;
     char p8[0x44];
     u32 send_tick;
@@ -20,9 +20,9 @@ void guber_event_set_times(GuberEvent *event, s32 delay, s32 lifetime)
     u32 now = online_session_state.tick;
     event->created_tick = now;
     if (lifetime > 0)
-        event->f0 = (event->f0 & 0x3FFF) |
+        event->header = (event->header & 0x3FFF) |
                 ((online_session_state.tick + delay + lifetime - now) << 14);
     else
-        event->f0 &= 0x3FFF;
+        event->header &= 0x3FFF;
     event->send_tick = online_session_state.tick + delay;
 }

@@ -14,7 +14,7 @@ typedef struct SslCacheContext {
 struct Type2;
 extern SslCachedSession *lh_delete(s32);
 extern void ssl_session_list_remove(struct Type2 *, struct Type2 *);
-extern void func_L00_00507938();
+extern void ssl_session_free();
 
 /* Deletes a session from the context's cache and list, marks it not resumable, calls the
    context's remove callback and frees it. Returns 1 if it was in the cache; the caller holds the
@@ -33,7 +33,7 @@ s32 ssl_remove_session_locked(void *ctx_, void *session) {
         if (ctx->remove_session_cb != 0) {
             ctx->remove_session_cb(ctx, cached);
         }
-        func_L00_00507938(cached);
+        ssl_session_free(cached);
     }
     return removed;
 }

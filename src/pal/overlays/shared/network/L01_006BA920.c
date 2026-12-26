@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal/profile_001721E0.h"
 #include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby {
     u8 pad[0x100];
@@ -17,7 +18,7 @@ s32 func_L01_006BA920(s32 *obj, s32 arg1, u8 arg2, Moby *moby, s32 arg4, s32 arg
     u32 id;
     s32 *p;
 
-    if (D_001721E0.f10 < 0) {
+    if (online_session_state_pal.f10 < 0) {
         return -1;
     }
     id = 0;

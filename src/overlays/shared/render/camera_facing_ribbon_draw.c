@@ -29,9 +29,9 @@ typedef struct {
 
 extern u8 quad_corners[4];
 
-extern u64 func_00448F98(s32, s32);
-extern void func_L01_003EC510(vu0_q *, s32);
-extern void func_004FB980(Quad *);
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void ribbon_points_extrapolate_end(vu0_q *, s32);
+extern void quad_init_unit_square(Quad *);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* v turned and moved by a matrix. */
@@ -106,14 +106,14 @@ void camera_facing_ribbon_draw(Moby *moby, s32 opacity, vu0_q *points, s32 count
         for (n = 3; n != -1; n--) {
         }
     }
-    outer.regs[1] = func_00448F98(0x2B, 1);
+    outer.regs[1] = texture_cache_get_tex0(0x2B, 1);
     outer.regs[3] = ((u64)opacity << 32) | 0x68;
     outer.regs[2] = 0xFF9000000260;
     outer.regs[0] = 0;
     outer.color[1] = 0x7FFFFFFF;
     outer.color[0] = 0x7FFFFFFF;
     color = 0x8000FF00;
-    inner.regs[1] = func_00448F98(0x2B, 1);
+    inner.regs[1] = texture_cache_get_tex0(0x2B, 1);
     inner.regs[2] = 0xFF9000000260;
     inner.regs[0] = 0;
     inner.regs[3] = ((u64)(opacity / 3) << 32) | 0x68;
@@ -122,9 +122,9 @@ void camera_facing_ribbon_draw(Moby *moby, s32 opacity, vu0_q *points, s32 count
     narrow = vu0_join(xy, vu0_pair_const_q(0x3E4CCCCD, 0x3F800000));
     outer.color[1] = color;
     inner.color[0] = color;
-    func_L01_003EC510(points, count);
-    func_004FB980(&outer);
-    func_004FB980(&inner);
+    ribbon_points_extrapolate_end(points, count);
+    quad_init_unit_square(&outer);
+    quad_init_unit_square(&inner);
     outer.uv[0] = 0.0f;
     outer.uv[1] = 0.0f;
     outer.uv[2] = 0.0f;

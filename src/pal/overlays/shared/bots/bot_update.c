@@ -91,7 +91,7 @@ struct Moby {
     u8 f31;
     u8 pad32[0x35];
     u8 f67;
-    u8 f68;
+    u8 previous_state;
     u8 mode;
     u8 pad6A[0x42];
     Vars *vars;
@@ -100,9 +100,9 @@ struct Moby {
     u8 padBF;
     vu0_q fC0;
     vu0_q fD0;
-    vu0_q fE0;
+    vu0_q up_direction;
     u8 padF0[8];
-    f32 fF8;
+    f32 yaw;
 };
 
 typedef struct {
@@ -118,70 +118,70 @@ extern f32 D_003A6C1C[];
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 timer_tick_short(s16 *);
-extern f32 func_00454208(f32, f32);
-extern void func_0046C6B0(void *);
+extern f32 math_atan2_pal(f32, f32);
+extern void moby_delete_pal(void *);
 extern f32 func_0046C940(void *);
-extern Hook *func_0046DD08(s32, s32, s32);
-extern s32 func_00472DF8(void *, s32, s32);
-extern s32 func_00472E40(s32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
+extern Hook *class_vtable_get_pal(s32, s32, s32);
+extern s32 cuboid_contains_point(void *, s32, s32);
+extern s32 rand_below_pal(s32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(void *, s32, s32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern Anim *func_00476ED0(void *);
-extern void func_00481810(Moby *, vu0_q, f32);
-extern s32 func_00481900(Moby *, s32, s32 (*)(s32, s32), s32, s32, s32, f32);
-extern void func_00481A48(void *, s32, s32);
-extern u8 func_00483D08(void *);
-extern u8 func_00483D30(void *);
-extern f32 func_00489510(void *);
-extern s32 func_0048F600(u16);
+extern Anim *moby_get_motion_vars_pal(void *);
+extern void moby_walk_to_pal(Moby *, vu0_q, f32);
+extern s32 moby_start_action_pal(Moby *, s32, s32 (*)(s32, s32), s32, s32, s32, f32);
+extern void moby_stop_action(void *, s32, s32);
+extern u8 moby_get_action_pal(void *);
+extern u8 moby_get_jump_state_pal(void *);
+extern f32 moby_get_time_scale(void *);
+extern s32 nav_link_get_spline_index(u16);
 extern void sound_stop_by_index(s32, void *);
-extern s32 func_004E2EF0(s32, s32, void *);
-extern void func_L00_005F4188(void *, void *, void *);
+extern s32 sound_play_moby_pal(s32, s32, void *);
+extern void moby_get_aim_point(void *, void *, void *);
 extern void func_L00_00621580(Moby *, vu0_q, f32, f32);
 extern void bot_init(Moby *);
-extern void func_L01_0045A5D0(Moby *);
-extern void func_L01_0045A860(Moby *, s32);
-extern void func_L01_0045A8B0(Moby *);
-extern void func_L01_0045AB50(Moby *, s32);
-extern void func_L01_0045AF18(Moby *);
-extern void func_L01_0045B560(Moby *);
+extern void bot_update_common(Moby *);
+extern void bot_respawn_if_dead(Moby *, s32);
+extern void bot_update_visuals(Moby *);
+extern void bot_die_pal(Moby *, s32);
+extern void bot_update_attack_position(Moby *);
+extern void bot_start_idle_action(Moby *);
 extern void bot_choose_next_state(void *);
-extern void func_L01_0045B680(Moby *, u32);
-extern void func_L01_0045BC88(Moby *);
-extern void func_L01_0045BE00(Moby *);
-extern void func_L01_0045C308(Moby *, f32);
-extern void func_L01_0045C348(Moby *, vu0_q, f32);
-extern vu0_q func_L01_0045C5D8(Moby *);
-extern s32 func_L01_0045C6E0(void *);
-extern void func_L01_0045C980(void *);
-extern void func_L01_0045CB70(Moby *);
-extern void func_L01_0045CD68(Moby *);
-extern void func_L01_0045CE10(Moby *);
-extern s32 func_L01_0045CFA0(Moby *);
-extern void func_L01_0045D140(Moby *);
+extern void bot_start_attack(Moby *, u32);
+extern void turret_fire_spread_shot(Moby *);
+extern void turret_fire_triple_shot(Moby *);
+extern void bot_turn_to_yaw(Moby *, f32);
+extern void bot_move_to_point(Moby *, vu0_q, f32);
+extern vu0_q turret_get_aim_position(Moby *);
+extern s32 turret_choose_attack(void *);
+extern void turret_update_joint_aim(void *);
+extern void turret_update_joint_aim_offset(Moby *);
+extern void turret_queue_aim_line(Moby *);
+extern void bot_apply_weapon_joint_damage(Moby *);
+extern s32 bot_keep_or_claim_nearby_object(Moby *);
+extern void bot_begin_next_state(Moby *);
 extern s32 func_L01_0045D318(Moby *);
-extern s32 func_L01_0045D3A8(s32, s32);
-extern s32 func_L01_0045D3D0(s32, s32);
+extern s32 bot_lead_shot_action(s32, s32);
+extern s32 bot_throw_projectile_action(s32, s32);
 extern s32 func_L01_0045D348(Moby *);
-extern s32 func_L01_0045D4C0(s32, s32);
-extern s32 func_L01_0045D588(s32, s32);
+extern s32 bot_jump_action(s32, s32);
+extern s32 turret_burst_fire_action(s32, s32);
 extern void func_L01_0045D738(Moby *);
-extern s32 func_L01_0056F8A0(s32, void *, s32);
+extern s32 encounter_request_reinforcement(s32, void *, s32);
 extern s32 func_L01_0056F988(Moby *);
-extern void func_L01_00598028(Moby *, f32, f32, f32);
+extern void moby_set_far_drawing(Moby *, f32, f32, f32);
 extern s32 func_L01_005A72B8(void *, void *);
-extern vu0_q func_L01_005ACBE0(Moby *, vu0_q, f32);
-extern void func_L01_005AF6A8(Moby *, f32);
-extern s32 func_L01_005AFA00(Moby *, s32, f32);
-extern void func_L01_005AFE88(Moby *, vu0_q);
+extern vu0_q vector_random_offset_near_target(Moby *, vu0_q, f32);
+extern void moby_mover_turn_to_yaw(Moby *, f32);
+extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
+extern void moby_motion_launch(Moby *, vu0_q);
 extern u8 func_L01_005B3880(void *);
 extern s32 func_L01_005B93B8(void *, s32);
 extern u8 func_L01_005B9478(Moby *, s32);
 extern void path_find_best_segment(void *, void *, void *, void *, f32, s32);
 extern u8 path_find_nearest_point(vu0_q, s32 *, s32);
-extern f32 func_L01_00653FD8(f32);
+extern f32 difficulty_scale_value(f32);
 extern vu0_q projectile_lead_target(Moby *, void *, vu0_q, f32, f32);
 
 /* Whether this is the first run of the current mode, and of the current state. */
@@ -261,7 +261,7 @@ static inline f32 dotXYZ(vu0_q a, vu0_q b) {
 
 /* Whether the object is within the range of the point on the ground, and free to act. */
 static inline s32 isFree(Moby *moby) {
-    return func_00483D30(moby) == 0;
+    return moby_get_jump_state_pal(moby) == 0;
 }
 
 typedef struct { u8 f; } Flag;
@@ -279,7 +279,7 @@ static inline s64 isAt(Moby *moby, vu0_q point, f32 squaredRange) {
 /* Steers the aim at the enemy, at its position or leading it by an offset. */
 static inline void track(Moby *moby, Vars *vars, f32 speed) {
     f32 rate = (f32)vars->lead_percent / 100.0f;
-    f32 step = func_L01_00653FD8(speed);
+    f32 step = difficulty_scale_value(speed);
     vu0_q aim = projectile_lead_target(moby, vars->enemy, vu0_pack(vu0_xy_zero(), vu0_zw_const(0)), step, rate);
 
     vars->target = aim;
@@ -288,7 +288,7 @@ static inline void track(Moby *moby, Vars *vars, f32 speed) {
 
 static inline void trackAhead(Moby *moby, Vars *vars, vu0_q *offset, f32 speed) {
     f32 rate = (f32)vars->lead_percent / 100.0f;
-    f32 step = func_L01_00653FD8(speed);
+    f32 step = difficulty_scale_value(speed);
     vu0_q aim = projectile_lead_target(moby, vars->enemy, *offset, step, rate);
 
     vars->target = aim;
@@ -304,7 +304,7 @@ void bot_update(Moby *moby) {
     }
     vars = moby->vars;
     if (vars->body == 0) {
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
         return;
     }
     if (moby->mode == 2 && moby->f31 == 0) {
@@ -319,7 +319,7 @@ void bot_update(Moby *moby) {
         sound_stop_by_index(0xB, moby);
         vars->f620 = -1;
     }
-    func_L01_0045A5D0(moby);
+    bot_update_common(moby);
     switch (moby->mode) {
     case 1:
         break;
@@ -330,7 +330,7 @@ void bot_update(Moby *moby) {
                 func_00474368(moby, 6, -1);
             }
         }
-        if ((u8)(vars->f61F - 1) >= 0xFE && !(func_00489510(moby) <= 0.0f)) {
+        if ((u8)(vars->f61F - 1) >= 0xFE && !(moby_get_time_scale(moby) <= 0.0f)) {
             if (func_L01_005A72B8(moby, &vars->target) != 0) {
                 if (vars->f468 != -1 && vars->f485 == 0) {
                     func_00474368(moby, 9, 4);
@@ -343,8 +343,8 @@ void bot_update(Moby *moby) {
                 } else if (func_L01_0045D318(moby) != 0) {
                     s32 cuboid = vars->target_cuboid;
 
-                    if (vars->enemy != 0 && func_00472DF8(&vars->target, cuboid, 0) != 0
-                        && func_L01_0056F8A0(vars->f410, moby, 0) != 0) {
+                    if (vars->enemy != 0 && cuboid_contains_point(&vars->target, cuboid, 0) != 0
+                        && encounter_request_reinforcement(vars->f410, moby, 0) != 0) {
                         func_00474368(moby, 0x16, 4);
                     } else {
                         func_00474368(moby, 0x15, 4);
@@ -358,7 +358,7 @@ void bot_update(Moby *moby) {
     case 3:
         if (enterMode(moby)) {
             func_L01_005B9478(moby, 1);
-            vars->timer60A = func_00472E70(0x64, 0xC8);
+            vars->timer60A = rand_int_pal(0x64, 0xC8);
         }
         if (moby->state != 9) {
             if (func_L01_005A72B8(moby, &vars->target) != 0) {
@@ -371,11 +371,11 @@ void bot_update(Moby *moby) {
     case 4:
         if (enterMode(moby)) {
             if (vars->attack_type == -1) {
-                vars->attack_type = func_L01_0045C6E0(moby);
+                vars->attack_type = turret_choose_attack(moby);
             }
         }
         if (func_L01_005A72B8(moby, &vars->target) == 0 || vars->enemy == 0) {
-            func_00481A48(moby, *(u8 *)((u8 *)vars + 0x83), 1);
+            moby_stop_action(moby, *(u8 *)((u8 *)vars + 0x83), 1);
             func_00474368(moby, 2, 3);
         }
         break;
@@ -385,14 +385,14 @@ void bot_update(Moby *moby) {
     switch (moby->state) {
     case 2:
         if (enterState(moby)) {
-            vars->timer = func_00472E70(0x64, 0xFA);
+            vars->timer = rand_int_pal(0x64, 0xFA);
         }
-        func_L01_0045C308(moby, moby->fF8);
+        bot_turn_to_yaw(moby, moby->yaw);
         if (timer_tick_short(&vars->timer) != 0) {
-            if (vars->f614 == 0 && vars->f61A != 0 && func_00472E40(0xA) != 0) {
+            if (vars->f614 == 0 && vars->f61A != 0 && rand_below_pal(0xA) != 0) {
                 func_00474368(moby, 3, -1);
             } else {
-                func_L01_0045B560(moby);
+                bot_start_idle_action(moby);
             }
         }
         break;
@@ -401,37 +401,37 @@ void bot_update(Moby *moby) {
         vu0_q goal;
 
         if (enterState(moby)) {
-            vars->goal = func_L01_005ACBE0(moby, vars->home, 8.0f);
+            vars->goal = vector_random_offset_near_target(moby, vars->home, 8.0f);
         }
         position = moby->position;
         goal = vars->goal;
         func_L00_00621580(moby, goal, 0.060000002f,
-                          func_00454208(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
-        if ((func_00476ED0(moby)->flags & 4) || (func_00476ED0(moby)->flags & 0x200)
-            || (func_00476ED0(moby)->flags & 0x400)) {
-            if (func_00472E40(4) != 0) {
+                          math_atan2_pal(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
+        if ((moby_get_motion_vars_pal(moby)->flags & 4) || (moby_get_motion_vars_pal(moby)->flags & 0x200)
+            || (moby_get_motion_vars_pal(moby)->flags & 0x400)) {
+            if (rand_below_pal(4) != 0) {
                 func_00474368(moby, 2, -1);
             } else {
-                func_L01_0045B560(moby);
+                bot_start_idle_action(moby);
             }
         }
         break;
     }
     case 4:
         if (enterState(moby)) {
-            func_00481900(moby, 1, 0, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 1, 0, 0, 0, 0, 0.0f);
         }
-        func_L01_0045C308(moby, moby->fF8);
-        if (func_00483D08(moby) != 1) {
+        bot_turn_to_yaw(moby, moby->yaw);
+        if (moby_get_action_pal(moby) != 1) {
             func_00474368(moby, 2, 2);
         }
         break;
     case 5:
         if (enterState(moby)) {
-            func_00481900(moby, 2, 0, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 2, 0, 0, 0, 0, 0.0f);
         }
-        func_L01_0045C308(moby, moby->fF8);
-        if (func_00483D08(moby) != 2) {
+        bot_turn_to_yaw(moby, moby->yaw);
+        if (moby_get_action_pal(moby) != 2) {
             func_00474368(moby, 2, 2);
         }
         break;
@@ -448,26 +448,26 @@ void bot_update(Moby *moby) {
                 follow->last = path[0] - 1;
             }
         }
-        if (func_L01_005AFA00(moby, vars->patrol_path, 0.060000002f) != 0) {
-            if (func_00472E40(4) == 0) {
-                func_L01_0045B560(moby);
+        if (moby_follow_spline_by_index(moby, vars->patrol_path, 0.060000002f) != 0) {
+            if (rand_below_pal(4) == 0) {
+                bot_start_idle_action(moby);
             } else {
                 func_00474368(moby, 6, -1);
             }
         }
         break;
     case 7:
-        func_L01_0045AF18(moby);
+        bot_update_attack_position(moby);
         if (moby->f67 == 5) {
             func_00474368(moby, 2, -1);
         }
         break;
     case 8: {
-        vu0_q spot = func_L01_0045C5D8(moby);
-        f32 dx = vec_x(func_L01_0045C5D8(moby)) - vu0_lane_x(moby->position);
-        f32 dy = vec_y(func_L01_0045C5D8(moby)) - vu0_lane_y(moby->position);
+        vu0_q spot = turret_get_aim_position(moby);
+        f32 dx = vec_x(turret_get_aim_position(moby)) - vu0_lane_x(moby->position);
+        f32 dy = vec_y(turret_get_aim_position(moby)) - vu0_lane_y(moby->position);
 
-        func_L01_0045C348(moby, spot, func_00454208(dx, dy));
+        bot_move_to_point(moby, spot, math_atan2_pal(dx, dy));
         break;
     }
     case 9:
@@ -481,7 +481,7 @@ void bot_update(Moby *moby) {
                 follow->last = path[0] - 1;
             }
         }
-        if (func_L01_005AFA00(moby, vars->f468, 0.14000002f) != 0) {
+        if (moby_follow_spline_by_index(moby, vars->f468, 0.14000002f) != 0) {
             vars->f485 = 1;
             bot_choose_next_state(moby);
         }
@@ -523,9 +523,9 @@ void bot_update(Moby *moby) {
                 vars->goal = vu0_add_xyz(vars->carried->position, behind);
             }
         }
-        func_00481810(moby, vars->goal, 0.14000002f);
+        moby_walk_to_pal(moby, vars->goal, 0.14000002f);
         if (moby->mode == 5) {
-            Hook *hook = func_0046DD08(0x263E, 0, 0x18);
+            Hook *hook = class_vtable_get_pal(0x263E, 0, 0x18);
 
             if (hook != 0) {
                 if (hook->f0(vars->carried, moby) == 0) {
@@ -551,7 +551,7 @@ void bot_update(Moby *moby) {
         vu0_q goal;
 
         if (enterState(moby)) {
-            s32 index = func_0048F600(vars->f3DC);
+            s32 index = nav_link_get_spline_index(vars->f3DC);
             s32 *route = D_00297780__pal[index];
 
             vars->route = route;
@@ -559,12 +559,12 @@ void bot_update(Moby *moby) {
         }
         position = moby->position;
         goal = vars->goal;
-        func_L01_0045C348(moby, goal,
-                          func_00454208(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
-        if ((func_00476ED0(moby)->flags & 4)
+        bot_move_to_point(moby, goal,
+                          math_atan2_pal(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
+        if ((moby_get_motion_vars_pal(moby)->flags & 4)
             || lengthSquaredXY(vu0_sub_xyz(moby->position, vars->goal)) < 0.040000003f) {
             func_00474368(moby, 0xC, -1);
-        } else if (func_00476ED0(moby)->flags & 0x200) {
+        } else if (moby_get_motion_vars_pal(moby)->flags & 0x200) {
             func_00474368(moby, 2, 2);
         }
         break;
@@ -572,23 +572,23 @@ void bot_update(Moby *moby) {
     case 12:
         if (enterState(moby)) {
             vu0_q side = sideways(vars);
-            vu0_q to = vu0_sub_xyz(func_L01_0045C5D8(moby), moby->position);
+            vu0_q to = vu0_sub_xyz(turret_get_aim_position(moby), moby->position);
 
             if (dotXYZ(side, to) < 0.0f) {
                 side = vu0_scale_xyz(side, vu0_const_x(0xBF800000));
             }
             side = vu0_resize_xy(&side, 0.10000001f);
-            func_L01_005AFE88(moby, vu0_set_z(side, vu0_const_x(0x3E23D70B)));
-            func_00481900(moby, 9, func_L01_0045D4C0, 1, 0, 0, 0.0f);
+            moby_motion_launch(moby, vu0_set_z(side, vu0_const_x(0x3E23D70B)));
+            moby_start_action_pal(moby, 9, bot_jump_action, 1, 0, 0, 0.0f);
         }
         break;
     case 13: {
         vu0_q position = moby->position;
         vu0_q goal = vars->goal;
 
-        func_L01_0045C348(moby, goal,
-                          func_00454208(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
-        if (func_00476ED0(moby)->flags & 4) {
+        bot_move_to_point(moby, goal,
+                          math_atan2_pal(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
+        if (moby_get_motion_vars_pal(moby)->flags & 4) {
             func_00474368(moby, 0xE, -1);
         }
         break;
@@ -601,8 +601,8 @@ void bot_update(Moby *moby) {
             point = vu0_sub_xyz(point, moby->position);
             point = vu0_resize_copy(point, 0.20000002f);
             point = vu0_set_z(point, vu0_const_x(0x3E99999A));
-            func_L01_005AFE88(moby, point);
-            func_00481900(moby, 9, func_L01_0045D4C0, 1, 0, 0, 0.0f);
+            moby_motion_launch(moby, point);
+            moby_start_action_pal(moby, 9, bot_jump_action, 1, 0, 0, 0.0f);
         }
         break;
     case 15:
@@ -610,26 +610,26 @@ void bot_update(Moby *moby) {
             vars->f61D = 0;
         }
         if (vars->f618 == 1 && vars->target_cuboid != -1) {
-            func_L01_0045C308(moby, moby->fF8);
-        } else if (func_L01_0045D348(moby) != 0 && func_L01_0045CFA0(moby) != 0) {
+            bot_turn_to_yaw(moby, moby->yaw);
+        } else if (func_L01_0045D348(moby) != 0 && bot_keep_or_claim_nearby_object(moby) != 0) {
             func_00474368(moby, 0xA, 5);
         } else {
-            func_L01_0045AF18(moby);
+            bot_update_attack_position(moby);
             if (vars->f60E == 0) {
                 if (vars->f614 == 0
-                    && lengthSquaredXY(vu0_sub_xyz(func_L01_0045C5D8(moby), moby->position)) < 9.0f) {
-                    func_L01_0045B680(moby, 4);
+                    && lengthSquaredXY(vu0_sub_xyz(turret_get_aim_position(moby), moby->position)) < 9.0f) {
+                    bot_start_attack(moby, 4);
                     vars->f61E = 1;
                 } else if (moby->f67 == 5 || moby->f67 == 2 || vars->f61D != 0) {
                     vu0_q from;
                     vu0_q to;
 
-                    func_L00_005F4188(moby, &from, vars->sub280);
-                    func_L00_005F4188(vars->enemy, &to, 0);
+                    moby_get_aim_point(moby, &from, vars->sub280);
+                    moby_get_aim_point(vars->enemy, &to, 0);
                     if (coll_test_line(&from, &to, 0, moby, 0) != 0
-                        && func_L01_0056F8A0(vars->f410, moby, 0) != 0) {
+                        && encounter_request_reinforcement(vars->f410, moby, 0) != 0) {
                         vars->f61E = 1;
-                        func_L01_0045B680(moby, vars->attack_type);
+                        bot_start_attack(moby, vars->attack_type);
                     }
                 }
             }
@@ -644,13 +644,13 @@ void bot_update(Moby *moby) {
         if (vars->enemy != 0) {
             track(moby, vars, D_003A6BEC[0] * 0.020000001f);
         }
-        if (vars->body->f50 == 0 && func_00483D30(moby) == 0) {
-            func_L01_0045CB70(moby);
+        if (vars->body->f50 == 0 && moby_get_jump_state_pal(moby) == 0) {
+            turret_update_joint_aim_offset(moby);
         }
-        func_L01_0045AF18(moby);
+        bot_update_attack_position(moby);
         if (timer_tick_short(&vars->timer) != 0) {
             func_00474368(moby, 0x11, -1);
-            func_00481900(moby, 0xC, func_L01_0045D588, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 0xC, turret_burst_fire_action, 0, 0, 0, 0.0f);
         }
         break;
     case 17:
@@ -658,20 +658,20 @@ void bot_update(Moby *moby) {
         if (vars->enemy != 0) {
             track(moby, vars, D_003A6BEC[0] * 0.020000001f);
         }
-        if (func_00483D30(moby) == 0) {
-            func_L01_0045CB70(moby);
+        if (moby_get_jump_state_pal(moby) == 0) {
+            turret_update_joint_aim_offset(moby);
         } else {
             func_00474368(moby, 0x10, -1);
         }
-        func_L01_0045AF18(moby);
+        bot_update_attack_position(moby);
         break;
     case 18:
         if (enterState(moby)) {
             func_L01_005B9478(moby, 0);
         }
-        func_L01_0045AF18(moby);
-        if (func_00483D08(moby) != 3) {
-            func_L01_0045D140(moby);
+        bot_update_attack_position(moby);
+        if (moby_get_action_pal(moby) != 3) {
+            bot_begin_next_state(moby);
         }
         break;
     case 19:
@@ -679,20 +679,20 @@ void bot_update(Moby *moby) {
             track(moby, vars, 0.40000004f);
         }
         if (enterState(moby)) {
-            func_00481900(moby, 6, func_L01_0045D3A8, 1, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 6, bot_lead_shot_action, 1, 0, 0, 0.0f);
         }
-        func_L01_0045AF18(moby);
-        if (func_00483D08(moby) != 6) {
-            func_L01_0045D140(moby);
+        bot_update_attack_position(moby);
+        if (moby_get_action_pal(moby) != 6) {
+            bot_begin_next_state(moby);
         }
         break;
     case 20:
         if (enterState(moby)) {
-            func_00481900(moby, 6, func_L01_0045D3D0, 1, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 6, bot_throw_projectile_action, 1, 0, 0, 0.0f);
         }
-        func_L01_0045AF18(moby);
-        if (func_00483D08(moby) != 6) {
-            func_L01_0045D140(moby);
+        bot_update_attack_position(moby);
+        if (moby_get_action_pal(moby) != 6) {
+            bot_begin_next_state(moby);
         }
         break;
     case 21: {
@@ -700,10 +700,10 @@ void bot_update(Moby *moby) {
 
         if (enterState(moby)) {
 
-            func_00481900(moby, 4, 0, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 4, 0, 0, 0, 0, 0.0f);
             if (vars->f61C == 0) {
-                f32 x = func_00472EB8(-1.0f, 1.0f);
-                f32 y = func_00472EB8(-1.0f, 1.0f);
+                f32 x = rand_range_pal(-1.0f, 1.0f);
+                f32 y = rand_range_pal(-1.0f, 1.0f);
 
                 vu0_q point = vu0_pack(vu0_pair_floats(x, y), vu0_pair_const(0, 0x3F800000));
 
@@ -712,8 +712,8 @@ void bot_update(Moby *moby) {
                 vars->f61C = 1;
             }
             {
-                f32 x = func_00472EB8(-1.0f, 1.0f);
-                f32 y = func_00472EB8(-1.0f, 1.0f);
+                f32 x = rand_range_pal(-1.0f, 1.0f);
+                f32 y = rand_range_pal(-1.0f, 1.0f);
 
                 vu0_q point = vu0_pack(vu0_pair_floats(x, y), vu0_pair_const(0, 0x3F800000));
 
@@ -722,12 +722,12 @@ void bot_update(Moby *moby) {
             }
             vars->timer = 0;
         }
-        if (func_L01_005B3880(moby) == 4 && func_00483D30(moby) == 0) {
-            func_L01_0045CD68(moby);
+        if (func_L01_005B3880(moby) == 4 && moby_get_jump_state_pal(moby) == 0) {
+            turret_queue_aim_line(moby);
         }
-        func_L01_0045AF18(moby);
-        if (vars->enemy != 0 && func_00472DF8(&vars->target, vars->target_cuboid, 0) != 0
-            && func_L01_0056F8A0(vars->f410, moby, 0) != 0) {
+        bot_update_attack_position(moby);
+        if (vars->enemy != 0 && cuboid_contains_point(&vars->target, vars->target_cuboid, 0) != 0
+            && encounter_request_reinforcement(vars->f410, moby, 0) != 0) {
             func_00474368(moby, 0x16, -1);
         } else if (vars->timer != 0) {
             if (++vars->timer > 0x32) {
@@ -753,14 +753,14 @@ void bot_update(Moby *moby) {
             trackAhead(moby, vars, &ahead, (D_003A6C0C[0] + 10.0f) * 0.020000001f);
         }
         if (enterState(moby)) {
-            func_00481900(moby, 4, 0, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 4, 0, 0, 0, 0, 0.0f);
             vars->timer = 0x32;
-            func_004E2EF0(0xA, 0, moby);
+            sound_play_moby_pal(0xA, 0, moby);
         }
-        if (func_L01_005B3880(vars->body) == 4 && func_00483D30(moby) == 0) {
-            func_L01_0045CD68(moby);
+        if (func_L01_005B3880(vars->body) == 4 && moby_get_jump_state_pal(moby) == 0) {
+            turret_queue_aim_line(moby);
         }
-        func_L01_0045AF18(moby);
+        bot_update_attack_position(moby);
         if (timer_tick_short(&vars->timer) != 0) {
             func_00474368(moby, 0x17, -1);
         }
@@ -773,12 +773,12 @@ void bot_update(Moby *moby) {
             trackAhead(moby, vars, &ahead, (D_003A6C0C[0] + 10.0f) * 0.020000001f);
         }
         if (enterState(moby)) {
-            func_L01_0045BC88(moby);
-            func_00481900(moby, 5, 0, 0, 0, 0, 0.0f);
+            turret_fire_spread_shot(moby);
+            moby_start_action_pal(moby, 5, 0, 0, 0, 0, 0.0f);
         }
-        func_L01_0045AF18(moby);
-        if (func_00483D08(vars->body) != 5) {
-            func_L01_0045D140(moby);
+        bot_update_attack_position(moby);
+        if (moby_get_action_pal(vars->body) != 5) {
+            bot_begin_next_state(moby);
         }
         break;
     case 24:
@@ -789,38 +789,38 @@ void bot_update(Moby *moby) {
             func_L01_005B9478(moby, 2);
             vars->timer = 0x64;
         }
-        func_L01_0045C980(moby);
+        turret_update_joint_aim(moby);
         func_L01_0045D738(moby);
-        func_L01_0045AF18(moby);
+        bot_update_attack_position(moby);
         if (timer_tick_short(&vars->timer) != 0) {
-            func_L01_0045BE00(moby);
+            turret_fire_triple_shot(moby);
             func_L01_005B9478(moby, 0);
-            func_L01_0045D140(moby);
+            bot_begin_next_state(moby);
         }
         break;
     case 25: {
         f32 dx, dy;
 
         if (enterState(moby)) {
-            func_00481900(moby, 0xA, 0, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 0xA, 0, 0, 0, 0, 0.0f);
         }
-        dx = vec_x(func_L01_0045C5D8(moby)) - vu0_lane_x(moby->position);
-        dy = vec_y(func_L01_0045C5D8(moby)) - vu0_lane_y(moby->position);
-        func_L01_0045C308(moby, func_00454208(dx, dy));
+        dx = vec_x(turret_get_aim_position(moby)) - vu0_lane_x(moby->position);
+        dy = vec_y(turret_get_aim_position(moby)) - vu0_lane_y(moby->position);
+        bot_turn_to_yaw(moby, math_atan2_pal(dx, dy));
         if (func_L01_005B3880(vars->body) == 0xA) {
             f32 time = func_0046C940(vars->body);
 
             if (time > 9.0f && time < 15.0f) {
-                func_L01_0045CE10(moby);
+                bot_apply_weapon_joint_damage(moby);
             }
         }
-        if (func_00483D08(moby) != 0xA) {
-            func_L01_0045D140(moby);
+        if (moby_get_action_pal(moby) != 0xA) {
+            bot_begin_next_state(moby);
         }
         break;
     }
     case 26: {
-        Hook *hook = func_0046DD08(0x263E, 0, 0x18);
+        Hook *hook = class_vtable_get_pal(0x263E, 0, 0x18);
         s32 state;
 
         if (enterState(moby)) {
@@ -829,7 +829,7 @@ void bot_update(Moby *moby) {
                 hook->fC(vars->carried, moby);
             }
         }
-        state = func_00483D30(moby);
+        state = moby_get_jump_state_pal(moby);
         if (state != 0) {
             if (state >= 3) {
                 if (hook != 0) {
@@ -842,25 +842,25 @@ void bot_update(Moby *moby) {
                 func_00474368(moby, 0xF, 4);
             }
         } else if (vars->carried->mode == 3) {
-            if (func_00483D08(moby) != 0xD) {
-                func_00481900(moby, 0xD, 0, 0, 0, 0, 0.0f);
+            if (moby_get_action_pal(moby) != 0xD) {
+                moby_start_action_pal(moby, 0xD, 0, 0, 0, 0, 0.0f);
             }
         } else {
-            if (func_00483D08(moby) != 0xB) {
-                func_00481900(moby, 0xB, 0, 0, 0, 0, 0.0f);
+            if (moby_get_action_pal(moby) != 0xB) {
+                moby_start_action_pal(moby, 0xB, 0, 0, 0, 0, 0.0f);
             }
         }
-        func_L01_005AF6A8(moby, moby->fF8);
+        moby_mover_turn_to_yaw(moby, moby->yaw);
         break;
     }
     case 28:
         if (enterState(moby)) {
-            Hook *hook = func_0046DD08(0x20ED, 0x12, 8);
+            Hook *hook = class_vtable_get_pal(0x20ED, 0x12, 8);
 
             if (hook != 0) {
                 hook->f4();
             }
-            func_L01_0045AB50(moby, 0);
+            bot_die_pal(moby, 0);
             return;
         }
         break;
@@ -868,7 +868,7 @@ void bot_update(Moby *moby) {
     case 27:
         break;
     }
-    func_L01_0045A860(moby, 1);
-    func_L01_0045A8B0(moby);
-    func_L01_00598028(moby, 32.0f, -1.0f, 0.0f);
+    bot_respawn_if_dead(moby, 1);
+    bot_update_visuals(moby);
+    moby_set_far_drawing(moby, 32.0f, -1.0f, 0.0f);
 }

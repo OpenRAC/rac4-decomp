@@ -18,8 +18,8 @@ typedef struct {
     void *context;
 } Manager;
 extern Manager gui_manager[];
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, s32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, s32);
 extern u32 gui_group_type;
 static inline Object *resolve(s32 handle)
 {
@@ -29,11 +29,11 @@ static inline Object *resolve(s32 handle)
     if (gui_manager[0].context)
         m = gui_manager;
     else
-        m = func_00502150();
+        m = gui_manager_init();
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
-    obj = func_00501658(world, handle);
+    obj = gui_page_find_element(world, handle);
     if (obj && obj->vtable->supports(obj, gui_group_type))
         return obj;
     return 0;

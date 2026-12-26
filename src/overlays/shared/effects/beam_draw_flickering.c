@@ -34,9 +34,9 @@ typedef struct {
 
 extern vu0_q camera_position[];
 extern u8 quad_corners[4];
-extern f32 D_003B25C0[4][2];
+extern f32 flickering_beam_quad_uvs[4][2];
 extern f32 rand_range_signed(f32, f32);
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Copies a vector. */
@@ -122,14 +122,14 @@ void beam_draw_flickering(Moby *moby) {
         vu0_q scaled = resized_at_end(side, (vars->width + rand_range_signed(0.1f, 0.3f)) * width, saved);
         set(&wide_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3E, 1);
+    quad.texture = texture_cache_get_tex0(0x3E, 1);
     quad.clamp = 0xFF9000000260;
     quad.primitive = 0x3000000048;
     quad.zero = 0;
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = vars->wide_color;
     for (i = 0; i < 4; i++) {
-        quad.uv[i][0] = D_003B25C0[i][0];
-        quad.uv[i][1] = D_003B25C0[i][1];
+        quad.uv[i][0] = flickering_beam_quad_uvs[i][0];
+        quad.uv[i][1] = flickering_beam_quad_uvs[i][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, wide_start);
     quad.v[1] = vu0_add_xyz(vars->start, wide_start);
@@ -149,14 +149,14 @@ void beam_draw_flickering(Moby *moby) {
         vu0_q scaled = resized_at_end(side, (vars->width * 0.5f + rand_range_signed(0.05f, 0.15f)) * width, saved);
         set(&core_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3F, 1);
+    quad.texture = texture_cache_get_tex0(0x3F, 1);
     quad.clamp = 0xFF9000000260;
     quad.primitive = 0x3000000048;
     quad.zero = 0;
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = vars->core_color;
     for (j = 0; j < 4; j++) {
-        quad.uv[j][0] = D_003B25C0[j][0];
-        quad.uv[j][1] = D_003B25C0[j][1];
+        quad.uv[j][0] = flickering_beam_quad_uvs[j][0];
+        quad.uv[j][1] = flickering_beam_quad_uvs[j][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, core_start);
     quad.v[1] = vu0_add_xyz(vars->start, core_start);

@@ -43,11 +43,11 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 
 typedef struct {
@@ -57,11 +57,11 @@ typedef struct {
     u32 length;
     u8 *data;
     u32 flags;
-} PalMenuSharedObject;
+} Asn1Object;
 
 typedef struct {
     u8 pad00[4];
-    PalMenuSharedObject *shared;
+    Asn1Object *shared;
 } PalMenuObject;
 
 typedef struct {
@@ -75,7 +75,7 @@ typedef struct {
     void *f0C;
     void *f10;
     void *f14;
-} PalMenuResourceData;
+} DsaKey;
 
 extern void rsa_free(void *data);
 extern void dsa_free(void *data);
@@ -88,7 +88,7 @@ extern void *libc_memcpy(void *, const void *, u32);
 
 /* Frees the parts of an ASN.1 object that its flags mark as dynamic: the two names, the data and
    the object itself. */
-void func_L00_00535898(PalMenuSharedObject *object)
+void asn1_object_free(Asn1Object *object)
 {
     if (object == NULL) {
         return;
@@ -119,7 +119,7 @@ void func_L00_00535898(PalMenuSharedObject *object)
 s32 evp_pkey_missing_parameters(PalMenuTypedResource *pkey)
 {
     if (pkey->type == 0x74) {
-        PalMenuResourceData *dsa = pkey->key;
+        DsaKey *dsa = pkey->key;
         if (dsa->f0C == NULL || dsa->f10 == NULL || dsa->f14 == NULL) {
             return 1;
         }

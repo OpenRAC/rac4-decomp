@@ -1,25 +1,27 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 /* Gathers the addresses and ports of two source entries and passes them to the filter callback. */
 
-typedef struct { u8 b[8]; } A8;
-typedef struct { s32 kind; A8 addr; char _pC[8]; u16 f14; u16 f16; } Src_18;
+typedef struct { u8 b[8]; } BinaryAddress;
+typedef struct { s32 kind; BinaryAddress addr; char _pC[8]; u16 port; u16 second_port; } Src_18;
 
 typedef struct {
-    s32 f0;
+    s32 version;
     Src_18 entries[2];
 } Source;
 
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 error_code;
 } Result;
 
 typedef struct {
-    A8 addr0;
-    A8 addr1;
+    BinaryAddress addr0;
+    BinaryAddress addr1;
     s32 port0;
     s32 port1;
     s32 port2;
@@ -27,7 +29,7 @@ typedef struct {
 
 typedef struct {
     char _p0[0x474];
-    s32 f474;
+    s32 transport_session;
 } Obj;
 
 typedef struct {
@@ -36,16 +38,16 @@ typedef struct {
 } Filter;
 
 extern void libc_memset(void *, s32, s32);
-extern s32 func_01E9EE28(Src_18 *p, s32 *kind, A8 *dst, u16 *a, u16 *b);
-extern s32 D_00167FF0;
-extern Filter *D_00167FBC;
+extern s32 dme_address_get_binary(Src_18 *p, s32 *kind, BinaryAddress *dst, u16 *a, u16 *b);
+extern s32 dme_peer_transport_initialized;
+extern Filter *net_transport_api_pal;
 
 /* Gives the two addresses and ports of the source entries to the peer session of the connection,
    probably to add a peer. Returns 0, 0x17 without input, 0x1A when the peer transport is not
    running or 0x25 on failure. */
 s32 func_01EA3968__pal(Obj *connection, Source *source, Result *result) {
     Info info;
-    A8 addr;
+    BinaryAddress addr;
     u16 a;
     u16 b;
     s32 kind;
@@ -55,24 +57,24 @@ s32 func_01EA3968__pal(Obj *connection, Source *source, Result *result) {
     if (result == 0) {
         return 0x17;
     }
-    result->f4 = 0x1E;
+    result->error_code = 0x1E;
     result->f0 = 1;
     if (source == 0) {
-        result->f4 = 0x17;
+        result->error_code = 0x17;
         return 0x17;
     }
-    if (source->f0 == 0) {
-        result->f4 = 0x26;
+    if (source->version == 0) {
+        result->error_code = 0x26;
         return 0x26;
     }
-    if (D_00167FF0 == 0) {
-        result->f4 = 0x1A;
+    if (dme_peer_transport_initialized == 0) {
+        result->error_code = 0x1A;
         return 0x1A;
     }
     libc_memset(&info, 0, sizeof(info));
     entry = source->entries;
     for (i = 0; i < 2; i++, entry++) {
-        func_01E9EE28(entry, &kind, &addr, &a, &b);
+        dme_address_get_binary(entry, &kind, &addr, &a, &b);
         switch (kind) {
         case 2:
         case 5:
@@ -93,10 +95,10 @@ s32 func_01EA3968__pal(Obj *connection, Source *source, Result *result) {
             break;
         }
     }
-    if (D_00167FBC->f30(connection->f474, &info) != 0) {
-        result->f4 = 0x25;
+    if (net_transport_api_pal->f30(connection->transport_session, &info) != 0) {
+        result->error_code = 0x25;
     } else {
-        result->f4 = 0;
+        result->error_code = 0;
     }
-    return result->f4;
+    return result->error_code;
 }

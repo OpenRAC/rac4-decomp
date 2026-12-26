@@ -1,9 +1,10 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void assert_fail(const char *, s32);
-extern u8 D_0019D0F0[];
+extern u8 str_image_tag_cpp[];
 
 typedef struct Drawer Drawer;
 typedef struct {
@@ -33,7 +34,7 @@ struct Obj {
     s32 f160;
     u8 pad164[0x168 - 0x164];
     f32 f168;
-    s32 f16C;
+    s32 image_id;
 };
 
 /* Draws the image tag's picture if it has one, passing whether it is highlighted. */
@@ -45,16 +46,16 @@ void image_tag_draw(Obj *tag) {
     DrawerVt *vt;
     s32 alpha;
 
-    if (tag->f16C == 0) {
+    if (tag->image_id == 0) {
         return;
     }
     drawer = *tag->drawer;
     if (drawer == NULL) {
-        assert_fail(D_0019D0F0, 0x9F);
+        assert_fail(str_image_tag_cpp, 0x9F);
     }
     alpha = 0xFF;
     highlighted = tag->vt->check(tag);
-    a2 = tag->f16C;
+    a2 = tag->image_id;
     a1 = tag->f4;
     a3 = tag->f15C;
     t0 = tag->f160;

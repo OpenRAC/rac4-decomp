@@ -22,7 +22,7 @@ typedef struct {
     s32 capacity;
     PriorityQueue f14;
     s32 pool;
-    s32 f24;
+    s32 entry_buffer;
 } CityList;
 /* Initializes the city list in place: a block pool of 100-byte entries and one queue of the
    given capacity. Returns the object. */
@@ -57,11 +57,11 @@ s32 mp_cities_initialize(s32 cities, s32 arg1, s32 capacity) {
         a = r + (m - rem);
     }
     r = a;
-    list->f24 = r;
+    list->entry_buffer = r;
     libc_memset((s32 *)r, 0, list->capacity * 4);
     queue = &list->f14;
     queue->compare = 0;
-    queue->entries = list->f24;
+    queue->entries = list->entry_buffer;
     queue->count = 0;
     return cities;
 }

@@ -7,14 +7,14 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    vu0_q f0;
-    vu0_q f10;
-    f32 f20;
-    f32 f24;
-    f32 f28;
+    vu0_q offset;
+    vu0_q smoothed_offset;
+    f32 swing_velocity;
+    f32 tilt_velocity;
+    f32 length_velocity;
     f32 f2C;
-    f32 f30;
-} Arm;
+    f32 height;
+} CameraArm;
 
 typedef struct {
     vu0_q f0;
@@ -29,17 +29,17 @@ typedef struct {
 typedef struct {
     vu0_q f0;
     u8 pad10[0x60 - 0x10];
-    u8 f60[0xB0 - 0x60];
-    vu0_q fB0;
+    u8 look_point[0xB0 - 0x60];
+    vu0_q pivot;
     u8 padC0[0x180 - 0xC0];
-    Arm arm;
-} Follow;
+    CameraArm arm;
+} CameraFollowData;
 
 typedef struct {
     vu0_q basis[3];
     vu0_q pos;
     u8 pad40[0x70 - 0x40];
-    Follow *follow;
+    CameraFollowData *follow;
     u8 pad74[0x94 - 0x74];
     s32 player;
 } Camera;
@@ -63,16 +63,16 @@ typedef struct {
     vu0_q q;
 } Vector;
 
-extern View D_0022CAE0[];
+extern View player_camera_views[];
 extern s32 current_level[2];
 extern vu0_q coll_push_point[];
 
 extern void camera_arm_length_spring_params(Camera *, f32 *, f32 *);
 extern f32 camera_spring_value(f32, f32, f32 *, f32, f32, f32);
 extern f32 camera_spring_angle(f32 *, f32, f32, f32, f32, f32);
-extern f32 func_L00_0058FCA0(f32, f32);
-extern f32 func_00453958(f32);
-extern s32 func_004420A0(vu0_q *, s32, void *, f32);
+extern f32 asin_clamped_ratio(f32, f32);
+extern f32 fast_asin(f32);
+extern s32 coll_sphere_push(vu0_q *, s32, void *, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -165,61 +165,61 @@ static __inline__ vu0_q cross_over(vu0_q a, vu0_q b) {
  * up axis, then pushes the camera out of collisions and moves the follow points by the same amount. */
 void camera_follow_move(Camera *camera) {
     f32 rate, drag;
-    View *view = &D_0022CAE0[camera->player];
-    Hero *hero = &D_0022CAE0[camera->player].hero;
-    Follow *follow = camera->follow;
-    Arm *arm = &follow->arm;
-    Point *point = (Point *)follow->f60;
+    View *view = &player_camera_views[camera->player];
+    Hero *hero = &player_camera_views[camera->player].hero;
+    CameraFollowData *follow = camera->follow;
+    CameraArm *arm = &follow->arm;
+    Point *point = (Point *)follow->look_point;
     f32 length, target, rise, target_rise, tilt, target_tilt, swing, both;
     vu0_q now, goal, turned, start, way, next, before, move;
     s32 i, moved;
 
-    follow->f0 = vu0_add_xyz(follow->fB0, arm->f0);
+    follow->f0 = vu0_add_xyz(follow->pivot, arm->offset);
     camera_arm_length_spring_params(camera, &rate, &drag);
-    length = length_of(follow->arm.f10);
-    target = length_of(arm->f0);
-    length = camera_spring_value(length, target, &arm->f28, rate, drag, 0.0f);
-    rise = dot(arm->f10, view->up);
-    target_rise = dot(arm->f0, view->up);
+    length = length_of(follow->arm.smoothed_offset);
+    target = length_of(arm->offset);
+    length = camera_spring_value(length, target, &arm->length_velocity, rate, drag, 0.0f);
+    rise = dot(arm->smoothed_offset, view->up);
+    target_rise = dot(arm->offset, view->up);
     if (fabs_asm(length) < 0.0001f) {
         tilt = 0.0f;
     } else {
-        tilt = func_L00_0058FCA0(rise, length);
+        tilt = asin_clamped_ratio(rise, length);
     }
     if (fabs_asm(target) < 0.0001f) {
         target_tilt = 0.0f;
     } else {
-        target_tilt = func_L00_0058FCA0(target_rise, target);
+        target_tilt = asin_clamped_ratio(target_rise, target);
     }
-    tilt = camera_spring_angle(&arm->f24, tilt, target_tilt, 0.015f, 0.2f, 0.0f);
+    tilt = camera_spring_angle(&arm->tilt_velocity, tilt, target_tilt, 0.015f, 0.2f, 0.0f);
     rate = 0.015f;
     drag = 0.2f;
     if (hero->f126 != 0 && hero->f100 != 0x7D) {
         rate = 0.2f;
     }
-    now = flat(arm->f10, &view->up, rise);
-    goal = flat(arm->f0, &view->up, target_rise);
+    now = flat(arm->smoothed_offset, &view->up, rise);
+    goal = flat(arm->offset, &view->up, target_rise);
     start = now;
     both = length_of(now) * length_of(goal);
     if (both < 0.0001f) {
         swing = 0.0f;
     } else {
-        swing = 1.5707964f - func_00453958(dot(now, goal) / both);
+        swing = 1.5707964f - fast_asin(dot(now, goal) / both);
     }
-    swing = camera_spring_angle(&arm->f20, 0.0f, swing, rate, drag, 0.0f);
+    swing = camera_spring_angle(&arm->swing_velocity, 0.0f, swing, rate, drag, 0.0f);
     turn_onto(&turned, start, cross(goal, now), -swing);
     way = cross_over(view->up, turned);
     next = turned;
     turn_onto(&turned, next, way, -tilt);
-    arm->f10 = vu0_resize_copy(turned, length);
-    camera->pos = vu0_add_xyz(vu0_add_xyz(vu0_scale_xyz(view->up, vu0_load_x(arm->f30)), point->f60), arm->f10);
+    arm->smoothed_offset = vu0_resize_copy(turned, length);
+    camera->pos = vu0_add_xyz(vu0_add_xyz(vu0_scale_xyz(view->up, vu0_load_x(arm->height)), point->f60), arm->smoothed_offset);
     if ((current_level[0] == 5 || current_level[0] == 0x19) && vec_z(camera->pos) < 620.0f) {
         camera->pos = vu0_set_z(camera->pos, vu0_const_x(0x441B0000));
     }
     copy_to(&before, &camera->pos);
     moved = 0;
     for (i = 0; i < 3; i++) {
-        if (func_004420A0(&camera->pos, 0x1026, 0, 0.25f)) {
+        if (coll_sphere_push(&camera->pos, 0x1026, 0, 0.25f)) {
             camera->pos = coll_push_point[0];
             moved = 1;
         } else {

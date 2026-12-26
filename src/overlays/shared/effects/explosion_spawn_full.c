@@ -13,12 +13,12 @@ typedef struct {
     u8 pad10[8];
     u8 f18;
     u8 f19;
-    u16 f1A;
+    u16 source_class;
     u8 pad1C[0x14];
 } DamageEvent;
 typedef struct {
     u8 pad0[0x20];
-    f32 f20;
+    f32 strength;
     u8 pad24[4];
     s32 f28;
     s32 f2C;
@@ -46,10 +46,10 @@ extern s32 D_002239D0;
 extern ColourTable D_003AD650;
 extern ColourTable D_003AD668;
 extern CameraShake cameras;
-extern LightTemplate D_003B7A80;
+extern LightTemplate explosion_sized_light_template;
 extern LightTemplate D_003B7AD0;
 
-extern void func_L01_00592CD0(void *, u8 *, s32, f32);
+extern void damage_record_init_level(void *, u8 *, s32, f32);
 extern s32 coll_test_sphere(vu0_q *, s32, u8 *, DamageEvent *, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
@@ -57,16 +57,16 @@ extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern s32 color_swap_channels(s32, s32);
-extern void func_00491FC8(vu0_q *, vu0_q *, s32, s32, f32, s32, s32, s32, s32, s32);
-extern u8 *func_00491CC0(vu0_q *, vu0_q *, s32, s32, f32, s32, s32, f32, s32, s32);
+extern void particle_spawn_falling_spark(vu0_q *, vu0_q *, s32, s32, f32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_random_velocity(vu0_q *, vu0_q *, s32, s32, f32, s32, s32, f32, s32, s32);
 extern void particle_spawn_animated_puff(vu0_q *, vu0_q *, s32, s32, s32, f32);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 extern void explosion_dome_spawn(u8 *, vu0_q *, vu0_q *, f32, s32, u8, u8, u8, u8);
-extern s32 func_00453CB0(vu0_q *, f32);
+extern s32 view_classify_sphere(vu0_q *, f32);
 extern s16 sound_play_moby(s32, s32, u8 *);
 extern SoundInst *sound_from_handle(s16);
-extern u8 *func_004149F0(LightTemplate *, vu0_q *, s32, vu0_q *);
+extern u8 *explosion_light_spawn(LightTemplate *, vu0_q *, s32, vu0_q *);
 
 /* The length of a vector. */
 static __inline__ f32 length3(vu0_q v) {
@@ -121,10 +121,10 @@ void explosion_spawn_full(u8 *moby, vu0_q velocity, vu0_q *pos, s32 spark_count,
         { /* a block inside the block: only then do the loops get the stack slot of ev again */
             DamageEvent ev;
 
-            func_L01_00592CD0(&ev, moby, damage_flags, damage);
+            damage_record_init_level(&ev, moby, damage_flags, damage);
             ev.f18 = 2;
             ev.f19 = 1;
-            ev.f1A = *(u16 *)(moby + 0xBC);
+            ev.source_class = *(u16 *)(moby + 0xBC);
             coll_test_sphere(pos, 0x1000, moby, &ev, damage_radius);
         }
     }
@@ -141,7 +141,7 @@ void explosion_spawn_full(u8 *moby, vu0_q velocity, vu0_q *pos, s32 spark_count,
         c0 = color_swap_channels(0x4F007FFF, colour_swap);
         c1 = color_swap_channels(0x1F00007F, colour_swap);
         life = rand_int(0x3C, 0x78) - reduced * 10;
-        func_00491FC8(pos, &vel, c0, c1, scale * 40000.0f, life, 1, -1, -1, 0);
+        particle_spawn_falling_spark(pos, &vel, c0, c1, scale * 40000.0f, life, 1, -1, -1, 0);
     }
     puff_reach = puff_count;
 
@@ -206,9 +206,9 @@ void explosion_spawn_full(u8 *moby, vu0_q velocity, vu0_q *pos, s32 spark_count,
         a *= scale;
         c1 = color_swap_channels(tabB.v[rand_below(6)], colour_swap);
         life = rand_int(0xF, 0x14) - reduced * 3;
-        func_00491CC0(pos, &zero, c0, c1, b, life, rand_int(0x1E, 0x2D) - reduced * 5, a, 0, 0);
+        particle_spawn_random_velocity(pos, &zero, c0, c1, b, life, rand_int(0x1E, 0x2D) - reduced * 5, a, 0, 0);
         life2 = rand_int(5, 0xA) - reduced * 2;
-        func_00491CC0(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, rand_int(0xF, 0x14) - reduced * 3,
+        particle_spawn_random_velocity(pos, &zero, 0x7FFFFFFF, 0xFFFFFF, b, life2, rand_int(0xF, 0x14) - reduced * 3,
                       a * 0.5f, 0, 0);
     }
 
@@ -267,12 +267,12 @@ void explosion_spawn_full(u8 *moby, vu0_q velocity, vu0_q *pos, s32 spark_count,
         vu0_q p;
         p = *pos;
         p = vu0_set_w(p, vu0_w_const(0x4000));
-        if (func_00453CB0(&p, 10.0f) != -1) {
+        if (view_classify_sphere(&p, 10.0f) != -1) {
             CameraShake *cam = &cameras;
             if (camera_distance < 20.0f) {
-                cam->f20 = 0.4f - camera_distance * 0.0175f;
+                cam->strength = 0.4f - camera_distance * 0.0175f;
             } else {
-                cam->f20 = 0.050000012f;
+                cam->strength = 0.050000012f;
             }
             cameras.f28 = 0x19;
             cameras.f2C = 0;
@@ -292,20 +292,20 @@ void explosion_spawn_full(u8 *moby, vu0_q velocity, vu0_q *pos, s32 spark_count,
         vu0_q p;
         p = *pos;
         p = vu0_set_w(p, vu0_w_float(light_size));
-        if (func_00453CB0(&p, 100.0f) != -1) {
+        if (view_classify_sphere(&p, 100.0f) != -1) {
             if (0.0f < light_size) {
-                D_003B7A80.f24 = light_size;
-                D_003B7A80.f28 = light_size;
-                D_003B7A80.f20 = light_size;
+                explosion_sized_light_template.f24 = light_size;
+                explosion_sized_light_template.f28 = light_size;
+                explosion_sized_light_template.f20 = light_size;
             } else {
-                D_003B7A80.f24 = 15.0f;
-                D_003B7A80.f28 = 15.0f;
-                D_003B7A80.f20 = 15.0f;
+                explosion_sized_light_template.f24 = 15.0f;
+                explosion_sized_light_template.f28 = 15.0f;
+                explosion_sized_light_template.f20 = 15.0f;
             }
             if (colour_swap != 0) {
-                func_004149F0(&D_003B7AD0, pos, 0, 0);
+                explosion_light_spawn(&D_003B7AD0, pos, 0, 0);
             } else {
-                func_004149F0(&D_003B7A80, pos, 0, 0);
+                explosion_light_spawn(&explosion_sized_light_template, pos, 0, 0);
             }
         }
     }

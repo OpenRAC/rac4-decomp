@@ -2,23 +2,24 @@
 #include "common.h"
 #include "cpu.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct { u64 key; u64 mask; s32 handler; s32 argument; void *gp; u32 pad; } CallbackRecord;
 typedef struct { u8 pad[0x60]; CallbackRecord *records; s32 count; } CallbackState;
 typedef struct { u8 pad[0x40]; CallbackState *state; } CallbackOwner;
 typedef struct { u64 key; u64 mask; } CallbackDescriptor;
-extern CallbackDescriptor D_00167DC0[];
+extern CallbackDescriptor mpeg_stream_type_descriptors[];
 static __inline__ u64 callback_key(s32 type, s32 data) {
     u64 key = 0;
     s32 shift = 0;
     if ((u32)type < 10) {
-        switch (D_00167DC0[type].mask) {
+        switch (mpeg_stream_type_descriptors[type].mask) {
         case 0xFFFFFFFFFFULL: shift = 0; break;
         case 0xFFFF000000ULL: shift = 24; break;
         case 0xFF00000000ULL: shift = 32; break;
         default: return 0;
         }
-        key = D_00167DC0[type].key | ((u64)data << shift);
+        key = mpeg_stream_type_descriptors[type].key | ((u64)data << shift);
     }
     return key;
 }
@@ -40,7 +41,7 @@ s32 mpeg_add_stream_callback(CallbackOwner *mpeg, s32 type, s32 stream_number, s
         records[i].key = key;
         records[i].handler = callback;
         records[i].argument = argument;
-        records[i].mask = D_00167DC0[type].mask;
+        records[i].mask = mpeg_stream_type_descriptors[type].mask;
         records[i].gp = CpuGetGp();
         /* The count increases even on replacement. */
         state->count++;

@@ -23,11 +23,11 @@ typedef struct {
     s32 (*f10)(Moby *);
 } Handler;
 
-extern s32 D_00222D60;
+extern s32 moby_group_last_index;
 extern Moby *moby_array;
 extern s16 *moby_group_lists[];
 extern void *class_vtable_get(s32, s32, s32);
-extern s32 func_L01_005A4D58(Moby *);
+extern s32 squad_command_find_claimer(Moby *);
 
 /* Returns the closest other moby of the group that its handler and the target test allow. */
 Moby *moby_group_find_closest(Moby *self)
@@ -45,7 +45,7 @@ Moby *moby_group_find_closest(Moby *self)
     best = NULL;
     p = moby_group_lists[self->group];
     bestDist = 999999.875f;
-    for (; self->group != 0xFF && D_00222D60 >= self->group && p != NULL && (p[-1] >= 0 || p == moby_group_lists[self->group]); p++) {
+    for (; self->group != 0xFF && moby_group_last_index >= self->group && p != NULL && (p[-1] >= 0 || p == moby_group_lists[self->group]); p++) {
         m = &moby_array[*p & 0x7FFF];
         if (m == NULL)
             break;
@@ -55,7 +55,7 @@ Moby *moby_group_find_closest(Moby *self)
                 { vu0_q d;
                     __asm__("lqc2 $vf2, %3\n\tlqc2 %0, %2\n\tvsub.xyz %0, %0, $vf2\n\tvmul.xyzw %0, %0, %0\n\tvaddy.x %0, %0, %0y\n\tnop\n\tnop\n\tvsqrt Q, %0x\n\tsqc2 %0, %1\n\tvwaitq\n\tvaddq.x %0, $vf0, Q" : "=&j"(d), "=m"(scratch[0]) : "m"(self->pos), "m"(m->pos) : "vf2"); scratch[1] = d; }
                 dist = vu0_read_x(scratch[1]);
-                if (!h->fC(m) && !h->f10(m) && !func_L01_005A4D58(m) && dist < bestDist) {
+                if (!h->fC(m) && !h->f10(m) && !squad_command_find_claimer(m) && dist < bestDist) {
                     best = m;
                     bestDist = dist;
                 }

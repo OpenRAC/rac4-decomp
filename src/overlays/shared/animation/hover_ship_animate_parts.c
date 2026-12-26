@@ -16,11 +16,11 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x3BA];
-    s16 f3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x2B44];
     Pad *pad;
     u8 pad2F04[0xC];
-    s32 f2F10;
+    s32 player_index;
 } Player;
 
 typedef struct {
@@ -35,9 +35,9 @@ typedef struct {
     u8 pad178[0x88];
     f32 f200;
     f32 f204;
-    f32 f208;
+    f32 right_flap_angle;
     u8 pad20C[4];
-    f32 f210;
+    f32 left_flap_angle;
     u8 pad214[4];
     f32 f218;
     f32 f21C;
@@ -50,9 +50,9 @@ typedef struct {
     u8 pad2C8[8];
     f32 f2D0[4];
     u8 pad2E0[0x10];
-    vu0_q f2F0;
+    vu0_q right_flap_rotation;
     u8 pad300[0x30];
-    vu0_q f330;
+    vu0_q left_flap_rotation;
     u8 pad340[0x30];
     vu0_q f370;
     u8 pad380[0x30];
@@ -61,21 +61,21 @@ typedef struct {
     vu0_q f3F0;
     u8 pad400[0x30];
     vu0_q f430;
-} Vars;
+} HoverShipVars;
 
 typedef struct {
     u8 pad0[0xAC];
-    Vars *vars;
+    HoverShipVars *vars;
     u8 padB0[0x10];
     vu0_q fC0;
 } Moby;
 
 typedef struct {
     u8 pad0[0xA8];
-    u8 fA8[8];
+    u8 control_layouts[8];
 } Settings;
 
-extern Settings D_00171D38;
+extern Settings game_settings;
 extern s32 camera_invert_yaw[][10];
 extern f32 angle_add(f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
@@ -119,7 +119,7 @@ static __inline__ vu0_q quat_of(const f32 *rot) {
 
 /* Moves the vehicle's flaps, tail and nose towards the angles that the driver's sticks and the speed ask for. */
 void hover_ship_animate_parts(Moby *moby) {
-    Vars *vars = moby->vars;
+    HoverShipVars *vars = moby->vars;
     Player *player;
     Pad *pad = NULL;
     f32 left = 0.0f;
@@ -134,7 +134,7 @@ void hover_ship_animate_parts(Moby *moby) {
     vu0_q clear;
 
     player = vars->vehicle->driver;
-    if (player != NULL && player->f3BA == 0) {
+    if (player != NULL && player->input_lock_timer == 0) {
         pad = player->pad;
     }
     ahead = dot(&vars->velocity, &moby->fC0);
@@ -166,9 +166,9 @@ void hover_ship_animate_parts(Moby *moby) {
             left += d;
         }
         driver = vars->vehicle->driver;
-        mode = D_00171D38.fA8[driver->f2F10];
+        mode = game_settings.control_layouts[driver->player_index];
         sign = 1.0f;
-        if (camera_invert_yaw[mode][driver->f2F10] != 0) {
+        if (camera_invert_yaw[mode][driver->player_index] != 0) {
             sign = -1.0f;
         }
         if (mode == 0) {
@@ -197,10 +197,10 @@ void hover_ship_animate_parts(Moby *moby) {
         roll = roll < -0.2f ? -0.2f : roll;
     }
     clear = vu0_clear();
-    math_approach(&vars->f208, right, 0.029088823f);
-    math_approach(&vars->f210, left, 0.029088823f);
-    vars->f2F0 = vu0_turn_axis(1, vars->f208, vf15);
-    vars->f330 = vu0_turn_axis(1, vars->f210, vf15);
+    math_approach(&vars->right_flap_angle, right, 0.029088823f);
+    math_approach(&vars->left_flap_angle, left, 0.029088823f);
+    vars->right_flap_rotation = vu0_turn_axis(1, vars->right_flap_angle, vf15);
+    vars->left_flap_rotation = vu0_turn_axis(1, vars->left_flap_angle, vf15);
     if (pad != NULL) {
         turn = angle_add(vars->f2C4, vars->pitch) * -0.5f;
         if (speed > 0.0f) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u64 *words;
@@ -7,7 +8,7 @@ typedef struct {
 
 /* Compares the magnitudes of two bignums, ignoring sign; returns a negative value, 0 or a
    positive value. */
-s32 func_L00_00538C70(WordSequence *left, WordSequence *right) {
+s32 bn_ucmp(WordSequence *left, WordSequence *right) {
     s32 count = left->count;
     s32 i = (s32)((u32)count - (u32)right->count);
     u64 *a;

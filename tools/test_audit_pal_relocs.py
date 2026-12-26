@@ -196,8 +196,8 @@ class PalNativeRelocationTests(unittest.TestCase):
                 self.assertEqual((checker.checked, len(checker.mismatches), checker.unresolved), (1, mismatches, []))
 
     def test_object_path_uses_build_layout(self):
-        self.assertEqual(pal.object_path({"file": "src/pal/overlays/shared/L01_0043A2C8.c"}),
-                         pal.ROOT / "build/obj/pal_overlays_shared_L01_0043A2C8.o")
+        self.assertEqual(pal.object_path({"file": "src/pal/overlays/shared/roaming_attacker_get_interface.c"}),
+                         pal.ROOT / "build/obj/pal_overlays_shared_roaming_attacker_get_interface.o")
 
 
 if __name__ == "__main__":

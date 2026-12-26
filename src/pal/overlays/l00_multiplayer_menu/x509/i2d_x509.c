@@ -6,28 +6,28 @@
 typedef struct Type1 EncodedBits;
 typedef struct {
     u8 pad00[0x14];
-    void *f14;
-} PalEncodedData;
+    void *subject;
+} X509CertInfo;
 
 typedef struct {
     void *f00;
-    PalEncodedData *f04;
-    s32 *f08;
-    EncodedBits *f0C;
+    X509CertInfo *cert_info;
+    s32 *signature_algorithm;
+    EncodedBits *signature;
     u8 pad10[8];
-    void *f18;
-} PalEncodedRecord;
+    void *subject_line;
+} X509Certificate;
 
 extern void *X509_new(void);
 extern void X509_free(s32 *);
 extern s32 asn1_Finish(PalParserContext *);
-extern s32 func_L00_005360B8(PalParserContext *, s64 *);
+extern s32 asn1_GetSequence(PalParserContext *, s64 *);
 extern void asn1_add_error(u8 *, s32);
-extern void *func_L00_0052EBF8(PalEncodedData **, u8 **, s64);
+extern void *d2i_X509_CINF(X509CertInfo **, u8 **, s64);
 extern void *d2i_X509_ALGOR(s32 **, u8 **, s64);
 extern void *d2i_ASN1_BIT_STRING(EncodedBits **, u8 **, s64);
 extern void *X509_NAME_oneline(void *, s32, s32);
-extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
+extern void ERR_put_error_pal(s32, s32, s32, s32, s32);
 
 extern s32 func_L00_0052E950(s32 *, u8 **);
 extern s32 func_L00_00542110(s32 *, s32 *);
@@ -37,7 +37,7 @@ extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
 
 /* Encodes a certificate (to-be-signed part, signature algorithm, signature) as a DER SEQUENCE;
    writes through `output` when it is not null and returns the length. */
-s32 i2d_X509(PalEncodedRecord *certificate, u8 **output)
+s32 i2d_X509(X509Certificate *certificate, u8 **output)
 {
     u8 *cursor;
     s32 length;
@@ -46,26 +46,26 @@ s32 i2d_X509(PalEncodedRecord *certificate, u8 **output)
     if (certificate == NULL) {
         return 0;
     }
-    length = func_L00_0052E950((s32 *)certificate->f04, NULL);
-    length += func_L00_00542110(certificate->f08, NULL);
-    length += func_L00_00534888(certificate->f0C, NULL);
+    length = func_L00_0052E950((s32 *)certificate->cert_info, NULL);
+    length += func_L00_00542110(certificate->signature_algorithm, NULL);
+    length += func_L00_00534888(certificate->signature, NULL);
     result = func_L00_00535FB0(1, length, 0x10);
     if (output == NULL) {
         return result;
     }
     cursor = *output;
     ASN1_put_object(&cursor, 1, length, 0x10, 0);
-    func_L00_0052E950((s32 *)certificate->f04, &cursor);
-    func_L00_00542110(certificate->f08, (s32 *)&cursor);
-    func_L00_00534888(certificate->f0C, &cursor);
+    func_L00_0052E950((s32 *)certificate->cert_info, &cursor);
+    func_L00_00542110(certificate->signature_algorithm, (s32 *)&cursor);
+    func_L00_00534888(certificate->signature, &cursor);
     *output = cursor;
     return result;
 }
 
-PalEncodedRecord *func_L00_00530840(PalEncodedRecord **result, u8 **input, s64 length)
+X509Certificate *d2i_x509(X509Certificate **result, u8 **input, s64 length)
 {
     PalParserContext context;
-    PalEncodedRecord *record;
+    X509Certificate *record;
 
     context.pp = input;
     context.q = *input;
@@ -78,32 +78,32 @@ PalEncodedRecord *func_L00_00530840(PalEncodedRecord **result, u8 **input, s64 l
     }
     context.p = *input;
     context.max = length == 0 ? NULL : context.p + length;
-    if (!func_L00_005360B8(&context, &length)) {
+    if (!asn1_GetSequence(&context, &length)) {
         context.line = 0x40;
         goto error;
     }
     context.q = context.p;
-    if (func_L00_0052EBF8(&record->f04, &context.p, context.slen) == NULL) {
+    if (d2i_X509_CINF(&record->cert_info, &context.p, context.slen) == NULL) {
         context.line = 0x41;
         goto error;
     }
     context.slen -= context.p - context.q;
     context.q = context.p;
-    if (d2i_X509_ALGOR(&record->f08, &context.p, context.slen) == NULL) {
+    if (d2i_X509_ALGOR(&record->signature_algorithm, &context.p, context.slen) == NULL) {
         context.line = 0x42;
         goto error;
     }
     context.slen -= context.p - context.q;
     context.q = context.p;
-    if (d2i_ASN1_BIT_STRING(&record->f0C, &context.p, context.slen) == NULL) {
+    if (d2i_ASN1_BIT_STRING(&record->signature, &context.p, context.slen) == NULL) {
         context.line = 0x43;
         goto error;
     }
     context.slen -= context.p - context.q;
-    if (record->f18 != NULL) {
-        crypto_free(record->f18);
+    if (record->subject_line != NULL) {
+        crypto_free(record->subject_line);
     }
-    record->f18 = X509_NAME_oneline(record->f04->f14, 0, 0);
+    record->subject_line = X509_NAME_oneline(record->cert_info->subject, 0, 0);
     if (!asn1_Finish(&context)) {
         context.line = 0x48;
         goto error;
@@ -115,7 +115,7 @@ PalEncodedRecord *func_L00_00530840(PalEncodedRecord **result, u8 **input, s64 l
     return record;
 
 error:
-    func_L00_004F89C8(0xD, 0x9F, context.error, 0, 0);
+    ERR_put_error_pal(0xD, 0x9F, context.error, 0, 0);
     asn1_add_error(*input, context.q - *input);
     if (record != NULL && (result == NULL || *result != record)) {
         X509_free((s32 *)record);

@@ -4,7 +4,7 @@
 
 typedef struct { void *block; s32 size; void (*destroy)(void *); } Item;
 typedef struct { s32 count; s32 f4; Item *items; } ItemList;
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 /* Releases each registered block with its own destructor, or frees it (wiping it first when
    clear is set), and empties the list. */
@@ -18,7 +18,7 @@ void item_list_release_items(ItemList *list, s32 clear) {
                 entry->destroy(entry->block);
             } else {
                 if (clear != 0) {
-                    func_00403308(entry->block, 0, entry->size);
+                    mem_set_checked(entry->block, 0, entry->size);
                 }
                 lib_free(entry->block);
             }

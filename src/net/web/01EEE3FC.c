@@ -3,23 +3,23 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct WebManager WebManager;
+struct WebManager {
     char _p0[0x9C];
-    s32 f9C;
+    s32 alt_sound;
 };
 
 s32 assert_fail(void *, s32);
-extern Type1 *web_manager;
-extern s32 D_0019C400[];
+extern WebManager *web_manager;
+extern s32 str_svbrowser_cpp[];
 
 /* Returns the interface pointer at 0x9C of the web manager, asserting that it is set. */
 s32 func_01EEE3FC(void) {
     if (web_manager == NULL) {
-        assert_fail(D_0019C400, 0xAB);
+        assert_fail(str_svbrowser_cpp, 0xAB);
     }
-    if (web_manager->f9C == 0) {
-        assert_fail(D_0019C400, 0xAC);
+    if (web_manager->alt_sound == 0) {
+        assert_fail(str_svbrowser_cpp, 0xAC);
     }
-    return web_manager->f9C;
+    return web_manager->alt_sound;
 }

@@ -8,10 +8,10 @@ struct Type2 {
 };
 struct Type1 {
     char _p0[0xAC];
-    Type2 *fAC;
+    Type2 *pvars;
 };
 
 /* Returns the low 16 bits of the word at pvars+0xF0. */
 s16 func_L15_00497910(Type1 *moby) {
-    return moby->fAC->fF0;
+    return moby->pvars->fF0;
 }

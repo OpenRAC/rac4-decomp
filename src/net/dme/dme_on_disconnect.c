@@ -7,11 +7,11 @@
 extern void libc_memset(void *, s32, s32);
 
 typedef struct NetDisconnectEvent {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 connection;
+    s32 state;
+    s32 reason;
+    s32 error_code;
+    s32 user_data;
 } NetDisconnectEvent;
 
 /* Tells the connection's disconnect callback that the link closed: state 3 plus one (4) is
@@ -22,12 +22,12 @@ void dme_on_disconnect(u8 *connection, s32 unused_event) {
 
     if (*(s32 *)(connection + 0x430) != 0) {
         libc_memset(&event, 0, 0x14);
-        event.f0 = (s32)connection;
+        event.connection = (s32)connection;
         *(s32 *)(connection + 0x454) = 4;
-        event.f4 = 4;
-        event.f8 = 1;
-        event.f10 = *(s32 *)(connection + 0x434);
-        event.fC = 0;
+        event.state = 4;
+        event.reason = 1;
+        event.user_data = *(s32 *)(connection + 0x434);
+        event.error_code = 0;
         callback = (void (*)(void *))*(s32 *)(connection + 0x430);
         callback(&event);
     }

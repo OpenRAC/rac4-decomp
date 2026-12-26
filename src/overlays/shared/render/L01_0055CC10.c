@@ -31,7 +31,7 @@ extern struct {
 extern const union {
     vu0_q point;
     f32 f[4];
-} D_003AC880[4];
+} unit_square_corners[4];
 
 /* The table of texture coordinates, 0x20 bytes an entry. */
 extern u8 strip_texcoord_sets[];
@@ -40,7 +40,7 @@ extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
-extern void func_004963C8(void *, void *, s32);
+extern void view_project_points(void *, void *, s32);
 
 /* Entry i of a table of texture coordinates. */
 static __inline__ const u8 *entry(const u8 *table, s32 i) {
@@ -59,7 +59,7 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
 static __inline__ void put_corner(vu0_q *out, s32 i, const vu0_q *matrix) {
     vu0_q point[1];
 
-    point[0] = vu0_turn4(D_003AC880[i].point, matrix);
+    point[0] = vu0_turn4(unit_square_corners[i].point, matrix);
     out[i] = point[0];
 }
 
@@ -127,10 +127,10 @@ void func_L01_0055CC10(const vu0_q *place, s32 alpha, f32 size, f32 spread, f32 
         spread *= 1.0f / (distance(*place, camera_position) + 1.0f);
         spread = spread > 0.03f ? 0.03f : spread;
         spread = spread < -0.03f ? -0.03f : spread;
-        func_004963C8(quad_corners, quad_colors.texcoords, 4);
+        view_project_points(quad_corners, quad_colors.texcoords, 4);
         for (i = 0; i < 4; i++) {
-            f32 across = D_003AC880[i].f[1] * spread;
-            f32 down = D_003AC880[i].f[2] * spread;
+            f32 across = unit_square_corners[i].f[1] * spread;
+            f32 down = unit_square_corners[i].f[2] * spread;
 
             quad_colors.texcoords[i].u += across;
             quad_colors.texcoords[i].v += down;

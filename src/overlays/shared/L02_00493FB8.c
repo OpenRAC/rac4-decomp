@@ -1,47 +1,48 @@
 #include "common.h"
+#include "names/level_02.h"
 
 typedef int s128 __attribute__((mode(TI)));
 
-typedef struct Type3 {
+typedef struct Moby {
     char _p0[0x10];
     s128 v10;
     char _p20[0x100 - 0x20];
-} Type3;
+} Moby;
 
-typedef struct Type2 {
+typedef struct AreaTriggerVars {
     char _p0[0x6C];
-    s32 f6C;
-    s32 f70;
-} Type2;
+    s32 cuboid_index;
+    s32 watched_moby_index;
+} AreaTriggerVars;
 
-typedef struct Type1 {
+typedef struct AreaTriggerMoby {
     char _p0[0xAC];
-    Type2 *fAC;
-} Type1;
+    AreaTriggerVars *vars;
+} AreaTriggerMoby;
 
 extern s32 func_L00_005F1208(s128, s32);
-extern Type3 *D_00222794;
-extern u8 *D_362C78[];
+extern Moby *moby_array;
+extern u8 *hero_list_short[];
 
-/* Looks up the object's entry in the 10-slot table at D_362C78 (or the indexed table) and tests it. */
-s32 func_L02_00493FB8(Type1 *arg0) {
-    Type2 *p;
+/* Looks up the object's entry in the 10-slot table at `hero_list_short` (or the indexed table) and tests it. */
+s32 func_L02_00493FB8(AreaTriggerMoby *arg0) {
+    AreaTriggerVars *p;
     u8 **slot;
     u8 *cur;
     s32 i;
     s32 idx;
 
-    p = arg0->fAC;
-    idx = p->f70;
+    p = arg0->vars;
+    idx = p->watched_moby_index;
     if (idx != -1) {
-        return func_L00_005F1208(D_00222794[idx].v10, p->f6C) != 0;
+        return func_L00_005F1208(moby_array[idx].v10, p->cuboid_index) != 0;
     }
     i = 0;
-    slot = &D_362C78[0];
-    cur = D_362C78[0];
+    slot = &hero_list_short[0];
+    cur = hero_list_short[0];
     do {
         if (cur != 0) {
-            if (func_L00_005F1208(*(s128 *)(cur + 0xA0), p->f6C) != 0) {
+            if (func_L00_005F1208(*(s128 *)(cur + 0xA0), p->cuboid_index) != 0) {
                 return 1;
             }
         }

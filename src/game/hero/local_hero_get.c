@@ -1,9 +1,10 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-extern s32 D_339500[];
+extern s32 local_heroes_short[];
 
-// Return the address of D_339500 plus arg0 times 0x31F0.
+// Return the address of `local_heroes_short` plus arg0 times 0x31F0.
 void *local_hero_get(s32 arg0) {
-    return (arg0 * 0x31F0) + (char *)D_339500;
+    return (arg0 * 0x31F0) + (char *)local_heroes_short;
 }

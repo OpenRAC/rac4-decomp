@@ -10,7 +10,7 @@ typedef struct {
     void *payload;
 } PalDecodedRecord;
 
-extern PalDecodedRecord *func_L00_0051CEB0(void);
+extern PalDecodedRecord *evp_pkey_new(void);
 extern s32 evp_pkey_type(s32);
 extern void evp_pkey_free(PalDecodedRecord *);
 extern void *d2i_RSAPublicKey(void **, u8 **, s64);
@@ -27,7 +27,7 @@ PalDecodedRecord *d2i_public_key(s32 key_type, PalDecodedRecord **output, u8 **i
     if (output != NULL && *output != NULL) {
         key = *output;
     } else {
-        key = func_L00_0051CEB0();
+        key = evp_pkey_new();
         if (key == NULL) {
             ERR_put_error(0xD, 0x9C, 0x806, 0, 0);
             return NULL;

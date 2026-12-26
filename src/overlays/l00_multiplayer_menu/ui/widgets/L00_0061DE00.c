@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 
-s32 func_00496558(s32);                             /* extern */
+s32 gui_page_handle_get(s32);                             /* extern */
 void func_L00_00697558(s32, s32);                      /* extern */
 
-/* For each index 0 to 4, passes the object returned by func_00496558 and the argument to
+/* For each index 0 to 4, passes the object returned by `gui_page_handle_get` and the argument to
    func_L00_00697558. */
 void func_L00_0061DE00(s32 value) {
     s32 entry;
@@ -11,7 +12,7 @@ void func_L00_0061DE00(s32 value) {
 
     i = 0;
     do {
-        entry = func_00496558(i);
+        entry = gui_page_handle_get(i);
         i += 1;
         func_L00_00697558(entry, value);
     } while (i < 5);

@@ -42,7 +42,7 @@ typedef struct {
     u8 f10;
     u8 pad11[0x1C - 0x11];
     Moby *owner;
-} Sound;
+} SoundVoice;
 
 extern s32 sound_is_playing_on_moby(Moby *, s16);
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
@@ -54,14 +54,14 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Particle *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern Particle *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 extern s32 rand_int(s32, s32);
-extern Sound *sound_from_handle(s16);
+extern SoundVoice *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
 extern void moby_delete(Moby *);
 extern vu0_q camera_position;
 extern s32 D_002239D0;
-extern u8 *D_00298958[];
+extern u8 *particle_texture_table[];
 
 /* Burns a moby: keeps its sound, settles it on the ground, hurts what it touches and puffs smoke until it dies.
    The first lane of point is written before the vector is set, as on the disc: its w is what the stack held. */
@@ -105,7 +105,7 @@ void func_L01_004E4550(Moby *moby) {
         tilt = rand_range_signed(0.0f, 1.3962634f);
         yaw = angle_add(heading, rand_range_signed(0.0f, 1.5707964f));
         velocity = vector_from_angles(&D_002239D0, speed, yaw, tilt);
-        particle = func_00492368(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
+        particle = particle_spawn_drifting_smoke(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
                                  0x70804020, 0);
         if (particle) {
             u8 *data;
@@ -120,11 +120,11 @@ void func_L01_004E4550(Moby *moby) {
             *(s32 *)(data + 4) = 3;
             data[0xA] = 0x7F;
             data[0xB] = ((u8 *)particle)[0xA];
-            particle->texture = D_00298958[92][0];
+            particle->texture = particle_texture_table[92][0];
         }
     }
     if (moby->age >= 0x169) {
-        Sound *sound = sound_from_handle(vars->sound);
+        SoundVoice *sound = sound_from_handle(vars->sound);
         if (sound && moby == sound->owner && sound->f10) {
             sound_stop_handle(vars->sound);
             vars->sound = -1;

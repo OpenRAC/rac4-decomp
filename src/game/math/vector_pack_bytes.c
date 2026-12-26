@@ -3,7 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 
-extern s32 func_004538B8(vu0_q *);
+extern s32 vector_floats_to_bytes(vu0_q *);
 
 /* Packs a vector into one word: x, y and z scaled to signed offsets around 127, with a shared
    scale byte taken from the largest absolute component. */
@@ -41,5 +41,5 @@ void vector_pack_bytes(vu0_q vector, s32 *out) {
     buf = t;
     t = vu0_set_w(t, w);
     buf = t;
-    *out = func_004538B8(&buf);
+    *out = vector_floats_to_bytes(&buf);
 }

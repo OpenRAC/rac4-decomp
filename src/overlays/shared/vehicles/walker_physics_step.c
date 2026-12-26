@@ -15,11 +15,11 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    Rider *(*f8)(void *);
+    Rider *(*get_rider)(void *);
     u8 padC[0x10];
     f32 (*f1C)(void *);
     u8 pad20[0x20];
-    vu0_q *(*f40)(void *);
+    vu0_q *(*get_velocity)(void *);
 } Methods;
 
 typedef struct {
@@ -39,7 +39,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 collision;
 } Model;
 
 typedef struct {
@@ -59,7 +59,7 @@ extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 walker_collide_ground(Moby *, Vars *);
 extern void moby_update_bounds(Moby *);
 extern void walker_tilt_update(Moby *, Vars *);
-extern void func_L01_004EE3A0(void *, Moby *, f32);
+extern void moby_hang_on_parent_joint(void *, Moby *, f32);
 extern void walker_legs_update(Moby *, Vars *);
 
 /* True when the vertical velocity is negative and the flag at +0x1E is clear. */
@@ -77,8 +77,8 @@ static __inline__ s32 is_falling(vu0_q *velocity, Vars *vars) {
    then updates the bounding sphere, tilt and legs and tells the rider whether it hangs free. */
 void walker_physics_step(Moby *moby, Vars *vars, s32 move) {
     Methods *methods = vars->vehicle_ops;
-    Rider *rider = methods->f8(moby->fB8);
-    vu0_q *velocity = methods->f40(moby->fB8);
+    Rider *rider = methods->get_rider(moby->fB8);
+    vu0_q *velocity = methods->get_velocity(moby->fB8);
     s32 falling;
     s32 i;
 
@@ -117,11 +117,11 @@ void walker_physics_step(Moby *moby, Vars *vars, s32 move) {
         }
         walker_collide_ground(moby, vars);
     }
-    moby->f98 = moby->f24->f10;
+    moby->f98 = moby->f24->collision;
     moby_update_bounds(moby);
     moby->f98 = 0;
     walker_tilt_update(moby, vars);
-    func_L01_004EE3A0(moby->fB8, moby, methods->f1C(moby->fB8));
+    moby_hang_on_parent_joint(moby->fB8, moby, methods->f1C(moby->fB8));
     walker_legs_update(moby, vars);
     if (rider != NULL) {
         rider->hanging = 1;

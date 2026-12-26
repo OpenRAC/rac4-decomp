@@ -4,36 +4,36 @@
 #include "names/resident_data.h"
 
 extern s32 libc_printf(const char *fmt, ...);
-extern int func_00126BA0();
-void func_00154070(s32);
-void func_00154178(void);
-void func_00155070(void);
-void func_00155260(void *, s32, s32);
-extern u8 D_0016F900[];
-extern u8 D_001A44F0[];
-extern u8 D_001A4568[];
-extern u8 D_001A45B0[];
-extern void func_00155038(void);
+extern int create_sema();
+void usb_input_thread_start(s32);
+void usb_input_bind_server(void);
+void usb_input_timer_start(void);
+void usb_keyboard_sort_key_table(void *, s32, s32);
+extern u8 usb_keyboard_key_table[];
+extern u8 str_lgkbmlib_create_sema_error_creating_device[];
+extern u8 str_lg_kb_minit_error_init_already[];
+extern u8 usb_input_version_format[];
+extern void usb_input_get_time(void);
 
 typedef struct {
     u8 pad0[0x2C];
-    s32 f2C;
+    s32 lock_sema;
     u8 pad30[4];
-    s32 f34;
+    s32 started;
     s32 f38;
     s32 f3C;
-    s32 f40;
-    s32 f44;
+    s32 max_keyboards;
+    s32 max_mice;
     u8 pad48[0x18];
-    s32 f60;
+    s32 repeat_enabled;
     u8 pad64[0xC];
-    s64 f70;
-    s32 f78;
-    void *f7C;
-    void *f80;
-    s32 f84;
-} Type1;
-extern Type1 usb_input_state;
+    s64 repeat_interval;
+    s32 repeat_delay;
+    void *key_table;
+    void *get_time;
+    s32 key_table_count;
+} UsbInputState;
+extern UsbInputState usb_input_state;
 
 /* Starts the keyboard and mouse library with up to 4 of each, sets auto-repeat (delay 500,
    interval 100), loads the key table and binds the server. time_func supplies the repeat clock,
@@ -42,46 +42,46 @@ s32 usb_input_init(s32 max_keyboards, s32 max_mice, s32 priority, void *time_fun
     s32 sema_params[8];
     s32 sema;
 
-    if (usb_input_state.f34 != 0) {
-        libc_printf((const char *)D_001A4568);
+    if (usb_input_state.started != 0) {
+        libc_printf((const char *)str_lg_kb_minit_error_init_already);
         return 0x80000000;
     }
-    libc_printf((const char *)D_001A45B0, 1, 8, 8, priority);
+    libc_printf((const char *)usb_input_version_format, 1, 8, 8, priority);
     if (max_mice >= 5) {
         max_mice = 4;
     }
     if (max_keyboards >= 5) {
         max_keyboards = 4;
     }
-    usb_input_state.f40 = max_keyboards;
-    usb_input_state.f44 = max_mice;
-    usb_input_state.f70 = 0x64;
-    usb_input_state.f78 = 0x1F4;
-    usb_input_state.f60 = 1;
-    if (D_0016F900 != NULL) {
-        usb_input_state.f84 = 0x4B;
-        usb_input_state.f7C = D_0016F900;
-        func_00155260(D_0016F900, 0, 0x4A);
+    usb_input_state.max_keyboards = max_keyboards;
+    usb_input_state.max_mice = max_mice;
+    usb_input_state.repeat_interval = 0x64;
+    usb_input_state.repeat_delay = 0x1F4;
+    usb_input_state.repeat_enabled = 1;
+    if (usb_keyboard_key_table != NULL) {
+        usb_input_state.key_table_count = 0x4B;
+        usb_input_state.key_table = usb_keyboard_key_table;
+        usb_keyboard_sort_key_table(usb_keyboard_key_table, 0, 0x4A);
     }
     usb_input_state.f38 = 0;
     usb_input_state.f3C = 0;
     sema_params[2] = 1;
     sema_params[1] = 1;
-    sema = func_00126BA0(sema_params);
-    usb_input_state.f2C = sema;
+    sema = create_sema(sema_params);
+    usb_input_state.lock_sema = sema;
     if (sema == -1) {
-        libc_printf((const char *)D_001A44F0);
+        libc_printf((const char *)str_lgkbmlib_create_sema_error_creating_device);
         for (;;) {
         }
     }
-    func_00154178();
+    usb_input_bind_server();
     if (time_func == NULL) {
-        func_00155070();
-        usb_input_state.f80 = (void *)func_00155038;
+        usb_input_timer_start();
+        usb_input_state.get_time = (void *)usb_input_get_time;
     } else {
-        usb_input_state.f80 = time_func;
+        usb_input_state.get_time = time_func;
     }
-    func_00154070(priority);
-    usb_input_state.f34 = 1;
+    usb_input_thread_start(priority);
+    usb_input_state.started = 1;
     return 0;
 }

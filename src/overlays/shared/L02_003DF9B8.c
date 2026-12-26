@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G8 */
-/* C from the PAL source src/pal/overlays/shared/effects/L01_003CD5D0.c (same code), renamed to the US addresses retail uses. */
+/* C from the PAL source src/pal/overlays/shared/effects/weather_opening_is_unmarked.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 
 #include "pal/object_data.h"

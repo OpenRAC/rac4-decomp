@@ -4,15 +4,15 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-extern void *func_005010E0();
-extern void func_00500E68(void *);
+extern void *gui_manager_init();
+extern void gui_manager_update_sources(void *);
 extern u8 gui_manager[];
 
 /* Runs the per-frame method of every source registered in the interface manager. */
 void gui_sources_update(void) {
     void *manager = gui_manager;
     if (*(s32 *)((u8 *)manager + 0x4) == 0) {
-        manager = func_005010E0();
+        manager = gui_manager_init();
     }
-    func_00500E68(manager);
+    gui_manager_update_sources(manager);
 }

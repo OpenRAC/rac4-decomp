@@ -28,53 +28,53 @@ typedef struct {
     u8 pad0[0x2DF4];
     Moby *f2DF4;
     u8 pad2DF8[0x2E20 - 0x2DF8];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0x2F24 - 0x2E24];
-    f32 f2F24;
+    f32 max_health;
 } Player;
 
 struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x13];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x54 - 0x36];
     u8 f54;
-    u8 f55;
+    u8 anim_flags;
     u8 pad56[0x67 - 0x56];
     u8 f67;
-    u8 f68;
-    u8 f69;
-    u16 f6A;
+    u8 previous_state;
+    u8 state_type;
+    u16 state_frames;
     u8 pad6C[0xAC - 0x6C];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[8];
-    Moby *fB8;
-    s16 fBC;
+    Moby *parent;
+    s16 class_id;
     u8 fBE;
     u8 padBF;
-    vu0_q fC0[3];
+    vu0_q basis[3];
     f32 fF0;
-    f32 fF4;
-    f32 fF8;
+    f32 pitch;
+    f32 yaw;
 };
 
 struct Vars {
     u8 pad0[0x50];
-    f32 f50;
+    f32 health;
     s32 f54;
     u8 f58;
     u8 pad59[2];
     u8 f5B;
     u8 pad5C[0x104 - 0x5C];
     Moby *f104;
-    Moby *f108;
+    Moby *body_moby;
     u8 pad10C[0x134 - 0x10C];
-    u8 f134[0x84];
+    u8 debris_list[0x84];
     f32 f1B8;
     u8 pad1BC[8];
-    Moby *f1C4;
+    Moby *target_moby;
     u8 pad1C8[0x208 - 0x1C8];
     f32 f208;
     u8 pad20C[0x258 - 0x20C];
@@ -86,26 +86,26 @@ struct Vars {
     f32 f27C;
     Target *f280;
     u8 pad284[0x308 - 0x284];
-    f32 f308;
+    f32 target_yaw;
     f32 f30C;
-    f32 f310;
-    f32 f314;
-    f32 f318;
+    f32 turn_step;
+    f32 turn_braking;
+    f32 max_turn_speed;
     u8 pad31C[0x32C - 0x31C];
     f32 f32C;
     s32 f330;
-    s32 f334;
+    s32 is_watched;
     u8 pad338[8];
-    vu0_q f340;
+    vu0_q aim_point;
     u8 pad350[0x364 - 0x350];
-    f32 f364;
+    f32 sweep_speed;
     u8 pad368[0x380 - 0x368];
-    f32 f380;
-    s32 f384;
+    f32 sweep_end_yaw;
+    s32 sound_handle;
     s32 f388;
-    s32 f38C;
-    s32 f390;
-    s32 f394;
+    s32 throw_timer;
+    s32 throw_index;
+    s32 thrown_count;
     u8 pad398[0x3A4 - 0x398];
     s32 f3A4;
     s32 f3A8;
@@ -123,23 +123,23 @@ struct Vars {
 
 s32 D_00222118 = 0;
 s32 beam_brightness = 0;
-s32 D_0022213C = 0;
+s32 control_boss_light = 0;
 s32 D_00222140 = 0;
-f32 D_00222144[1] = {0.0f};
+f32 control_boss_beam_aim_blend[1] = {0.0f};
 vu0_q D_00223660 = 0;
 s32 D_00223670 = 0;
 vu0_q D_00223680 = 0;
 s32 D_00223690 = 0;
 
 extern s32 game_frame_count;
-extern s32 D_0022241C;
+extern s32 draw_callbacks;
 extern s32 D_002224A0;
-extern vu0_q D_002236A0;
-extern Player *D_00362C38[];
+extern vu0_q control_boss_arena_center;
+extern Player *hero_list[];
 extern f32 D_0039A9D0[6][16];
 extern f32 D_0039ACD0[6][16];
-extern s32 D_003AA630[];
-extern s32 D_003AA648[];
+extern s32 control_boss_thrown_debris_classes[];
+extern s32 control_boss_thrown_debris_classes_form_three[];
 
 extern void callback_list_append(void *, void (*)(void *), void *);
 extern s32 timer_tick(s32 *);
@@ -148,7 +148,7 @@ extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern s32 point_light_add(const void *, f32, f32, f32, f32, f32);
-extern void func_00461240(u32);
+extern void point_light_remove(u32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 rand_below(s32);
@@ -165,33 +165,33 @@ extern void sound_stop_handle(s32);
 extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
 extern s32 anim_passed_frame_mp(Moby *, f32);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, s32, s32, s32, f32, s32);
-extern void func_L01_00591C70(Moby *, s32);
-extern Moby *func_L15_004CC1F0(s32, const vu0_q *, f32);
+extern void moby_set_phase(Moby *, s32);
+extern Moby *control_boss_pick_side_moby(s32, const vu0_q *, f32);
 extern void func_L15_004CC3A0(Moby *, vu0_q *);
 extern s32 func_L15_004CC400(Moby *);
 extern void func_L15_004CC478(Moby *, vu0_q *, Moby *, f32);
-extern void func_L15_004D68D0(Moby *, s32);
-extern void func_L15_004D6A00(Moby *);
-extern void func_L15_004D6AD8(Moby *);
-extern void func_L15_004D6C28(Moby *);
-extern void func_L15_004D6E48(Moby *);
+extern void control_boss_say_general(Moby *, s32);
+extern void control_boss_say_player_hurt(Moby *);
+extern void control_boss_say_new_attack(Moby *);
+extern void control_boss_say_state_ten(Moby *);
+extern void control_boss_say_periodic(Moby *);
 extern void func_L15_004DD510(Moby *, u16, f32);
 extern void func_L15_004DD538(Moby *);
-extern void func_L15_004DD590(Moby *);
-extern void func_L15_004E0948(Moby *, f32);
-extern void func_L15_004E2438(Moby *, f32);
-extern void func_L15_004E30A8(Moby *);
-extern s32 func_L15_004E3500(Moby *, s32);
+extern void control_boss_cache_players(Moby *);
+extern void beam_gun_arcs_queue(Moby *, f32);
+extern void beam_gun_beams_fire(Moby *, f32);
+extern void control_boss_release_effects(Moby *);
+extern s32 control_boss_pick_next_attack(Moby *, s32);
 extern Path *func_L15_004E37A0(Moby *);
-extern void func_L15_004E37D8(Moby *, s32, s32, s32);
+extern void control_boss_set_anim(Moby *, s32, s32, s32);
 extern s32 func_L15_004E38A8(Moby *);
 extern f32 func_L15_004E38D8(Moby *, f32, f32);
-extern void func_L15_004E3BC8(void *);
+extern void control_boss_side_glow_draw(void *);
 extern s32 func_L15_004E4DB0(Moby *, s32, vu0_q *, vu0_q *);
-extern Moby *func_L15_004E5F68(Moby *, Moby *, s32, const vu0_q *, const vu0_q *);
-extern void func_L15_004E62B0(s32);
-extern void func_L15_004E7B30(Moby *, vu0_q *, vu0_q *, vu0_q *, f32, f32, f32, s32, s32);
-extern s32 func_L15_004EA890(vu0_q *, vu0_q *, vu0_q *, s32, void *);
+extern Moby *control_boss_activate_reserve_moby(Moby *, Moby *, s32, const vu0_q *, const vu0_q *);
+extern void group_ring_link(s32);
+extern void homing_shot_spawn(Moby *, vu0_q *, vu0_q *, vu0_q *, f32, f32, f32, s32, s32);
+extern s32 spinning_debris_spawn(vu0_q *, vu0_q *, vu0_q *, s32, void *);
 
 static __inline__ s32 state_entered(Moby *m) {
     s32 r;
@@ -218,7 +218,7 @@ static __inline__ s32 step_entered(Moby *m) {
 
 static __inline__ Moby *root8(Moby *m) {
     Moby *p;
-    p = m->fB8; if (p != 0) { m = p->fB8; if (m != 0) { p = m->fB8; if (p != 0) { m = p->fB8; if (m != 0) { p = m->fB8; if (p != 0) { m = p->fB8; if (m != 0) { p = m->fB8; if (p != 0) { m = p->fB8; if (m == 0) m = p; } } else m = p; } } else m = p; } } else m = p; }
+    p = m->parent; if (p != 0) { m = p->parent; if (m != 0) { p = m->parent; if (p != 0) { m = p->parent; if (m != 0) { p = m->parent; if (p != 0) { m = p->parent; if (m != 0) { p = m->parent; if (p != 0) { m = p->parent; if (m == 0) m = p; } } else m = p; } } else m = p; } } else m = p; }
     return m;
 }
 
@@ -350,55 +350,55 @@ static __inline__ vu0_q resize_xy(vu0_q v, f32 length) {
    attack of the current state, from beam sweeps and shots to throwing objects and firing at the
    ground. */
 void control_boss_update_attacks(Moby *m) {
-    Vars *s = m->fAC;
+    Vars *s = m->pvars;
     s32 i;
     Player *p;
     f32 turn;
 
     math_approach(s->f260, 0.0f, 0.016666668f);
-    func_L15_004D6E48(m);
-    for (i = 0, p = D_00362C38[0]; i < 10; i++, p = D_00362C38[i]) {
+    control_boss_say_periodic(m);
+    for (i = 0, p = hero_list[0]; i < 10; i++, p = hero_list[i]) {
         if (p != 0) {
             f32 t;
             if (i >= 3) {
                 break;
             }
-            t = p->f2E20 / p->f2F24;
-            if (t + 0.1f < s->f258[i] && p->f2DF4 != 0 && root8(p->f2DF4)->fBC == 0x2606) {
+            t = p->health / p->max_health;
+            if (t + 0.1f < s->f258[i] && p->f2DF4 != 0 && root8(p->f2DF4)->class_id == 0x2606) {
                 s->f258[0] = 0.0f;
                 s->f258[1] = 0.0f;
-                func_L15_004D6A00(m);
+                control_boss_say_player_hurt(m);
             } else if (s->f258[i] < t) {
                 s->f258[i] = t;
             }
         }
     }
 
-    switch (m->f20) {
+    switch (m->state) {
     case 0: {
         s32 next;
         s32 time;
         if (state_entered(m)) {
-            func_L15_004D68D0(m, 0);
-            func_L15_004E37D8(m, 0, 0, 10);
+            control_boss_say_general(m, 0);
+            control_boss_set_anim(m, 0, 0, 10);
         }
-        func_L15_004DD590(m);
+        control_boss_cache_players(m);
         func_L15_004DD538(m);
         if (D_00222118 != 0) {
             f32 half = (f32)(s->f54 >> 1);
-            s->f50 = s->f50 > half ? half : s->f50;
+            s->health = s->health > half ? half : s->health;
         }
         time = (s32)func_L15_004E38D8(m, 10.0f, 60.0f);
-        if (m->f6A < time) {
+        if (m->state_frames < time) {
             break;
         }
-        if (m->f69 == 1 && s->f50 <= (f32)(s->f54 >> 1)) {
+        if (m->state_type == 1 && s->health <= (f32)(s->f54 >> 1)) {
             moby_set_state(m, 0, 2);
             break;
         }
-        next = func_L15_004E3500(m, 1);
+        next = control_boss_pick_next_attack(m, 1);
         if (next == 6 || next == 3) {
-            D_0022213C = point_light_add(&m->f10, 0.0001f, 0.0f, 0.0f, 0.0f, 0.0f);
+            control_boss_light = point_light_add(&m->position, 0.0001f, 0.0f, 0.0f, 0.0f, 0.0f);
             D_00222140 = 0;
         }
         moby_set_state(m, next, -1);
@@ -406,122 +406,122 @@ void control_boss_update_attacks(Moby *m) {
     }
     case 3:
     case 6:
-        s->f310 = 0.0069813174f;
-        s->f314 = 0.0069813174f;
-        s->f318 = 0.41887906f;
+        s->turn_step = 0.0069813174f;
+        s->turn_braking = 0.0069813174f;
+        s->max_turn_speed = 0.41887906f;
         if (state_entered(m)) {
             func_L15_004DD510(m, 0, -1.0f);
             m->f67 = 0;
-            if (m->f20 == 6) {
-                func_L15_004E37D8(m, 0x1A, 0, 10);
-                s->f108->f55 |= 0x10;
+            if (m->state == 6) {
+                control_boss_set_anim(m, 0x1A, 0, 10);
+                s->body_moby->anim_flags |= 0x10;
             } else {
                 ANIM(6, 10);
-                m->f55 |= 0x10;
+                m->anim_flags |= 0x10;
             }
         }
         turn = 0.34906584f;
-        if (m->f54 == 6 || s->f108->f54 == 0xD) {
-            f32 a = heading(m->f10, s->f1C4->f10);
+        if (m->f54 == 6 || s->body_moby->f54 == 0xD) {
+            f32 a = heading(m->position, s->target_moby->position);
             {
                 f32 k;
-                f32 d = angle_sub(m->fF8, a);
+                f32 d = angle_sub(m->yaw, a);
                 if (d > 0.0f) {
                     k = turn;
                 } else {
                     k = -turn;
                 }
-                s->f308 = angle_add(k, a);
+                s->target_yaw = angle_add(k, a);
             }
-            if (m->f55 & 2) {
-                if (s->f384 == -1) {
-                    s->f384 = NOTIFY(0x1A, 4);
+            if (m->anim_flags & 2) {
+                if (s->sound_handle == -1) {
+                    s->sound_handle = NOTIFY(0x1A, 4);
                 }
-                if (m->f20 == 3) {
+                if (m->state == 3) {
                     ANIM(7, 0);
                 } else {
-                    func_L15_004E37D8(m, 0x1B, 0, 10);
+                    control_boss_set_anim(m, 0x1B, 0, 10);
                 }
-                m->f6A = 0;
-                func_L15_004E30A8(m);
+                m->state_frames = 0;
+                control_boss_release_effects(m);
                 beam_brightness = 0;
-                D_00222144[0] = 0.0f;
+                control_boss_beam_aim_blend[0] = 0.0f;
             }
         }
-        if (m->f54 == 7 || s->f108->f54 == 0xE) {
+        if (m->f54 == 7 || s->body_moby->f54 == 0xE) {
             f32 a;
             f32 t;
             if (anim_passed_frame_mp(m, 22.0f)) {
                 NOTIFY(0x1C, 0);
             }
-            a = heading(m->f10, s->f1C4->f10);
+            a = heading(m->position, s->target_moby->position);
             {
                 f32 k;
-                f32 d = angle_sub(m->fF8, a);
+                f32 d = angle_sub(m->yaw, a);
                 if (d > 0.0f) {
                     k = turn;
                 } else {
                     k = -turn;
                 }
-                s->f308 = angle_add(k, a);
+                s->target_yaw = angle_add(k, a);
             }
-            t = ratio(m->f6A, 120.0f);
-            if (m->f69 == 1) {
+            t = ratio(m->state_frames, 120.0f);
+            if (m->state_type == 1) {
                 t = t * t;
             } else {
                 t = t * (t * t);
             }
             t = t < 1.0f ? t : 1.0f;
             t = t > 0.0f ? t : 0.0f;
-            func_L15_004E0948(m, t);
-            if (s->f330 != 0 && s->f334 != 0) {
+            beam_gun_arcs_queue(m, t);
+            if (s->f330 != 0 && s->is_watched != 0) {
                 s->f330 = 0;
             }
             if (t >= 1.0f) {
-                if (m->f20 == 3) {
+                if (m->state == 3) {
                     ANIM(8, 0);
-                    m->f55 |= 0x10;
+                    m->anim_flags |= 0x10;
                 } else {
-                    func_L15_004E37D8(m, 0x1C, 0, 5);
-                    s->f108->f55 |= 0x10;
+                    control_boss_set_anim(m, 0x1C, 0, 5);
+                    s->body_moby->anim_flags |= 0x10;
                 }
             }
         }
-        if (m->f54 == 8 || s->f108->f54 == 0xF) {
-            f32 a = heading(m->f10, s->f1C4->f10);
+        if (m->f54 == 8 || s->body_moby->f54 == 0xF) {
+            f32 a = heading(m->position, s->target_moby->position);
             f32 t;
             {
                 f32 k;
-                f32 d = angle_sub(m->fF8, a);
+                f32 d = angle_sub(m->yaw, a);
                 if (d > 0.0f) {
                     k = turn;
                 } else {
                     k = -turn;
                 }
-                s->f308 = angle_add(k, a);
+                s->target_yaw = angle_add(k, a);
             }
-            func_L15_004E0948(m, 1.0f);
-            t = D_00222144[0] + 0.05f;
+            beam_gun_arcs_queue(m, 1.0f);
+            t = control_boss_beam_aim_blend[0] + 0.05f;
             t = t < 1.0f ? t : 1.0f;
-            D_00222144[0] = t > 0.0f ? t : 0.0f;
-            if (s->f330 != 0 && s->f334 != 0) {
+            control_boss_beam_aim_blend[0] = t > 0.0f ? t : 0.0f;
+            if (s->f330 != 0 && s->is_watched != 0) {
                 s->f330 = 0;
             }
-            if (m->f55 & 2) {
+            if (m->anim_flags & 2) {
                 s32 row;
                 s32 j;
                 NOTIFY(0x22, 0);
-                sound_stop_handle(s->f384);
-                s->f384 = NOTIFY(0x1D, 4);
-                if (m->f20 == 3) {
+                sound_stop_handle(s->sound_handle);
+                s->sound_handle = NOTIFY(0x1D, 4);
+                if (m->state == 3) {
                     ANIM(9, 0);
                 } else {
-                    func_L15_004E37D8(m, 0x1D, 0, 5);
+                    control_boss_set_anim(m, 0x1D, 0, 5);
                 }
-                m->f6A = 0;
-                func_L15_004E30A8(m);
-                s->f364 = 0.0f;
-                D_00222144[0] = 0.0f;
+                m->state_frames = 0;
+                control_boss_release_effects(m);
+                s->sweep_speed = 0.0f;
+                control_boss_beam_aim_blend[0] = 0.0f;
                 for (row = 0; row < 6; row++) {
                     for (j = 0; j < 16; j++) {
                         if (row >= 2) {
@@ -535,39 +535,39 @@ void control_boss_update_attacks(Moby *m) {
                 }
             }
         }
-        if (m->f54 == 9 || s->f108->f54 == 0x10) {
+        if (m->f54 == 9 || s->body_moby->f54 == 0x10) {
             s32 done = 0;
-            f32 dist = distance_xy(&m->f10, &s->f1C4->f10);
-            f32 a = heading(m->f10, s->f1C4->f10);
+            f32 dist = distance_xy(&m->position, &s->target_moby->position);
+            f32 a = heading(m->position, s->target_moby->position);
             f32 limit = math_atan2(dist, 0.10000001f);
-            f32 delta = angle_sub(s->f308, a);
+            f32 delta = angle_sub(s->target_yaw, a);
 
-            if (s->f364 == 0.0f) {
-                s->f380 = angle_add(angle_add(s->f308, -delta), -delta);
+            if (s->sweep_speed == 0.0f) {
+                s->sweep_end_yaw = angle_add(angle_add(s->target_yaw, -delta), -delta);
             }
-            angle_approach_accel(&s->f308, &s->f364, 0, s->f380, 0.00029088822f, 0.00029088822f, limit);
-            if (angle_distance(s->f308, s->f380) < 0.017453292f) {
+            angle_approach_accel(&s->target_yaw, &s->sweep_speed, 0, s->sweep_end_yaw, 0.00029088822f, 0.00029088822f, limit);
+            if (angle_distance(s->target_yaw, s->sweep_end_yaw) < 0.017453292f) {
                 if (m->f67 == 0) {
-                    s->f380 = angle_add(angle_add(s->f308, -delta), -delta);
+                    s->sweep_end_yaw = angle_add(angle_add(s->target_yaw, -delta), -delta);
                     m->f67 = 1;
                 } else {
                     done = 1;
                 }
             }
             s->f330 = 0;
-            set_polar(&s->f340, m->fF8, dist + 2.0f);
-            vec_add(&s->f340, &s->f340, &m->f10);
-            set_z(&s->f340, vu0_float_x(vu0_lane_z(D_002236A0)));
-            func_L15_004E2438(m, 1.0f);
-            math_approach(&D_00222144[0], 1.0f, 0.1f);
+            set_polar(&s->aim_point, m->yaw, dist + 2.0f);
+            vec_add(&s->aim_point, &s->aim_point, &m->position);
+            set_z(&s->aim_point, vu0_float_x(vu0_lane_z(control_boss_arena_center)));
+            beam_gun_beams_fire(m, 1.0f);
+            math_approach(&control_boss_beam_aim_blend[0], 1.0f, 0.1f);
             if (done) {
-                sound_stop_handle(s->f384);
-                s->f384 = -1;
-                func_L15_004E30A8(m);
+                sound_stop_handle(s->sound_handle);
+                s->sound_handle = -1;
+                control_boss_release_effects(m);
                 D_00222140 = 1;
-                if (D_0022213C != 0) {
-                    func_00461240(D_0022213C);
-                    D_0022213C = 0;
+                if (control_boss_light != 0) {
+                    point_light_remove(control_boss_light);
+                    control_boss_light = 0;
                 }
                 moby_set_state(m, 0, -1);
             }
@@ -578,42 +578,42 @@ void control_boss_update_attacks(Moby *m) {
         if (state_entered(m)) {
             ANIM(1, 10);
             func_L15_004DD510(m, 5, 2.0f);
-            func_L01_00591C70(m, 0);
-            func_L15_004D6AD8(m);
+            moby_set_phase(m, 0);
+            control_boss_say_new_attack(m);
             s->f388 = 0;
         }
-        s->f308 = heading(m->f10, s->f1C4->f10);
+        s->target_yaw = heading(m->position, s->target_moby->position);
         switch (m->f67) {
         case 0:
             if (s->f32C != 0.0f) {
-                func_L01_00591C70(m, 1);
-                m->f6A = 0;
+                moby_set_phase(m, 1);
+                m->state_frames = 0;
             }
             break;
         case 1:
             if (step_entered(m)) {
-                if (m->f69 == 3) {
+                if (m->state_type == 3) {
                     NOTIFY(0xE, 0);
-                    func_L15_004E37D8(m, 0x16, 0, 10);
-                    s->f108->f55 |= 0x10;
+                    control_boss_set_anim(m, 0x16, 0, 10);
+                    s->body_moby->anim_flags |= 0x10;
                 } else {
                     ANIM(2, 10);
-                    m->f55 |= 0x10;
+                    m->anim_flags |= 0x10;
                 }
             }
             if (func_L15_004E38A8(m)) {
-                if (m->f69 == 3) {
-                    func_L15_004E37D8(m, 0x18, 0, 10);
+                if (m->state_type == 3) {
+                    control_boss_set_anim(m, 0x18, 0, 10);
                 } else {
                     ANIM(4, 10);
                 }
-                s->f390 = 0;
-                func_L01_00591C70(m, 2);
+                s->throw_index = 0;
+                moby_set_phase(m, 2);
             }
             break;
         case 2:
-            if (s->f390 < 6) {
-                if ((m->f55 & 2) || step_entered(m) || timer_tick(&s->f38C)) {
+            if (s->throw_index < 6) {
+                if ((m->anim_flags & 2) || step_entered(m) || timer_tick(&s->throw_timer)) {
                     vu0_q target;
                     vu0_q pos;
                     vu0_q dir;
@@ -621,58 +621,58 @@ void control_boss_update_attacks(Moby *m) {
                     s32 kind;
                     Path *path;
 
-                    if (m->f69 == 3) {
-                        kind = D_003AA648[s->f390 % 6];
+                    if (m->state_type == 3) {
+                        kind = control_boss_thrown_debris_classes_form_three[s->throw_index % 6];
                     } else {
-                        kind = D_003AA630[s->f390 % 6];
+                        kind = control_boss_thrown_debris_classes[s->throw_index % 6];
                     }
                     path = func_L15_004E37A0(m);
-                    vec_copy(&target, *(path->points + s->f390 % path->count));
+                    vec_copy(&target, *(path->points + s->throw_index % path->count));
                     set_z(&target, vu0_load_x(s->f1B8));
-                    s->f390++;
+                    s->throw_index++;
                     moby_joint_world_position(m, 6, &pos);
                     moby_joint_world_matrix(m, 6, joint);
                     vec_copy(&dir, joint[1]);
-                    if (func_L15_004EA890(&pos, &dir, &target, kind, s->f134)) {
-                        s->f394++;
-                        if (m->f69 == 3) {
-                            func_L15_004E37D8(m, 0xD, 0, 10);
-                            s->f38C = 30;
+                    if (spinning_debris_spawn(&pos, &dir, &target, kind, s->debris_list)) {
+                        s->thrown_count++;
+                        if (m->state_type == 3) {
+                            control_boss_set_anim(m, 0xD, 0, 10);
+                            s->throw_timer = 30;
                         } else {
                             NOTIFY(0x1F, 0);
                             ANIM(5, 20);
-                            s->f38C = 120;
+                            s->throw_timer = 120;
                         }
                     }
                 }
             } else {
-                func_L01_00591C70(m, 3);
+                moby_set_phase(m, 3);
             }
             break;
         case 3: {
             f32 lost;
             f32 limit;
             if (step_entered(m)) {
-                func_L15_004D68D0(m, 1);
-                if (m->f69 == 3) {
+                control_boss_say_general(m, 1);
+                if (m->state_type == 3) {
                     NOTIFY(8, 0);
                     func_L15_004DD510(m, 6, 4.0f);
-                    func_L15_004E37D8(m, rand_below(2) ? 0xE : 0xF, 0, 10);
+                    control_boss_set_anim(m, rand_below(2) ? 0xE : 0xF, 0, 10);
                 } else {
                     func_L15_004DD510(m, 6, 4.0f);
                     ANIM(1, 10);
                 }
                 moby_set_anim(s->f104, 1, 9, 0.0f);
-                m->f6A = 0;
-                s->f27C = s->f50;
+                m->state_frames = 0;
+                s->f27C = s->health;
             }
-            if (m->f69 == 3 && m->f6A == 30) {
+            if (m->state_type == 3 && m->state_frames == 30) {
                 NOTIFY(5, 0);
             }
-            lost = (s->f27C - s->f50) /
+            lost = (s->f27C - s->health) /
                 (f32)s->f54;
             limit = func_L15_004E38D8(m, 0.01f, 0.07f);
-            if (m->f6A > 1800 || (m->f6A > 300 && s->f394 < 2) || limit < lost) {
+            if (m->state_frames > 1800 || (m->state_frames > 300 && s->thrown_count < 2) || limit < lost) {
                 moby_set_anim(s->f104, 0, 8, 0.0f);
                 moby_set_state(m, 0, -1);
             }
@@ -685,15 +685,15 @@ void control_boss_update_attacks(Moby *m) {
         if (state_entered(m)) {
             ANIM(1, 10);
             func_L15_004DD510(m, 5, 4.0f);
-            func_L01_00591C70(m, 0);
+            moby_set_phase(m, 0);
             s->f3AC = 0;
             s->f208 = rand_below(2) ? 1.0f : -1.0f;
         }
-        s->f308 = heading(m->f10, s->f1C4->f10);
+        s->target_yaw = heading(m->position, s->target_moby->position);
         switch (m->f67) {
         case 0:
             if (s->f32C != 0.0f) {
-                func_L01_00591C70(m, 2);
+                moby_set_phase(m, 2);
                 s->f3B0 = 0;
                 s->f208 = -s->f208;
                 s->f3A8 = 0;
@@ -701,15 +701,15 @@ void control_boss_update_attacks(Moby *m) {
             break;
         case 2: {
             vu0_q pos;
-            vec_copy(&pos, m->f10);
+            vec_copy(&pos, m->position);
             set_z(&pos, vu0_load_x(s->f1B8));
-            if (distance_xy_squared(&s->f3B0, &pos) >= 16.0f && func_L15_004E4DB0(m, s->f270, &m->f10, &pos)) {
+            if (distance_xy_squared(&s->f3B0, &pos) >= 16.0f && func_L15_004E4DB0(m, s->f270, &m->position, &pos)) {
                 s->f3B0 = pos;
                 s->f3A4++;
                 s->f3A8++;
             }
             if (s->f32C != 0.0f || s->f3A8 >= 6) {
-                func_L01_00591C70(m, 3);
+                moby_set_phase(m, 3);
             }
             break;
         }
@@ -718,19 +718,19 @@ void control_boss_update_attacks(Moby *m) {
             f32 limit;
             if (step_entered(m)) {
                 s->f3AC++;
-                m->f6A = 0;
-                s->f27C = s->f50;
+                m->state_frames = 0;
+                s->f27C = s->health;
             }
-            lost = (s->f27C - s->f50) /
+            lost = (s->f27C - s->health) /
                 (f32)s->f54;
             limit = func_L15_004E38D8(m, 0.01f, 0.07f);
-            if (m->f69 == 1 && s->f50 <= (f32)(s->f54 >> 1)) {
+            if (m->state_type == 1 && s->health <= (f32)(s->f54 >> 1)) {
                 moby_set_state(m, 0, -1);
             } else if (s->f3AC < 3) {
-                if (m->f6A > 180) {
-                    func_L01_00591C70(m, 0);
+                if (m->state_frames > 180) {
+                    moby_set_phase(m, 0);
                 }
-            } else if (m->f6A > 1800 || (m->f6A > 300 && s->f3A4 < 2) || limit < lost) {
+            } else if (m->state_frames > 1800 || (m->state_frames > 300 && s->f3A4 < 2) || limit < lost) {
                 moby_set_state(m, 0, -1);
             }
             break;
@@ -741,31 +741,31 @@ void control_boss_update_attacks(Moby *m) {
         if (state_entered(m)) {
             ANIM(1, 10);
             func_L15_004DD510(m, 5, 2.0f);
-            func_L01_00591C70(m, 0);
+            moby_set_phase(m, 0);
         }
-        s->f308 = heading(m->f10, s->f1C4->f10);
+        s->target_yaw = heading(m->position, s->target_moby->position);
         switch (m->f67) {
         case 0:
             if (s->f32C != 0.0f) {
-                func_L01_00591C70(m, 1);
+                moby_set_phase(m, 1);
             }
             break;
         case 1:
             if (step_entered(m)) {
                 NOTIFY(0xE, 0);
-                func_L15_004E37D8(m, 0x16, 0, 10);
-                m->f6A = 0;
+                control_boss_set_anim(m, 0x16, 0, 10);
+                m->state_frames = 0;
             }
-            if (m->f6A > 60) {
-                func_L01_00591C70(m, 2);
+            if (m->state_frames > 60) {
+                moby_set_phase(m, 2);
             }
             break;
         case 2:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, 0x18, 0, 10);
-                m->f6A = 0;
+                control_boss_set_anim(m, 0x18, 0, 10);
+                m->state_frames = 0;
             }
-            if (m->f6A == 10) {
+            if (m->state_frames == 10) {
                 s32 n = rand_int(5, 10);
                 for (i = 0; i < n; i++) {
                     Vector from;
@@ -781,23 +781,23 @@ void control_boss_update_attacks(Moby *m) {
                     y = rand_range_signed(0.0f, 5.0f);
                     z = rand_range_signed(0.0f, 5.0f);
                     set_xyz(&to.q, x, y, z);
-                    forward = s->f108->fC0[0];
-                    rotate_xyz(&from.q, &from.q, s->f108->fC0);
-                    rotate_xyz(&to.q, &to.q, s->f108->fC0);
+                    forward = s->body_moby->basis[0];
+                    rotate_xyz(&from.q, &from.q, s->body_moby->basis);
+                    rotate_xyz(&to.q, &to.q, s->body_moby->basis);
                     forward = resize_xy(forward, 12.0f);
-                    vec_add(&from.q, &from.q, &s->f108->f10);
+                    vec_add(&from.q, &from.q, &s->body_moby->position);
                     {
-                        vu0_q reach = vu0_add_xyz(s->f108->f10, forward);
+                        vu0_q reach = vu0_add_xyz(s->body_moby->position, forward);
                         vec_add(&to.q, &to.q, &reach);
                     }
-                    if (func_L15_004E5F68(m, s->f1C4, s->f274, &from.q, &to.q)) {
+                    if (control_boss_activate_reserve_moby(m, s->target_moby, s->f274, &from.q, &to.q)) {
                         s->f3F0++;
                     }
                 }
-                func_L15_004E62B0(s->f274);
+                group_ring_link(s->f274);
             }
-            if (m->f6A > 30) {
-                func_L01_00591C70(m, 3);
+            if (m->state_frames > 30) {
+                moby_set_phase(m, 3);
             }
             break;
         case 3: {
@@ -805,17 +805,17 @@ void control_boss_update_attacks(Moby *m) {
             f32 limit;
             if (step_entered(m)) {
                 NOTIFY(8, 0);
-                func_L15_004E37D8(m, 0xD, 0, 20);
-                m->f6A = 0;
-                s->f27C = s->f50;
+                control_boss_set_anim(m, 0xD, 0, 20);
+                m->state_frames = 0;
+                s->f27C = s->health;
             }
-            if (m->f6A == 30) {
+            if (m->state_frames == 30) {
                 NOTIFY(5, 0);
             }
-            lost = (s->f27C - s->f50) /
+            lost = (s->f27C - s->health) /
                 (f32)s->f54;
             limit = func_L15_004E38D8(m, 0.01f, 0.07f);
-            if (m->f6A > 1800 || (m->f6A > 300 && s->f3F0 < 2) || limit < lost) {
+            if (m->state_frames > 1800 || (m->state_frames > 300 && s->f3F0 < 2) || limit < lost) {
                 moby_set_state(m, 0, -1);
             }
             break;
@@ -826,19 +826,19 @@ void control_boss_update_attacks(Moby *m) {
         vu0_q joint[4];
         if (state_entered(m)) {
             func_L15_004DD510(m, 5, 2.0f);
-            func_L01_00591C70(m, 0);
+            moby_set_phase(m, 0);
             s->f3E8 = 3;
         }
-        s->f308 = heading(m->f10, s->f1C4->f10);
+        s->target_yaw = heading(m->position, s->target_moby->position);
         switch (m->f67) {
         case 0:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, 0xD, 0, 10);
+                control_boss_set_anim(m, 0xD, 0, 10);
             }
             if (s->f32C != 0.0f) {
-                s->f3E0 = func_L15_004CC1F0(s->f278, &m->f10, m->fF8);
+                s->f3E0 = control_boss_pick_side_moby(s->f278, &m->position, m->yaw);
                 if (s->f3E0 != 0) {
-                    func_L01_00591C70(m, 1);
+                    moby_set_phase(m, 1);
                 } else {
                     moby_set_state(m, 0, -1);
                 }
@@ -847,55 +847,55 @@ void control_boss_update_attacks(Moby *m) {
         case 1: {
             vu0_q hand;
             if (step_entered(m)) {
-                s->f3E4 = angle_sub(heading(m->f10, s->f3E0->f10), m->fF8) > 0.0f;
+                s->f3E4 = angle_sub(heading(m->position, s->f3E0->position), m->yaw) > 0.0f;
                 NOTIFY(4, 0);
-                func_L15_004E37D8(m, s->f3E4 ? 0x28 : 0x23, 0, 15);
-                s->f308 = heading(m->f10, s->f3E0->f10);
-                s->f308 = angle_add(s->f308, s->f3E4 ? -1.5707964f : 1.5707964f);
-                m->f6A = 0;
+                control_boss_set_anim(m, s->f3E4 ? 0x28 : 0x23, 0, 15);
+                s->target_yaw = heading(m->position, s->f3E0->position);
+                s->target_yaw = angle_add(s->target_yaw, s->f3E4 ? -1.5707964f : 1.5707964f);
+                m->state_frames = 0;
             }
-            s->f310 = 0.019392548f;
-            s->f318 = 0.58177644f;
-            s->f314 = 0.019392548f;
-            moby_joint_world_position(s->f108, s->f3E4 ? 9 : 8, &hand);
-            callback_list_append(&D_0022241C, func_L15_004E3BC8, m);
+            s->turn_step = 0.019392548f;
+            s->max_turn_speed = 0.58177644f;
+            s->turn_braking = 0.019392548f;
+            moby_joint_world_position(s->body_moby, s->f3E4 ? 9 : 8, &hand);
+            callback_list_append(&draw_callbacks, control_boss_side_glow_draw, m);
             func_L15_004CC3A0(s->f3E0, &hand);
             if (func_L15_004CC400(s->f3E0)) {
-                s->f3E0->f34 |= 2;
-                func_L01_00591C70(m, 2);
+                s->f3E0->mode_flags |= 2;
+                moby_set_phase(m, 2);
             }
             break;
         }
         case 2:
             if (step_entered(m)) {
-                s->f3E4 = angle_sub(heading(m->f10, s->f3E0->f10), m->fF8) > 0.0f;
-                func_L15_004E37D8(m, s->f3E4 ? 0x29 : 0x24, 0, 5);
-                s->f308 = heading(m->f10, s->f1C4->f10);
-                m->f6A = 0;
+                s->f3E4 = angle_sub(heading(m->position, s->f3E0->position), m->yaw) > 0.0f;
+                control_boss_set_anim(m, s->f3E4 ? 0x29 : 0x24, 0, 5);
+                s->target_yaw = heading(m->position, s->target_moby->position);
+                m->state_frames = 0;
             }
-            moby_joint_world_matrix(s->f108, s->f3E4 ? 9 : 8, joint);
-            s->f3E0->f10 = joint[3];
-            if (s->f108->f55 & 2) {
-                func_L01_00591C70(m, 3);
+            moby_joint_world_matrix(s->body_moby, s->f3E4 ? 9 : 8, joint);
+            s->f3E0->position = joint[3];
+            if (s->body_moby->anim_flags & 2) {
+                moby_set_phase(m, 3);
             }
             break;
         case 3:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, s->f3E4 ? 0x2B : 0x26, 0, 5);
-                s->f108->f55 |= 0x10;
-                s->f308 = heading(m->f10, s->f1C4->f10);
+                control_boss_set_anim(m, s->f3E4 ? 0x2B : 0x26, 0, 5);
+                s->body_moby->anim_flags |= 0x10;
+                s->target_yaw = heading(m->position, s->target_moby->position);
             }
             if (s->f3E0 != 0) {
-                moby_joint_world_matrix(s->f108, s->f3E4 ? 9 : 8, joint);
-                s->f3E0->f10 = joint[3];
-                if (m->f6A > 5) {
+                moby_joint_world_matrix(s->body_moby, s->f3E4 ? 9 : 8, joint);
+                s->f3E0->position = joint[3];
+                if (m->state_frames > 5) {
                     vu0_q goal;
                     vu0_q side;
                     vu0_q step;
                     vu0_q d;
-                    s->f3E0->f34 &= ~2;
-                    vec_copy(&goal, s->f1C4->f10);
-                    step = side_of(vu0_sub_xyz(goal, m->f10));
+                    s->f3E0->mode_flags &= ~2;
+                    vec_copy(&goal, s->target_moby->position);
+                    step = side_of(vu0_sub_xyz(goal, m->position));
                     step = resize_side(step, 3.0f);
                     side = step;
                     step = side; /* FAKEMATCH: a copy of an equal value; it keeps side a variable of its own on the stack, which cse would join with step. */
@@ -904,28 +904,28 @@ void control_boss_update_attacks(Moby *m) {
                     } else {
                         goal = vu0_sub_xyz(goal, step);
                     }
-                    d = vu0_sub_xyz(m->f10, goal);
+                    d = vu0_sub_xyz(m->position, goal);
                     d = vu0_set_z(d, vu0_const_x(0));
                     d = vu0_scale_xyz(d, vu0_const_x(0x3DCCCCCD));
                     vec_add(&goal, &goal, &d);
-                    func_L15_004CC478(s->f3E0, &goal, s->f108, (f32)s->f5B);
+                    func_L15_004CC478(s->f3E0, &goal, s->body_moby, (f32)s->f5B);
                     s->f3E0 = 0;
                 }
             }
-            if (s->f108->f55 & 2) {
-                func_L01_00591C70(m, 4);
+            if (s->body_moby->anim_flags & 2) {
+                moby_set_phase(m, 4);
             }
             break;
         case 4:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, 0xD, 0, 15);
-                m->f6A = 0;
+                control_boss_set_anim(m, 0xD, 0, 15);
+                m->state_frames = 0;
             }
-            if (m->f6A != 0) {
+            if (m->state_frames != 0) {
                 if (--s->f3E8 <= 0) {
                     moby_set_state(m, 0, -1);
                 } else {
-                    func_L01_00591C70(m, 0);
+                    moby_set_phase(m, 0);
                 }
             }
             break;
@@ -937,27 +937,27 @@ void control_boss_update_attacks(Moby *m) {
             ANIM(1, 10);
             func_L15_004DD510(m, 5, 2.0f);
             s->f208 = 0.0f;
-            func_L15_004D6C28(m);
-            func_L01_00591C70(m, 0);
+            control_boss_say_state_ten(m);
+            moby_set_phase(m, 0);
         }
-        s->f308 = heading(m->f10, s->f1C4->f10);
+        s->target_yaw = heading(m->position, s->target_moby->position);
         switch (m->f67) {
         case 0:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, 0x1F, 0, 10);
-                m->f6A = 0;
+                control_boss_set_anim(m, 0x1F, 0, 10);
+                m->state_frames = 0;
             }
-            if (s->f108->f55 & 2) {
-                func_L01_00591C70(m, 1);
+            if (s->body_moby->anim_flags & 2) {
+                moby_set_phase(m, 1);
             }
             break;
         case 1:
             if (step_entered(m)) {
-                func_L15_004E37D8(m, 0x20, 0, 5);
+                control_boss_set_anim(m, 0x20, 0, 5);
                 if (s->f3C4 == -1) {
                     s->f3C4 = NOTIFY(0x21, 4);
                 }
-                m->f6A = 0;
+                m->state_frames = 0;
             }
             if (game_frame_count % 20 == 0) {
                 vu0_q point;
@@ -966,9 +966,9 @@ void control_boss_update_attacks(Moby *m) {
                 set_polar(&point, rand_angle(), length);
                 if (rand_below(5) == 0) {
                     vu0_q ahead = vu0_scale_xyz(s->f280->f150, vu0_const_x(0x42F00000));
-                    point = vu0_add_xyz(vu0_add_xyz(point, s->f1C4->f10), ahead);
+                    point = vu0_add_xyz(vu0_add_xyz(point, s->target_moby->position), ahead);
                 } else {
-                    vec_add(&point, &point, &s->f1C4->f10);
+                    vec_add(&point, &point, &s->target_moby->position);
                 }
                 height = collision_ground_height(point, 0, 0, 0.5f, 32.0f);
                 if (height != 0.0f) {
@@ -977,7 +977,7 @@ void control_boss_update_attacks(Moby *m) {
                     vu0_q *aim;
                     set_z(&point, vu0_float_x(height + 0.125f));
                     s->f3C0 = !s->f3C0;
-                    moby_joint_world_matrix(s->f108, s->f3C0 ? 10 : 11, joint);
+                    moby_joint_world_matrix(s->body_moby, s->f3C0 ? 10 : 11, joint);
                     if (D_00223670 == 0) {
                         D_00223660 = vu0_pack(vu0_pair_const(0x3F800000, 0x3E4CCCCD), vu0_pair_const(0xBF333333, 0));
                         D_00223670 = 1;
@@ -987,14 +987,14 @@ void control_boss_update_attacks(Moby *m) {
                         D_00223690 = 1;
                     }
                     aim = s->f3C0 ? &D_00223660 : &D_00223680;
-                    rotate(&dir, aim, m->fC0);
-                    func_L15_004E7B30(s->f1C4, &joint[3], &dir, &point, height + 0.5f, 510.0f, (f32)s->f58, 120, s->f3C0);
+                    rotate(&dir, aim, m->basis);
+                    homing_shot_spawn(s->target_moby, &joint[3], &dir, &point, height + 0.5f, 510.0f, (f32)s->f58, 120, s->f3C0);
                     dir = vu0_resize_copy(dir, 0.33333334f);
                     effect_spawn_spark_burst(&D_002224A0, joint[3], dir, 4, 0.5f, 0.16666667f, 0, 0, 0xC0C04020, 0.0027777778f, 0);
                     effect_spawn_spark_burst(&D_002224A0, joint[3], dir, 4, 0.5f, 0.16666667f, 0, 0, 0x80802010, 0.0027777778f, 0);
                 }
             }
-            if (m->f6A > 240) {
+            if (m->state_frames > 240) {
                 if (s->f3C4 != -1) {
                     sound_stop_handle(s->f3C4);
                     s->f3C4 = -1;
@@ -1005,5 +1005,5 @@ void control_boss_update_attacks(Moby *m) {
         }
         break;
     }
-    m->f6A++;
+    m->state_frames++;
 }

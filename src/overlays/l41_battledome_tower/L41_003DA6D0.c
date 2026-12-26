@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_41.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -9,7 +10,7 @@ typedef struct Moby Moby;
 typedef struct Vars Vars;
 
 typedef struct {
-    s32 f0;
+    s32 uid;
     s32 f4;
 } Target;
 
@@ -74,30 +75,30 @@ typedef struct {
 } Scores;
 
 extern s32 game_frame_count;
-extern s32 D_002204B0;
-extern Scores D_0036D600;
-extern Entry D_0023F980[];
-extern vu0_q D_002225D0;
+extern s32 null_guber_uid;
+extern Scores match_player_stats;
+extern Entry damage_queue[];
+extern vu0_q zero_vector;
 extern s32 level_game_time[];
 extern s32 rand_below(s32);
-extern s32 func_L41_003D9D70(Moby *);
-extern s32 func_L41_003DC898(Moby *);
-extern void func_L41_003D9CC8(Moby *, s32);
+extern s32 turret_event_pending_target(Moby *);
+extern s32 turret_update_target(Moby *);
+extern void turret_event_send_target(Moby *, s32);
 extern s32 func_L01_004D5698(Moby *, s32);
-extern void func_L00_005AD688(Moby *, u8 *);
+extern void gfx_put_draw_env_level(Moby *, u8 *);
 extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void moby_resolve_hit_damage(Moby *, f32 *, Hit *);
-extern Guber *func_00510EE0(Moby *);
+extern Guber *moby_resolve_from_parents(Moby *);
 extern void func_00477650(Moby *, u8 *);
-extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32,
+extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32,
                           s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 sound_set_offset(s16, const vu0_q *);
 extern void moby_set_state(Moby *, s32, s32);
-extern s32 func_L41_003D9D98(Moby *);
+extern s32 turret_destroyed_event_pending(Moby *);
 extern void node_turret_send_destroyed(Moby *);
 
 /* Whether two points are farther apart than a reach. */
@@ -135,16 +136,16 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
     if (vars->next_check < now && (now & 7) == (((s32)turret >> 8) & 7)) {
         next = rand_below(15) + 0x1E;
         vars->next_check = game_frame_count + next;
-        if (func_L41_003D9D70(turret) == 0) {
-            if (vars->target.f0 != D_002204B0) {
-                next = func_L41_003DC898(turret);
-                if (next != vars->target.f0) {
-                    func_L41_003D9CC8(turret, next);
+        if (turret_event_pending_target(turret) == 0) {
+            if (vars->target.uid != null_guber_uid) {
+                next = turret_update_target(turret);
+                if (next != vars->target.uid) {
+                    turret_event_send_target(turret, next);
                 }
             } else {
                 next = func_L01_004D5698(turret, 0);
-                if (next != vars->target.f0) {
-                    func_L41_003D9CC8(turret, next);
+                if (next != vars->target.uid) {
+                    turret_event_send_target(turret, next);
                 }
             }
         }
@@ -152,8 +153,8 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
     if (turret->state == 0) {
         return 0;
     }
-    func_L00_005AD688(turret, (u8 *)vars + 0xE0);
-    if (turret->link == 0xFF || (&D_0023F980[turret->link])->owner != turret) {
+    gfx_put_draw_env_level(turret, (u8 *)vars + 0xE0);
+    if (turret->link == 0xFF || (&damage_queue[turret->link])->owner != turret) {
         hit = 0;
     } else {
         hit = moby_damage_get(turret, 0x800, 0);
@@ -161,14 +162,14 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
     moby_resolve_hit_damage(turret, &damage, hit);
     if (hit != 0) {
     if (vars->team >= 0 && vars->team != 10) {
-        reduction = D_0036D600.bonus[vars->team] * 0.7f;
+        reduction = match_player_stats.bonus[vars->team] * 0.7f;
     } else {
         reduction = 0.0f;
     }
     damage = damage - damage * reduction;
     if (hit->source != 0) {
         if (vars->health != 0.0f) {
-            Guber *guber = func_00510EE0(hit->source);
+            Guber *guber = moby_resolve_from_parents(hit->source);
             if (guber != 0 && vars->team != -2 && guber->methods->blocks(guber, vars->team) == 0) {
                 s32 ok = 1;
                 Moby *body = guber->methods->body(guber);
@@ -185,13 +186,13 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
             }
         }
         if (hit->source != 0 && vars->health == 0.0f) {
-            if (func_0047BDC0(vu0_set_w(turret->position, vu0_w_const(0x4060)), turret->draw, 0) != -1) {
+            if (camera_test_sphere(vu0_set_w(turret->position, vu0_w_const(0x4060)), turret->draw, 0) != -1) {
                 s32 sound;
                 vu0_q offset;
                 explosion_spawn(turret->position, 0, 5, 5, 5, 5, 5, 0, 0.75f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 1, 1, 0x80800,
                               0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0,
-                              0, D_002225D0);
-                func_0047B320(turret, 0x1F, D_002225D0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f,
+                              0, zero_vector);
+                moby_break_into_pieces(turret, 0x1F, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f,
                               1.0f, 0, 3, 0, 0);
                 if (vars->guarded != 0) {
                     sound = sound_play_moby(1, 0, turret);
@@ -204,7 +205,7 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
             }
             moby_set_state(turret, 8, -1);
             vars->wake = level_game_time[0];
-            if (func_L41_003D9D98(turret) == 0) {
+            if (turret_destroyed_event_pending(turret) == 0) {
                 node_turret_send_destroyed(turret);
             }
         }

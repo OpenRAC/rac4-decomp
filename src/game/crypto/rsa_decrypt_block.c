@@ -14,7 +14,7 @@ typedef struct {
 
 extern s32 alg_vt8_call_checked_b(void *, s32, s32 *, s32, s32, s32, s32, s32);
 extern s32 alg_vtC_call_checked_b(void *, s32, s32 *, s32, s32, s32);
-extern void *func_00403330(void *, void *, u32);
+extern void *mem_copy_checked(void *, void *, u32);
 
 /* Decrypts the buffered block, removes the padding and copies the message to dst with its
    length. Returns 0x20C for a bad length and 0x218 when dst is too small. */
@@ -44,6 +44,6 @@ s32 rsa_decrypt_block(RsaObject *rsa, void *dst, u32 *length, u32 max_length, s3
     if ((u32)message[1] > max_length) {
         return 0x218;
     }
-    func_00403330(dst, (void *)message[0], message[1]);
+    mem_copy_checked(dst, (void *)message[0], message[1]);
     return 0;
 }

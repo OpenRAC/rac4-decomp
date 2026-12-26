@@ -7,14 +7,14 @@ typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
-} Type2;
+} Asn1String;
 
 typedef struct {
     s32 *unk0;
-    Type2 *unk4;
-} Type1;
+    Asn1String *unk4;
+} X509Signature;
 
-extern s32 func_0011A2DC(s32, s32, s32);
+extern s32 libc_memcmp(s32, s32, s32);
 extern void libc_memset(void *, s32, s32);
 extern void func_004FAD28(void *);
 extern s32 func_005267D0(s32, s32, void *, s32, s32);
@@ -22,15 +22,15 @@ extern void ERR_put_error(int, int, int, int, int);
 extern void *crypto_malloc(unsigned int);
 extern s32 obj_obj2nid(s32 arg0);
 extern s32 rsa_size(s32);
-extern Type1 *d2i_X509_SIG(s32, void *, s32);
-extern void X509_SIG_free(Type1 *);
+extern X509Signature *d2i_X509_SIG(s32, void *, s32);
+extern void X509_SIG_free(X509Signature *);
 
 /* Decrypts an RSA signature and returns 1 if its DER digest info has the expected hash type and
    digest. */
 s32 RSA_verify(s32 type, s32 digest, s32 digest_length, s32 signature, s32 signature_length, s32 rsa) {
     void *cursor[4];
     s32 ok = 0;
-    Type1 *digest_info = 0;
+    X509Signature *digest_info = 0;
     void *decrypted;
     s32 length;
 
@@ -49,7 +49,7 @@ s32 RSA_verify(s32 type, s32 digest, s32 digest_length, s32 signature, s32 signa
             if (digest_info != 0) {
                 if (obj_obj2nid(*digest_info->unk0) != type) {
                     ERR_put_error(4, 0x7F, 0x76, 0, 0);
-                } else if (digest_info->unk4->unk0 != digest_length || func_0011A2DC(digest, digest_info->unk4->unk8, digest_length) != 0) {
+                } else if (digest_info->unk4->unk0 != digest_length || libc_memcmp(digest, digest_info->unk4->unk8, digest_length) != 0) {
                     ERR_put_error(4, 0x7F, 0x67, 0, 0);
                 } else {
                     ok = 1;

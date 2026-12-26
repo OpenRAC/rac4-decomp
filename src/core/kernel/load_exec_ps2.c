@@ -6,14 +6,14 @@
 
 extern s32 exec_args_area;
 extern s32 copy_exec_args_to_kernel();
-extern void func_001267E0(char *p, s32 arg1, char *s);
-extern void func_0012D9D0();
+extern void load_exec_system_call(char *p, s32 arg1, char *s);
+extern void kernel_reset_tlb();
 
 /* Copies the program name and arguments into kernel memory, resets the TLB and runs the new
    program through the ExecPS2 system call. */
 void load_exec_ps2(char *name, s32 argc, char **argv) {
     char *strings;
     strings = copy_exec_args_to_kernel(name, argc, argv);
-    func_0012D9D0();
-    func_001267E0(strings, argc, exec_args_area + 4);
+    kernel_reset_tlb();
+    load_exec_system_call(strings, argc, exec_args_area + 4);
 }

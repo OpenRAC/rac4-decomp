@@ -10,7 +10,7 @@ typedef struct {
 } Pair;
 struct ImageWidget {
     s32 f0, f4;
-    Vtable *v;
+    Vtable *vtable;
     s32 flags;
     f32 angle;
     Pair f14, f1C, f24;
@@ -26,7 +26,7 @@ extern s32 gui_element_copy(ImageWidget *, ImageWidget *);
    copied, else 0. */
 s32 ui_image_widget_copy(ImageWidget *dst, ImageWidget *src)
 {
-    if (src->v->supports(src, 1)) {
+    if (src->vtable->supports(src, 1)) {
         gui_element_copy(dst, src);
         dst->flags = src->flags;
         dst->angle = src->angle;

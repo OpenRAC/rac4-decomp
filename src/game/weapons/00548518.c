@@ -8,7 +8,7 @@ typedef struct Type3 Type3;
 typedef struct Type4 Type4;
 typedef struct Type5 Type5;
 typedef struct Type6 Type6;
-typedef struct Type7 Type7;
+typedef struct WeaponInventory WeaponInventory;
 typedef struct Type8 Type8;
 
 union Type1 {
@@ -72,7 +72,7 @@ struct Type6 {
     Type5 f164;
 };
 
-struct Type7 {
+struct WeaponInventory {
     u32 f0;
     u16 f4;
     u8 f6;
@@ -118,6 +118,6 @@ s32 weapon_get_level();
 s32 func_005484C8(s32, s32);
 
 /* Calls func_005484C8 with the weapon number and its level read from the inventory. */
-s32 func_00548518(Type7 *inventory, s32 weapon) {
+s32 func_00548518(WeaponInventory *inventory, s32 weapon) {
     return func_005484C8(weapon, weapon_get_level());
 }

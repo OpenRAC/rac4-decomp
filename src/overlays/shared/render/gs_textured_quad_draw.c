@@ -4,9 +4,9 @@
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern u128 D_0021F850[];
+extern u128 gs_textured_quad_giftag[];
 extern int dma_packet_ptr;
-extern char D_00222250;
+extern char quad_draw_context_full;
 
 extern void func_L00_005B5D90(void *, s32, s64);
 
@@ -21,7 +21,7 @@ void gs_textured_quad_draw(u64 *positions, s32 *colors, s32 *texcoords, s64 text
     ((s32 *)dma_packet_ptr)[2] = 0;
     ((s32 *)dma_packet_ptr)[3] = 0x50000009;
     dma_packet_ptr += 0x10;
-    *(u128 *)dma_packet_ptr = D_0021F850[0];
+    *(u128 *)dma_packet_ptr = gs_textured_quad_giftag[0];
     dma_packet_ptr += 0x10;
     packet = (s64 *)dma_packet_ptr;
     if (clamp) {
@@ -45,5 +45,5 @@ void gs_textured_quad_draw(u64 *positions, s32 *colors, s32 *texcoords, s64 text
     packet[14] = positions[3];
     packet[15] = 0;
     dma_packet_ptr += 0x80;
-    func_L00_005B5D90(&D_00222250, 6, texture);
+    func_L00_005B5D90(&quad_draw_context_full, 6, texture);
 }

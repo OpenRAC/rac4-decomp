@@ -24,7 +24,7 @@ typedef struct {
     u8 pad148[0x10];
     s32 selected;
     u8 pad15C[0x14];
-} State;
+} MapView;
 
 typedef struct {
     f32 low;
@@ -32,12 +32,12 @@ typedef struct {
 } Scale;
 
 typedef struct {
-    s16 f0;
+    s16 kind;
     u8 pad2[6];
     f32 x;
     f32 y;
     u8 pad10[0xC];
-} Slot;
+} MapMark;
 
 typedef struct {
     u8 pad0[0x10];
@@ -67,19 +67,19 @@ typedef struct {
     Vehicle *vehicle;
 } Player;
 
-extern State map_views[];
-extern Slot map_marks[];
-extern Bounds D_00308B60;
+extern MapView map_views[];
+extern MapMark map_marks[];
+extern Bounds map_state;
 extern Heading D_0022A010[];
-extern const Scale D_003D1A00[];
+extern const Scale map_view_zoom_scales[];
 extern s32 current_level;
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 func_00497810(s32);
-extern s32 func_004AB190(s32);
+extern s32 ui_player_get_layout(s32);
+extern s32 map_mark_is_selectable(s32);
 extern void map_ease_value(f32 *, f32);
 extern void gui_element_get_size(s32, f32 *, f32 *);
 extern s32 gui_context_current(void);
@@ -110,7 +110,7 @@ static __inline__ f32 load_y(const Heading *p) {
 void map_view_update(s32 snap) {
     s32 player_index = gui_context_current();
     Player *hero = local_hero_get(player_index);
-    s32 zoom = func_00497810(player_index);
+    s32 zoom = ui_player_get_layout(player_index);
     f32 x, y, scale, angle;
 
     if (map_views[player_index].selected == -1) {
@@ -120,18 +120,18 @@ void map_view_update(s32 snap) {
             speed = part_of(speed, 0.120833337f);
             speed = speed > 1.0f ? 1.0f : speed;
             speed = speed < 0.0f ? 0.0f : speed;
-            scale = lerp_float(D_003D1A00[zoom].low, D_003D1A00[zoom].high, speed);
+            scale = lerp_float(map_view_zoom_scales[zoom].low, map_view_zoom_scales[zoom].high, speed);
         } else {
-            scale = D_003D1A00[zoom].low;
+            scale = map_view_zoom_scales[zoom].low;
         }
         angle = angle_sub(1.57079637f, math_atan2(load_x(&D_0022A010[player_index]), load_y(&D_0022A010[player_index])));
         x = vec_x(hero->pos);
         y = vec_y(hero->pos);
     } else {
-        f32 left = D_00308B60.x + D_00308B60.half_width;
-        f32 right = D_00308B60.x - D_00308B60.half_width;
-        f32 top = D_00308B60.y + D_00308B60.half_height;
-        f32 bottom = D_00308B60.y - D_00308B60.half_height;
+        f32 left = map_state.x + map_state.half_width;
+        f32 right = map_state.x - map_state.half_width;
+        f32 top = map_state.y + map_state.half_height;
+        f32 bottom = map_state.y - map_state.half_height;
         f32 width, height;
         f32 window_width, window_height;
         s32 upright, window_upright;
@@ -140,7 +140,7 @@ void map_view_update(s32 snap) {
 
         angle = 0.0f;
         for (i = 0; i < 64; i++) {
-            if (func_004AB190(i) || i == map_views[player_index].f18) {
+            if (map_mark_is_selectable(i) || i == map_views[player_index].f18) {
                 right = map_marks[i].x > right ? map_marks[i].x : right;
                 left = map_marks[i].x < left ? map_marks[i].x : left;
                 bottom = map_marks[i].y > bottom ? map_marks[i].y : bottom;
@@ -170,7 +170,7 @@ void map_view_update(s32 snap) {
         } else {
             scale = height / window_height;
         }
-        scale = scale < D_003D1A00[zoom].low ? D_003D1A00[zoom].low : scale;
+        scale = scale < map_view_zoom_scales[zoom].low ? map_view_zoom_scales[zoom].low : scale;
     }
     if (snap != 0) {
         map_views[player_index].scale = scale;

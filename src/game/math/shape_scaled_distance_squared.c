@@ -15,11 +15,11 @@ typedef struct {
     f32 y;
     f32 z;
     f32 w;
-} Type2 __attribute__((aligned(16)));
+} Vector4 __attribute__((aligned(16)));
 
 extern f32 unit_box_entry_fraction(void *);
 extern f32 segment_unit_sphere_fraction(void *, const vu0_q *);
-extern f32 func_0048B1C8(void *, const Type2 *);
+extern f32 segment_clip_unit_cylinder(void *, const Vector4 *);
 extern f32 spline_segment_crossing_fraction(vu0_q, vu0_q, s32, s64);
 
 static __inline__ f32 square_length(vu0_q v, vu0_q *saved) {
@@ -41,7 +41,7 @@ f32 shape_scaled_distance_squared(NavShape *shape, vu0_q *point, void *local_poi
     f32 scale;
     union {
         vu0_q q;
-        Type2 v;
+        Vector4 v;
     } work;
     vu0_q centre;
 
@@ -55,7 +55,7 @@ f32 shape_scaled_distance_squared(NavShape *shape, vu0_q *point, void *local_poi
         work.v.y = 0.0f;
         work.v.z = 0.0f;
         work.v.w = 0.0f;
-        scale = func_0048B1C8(local_point, &work.v);
+        scale = segment_clip_unit_cylinder(local_point, &work.v);
     } else if (shape->kind == 4) {
         scale = spline_segment_crossing_fraction(*point, shape->center, shape->index, 1);
     } else {

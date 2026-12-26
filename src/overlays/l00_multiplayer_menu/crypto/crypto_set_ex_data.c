@@ -6,7 +6,7 @@
 typedef struct { int count; int *items; } PtrStack;
 extern PtrStack *sk_new(int);
 extern void ERR_put_error(int, int, int, int, int);
-extern int func_L00_005081E0(PtrStack *, int);
+extern int sk_push(PtrStack *, int);
 /* Stores value at index of an extra data list, creating and padding the list as needed. Returns 1 on
    success. */
 int crypto_set_ex_data(PtrStack **list_ptr, int index, int value) {
@@ -20,7 +20,7 @@ int crypto_set_ex_data(PtrStack **list_ptr, int index, int value) {
     }
     if (index < 0) index = 0;
     for (i = (*list_ptr)->count; i <= index; i++) {
-        if (!func_L00_005081E0(*list_ptr, 0)) {
+        if (!sk_push(*list_ptr, 0)) {
             ERR_put_error(0x26, 0x65, 0x21, 0, 0);
             return 0;
         }

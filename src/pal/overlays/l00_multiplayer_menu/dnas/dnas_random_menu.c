@@ -15,7 +15,7 @@ static inline s32 advance_random_state(u64 *state)
 }
 
 /* Advances the 64-bit linear congruential generator and returns a nonnegative 31-bit value. */
-s32 func_L00_0050CF78(void)
+s32 dnas_random_menu(void)
 {
     return advance_random_state(&D_0049E688);
 }

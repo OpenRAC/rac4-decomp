@@ -9,12 +9,12 @@ typedef struct {
 
 extern u64 func_0012FE48(u64, u64);
 extern s32 bigint_grow_discard(s32, Big *);
-extern void func_00403308(void *, s32, u32);
+extern void mem_set_checked(void *, s32, u32);
 extern void bn_mul_add_word(u64, Big *, s32, s32, Big *, s32);
 extern s32 bigint_shift_words_right(s32, Big *);
 extern s32 bigint_trim(s32, Big *);
 extern s32 bigint_compare(Big *, Big *);
-extern s32 func_00412620(Big *, Big *);
+extern s32 bigint_sub_in_place(Big *, Big *);
 
 /* Montgomery multiplication: r = a * b * R^-1 mod m, interleaving the multiply and the reduction
    word by word with the per word constant, and subtracting m at the end when needed. Returns 0
@@ -32,7 +32,7 @@ s32 montgomery_multiply(Big *a, Big *b, Big *modulus, u64 factor, Big *result)
             return error;
     }
     out = result->limbs;
-    func_00403308(out, 0, n * 16 + 24);
+    mem_set_checked(out, 0, n * 16 + 24);
     result->count = 1;
     count = a->count;
     input = a->limbs;
@@ -46,7 +46,7 @@ s32 montgomery_multiply(Big *a, Big *b, Big *modulus, u64 factor, Big *result)
     bigint_shift_words_right(n, result);
     bigint_trim(n, result);
     if (bigint_compare(result, modulus) >= 0) {
-        error = func_00412620(modulus, result);
+        error = bigint_sub_in_place(modulus, result);
         if (error)
             return error;
     }

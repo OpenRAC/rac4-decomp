@@ -10,18 +10,18 @@ extern s32 cdvd_busy;
 typedef struct { u8 pad0[0x24]; s32 result; } RpcState_137448;
 extern RpcState_137448 cdvd_ncmd_rpc_client;
 extern s32 kprintf();
-extern u8 D_00194938[];
+extern u8 str_n_cmd_wait[];
 extern s32 sce_sif_check_stat_rpc(void *);
-extern s32 func_00127A08(s32);
+extern s32 kernel_delay_thread(s32);
 /* Waits for or polls the running N command. With mode 0 it blocks until done and returns 0;
    otherwise returns 1 while busy. */
 s32 sce_cd_sync_s(s32 mode) {
     if (mode == 0) {
         if (cdvd_debug_level > 0) {
-            kprintf(D_00194938);
+            kprintf(str_n_cmd_wait);
         }
         while (cdvd_busy != 0 || sce_sif_check_stat_rpc(&cdvd_ncmd_rpc_client) != 0) {
-            func_00127A08(0xFA0);
+            kernel_delay_thread(0xFA0);
         }
         return 0;
     }

@@ -5,10 +5,10 @@
 
 extern void moby_joint_world_matrix(u8 *, s32, vu0_q *);
 extern void moby_update_bounds(u8 *);
-extern void func_004700C8(u8 *, s32 *, s32 *, s32 *);
-extern void func_004700B0(u8 *, s32, s32, s32);
-extern void func_004FDD10(u8 *);
-extern void func_00470870(u8 *);
+extern void moby_get_rgb(u8 *, s32 *, s32 *, s32 *);
+extern void moby_set_rgb(u8 *, s32, s32, s32);
+extern void matrix_normalize_columns(u8 *);
+extern void moby_recenter_bounds(u8 *);
 
 static inline void copy3(vu0_q *d, vu0_q *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; }
 
@@ -33,10 +33,10 @@ void moby_attach_to_joint(u8 *owner, u8 *held, s32 joint, s32 flags) {
     if (!(*(u16 *)(held + 0x34) & 4)) {
         moby_update_bounds(held);
     }
-    copy3(((vu0_q *)(held + 0xC0)), joint_matrix); func_004700C8(owner, &red, &green, &blue);
-    func_004700B0(held, red, green, blue);
-    func_004FDD10(held + 0xC0);
-    func_00470870(held);
+    copy3(((vu0_q *)(held + 0xC0)), joint_matrix); moby_get_rgb(owner, &red, &green, &blue);
+    moby_set_rgb(held, red, green, blue);
+    matrix_normalize_columns(held + 0xC0);
+    moby_recenter_bounds(held);
     if (*(u16 *)(owner + 0x34) & 1) {
         *(u16 *)(held + 0x34) |= 0x41;
     } else {

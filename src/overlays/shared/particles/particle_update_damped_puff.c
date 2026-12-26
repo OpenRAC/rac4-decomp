@@ -18,7 +18,7 @@ typedef struct {
 extern u32 color_mix(u32, u32, f32);
 extern f32 rand_range(f32, f32);
 /* The US symbol without the suffix is a different routine, mapped to PAL 0x004EFE10. */
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern void func_L00_0067FDF0(s32, s32, void *);
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
@@ -35,7 +35,7 @@ void particle_update_damped_puff(Particle *particle) {
     particle->pos = vu0_add_xyz(particle->pos, particle->motion.velocity);
     /* Apply 0.99 damping before transforming both vectors. */
     particle->motion.velocity = vu0_scale_xyz(particle->motion.velocity, vu0_scalar(0x3F7D70A4));
-    func_004EDD90(&particle->pos, &particle->pos, 0);
+    platform_carry_point(&particle->pos, &particle->pos, 0);
     func_L00_0067FDF0((s32)&vars->velocity, (s32)&vars->velocity, NULL);
     particle->color = color | ee_alpha(alpha);
     if (timer_tick_short(&particle->remaining))

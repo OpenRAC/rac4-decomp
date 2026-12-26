@@ -49,7 +49,7 @@ extern s32 ssl_key_size(s32 *);
 extern s32 rsa_size(s32 *);
 extern s32 dh_size(s32 *);
 extern s32 ssl3_replace_temp_dh(s32 *, s32);
-extern MenuEntryArray *func_L00_00508528__pal(s32);
+extern MenuEntryArray *sk_new(s32);
 
 /* Handles SSLv3 context control commands: says whether a temporary RSA key is needed, installs
    temporary RSA and DH keys and their callbacks, and appends an extra chain certificate. Returns
@@ -134,12 +134,12 @@ s64 ssl3_ctx_ctrl(PalMenuCertificateContext *ctx, s32 command, s64 larg, void *p
         break;
     case 12:
         if (ctx->extraCertificates == NULL) {
-            ctx->extraCertificates = func_L00_00508528__pal(0);
+            ctx->extraCertificates = sk_new(0);
             if (ctx->extraCertificates == NULL) {
                 return 0;
             }
         }
-        func_L00_005081E0(ctx->extraCertificates, (s32)parg);
+        ssl_session_list_add(ctx->extraCertificates, (s32)parg);
         break;
     default:
         return 0;

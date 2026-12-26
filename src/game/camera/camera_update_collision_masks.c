@@ -6,7 +6,7 @@
 
 typedef struct { vu0_q pos; u8 p10[0x460]; } Camera;
 typedef struct { u8 p0[0x40]; vu0_q f40; u8 p50[0x100 - 0x50]; s32 state, state_type; u8 p108[0x118 - 0x108]; f32 f118; u8 p11C[0x12E - 0x11C]; u8 b12E, b12F, b130, b131, b132; } Hero;
-typedef struct { u8 p0[0xC0]; s32 fC0; } Track;
+typedef struct { u8 p0[0xC0]; s32 collision_mask; } Track;
 extern Camera cameras[];
 extern s32 current_level;
 extern s32 D_00221118[2];
@@ -49,21 +49,21 @@ void camera_update_collision_masks(s32 player) {
     D_00221138[player] = mask;
     D_00221118[player] = 0x10A4;
     if (hero->b12E != 0) {
-        track->fC0 = 0x100;
+        track->collision_mask = 0x100;
         D_00221118[player] = 0x11A4;
     } else if (hero->b12F != 0) {
-        track->fC0 = 0xB00;
+        track->collision_mask = 0xB00;
         D_00221118[player] = 0x1BA4;
     } else if (hero->b130 != 0) {
-        track->fC0 = 0x300;
+        track->collision_mask = 0x300;
         D_00221118[player] = 0x13A4;
     } else if (hero->b131 != 0) {
-        track->fC0 = 0xD00;
+        track->collision_mask = 0xD00;
         D_00221118[player] = 0x1DA4;
     } else if (hero->b132 != 0) {
         D_00221118[player] = 0x10A4;
-        track->fC0 = 0;
+        track->collision_mask = 0;
     } else {
-        D_00221118[player] = track->fC0 | 0x10A4;
+        D_00221118[player] = track->collision_mask | 0x10A4;
     }
 }

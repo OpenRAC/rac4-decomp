@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/level_06.h"
 
 extern s32 func_L00_006F3958(void *);
-extern void *D_362B38[];
+extern void *hero_list_short[];
 
-// Returns 1 if one of the first ten entries of D_362B38 passes a kind test, else 0.
+// Returns 1 if one of the first ten entries of `hero_list_short` passes a kind test, else 0.
 s32 func_L06_0049B248(void) {
     u8 *obj;
     s32 i;
     s32 kind;
 
     i = 0;
-    obj = D_362B38[0];
+    obj = hero_list_short[0];
     while (i < 10) {
         if (obj != 0) {
             if (*(f32 *)(obj + 0x2E20) <= 0.0f) {
@@ -25,7 +26,7 @@ s32 func_L06_0049B248(void) {
             }
         }
         i++;
-        obj = D_362B38[i];
+        obj = hero_list_short[i];
     }
     return 0;
 }

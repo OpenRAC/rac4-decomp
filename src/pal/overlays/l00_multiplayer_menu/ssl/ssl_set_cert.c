@@ -22,16 +22,16 @@ typedef struct {
     MenuCertificateSlot keys[5];
 } MenuCertificateStore;
 
-extern void *func_L00_004F80E0(void *);
-extern s32 func_L00_00527A98(void *, void *);
-extern void func_L00_005082C8(void *, void *);
-extern void func_L00_0051A3C8(void);
+extern void *ssl_dispatch_public_key_pal(void *);
+extern s32 ssl_cert_type(void *, void *);
+extern void ssl_copy_key_parameters_pal(void *, void *);
+extern void err_clear_error_pal(void);
 extern s32 func_L00_00526EF0(void *);
-extern s32 func_L00_004F86D8(void *, void *);
-extern void func_L00_004F8720(void *);
-extern void func_L00_004F7EA0(void *);
-extern void func_L00_004F7FC0(void *);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern s32 ssl_dispatch_key_check_pal(void *, void *);
+extern void ssl_dispatch_key_free(void *);
+extern void ssl_dispatch_cert_free(void *);
+extern void ssl_dispatch_cert_retain(void *);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 
 /* Puts a certificate in the slot for its key type, dropping a private key that does not match
    it, and makes that slot current. Returns 1, or 0 on an unsupported certificate. */
@@ -41,26 +41,26 @@ s32 ssl_set_cert(MenuCertificateStore *store, void *certificate)
     s32 index;
     s32 discardKey = 0;
 
-    publicKey = func_L00_004F80E0(certificate);
+    publicKey = ssl_dispatch_public_key_pal(certificate);
     if (publicKey == NULL) {
-        func_L00_004F89C8(0x14, 0xBF, 0x10C, NULL, 0);
+        ERR_put_error_pal(0x14, 0xBF, 0x10C, NULL, 0);
         return 0;
     }
-    index = func_L00_00527A98(certificate, publicKey);
+    index = ssl_cert_type(certificate, publicKey);
     if (index < 0) {
-        func_L00_004F89C8(0x14, 0xBF, 0xF7, NULL, 0);
+        ERR_put_error_pal(0x14, 0xBF, 0xF7, NULL, 0);
         return 0;
     }
     if (store->keys[index].privateKey != NULL) {
-        func_L00_005082C8(publicKey, store->keys[index].privateKey);
-        func_L00_0051A3C8();
+        ssl_copy_key_parameters_pal(publicKey, store->keys[index].privateKey);
+        err_clear_error_pal();
         if ((store->keys[index].privateKey->type != 6 ||
              !(func_L00_00526EF0(store->keys[index].privateKey->rsa) & 1)) &&
-            !func_L00_004F86D8(certificate, store->keys[index].privateKey)) {
+            !ssl_dispatch_key_check_pal(certificate, store->keys[index].privateKey)) {
             if (index == 3 || index == 4) {
                 index = index == 3 ? 4 : 3;
                 if (store->keys[index].privateKey != NULL &&
-                    !func_L00_004F86D8(certificate, store->keys[index].privateKey)) {
+                    !ssl_dispatch_key_check_pal(certificate, store->keys[index].privateKey)) {
                     discardKey = 1;
                 }
             } else {
@@ -69,13 +69,13 @@ s32 ssl_set_cert(MenuCertificateStore *store, void *certificate)
         }
     }
     if (discardKey) {
-        func_L00_004F8720(store->keys[index].privateKey);
+        ssl_dispatch_key_free(store->keys[index].privateKey);
         store->keys[index].privateKey = NULL;
     }
     if (store->keys[index].certificate != NULL) {
-        func_L00_004F7EA0(store->keys[index].certificate);
+        ssl_dispatch_cert_free(store->keys[index].certificate);
     }
-    func_L00_004F7FC0(certificate);
+    ssl_dispatch_cert_retain(certificate);
     store->keys[index].certificate = certificate;
     store->active = &store->keys[index];
     store->valid = 0;

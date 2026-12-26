@@ -4,7 +4,7 @@
 #include "names/levels.h"
 
 extern s32 mp_screen_next_selectable(void *, s32);
-extern s32 func_L00_0071B850(void *, s32);
+extern s32 mp_screen_previous_selectable(void *, s32);
 extern void mp_screen_set_selection(void *, s32, s32);
 extern s32 mp_screen_validate_selection(void *arg0);
 extern void mp_screen_play_sound(void *arg0, s32 arg1);
@@ -24,7 +24,7 @@ s32 mp_screen_handle_navigation(void *screen, s32 input) {
         return 1;
     }
     if (input == 1) {
-        slot = func_L00_0071B850(screen, -1);
+        slot = mp_screen_previous_selectable(screen, -1);
         if (slot != -1) {
             mp_screen_play_sound(screen, 0);
         }

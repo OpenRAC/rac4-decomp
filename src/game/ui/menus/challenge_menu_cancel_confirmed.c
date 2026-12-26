@@ -1,18 +1,18 @@
 #include "common.h"
 #include "names/game.h"
 
-void func_00497980();                                 /* extern */
-void func_004C5B20();                                  /* extern */
+void ui_play_sound();                                 /* extern */
+void challenge_menu_finish();                                  /* extern */
 extern s8 D_0021F938;
 
-/* Message box callback: on yes clears D_0021F938, plays sound 14 and calls func_004C5B20; on no
+/* Message box callback: on yes clears D_0021F938, plays sound 14 and calls `challenge_menu_finish`; on no
    plays sound 12. */
 void challenge_menu_cancel_confirmed(s32 confirmed) {
     if (confirmed != 0) {
         D_0021F938 = 0;
-        func_00497980(0xE);
-        func_004C5B20();
+        ui_play_sound(0xE);
+        challenge_menu_finish();
         return;
     }
-    func_00497980(0xC);
+    ui_play_sound(0xC);
 }

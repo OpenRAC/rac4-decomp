@@ -5,13 +5,13 @@
 extern s32 memcard_screen_reply;
 
 void memcard_screen_set_state();                                 /* extern */
-void func_00465DF8();                                 /* extern */
+void memcard_request_clear();                                 /* extern */
 
-/* Unless the memory card screen's reply is 3, calls func_00465DF8 with 0 and sets the screen to
+/* Unless the memory card screen's reply is 3, calls `memcard_request_clear` with 0 and sets the screen to
    state 4. */
 void func_L00_005D6190(void) {
     if (memcard_screen_reply != 3) {
-        func_00465DF8(0);
+        memcard_request_clear(0);
         memcard_screen_set_state(4);
     }
 }

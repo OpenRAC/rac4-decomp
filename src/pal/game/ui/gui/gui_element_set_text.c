@@ -1,14 +1,14 @@
 #include "common.h"
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
-typedef struct Object Object;
+typedef struct GuiElement GuiElement;
 typedef struct {
     char pad[0xC];
-    u32 (*getType)(Object *);
+    u32 (*getType)(GuiElement *);
     s32 pad10;
-    s32 (*isType)(Object *, u32);
+    s32 (*isType)(GuiElement *, u32);
 } VTable;
-struct Object {
+struct GuiElement {
     char pad[8];
     VTable *vtable;
 };
@@ -16,34 +16,34 @@ struct Object {
 typedef struct {
     s32 pad;
     char *table;
-} Manager;
-extern Manager gui_manager[];
+} GuiManager;
+extern GuiManager gui_manager[];
 extern u32 D_00220B50;
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, u32);
-typedef s32 (*Callback)(Object *, const char *);
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, u32);
+typedef s32 (*Callback)(GuiElement *, const char *);
 extern Callback gui_handlers_find_text(void *, u32);
-static inline Manager *getManager(void)
+static inline GuiManager *getManager(void)
 {
-    Manager *p = gui_manager;
+    GuiManager *p = gui_manager;
     if (p->table)
         return p;
-    return func_00502150();
+    return gui_manager_init();
 }
-static inline Object *valid(Object *p)
+static inline GuiElement *valid(GuiElement *p)
 {
     if (p && p->vtable->isType(p, D_00220B50))
         return p;
     return 0;
 }
-static inline Object *getTyped(u32 id)
+static inline GuiElement *getTyped(u32 id)
 {
-    Manager *m = getManager();
+    GuiManager *m = getManager();
     char *state = m->table;
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_00501658(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 extern char gui_set_text_handlers[];
 static inline Callback handler(u32 kind)
@@ -52,10 +52,10 @@ static inline Callback handler(u32 kind)
 }
 /* Finds the element with this key in the current page and calls the set-text handler registered
    for its type. Returns the handler's result, or 0 when there is no such element or handler. */
-s32 func_005062D0(u32 id, const char *text)
+s32 gui_element_set_text(u32 id, const char *text)
 {
     s32 result = 0;
-    Object *p = getTyped(id);
+    GuiElement *p = getTyped(id);
     if (p) {
         Callback callback = handler(p->vtable->getType(p));
         if (callback)

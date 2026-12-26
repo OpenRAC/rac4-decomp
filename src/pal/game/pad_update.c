@@ -2,6 +2,7 @@
 #include "names/pal/core.h"
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Pad Pad;
 struct Pad {
@@ -24,44 +25,44 @@ struct Pad {
 };
 
 extern s32 is_online_game, D_0021EE58;
-extern Pad *D_0021DE54;
-extern u8 D_0021DAE0, D_003D8CF0__pal[];
-extern s32 func_0013B0F8(s32);
-extern s32 func_0013BA98(s32, s32);
+extern Pad *first_player_pad;
+extern u8 pad_first_player_disconnected_short, pad_neutral_input[];
+extern s32 mtap_get_connection(s32);
+extern s32 sce_pad_get_state(s32, s32);
 extern void pad_process_input(Pad *, u8 *, s32);
 extern s32 pad_info_mode(s32, s32, s32, s32);
 extern s32 pad_set_main_mode(s32, s32, s32, s32);
-extern u8 func_0013BBD0(s32, s32);
+extern u8 sce_pad_get_req_state(s32, s32);
 extern s32 pad_info_act(s32, s32, s32, s32);
 extern s32 pad_set_actuator_align(s32, s32, u8 *);
-extern s32 func_0013C190(s32, s32);
-extern s32 func_0013C210(s32, s32);
-extern s32 func_0013BA20(s32, s32, void *);
+extern s32 pad_info_press_mode(s32, s32);
+extern s32 sce_pad_enter_press_mode(s32, s32);
+extern s32 sce_pad_read(s32, s32, void *);
 extern s32 pad_set_actuators(s32, s32, u8 *);
 
 void pad_update(Pad *p) {
     s32 a = p->port, b = p->slot, i, n;
     if (!p->port && !p->slot)
-        p->status = func_0013B0F8(a);
+        p->status = mtap_get_connection(a);
     p->prior = p->sample;
     p->old = p->current;
     p->clear = 0;
     p->current = 0;
-    p->state = func_0013BA98(a, b);
+    p->state = sce_pad_get_state(a, b);
     if (!p->state) {
         p->step = 0;
         p->lost = 1;
     }
-    if (!is_online_game && !D_0021EE58 && p == D_0021DE54)
-        D_0021DAE0 = 0;
+    if (!is_online_game && !D_0021EE58 && p == first_player_pad)
+        pad_first_player_disconnected_short = 0;
     switch (p->step) {
     case 0:
-        if (!is_online_game && !D_0021EE58 && p == D_0021DE54)
-            D_0021DAE0 = 1;
+        if (!is_online_game && !D_0021EE58 && p == first_player_pad)
+            pad_first_player_disconnected_short = 1;
         if (p->state != 6 && p->state != 2) {
             if (p->callback)
-                p->callback(p, D_003D8CF0__pal, 32, p->arg);
-            pad_process_input(p, D_003D8CF0__pal, 32);
+                p->callback(p, pad_neutral_input, 32, p->arg);
+            pad_process_input(p, pad_neutral_input, 32);
             p->ready = 0;
             break;
         }
@@ -95,9 +96,9 @@ void pad_update(Pad *p) {
             p->step++;
         break;
     case 42:
-        if (func_0013BBD0(a, b) == 1)
+        if (sce_pad_get_req_state(a, b) == 1)
             p->step--;
-        if (!func_0013BBD0(a, b))
+        if (!sce_pad_get_req_state(a, b))
             p->step = 0;
         break;
     case 70:
@@ -111,23 +112,23 @@ void pad_update(Pad *p) {
             p->step++;
         break;
     case 72:
-        if (!func_0013C190(a, b)) {
+        if (!pad_info_press_mode(a, b)) {
             p->last = 0;
             p->step = 99;
         } else
             p->step = 76;
         break;
     case 76:
-        if (func_0013C210(a, b))
+        if (sce_pad_enter_press_mode(a, b))
             p->step++;
         else
             p->step = 72;
         break;
     case 71:
     case 77:
-        if (func_0013BBD0(a, b) == 1)
+        if (sce_pad_get_req_state(a, b) == 1)
             p->step--;
-        if (!func_0013BBD0(a, b))
+        if (!sce_pad_get_req_state(a, b))
             p->step++;
         break;
     case 78:
@@ -135,11 +136,11 @@ void pad_update(Pad *p) {
         break;
     default:
         if (!p->ready && (p->port || p->slot))
-            p->status = func_0013B0F8(p->port);
+            p->status = mtap_get_connection(p->port);
         p->ready = 1;
         if (p->state != 6 && p->state != 2)
             break;
-        if (!func_0013BA20(a, b, p->data))
+        if (!sce_pad_read(a, b, p->data))
             break;
         p->lost = 0;
         if (!p->data[0]) {

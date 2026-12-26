@@ -3,8 +3,8 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 func_01EC3460();
-extern s32 func_01EC3498(void);
+extern s32 net_session_lock();
+extern s32 net_session_unlock(void);
 extern s32 net_session_update_by_index(u32, s32);
 extern s32 net_session_is_index_valid(u32);
 extern u32 net_session_count;
@@ -13,7 +13,7 @@ extern u32 net_session_count;
 s32 net_session_update_all(s32 process_incoming)
 {
     s32 result = 0;
-    s32 lock_result = func_01EC3460();
+    s32 lock_result = net_session_lock();
     u32 i;
 
     if (lock_result != 0) {
@@ -28,6 +28,6 @@ s32 net_session_update_all(s32 process_incoming)
             i++;
         } while (i < net_session_count && result == 0);
     }
-    func_01EC3498();
+    net_session_unlock();
     return result;
 }

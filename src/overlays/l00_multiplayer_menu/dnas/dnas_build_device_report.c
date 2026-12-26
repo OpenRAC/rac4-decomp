@@ -14,12 +14,12 @@ extern u8 D_0049E560[];
 extern u8 D_0049E570[];
 extern u8 D_0049E648[];
 extern u8 D_0049E658[];
-extern s32 func_L00_0050FDA0(u8 *a0, u8 *out);
-extern s32 func_L00_0050A550(u8 *);
-extern s32 func_L00_0050A880(u8 *);
+extern s32 dnas_input_type(u8 *a0, u8 *out);
+extern s32 dnas_write_device_data_record(u8 *);
+extern s32 dnas_write_empty_device_record(u8 *);
 extern s32 dnas_make_version_record(u8 *);
 extern s32 dnas_make_title_record(u8 *);
-extern s32 func_L00_0050FEA8(u8 *, u8 *, u8 *);
+extern s32 dnas_recover_report_fields(u8 *, u8 *, u8 *);
 extern s32 dnas_random_menu(void);
 extern s32 dnas_des_encrypt(s32 a0, s32 a1, s32 a2, s32 a3);
 extern s32 dnas_des_cbc_encrypt_menu(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
@@ -60,7 +60,7 @@ s32 dnas_build_device_report(u8 *input, u8 *report) {
         status = -8;
         goto cleanup;
     }
-    if (func_L00_0050FDA0(input, &type) < 0) {
+    if (dnas_input_type(input, &type) < 0) {
         status = -0x193;
         goto cleanup;
     }
@@ -68,11 +68,11 @@ s32 dnas_build_device_report(u8 *input, u8 *report) {
         status = -0x193;
         goto cleanup;
     }
-    if (func_L00_0050A550(device_record) < 0) {
+    if (dnas_write_device_data_record(device_record) < 0) {
         status = -0x191;
         goto cleanup;
     }
-    if (func_L00_0050A880(extra_record) < 0) {
+    if (dnas_write_empty_device_record(extra_record) < 0) {
         status = -0x191;
         goto cleanup;
     }
@@ -87,7 +87,7 @@ s32 dnas_build_device_report(u8 *input, u8 *report) {
         }
     }
     if (type == 1) {
-        if (func_L00_0050FEA8(input, version_record, title_record) < 0) {
+        if (dnas_recover_report_fields(input, version_record, title_record) < 0) {
             status = -0x193;
             goto cleanup;
         }

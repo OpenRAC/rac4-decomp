@@ -17,7 +17,7 @@ struct HmacCtx {
 void libc_memcpy(void *, void *, s32);
 void libc_memset(void *, s32, s32);
 s32 func_00540E58(s32);
-s32 func_L00_00519490(s32, s32);
+s32 evp_digest_init(s32, s32);
 void evp_digest_update(s32, void *, s32);
 void evp_digest_final(s32, void *, void *);
 s32 EVP_MD_CTX_copy(s32, s32);
@@ -39,7 +39,7 @@ s32 hmac_init(HmacCtx *ctx, void *key, s32 key_len, s32 md) {
     if (key != 0) {
         reset = 1;
         if (func_00540E58(md) < key_len) {
-            if (func_L00_00519490(ctx->md_ctx, md) == 0) {
+            if (evp_digest_init(ctx->md_ctx, md) == 0) {
                 return 0;
             }
             evp_digest_update(ctx->md_ctx, key, key_len);
@@ -57,14 +57,14 @@ s32 hmac_init(HmacCtx *ctx, void *key, s32 key_len, s32 md) {
         for (i = 0; i < 0x40; i++) {
             pad[i] = ctx->key[i] ^ 0x36;
         }
-        if (func_L00_00519490(ctx->i_ctx, md) == 0) {
+        if (evp_digest_init(ctx->i_ctx, md) == 0) {
             return 0;
         }
         evp_digest_update(ctx->i_ctx, pad, func_00540E58(md));
         for (i = 0; i < 0x40; i++) {
             pad[i] = ctx->key[i] ^ 0x5C;
         }
-        func_L00_00519490(ctx->o_ctx, md);
+        evp_digest_init(ctx->o_ctx, md);
         evp_digest_update(ctx->o_ctx, pad, func_00540E58(md));
     }
     return EVP_MD_CTX_copy(ctx->md_ctx, ctx->i_ctx) != 0;

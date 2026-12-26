@@ -1,6 +1,7 @@
 #include "pal/texture_bank.h"
+#include "names/pal/level_11.h"
 
-extern u64 D_L11_002664E0[];
+extern u64 texture_bank_gs_registers[];
 u8 D_L11_0021EA00[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
 /* Loads texture bank id into slot 0 or 1: uploads each of its images to video memory and records
@@ -24,9 +25,9 @@ void func_L11_005244B0(s32 id, s32 which)
         TexImage *img = (TexImage *)((u8 *)bundle + *offp);
         u64 tex0 = upload_texture_bank_image(gs, img, tbp, &cbp, &offp);
         out[i] = tex0;
-        ((Regs *)D_L11_002664E0)[i].tex0 = tex0;
-        D_L11_002664E0[i * 3 + 1] = 0xFFA0000000E0;
-        D_L11_002664E0[i * 3 + 2] = 0x40000400004000;
+        ((Regs *)texture_bank_gs_registers)[i].tex0 = tex0;
+        texture_bank_gs_registers[i * 3 + 1] = 0xFFA0000000E0;
+        texture_bank_gs_registers[i * 3 + 2] = 0x40000400004000;
         tbp += img->width * img->height * 4;
         i++;
     }

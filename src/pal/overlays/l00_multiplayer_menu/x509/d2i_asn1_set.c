@@ -15,13 +15,13 @@ typedef struct {
     u8 *q;
 } ASN1_CTX;
 
-extern void *sk_new(void *);
+extern void *sk_new_ntsc(void *);
 extern s32 func_L00_00535C18(u8 **, long *, s32 *, s32 *, long);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 func_L00_005463B0(u8 **, long);
 extern void asn1_add_error(u8 *, s32);
-extern s32 func_L00_005081E0(void *, void *);
-extern void func_L00_00508310(void *, void *);
+extern s32 ssl_session_list_add(void *, void *);
+extern void sk_pop_free(void *, void *);
 extern void sk_free(void *);
 
 /* Decodes a DER SET or SEQUENCE with the expected tag and class into a stack, decoding each
@@ -32,7 +32,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
     void *s;
 
     if (a == 0 || *a == 0) {
-        ret = sk_new(0);
+        ret = sk_new_ntsc(0);
         if (ret == 0) {
             goto err;
         }
@@ -74,7 +74,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
             asn1_add_error(*pp, c.q - *pp);
             goto err;
         }
-        if (!func_L00_005081E0(ret, s)) {
+        if (!ssl_session_list_add(ret, s)) {
             goto err;
         }
     }
@@ -86,7 +86,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
 err:
     if (ret != 0 && (a == 0 || *a != ret)) {
         if (free_func != 0) {
-            func_L00_00508310(ret, free_func);
+            sk_pop_free(ret, free_func);
         } else {
             sk_free(ret);
         }

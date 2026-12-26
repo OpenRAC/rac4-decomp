@@ -7,8 +7,8 @@
 
 typedef struct {
     u8 pad0[0x50];
-    vu0_q f50;
-} LookPoint;
+    vu0_q pivot;
+} CameraLookPoint;
 
 typedef struct {
     u8 pad0[0x20];
@@ -16,33 +16,33 @@ typedef struct {
     u8 pad30[8];
     s16 f38;
     u8 pad3A[0xE];
-    s32 f48;
-} Sweep;
+    s32 collision_mask;
+} CameraSweep;
 
 typedef struct {
     u8 pad0[0x60];
-    LookPoint f60;
+    CameraLookPoint look_point;
     u8 padC0[0xC0];
-    vu0_q f180;
+    vu0_q arm;
     u8 pad190[0x80];
-    Sweep f210;
+    CameraSweep sweep;
     u8 pad25C[0x14];
-} Follow;
+} CameraFollowData;
 
 typedef struct {
     u8 pad0[0x24C];
-    f32 f24C;
+    f32 radius_scale;
     f32 f250;
-    f32 f254;
+    f32 radius_step;
 } Shape;
 
 typedef struct {
     u8 pad0[0x30];
-    vu0_q f30;
+    vu0_q position;
     u8 pad40[0x30];
-    void *f70;
+    void *follow_data;
     u8 pad74[0x20];
-    s32 f94;
+    s32 player_index;
 } Camera;
 
 typedef struct {
@@ -51,13 +51,13 @@ typedef struct {
     u8 pad40[0x84];
     void *fC4;
     u8 padC8[0x348];
-} View;
+} PlayerCameraBasis;
 
 typedef struct {
     u8 pad0[0x50];
-    Camera *f50;
+    Camera *camera;
     u8 pad54[0xC];
-    View f60;
+    PlayerCameraBasis f60;
 } Player;
 
 typedef struct {
@@ -68,8 +68,8 @@ extern Player mp_players[];
 extern vu0_q coll_hit_point[];
 extern vu0_q coll_push_point[];
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_004420A0(vu0_q *, f32, s32, void *);
-extern s32 func_00444CA8(vu0_q *, f32, s32);
+extern s32 coll_sphere_push(vu0_q *, f32, s32, void *);
+extern s32 coll_sphere_secondary_pieces(vu0_q *, f32, s32);
 extern s32 point_push_out_of_sphere(vu0_q *, f32);
 extern s32 camera_arm_set_end(Camera *, vu0_q *, s32, s32);
 
@@ -102,12 +102,12 @@ static __inline__ void move_by(vu0_q *point, vu0_q step) { *point = vu0_add_xyz(
  * leaves its point. */
 s32 camera_arm_resolve_walls(Camera *camera) {
     Vector end;
-    Follow *follow = camera->f70;
-    LookPoint *point = &follow->f60;
-    vu0_q *arm = &follow->f180;
-    Sweep *sweep = &follow->f210;
-    s32 index = camera->f94;
-    View *view = &mp_players[index].f60;
+    CameraFollowData *follow = camera->follow_data;
+    CameraLookPoint *point = &follow->look_point;
+    vu0_q *arm = &follow->arm;
+    CameraSweep *sweep = &follow->sweep;
+    s32 index = camera->player_index;
+    PlayerCameraBasis *view = &mp_players[index].f60;
     s32 mask;
     s32 inside;
     s32 moved;
@@ -117,14 +117,14 @@ s32 camera_arm_resolve_walls(Camera *camera) {
     s32 i;
     vu0_q *hit;
 
-    end.q = vu0_add_xyz(point->f50, *arm);
+    end.q = vu0_add_xyz(point->pivot, *arm);
     sweep->f38 = 2;
-    mask = sweep->f48;
+    mask = sweep->collision_mask;
     inside = 0;
     moved = 0;
-    shape = mp_players[index].f50->f70;
-    radius = shape->f254 * shape->f24C * (shape->f250 - 1.0f) + 0.35f;
-    if (is_beyond(camera->f30, end.q, radius) && coll_test_line(&camera->f30, &end.q, mask, 0, 0)) {
+    shape = mp_players[index].camera->follow_data;
+    radius = shape->radius_step * shape->radius_scale * (shape->f250 - 1.0f) + 0.35f;
+    if (is_beyond(camera->position, end.q, radius) && coll_test_line(&camera->position, &end.q, mask, 0, 0)) {
         vu0_q spot = coll_hit_point[0];
 
         /* FAKEMATCH: no code. local-alloc gives $v1 to the value with more uses for its life: this second use puts the wall's point in front
@@ -145,14 +145,14 @@ s32 camera_arm_resolve_walls(Camera *camera) {
             inside = 1;
         }
         pushed = 0;
-        if (func_004420A0(&end.q, radius, mask, view->fC4)) {
+        if (coll_sphere_push(&end.q, radius, mask, view->fC4)) {
             /* do { } while (0): one loop level more for this use of `coll_push_point`, so that global-alloc gives its address $s5, as on the disc. */
             do {
                 end.q = coll_push_point[0];
                 moved = pushed = 1;
             } while (0);
         }
-        if (func_00444CA8(&end.q, radius, 0)) {
+        if (coll_sphere_secondary_pieces(&end.q, radius, 0)) {
             end.q = coll_push_point[0];
             moved = pushed = 1;
         }
@@ -181,7 +181,7 @@ s32 camera_arm_resolve_walls(Camera *camera) {
     {
         vu0_q offset = *arm;
 
-        sweep->f20 = vu0_add_xyz(point->f50, offset);
+        sweep->f20 = vu0_add_xyz(point->pivot, offset);
     }
     if (sweep->f38 == 2) {
         sweep->f38 = 0;

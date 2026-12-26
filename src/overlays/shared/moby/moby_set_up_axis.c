@@ -12,7 +12,7 @@ typedef struct {
     vu0_q angles;
 } Moby;
 
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern void matrix_get_euler_angles(vu0_q *, vu0_q *);
 
 /* The length of a vector's x, y and z. */
@@ -64,7 +64,7 @@ void moby_set_up_axis(Moby *moby, vu0_q up, s32 force) {
         length_z = length_of(basis[2], ones);
     }
     basis[2] = up;
-    func_00472798(basis, 0.0f, 0.2f);
+    vector_random_speed(basis, 0.0f, 0.2f);
     side = vu0_cross_xyz(basis[2], moby->basis[0], basis[2]);
     basis[1] = side;
     vu0_cross_onto(&side, basis[2]);

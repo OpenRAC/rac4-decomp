@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
 extern s32 *hero_count_ptr;
-extern char D_00368F60[];
+extern char hero_list_full[];
 void func_L00_006FF1F8(s32 a, s32 b, s32 c);
 s32 func_L00_00700708(s32 a, s32 b);
 
@@ -13,7 +14,7 @@ void func_L01_00666908(void) {
     s32 j;
     s32 h;
 
-    p = D_00368F60;
+    p = hero_list_full;
     i = 0;
     while (i < *hero_count_ptr) {
         h = *(s32 *)(p + 0x26E4);
@@ -23,6 +24,6 @@ void func_L01_00666908(void) {
             }
         }
         i++;
-        p = D_00368F60 + i * 0x31F0;
+        p = hero_list_full + i * 0x31F0;
     }
 }

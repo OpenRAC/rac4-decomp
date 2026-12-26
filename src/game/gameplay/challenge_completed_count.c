@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
-extern s32 D_00171BA8_[];
+extern s32 level_challenge_flags_view[];
 
 static inline s32 bitCount(s32 i) {
     s32 n = 0;
@@ -15,7 +16,7 @@ static inline s32 bitCount(s32 i) {
 
 static inline s32 bitTest(s32 i, s32 j) {
     s32 k = i % 20;
-    return (D_00171BA8_[k] >> j) & 1;
+    return (level_challenge_flags_view[k] >> j) & 1;
 }
 
 /* Returns the number of completed challenges over levels 1 to 14, 15 per level. */

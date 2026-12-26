@@ -5,7 +5,7 @@
 
 extern long timer_get_ticks(void);
 extern long func_0012FEB0(long, long);
-s32 func_L00_00771028(u8 *);
+s32 mp_ignore_request(u8 *);
 /* Times out a pending ignore list request after 15001 ticks, clears its flag and sends it again;
    returns 0 when that happens. */
 s32 mp_ignore_retry(u8 *ignore) {
@@ -15,7 +15,7 @@ s32 mp_ignore_retry(u8 *ignore) {
             if (((s32) func_0012FEB0(timer_get_ticks(), 0x24000) - *(s32 *) (ignore + 0xC)) >= 0x3A99) {
                 ignore[8] = 0;
                 ok = 0;
-                func_L00_00771028(ignore);
+                mp_ignore_request(ignore);
             }
         }
     }

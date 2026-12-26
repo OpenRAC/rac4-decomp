@@ -18,8 +18,8 @@ typedef struct {
 } MenuRecordList;
 
 extern void *lib_malloc(u32);
-extern void func_00403308(void *, s32, u32);
-extern void func_00403330(void *, const void *, u32);
+extern void mem_set_checked(void *, s32, u32);
+extern void mem_copy_checked(void *, const void *, u32);
 extern void lib_free(void *);
 
 /* Appends a tagged item (tag, descriptor, length, payload) to a list, growing it by 10 entries
@@ -43,8 +43,8 @@ s32 typed_entry_list_append(MenuRecordList *list, s32 tag, void *descriptor, s32
         if (entries == NULL) {
             return 0x803;
         }
-        func_00403308(entries, 0, bytes);
-        func_00403330(entries, list->entries, list->capacity * sizeof(*entries));
+        mem_set_checked(entries, 0, bytes);
+        mem_copy_checked(entries, list->entries, list->capacity * sizeof(*entries));
         lib_free(list->entries);
         list->entries = entries;
         while (list->capacity < capacity) {

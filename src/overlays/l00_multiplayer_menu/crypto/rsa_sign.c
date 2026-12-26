@@ -22,29 +22,29 @@ typedef struct {
 typedef struct {
     Type1 *f0;
     Type2 *f4;
-} Type3;
+} AlgorithmIdentifier;
 typedef struct {
     s32 f0;
     s32 f4;
     u8 *f8;
     long fC;
-} Type4;
+} Asn1String;
 typedef struct {
-    Type3 *f0;
-    Type4 *f4;
-} Type5;
+    AlgorithmIdentifier *f0;
+    Asn1String *f4;
+} X509Signature;
 extern void *obj_nid2obj(s32);
-extern s32 i2d_X509_SIG(Type5 *, u8 **);
+extern s32 i2d_X509_SIG(X509Signature *, u8 **);
 
 /* Encodes the digest with its algorithm identifier in DER and signs it with the RSA private key.
    Returns 1 on success. */
 s32 RSA_sign(s32 type, u8 *digest_data, u32 digest_length, u8 *signature, u32 *signature_length, void *rsa) {
-    Type5 info;
+    X509Signature info;
     Type2 null_parameter;
     s32 length, width, ok = 1;
     u8 *cursor, *encoded;
-    Type3 algorithm;
-    Type4 digest_string;
+    AlgorithmIdentifier algorithm;
+    Asn1String digest_string;
 
     info.f0 = &algorithm;
     info.f0->f0 = obj_nid2obj(type);

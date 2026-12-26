@@ -3,9 +3,9 @@
 #include "names/core.h"
 #include "names/net.h"
 
-typedef struct { char _p0[0x10]; u8 *f10; } Ent_14;
+typedef struct { char _p0[0x10]; u8 *key; } KeyEntry;
 extern s32 dme_find_key_node(s32);
-extern Ent_14 *rt_find_key_entry(s32, s32);
+extern KeyEntry *rt_find_key_entry(s32, s32);
 extern s32 dme_key_empty(u8 *);
 extern void *libc_memcpy(void *, void *, s32);
 extern void *libc_memset(void *, s32, s32);
@@ -13,12 +13,12 @@ extern void *libc_memset(void *, s32, s32);
    when there is none. */
 s32 rt_get_entry_key(s32 id, s32 address, u8 *dst) {
     s32 node;
-    Ent_14 *entry;
+    KeyEntry *entry;
     node = dme_find_key_node(id);
     if (node != 0) {
         entry = rt_find_key_entry(node, address);
-        if (entry != 0 && dme_key_empty(entry->f10) == 0) {
-            libc_memcpy(dst, entry->f10, 0x40);
+        if (entry != 0 && dme_key_empty(entry->key) == 0) {
+            libc_memcpy(dst, entry->key, 0x40);
             return 0;
         }
     }

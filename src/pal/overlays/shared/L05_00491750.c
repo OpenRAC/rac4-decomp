@@ -4,19 +4,19 @@
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-typedef struct Vars Vars;
+typedef struct FlyerLeaderVars FlyerLeaderVars;
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 state;
     u8 pad21[0x69 - 0x21];
-    u8 f69;
-    u16 f6A;
+    u8 state_type;
+    u16 state_frames;
     u8 pad6C[0xAC - 0x6C];
-    Vars *vars;
+    FlyerLeaderVars *vars;
     u8 padB0[0xBC - 0xB0];
-    s16 fBC;
+    s16 class_id;
     u8 fBE;
     u8 padBF;
     vu0_q fC0;
@@ -24,9 +24,9 @@ typedef struct {
     vu0_q fF0;
 } Moby;
 
-struct Vars {
+struct FlyerLeaderVars {
     u8 pad000[0xD0];
-    vu0_q fD0;
+    vu0_q aim_position;
     Moby *target;
     u8 pad0E4[0xF4 - 0xE4];
     s32 target_index;
@@ -58,29 +58,29 @@ typedef struct {
     u8 pad00[0x10];
     u8 f10;
     u8 pad11[0xB];
-    Moby *f1C;
-} Sound;
+    Moby *owner_moby;
+} SoundInstance;
 
-extern s32 func_L05_004924F8(Moby *);
+extern s32 flyer_leader_init(Moby *);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_L05_00492748(Moby *);
+extern s32 flyer_leader_update_followers(Moby *);
 extern void sound_stop_handle(s32);
-extern void func_L05_004932A0(Moby *);
-extern void func_L05_00492990(Moby *);
+extern void flyer_links_clear(Moby *);
+extern void flyer_wander_update(Moby *);
 extern void moby_steer_to_point(Moby *, f32, f32, vu0_q);
 extern f32 math_cos(f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_L05_00492C30(Moby *, Moby *);
-extern Sound *sound_from_handle(s16);
-extern s32 func_004E2F98(s32, s32, Moby *, s32);
+extern void flyer_link_nearby(Moby *, Moby *);
+extern SoundInstance *sound_from_handle(s16);
+extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 extern void func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
-extern void func_L05_00492588(Moby *);
-extern void func_L05_004928A0(Moby *);
+extern void flyer_leader_gather_followers(Moby *);
+extern void flyer_leader_tick_age(Moby *);
 
 extern s32 D_00222A20;
 
 /* The object that is aimed at. */
-static __inline__ Moby *aim_of(Vars *vars) {
+static __inline__ Moby *aim_of(FlyerLeaderVars *vars) {
     Moby *aim = vars->target;
 
     if (aim == 0 && vars->target_index >= 0)
@@ -100,18 +100,18 @@ static __inline__ s32 state_begins(Moby *moby) {
 /* Whether the object's sound is still heard. */
 static __inline__ s32 is_heard(Moby *moby, s16 id) {
     s32 heard = 0;
-    Sound *sound = sound_from_handle(id);
+    SoundInstance *sound = sound_from_handle(id);
 
-    if (sound != 0 && moby == sound->f1C)
+    if (sound != 0 && moby == sound->owner_moby)
         heard = sound->f10 != 0;
     return heard;
 }
 
 /* Stops the object's sound. */
-static __inline__ void stop_sound(Moby *moby, Vars *vars) {
+static __inline__ void stop_sound(Moby *moby, FlyerLeaderVars *vars) {
     sound_stop_handle(vars->sound);
     vars->sound = -1;
-    func_L05_004932A0(moby);
+    flyer_links_clear(moby);
 }
 
 /* The square of a length on the ground plane. */
@@ -124,7 +124,7 @@ static __inline__ f32 length_squared_xy(vu0_q v) {
 }
 
 /* Whether the object is near its place, on the ground plane. */
-static __inline__ s32 is_near(Moby *moby, Vars *vars) {
+static __inline__ s32 is_near(Moby *moby, FlyerLeaderVars *vars) {
     return length_squared_xy(vu0_sub_xyz(moby->position, vars->place)) < vars->speed * vars->speed;
 }
 
@@ -219,7 +219,7 @@ static __inline__ f32 cosine_to(vu0_q axis, vu0_q way) {
 }
 
 /* Goes round the target until it is ahead. */
-static __inline__ void go_round(Moby *moby, Vars *vars) {
+static __inline__ void go_round(Moby *moby, FlyerLeaderVars *vars) {
     Moby *aim = aim_of(vars);
     vu0_q way = vu0_sub_xyz(aim->position, moby->position);
     vu0_q axis = aim->fC0;
@@ -280,20 +280,20 @@ static __inline__ vu0_q part_place(vu0_q way, Moby *moby, Moby *part) {
 }
 
 /* Leaves the turn once the object has reached its place. The frame proves that this state has 0x90 bytes of its own; only the first 0x10 are used. */
-static __inline__ void leave_turn(Moby *moby, Vars *vars) {
+static __inline__ void leave_turn(Moby *moby, FlyerLeaderVars *vars) {
     if (length_squared_xy(vu0_sub_xyz(moby->position, vars->place)) < 0.1f * 0.1f) {
         vu0_q room[8];
 
-        func_L05_00492990(moby);
+        flyer_wander_update(moby);
     }
 }
 
 /* Update of the flying object that circles what it aims at, lines up behind it and dives through it with its parts. */
-void func_L05_00491750(Moby *moby) {
-    Vars *vars = moby->vars;
+void flyer_leader_update(Moby *moby) {
+    FlyerLeaderVars *vars = moby->vars;
 
     if (moby->state == 0) {
-        func_L05_004924F8(moby);
+        flyer_leader_init(moby);
         return;
     }
     if (moby->state == 7) {
@@ -301,9 +301,9 @@ void func_L05_00491750(Moby *moby) {
             return;
         func_00474368(moby, 6, -1);
     }
-    if (func_L05_00492748(moby))
+    if (flyer_leader_update_followers(moby))
         return;
-    switch (moby->f69) {
+    switch (moby->state_type) {
     case 0:
         if (vars->target_index >= 0 && vars->targets[vars->target_index] != 0)
             func_00474368(moby, 3, 1);
@@ -356,10 +356,10 @@ void func_L05_00491750(Moby *moby) {
         f32 rate = 0.0f;
         f32 age;
 
-        if (moby->f6A < 50)
-            rate = moby->f6A / 50.0f;
+        if (moby->state_frames < 50)
+            rate = moby->state_frames / 50.0f;
         moby_steer_to_point(moby, rate * 0.24000001f, 0.010000001f, vars->place);
-        if (moby->f6A >= 0x97) {
+        if (moby->state_frames >= 0x97) {
             if (target != 0) {
                 Moby *part;
                 vu0_q way = vu0_resize_copy(vu0_sub_xyz(target->position, moby->position), 5.0f);
@@ -367,8 +367,8 @@ void func_L05_00491750(Moby *moby) {
                 vars->place = vu0_add_xyz(target->position, vu0_scale_xyz(way, vu0_const_x(0x40800000)));
                 func_00474368(moby, 5, -1);
                 for (part = vars->first_follower; part != 0;) {
-                    Vars *own = part->vars;
-                    vu0_q line = vu0_sub_xyz(vars->fD0, moby->position);
+                    FlyerLeaderVars *own = part->vars;
+                    vu0_q line = vu0_sub_xyz(vars->aim_position, moby->position);
                     vu0_q by;
 
                     vu0_normalize(&line);
@@ -380,19 +380,19 @@ void func_L05_00491750(Moby *moby) {
                 func_00474368(moby, 5, -1);
             }
         } else {
-            if (moby->f6A >= 0x4C && moby->f6A < 0x7E) {
+            if (moby->state_frames >= 0x4C && moby->state_frames < 0x7E) {
                 f32 step = vars->follower_count / 50.0f;
-                s32 from = (moby->f6A - 0x4C) * step;
-                s32 to = (moby->f6A - 0x4B) * step;
+                s32 from = (moby->state_frames - 0x4C) * step;
+                s32 to = (moby->state_frames - 0x4B) * step;
                 Moby *part = vars->first_follower;
                 s32 i;
 
                 for (i = 0; i < from; i++)
                     part = part->vars->next;
                 for (i = from; i < to; i++) {
-                    Vars *own = part->vars;
+                    FlyerLeaderVars *own = part->vars;
 
-                    func_L05_00492C30(moby, part);
+                    flyer_link_nearby(moby, part);
                     part = own->next;
                 }
             }
@@ -403,12 +403,12 @@ void func_L05_00491750(Moby *moby) {
 
                 add_to(&place, way);
                 for (part = vars->first_follower; part != 0;) {
-                    Vars *own = part->vars;
+                    FlyerLeaderVars *own = part->vars;
                     vu0_q line, by;
 
-                    if (moby->f6A < 50)
+                    if (moby->state_frames < 50)
                         own->f2AC = 0;
-                    line = vu0_sub_xyz(vars->fD0, moby->position);
+                    line = vu0_sub_xyz(vars->aim_position, moby->position);
                     vu0_normalize(&line);
                     by = part_place(line, moby, part);
                     own->f2C0 = vu0_add_xyz(place, by);
@@ -416,25 +416,25 @@ void func_L05_00491750(Moby *moby) {
                 }
             }
         }
-        age = moby->f6A / 150.0f;
+        age = moby->state_frames / 150.0f;
         vars->turn_speed = 25.0f;
         vars->follow_speed = 13.0f;
         vars->f25C = age * (10.0f - 10.0f) + 10.0f;
-        if (moby->f6A >= 0x4C && !is_heard(moby, vars->sound))
-            vars->sound = func_004E2F98(3, 4, moby, vars->first_follower->fBC);
+        if (moby->state_frames >= 0x4C && !is_heard(moby, vars->sound))
+            vars->sound = sound_play_class_on_moby_pal(3, 4, moby, vars->first_follower->class_id);
         break;
     }
     case 5:
         if (state_begins(moby)) {
-            func_004E2F98(4, 0, moby, vars->first_follower->fBC);
-            func_004E2F98(6, 0, moby, vars->first_follower->fBC);
+            sound_play_class_on_moby_pal(4, 0, moby, vars->first_follower->class_id);
+            sound_play_class_on_moby_pal(6, 0, moby, vars->first_follower->class_id);
         }
         moby_steer_to_point(moby, 0.8000001f, 0.016f, vars->place);
         vars->f25C = 10.0f;
         vars->turn_speed = 40.0f;
         vars->follow_speed = 40.0f;
         if (!is_heard(moby, vars->sound))
-            vars->sound = func_004E2F98(3, 4, moby, 0x242C);
+            vars->sound = sound_play_class_on_moby_pal(3, 4, moby, 0x242C);
         if ((u8)is_near(moby, vars)) {
             stop_sound(moby, vars);
             func_00474368(moby, 3, -1);
@@ -442,8 +442,8 @@ void func_L05_00491750(Moby *moby) {
         break;
     case 6:
         func_L01_00553130(&D_00222A20, moby, &moby->position, &moby->fF0, 0, 0, 0);
-        func_L05_00492588(moby);
+        flyer_leader_gather_followers(moby);
         break;
     }
-    func_L05_004928A0(moby);
+    flyer_leader_tick_age(moby);
 }

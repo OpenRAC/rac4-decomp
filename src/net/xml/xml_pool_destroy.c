@@ -3,12 +3,12 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Node { char _p0[0x10]; struct Node *f10; } Node;
+typedef struct PoolBlock { char _p0[0x10]; struct PoolBlock *next; } PoolBlock;
 extern void (*xml_free_func)(void *);
 /* Frees every block of a pool chain. */
-void xml_pool_destroy(Node *block) {
+void xml_pool_destroy(PoolBlock *block) {
     while (block != 0) {
-        Node *next = block->f10;
+        PoolBlock *next = block->next;
         xml_free_func(block);
         block = next;
     }

@@ -5,14 +5,14 @@
 typedef struct { s32 capacity; s32 count; u64 *words; } BigInt;
 extern u64 func_0012FE48(u64, u64);
 extern s32 bigint_grow_discard(s32, BigInt *);
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void bn_mul_add_word(u64, BigInt *, s32, s32, BigInt *, s32);
 extern s32 bigint_trim(s32, BigInt *);
 extern s32 bigint_shift_bits_left(s32, BigInt *);
 extern void bigint_square_words(BigInt *, BigInt *);
 extern s32 bigint_shift_words_right(s32, BigInt *);
 extern s32 bigint_compare(BigInt *, BigInt *);
-extern s32 func_00412620(BigInt *, BigInt *);
+extern s32 bigint_sub_in_place(BigInt *, BigInt *);
 /* Squares a number in Montgomery form modulo modulus with constant mont_constant into result, using each cross product
    once and then reducing. Returns 0 or an error. */
 s32 montgomery_square(BigInt *value, BigInt *modulus, u64 mont_constant, BigInt *result) {
@@ -28,7 +28,7 @@ s32 montgomery_square(BigInt *value, BigInt *modulus, u64 mont_constant, BigInt 
         }
     }
     d = result->words;
-    func_00403308(d, 0, words_in_modulus * 16 + 24);
+    mem_set_checked(d, 0, words_in_modulus * 16 + 24);
     cnt = words_in_value - 1;
     result->count = 1;
     for (i = 0; i < cnt;) {
@@ -52,7 +52,7 @@ s32 montgomery_square(BigInt *value, BigInt *modulus, u64 mont_constant, BigInt 
     bigint_trim(words_in_modulus, result);
     order = bigint_compare(modulus, result);
     if (order < 0) {
-        error = func_00412620(modulus, result);
+        error = bigint_sub_in_place(modulus, result);
         if (error != 0) {
             return error;
         }

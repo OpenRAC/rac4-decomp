@@ -4,7 +4,7 @@
 #include "names/levels.h"
 
 extern void libc_memset(void *, s32, s32);
-extern int func_00126BA0();
+extern int create_sema();
 
 /* Fills a semaphore parameter block with the initial count, maximum count and option word, and
    creates the semaphore. */
@@ -14,5 +14,5 @@ void dnas_create_semaphore(s32 initial, s32 maximum, s32 option) {
     params[2] = initial;
     params[1] = maximum;
     params[5] = option;
-    func_00126BA0(params);
+    create_sema(params);
 }

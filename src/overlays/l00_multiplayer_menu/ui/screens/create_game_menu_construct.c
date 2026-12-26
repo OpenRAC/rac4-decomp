@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct Item {
@@ -16,12 +17,12 @@ typedef struct ItemText {
     char text2[0xC8];
 } ItemText;
 
-typedef struct Desc {
+typedef struct MenuLayoutDesc {
     Item b;
     s32 x40;
     s32 item_count;
     Item *items[96];
-} Desc;
+} MenuLayoutDesc;
 
 typedef struct ItemEdit {
     Item b;
@@ -31,15 +32,15 @@ typedef struct ItemEdit {
     u8 flags[3];
 } ItemEdit;
 
-typedef struct ItemList {
+typedef struct OptionListItem {
     Item b;
     s32 msg2;
     s32 count;
     const char **opts;
     s32 x4C;
-} ItemList;
+} OptionListItem;
 
-typedef struct ItemSlider {
+typedef struct SliderItem {
     Item b;
     s32 msg2;
     s32 x44;
@@ -49,9 +50,9 @@ typedef struct ItemSlider {
     f32 x54;
     s32 x58;
     u8 pad5C[4];
-} ItemSlider;
+} SliderItem;
 
-typedef struct ItemNumber {
+typedef struct NumberItem {
     Item b;
     s32 msg2;
     s32 value;
@@ -62,9 +63,9 @@ typedef struct ItemNumber {
     s32 x58;
     s32 x5C;
     u8 x60;
-} ItemNumber;
+} NumberItem;
 
-typedef struct ItemTable {
+typedef struct TableItem {
     Item b;
     s32 count;
     s32 *ids;
@@ -74,11 +75,11 @@ typedef struct ItemTable {
     s32 x54;
     s32 x58;
     s32 x5C;
-} ItemTable;
+} TableItem;
 
-typedef struct Menu {
+typedef struct CreateGameMenuInit {
     u8 pad0[0x58];
-    void *x58;
+    void *vtable;
     u8 pad5C[0x238 - 0x5C];
     u32 x238;
     s32 x23C;
@@ -88,7 +89,7 @@ typedef struct Menu {
     u8 pad250[0x2A0 - 0x250];
     u8 x2A0;
     u8 pad2A1[3];
-    u8 x2A4[0x708 - 0x2A4];
+    u8 settings_block[0x708 - 0x2A4];
     s32 x708;
     u8 pad70C[0x734 - 0x70C];
     u8 x734[0x14];
@@ -96,27 +97,27 @@ typedef struct Menu {
     u8 x74C;
     u8 pad74D[3];
     u8 x750[4];
-} Menu;
+} CreateGameMenuInit;
 
 extern void *mp_screen_new(void *);
 extern void mp_widget_desc_set(void *, u32, s32, char *);
-extern void func_L00_0071AE38(void *, u32, s32, s32, s32, s32);
-extern void mp_screen_create_widgets(Menu *, Desc *);
-extern s32 func_L00_0070C368(void *);
-extern s32 func_L00_00764248(void);
-extern s32 *func_L00_007642F8(void);
-extern s32 func_L00_00764C28(void);
-extern s32 *func_L00_00764C30(void);
-extern s32 func_L00_00764D50(void);
-extern s32 func_L00_00764D58(s32);
+extern void mp_text_row_desc_set(void *, u32, s32, s32, s32, s32);
+extern void mp_screen_create_widgets(CreateGameMenuInit *, MenuLayoutDesc *);
+extern s32 mp_game_settings_construct(void *);
+extern s32 mp_map_count(void);
+extern s32 *mp_map_names_get(void);
+extern s32 mp_game_type_count(void);
+extern s32 *mp_game_type_names_get(void);
+extern s32 mp_eight_toggle_screen_option_count(void);
+extern s32 mp_eight_toggle_screen_flag_index(s32);
 extern s32 func_L00_00764E60(void);
 extern const char *text_get(s32 id);
 extern void libc_memset(void *, s32, s32);
-extern void func_00160870(void);
-extern u8 D_004BBD20[];
+extern void net_settings_restore(void);
+extern u8 create_game_menu_vtable[];
 
 /* The id of one row of the menu's table. */
-static inline s32 entry_id(Menu *self, s32 row)
+static inline s32 entry_id(CreateGameMenuInit *self, s32 row)
 {
     return self->gui_id_base | row;
 }
@@ -130,10 +131,10 @@ static inline void item_init(Item *it, u32 id, s32 msg, const char *text)
 static inline void text_init(ItemText *p, s32 msg2, const char *text2)
 {
     item_init(&p->b, 0xFFFFFFFF, 0, 0);
-    func_L00_0071AE38(&p->b, 0xFFFFFFFF, 0, 0, msg2, (s32)text2);
+    mp_text_row_desc_set(&p->b, 0xFFFFFFFF, 0, 0, msg2, (s32)text2);
 }
 
-static inline void slider_init(ItemSlider *p, u32 id, s32 msg, const char *text, s32 msg2, s32 x44, f32 scale, s32 x58)
+static inline void slider_init(SliderItem *p, u32 id, s32 msg, const char *text, s32 msg2, s32 x44, f32 scale, s32 x58)
 {
     item_init(&p->b, id, msg, text);
     p->b.type = 3;
@@ -170,7 +171,7 @@ static inline void edit_flags(ItemEdit *p, s32 f0, s32 f1, s32 f2)
     p->flags[2] = f2;
 }
 
-static inline void list_init(ItemList *p, u32 id, s32 msg, const char *text, s32 msg2, s32 count, const char **opts, s32 x4C)
+static inline void list_init(OptionListItem *p, u32 id, s32 msg, const char *text, s32 msg2, s32 count, const char **opts, s32 x4C)
 {
     item_init(&p->b, id, msg, text);
     p->msg2 = msg2;
@@ -181,7 +182,7 @@ static inline void list_init(ItemList *p, u32 id, s32 msg, const char *text, s32
 }
 
 /* A number with its range, its step, the text shown for its lowest value and the flag at 0x60, which is 0 for every number of this screen. */
-static inline void number_init(ItemNumber *p, u32 id, s32 msg, const char *text, s32 msg2, s32 value, s32 low, s32 high, s32 step, s32 text54, s32 x60)
+static inline void number_init(NumberItem *p, u32 id, s32 msg, const char *text, s32 msg2, s32 value, s32 low, s32 high, s32 step, s32 text54, s32 x60)
 {
     item_init(&p->b, id, msg, text);
     p->b.type = 8;
@@ -196,7 +197,7 @@ static inline void number_init(ItemNumber *p, u32 id, s32 msg, const char *text,
     p->x60 = x60;
 }
 
-static inline void table_init(ItemTable *p, s32 count, s32 *names, s32 *ids, s32 *values)
+static inline void table_init(TableItem *p, s32 count, s32 *names, s32 *ids, s32 *values)
 {
     item_init(&p->b, 0xFFFFFFFF, 0, 0);
     p->b.type = 5;
@@ -210,7 +211,7 @@ static inline void table_init(ItemTable *p, s32 count, s32 *names, s32 *ids, s32
     p->x5C = 0;
 }
 
-static inline void desc_init(Desc *p)
+static inline void desc_init(MenuLayoutDesc *p)
 {
     item_init(&p->b, 0xFFFFFFFF, 0, 0);
     p->x40 = -1;
@@ -218,17 +219,17 @@ static inline void desc_init(Desc *p)
 
 /* Build the game options screen: name, map and mode, the rule lists and
    numbers, a ten-row table and the buttons, forty-two items in all. */
-Menu *create_game_menu_construct(Menu *menu)
+CreateGameMenuInit *create_game_menu_construct(CreateGameMenuInit *menu)
 {
-    ItemSlider header_slider;
+    SliderItem header_slider;
     ItemText title;
     ItemEdit game_name;
-    ItemList mode_list;
-    ItemList map_list;
+    OptionListItem mode_list;
+    OptionListItem map_list;
 
     mp_screen_new(menu);
-    menu->x58 = D_004BBD20;
-    func_L00_0070C368(menu->x2A4);
+    menu->vtable = create_game_menu_vtable;
+    mp_game_settings_construct(menu->settings_block);
     menu->x238 = 0xFFFFFFFF;
     menu->x23C = 0xB;
     menu->gui_id_base = 0x3E000000;
@@ -238,39 +239,39 @@ Menu *create_game_menu_construct(Menu *menu)
     text_init(&title, entry_id(menu, 0x49), NULL);
     edit_init(&game_name, 0x25, 0, text_get(0xFE6), 0, 0x10);
     edit_flags(&game_name, 0, 1, 0);
-    list_init(&mode_list, 0xFFFFFFFF, 0, text_get(0x2EA3), 0, func_L00_00764C28(), (const char **)func_L00_00764C30(), 0);
-    list_init(&map_list, 0xFFFFFFFF, 0, text_get(0xFE9), 0, func_L00_00764248(), (const char **)func_L00_007642F8(), 0);
+    list_init(&mode_list, 0xFFFFFFFF, 0, text_get(0x2EA3), 0, mp_game_type_count(), (const char **)mp_game_type_names_get(), 0);
+    list_init(&map_list, 0xFFFFFFFF, 0, text_get(0xFE9), 0, mp_map_count(), (const char **)mp_map_names_get(), 0);
     {
         const char *names1[2] = { text_get(0x102C), text_get(0x102B) };
-        ItemList list2;
-        ItemNumber number0;
+        OptionListItem list2;
+        NumberItem number0;
 
         list_init(&list2, 0xFFFFFFFF, 0, text_get(0xF5D), 0, 2, names1, 0);
         number_init(&number0, 0xFFFFFFFF, 0, text_get(0x3516), 0, 0, 0, 30, 5, 0x1328, 0);
     {
         const char *names2[3] = { text_get(0xF3F), text_get(0xF3E), text_get(0x34B8) };
-        ItemList list3;
+        OptionListItem list3;
 
         list_init(&list3, 0xFFFFFFFF, 0, text_get(0x351A), 0, 3, names2, 1);
     {
         const char *names3[2] = { text_get(0xF3F), text_get(0xF3E) };
-        ItemList list4;
+        OptionListItem list4;
 
         list_init(&list4, 0xFFFFFFFF, 0, text_get(0xF41), 0, 2, names3, 1);
     {
         const char *names4[3] = { text_get(0xF3F), text_get(0xF3E), text_get(0x311A) };
-        ItemList list5;
+        OptionListItem list5;
 
         list_init(&list5, 0xFFFFFFFF, 0, text_get(0x2EC5), 0, 3, names4, 1);
     {
         const char *names5[3] = { text_get(0xF2C), text_get(0x3487), text_get(0x3488) };
-        ItemList list6;
-        ItemList list7;
-        ItemList list8;
-        ItemNumber number1;
-        ItemNumber number2;
-        ItemNumber number3;
-        ItemNumber number4;
+        OptionListItem list6;
+        OptionListItem list7;
+        OptionListItem list8;
+        NumberItem number1;
+        NumberItem number2;
+        NumberItem number3;
+        NumberItem number4;
 
         list_init(&list6, 0xFFFFFFFF, 0, text_get(0x3486), 0, 3, names5, 0);
         list_init(&list7, 0xFFFFFFFF, 0, text_get(0x341F), 0, 2, names3, 0);
@@ -281,25 +282,25 @@ Menu *create_game_menu_construct(Menu *menu)
         number_init(&number4, 0xFFFFFFFF, 0, text_get(0x2EA5), 0, 5, 0, 10, 1, -1, 0);
     {
         const char *names6[2] = { text_get(0x311B), text_get(0x311C) };
-        ItemList list9;
+        OptionListItem list9;
 
         list_init(&list9, 0xFFFFFFFF, 0, text_get(0x311D), 0, 2, names6, 0);
     {
         const char *names7[3] = { text_get(0x1328), text_get(0x311E), text_get(0x311F) };
-        ItemList list10;
-        ItemNumber number5;
-        ItemList list11;
-        ItemList list12;
-        ItemNumber number6;
-        ItemList list13;
-        ItemList list14;
-        ItemList list15;
-        ItemNumber number7;
-        ItemNumber number8;
-        ItemList list16;
-        ItemList list17;
-        ItemNumber number9;
-        ItemNumber number10;
+        OptionListItem list10;
+        NumberItem number5;
+        OptionListItem list11;
+        OptionListItem list12;
+        NumberItem number6;
+        OptionListItem list13;
+        OptionListItem list14;
+        OptionListItem list15;
+        NumberItem number7;
+        NumberItem number8;
+        OptionListItem list16;
+        OptionListItem list17;
+        NumberItem number9;
+        NumberItem number10;
 
         list_init(&list10, 0xFFFFFFFF, 0, text_get(0x3120), 0, 3, names7, 0);
         number_init(&number5, 0xFFFFFFFF, 0, text_get(0x2EC4), 0, 10, 0, 50, 5, 0x1328, 0);
@@ -317,19 +318,19 @@ Menu *create_game_menu_construct(Menu *menu)
         number_init(&number10, 0xFFFFFFFF, 0, text_get(0x2EC4), 0, 10, 0, 30, 5, 0x1328, 0);
     {
         const char *names8[3] = { text_get(0x3487), text_get(0x3517), text_get(0x3518) };
-        ItemList list18;
+        OptionListItem list18;
 
         list_init(&list18, 0xFFFFFFFF, 0, text_get(0x2ECB), 0, 3, names8, 0);
     {
         const char *names9[4] = { text_get(0xF3F), text_get(0x3513), text_get(0xF2C), text_get(0x3514) };
-        ItemList list19;
+        OptionListItem list19;
 
         list_init(&list19, 0xFFFFFFFF, 0, text_get(0x3519), 0, 4, names9, 2);
     {
         s32 table_ids[10] = { 0x25, 0x24, 0x23, 0x22, 0x21, 0x20, 0x1F, 0x1E, 0x1D, 0x1C };
         s32 table_rows[10] = { entry_id(menu, 0x48), entry_id(menu, 0x47), entry_id(menu, 0x46), entry_id(menu, 0x45), entry_id(menu, 0x44), entry_id(menu, 0x43), entry_id(menu, 0x42), entry_id(menu, 0x41), entry_id(menu, 0x40), entry_id(menu, 0x3F) };
         s32 table_values[10] = { entry_id(menu, 0x3E), entry_id(menu, 0x3D), entry_id(menu, 0x3C), entry_id(menu, 0x3B), entry_id(menu, 0x3A), entry_id(menu, 0x39), entry_id(menu, 0x38), entry_id(menu, 0x37), entry_id(menu, 0x36), entry_id(menu, 0x35) };
-        ItemTable table;
+        TableItem table;
         Item button0;
         Item button1;
         Item button2;
@@ -337,7 +338,7 @@ Menu *create_game_menu_construct(Menu *menu)
         ItemText text1;
         ItemText text2;
         ItemText text3;
-        Desc layout;
+        MenuLayoutDesc layout;
 
         table_init(&table, 10, table_rows, table_ids, table_values);
         button_init(&button0, 0x10, entry_id(menu, 0x34), text_get(0x2EA7));
@@ -392,7 +393,7 @@ Menu *create_game_menu_construct(Menu *menu)
         layout.items[39] = &text1.b;
         layout.items[40] = &text2.b;
         layout.items[41] = &text3.b;
-        func_00160870();
+        net_settings_restore();
         menu->x2A0 = 0;
         menu->x708 = 0;
         mp_screen_create_widgets(menu, &layout);
@@ -402,8 +403,8 @@ Menu *create_game_menu_construct(Menu *menu)
         s32 i;
         s32 j;
 
-        for (i = 0; i < func_L00_00764D50(); i++) {
-            menu->x734[func_L00_00764D58(i)] = 1;
+        for (i = 0; i < mp_eight_toggle_screen_option_count(); i++) {
+            menu->x734[mp_eight_toggle_screen_flag_index(i)] = 1;
         }
         for (j = 0; j < 4; j++) {
             menu->x748[j] = 1;

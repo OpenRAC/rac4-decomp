@@ -8,15 +8,15 @@ typedef struct {
     u64 pos;
     u32 x10;
     u8 *ptr;
-    s32 f18;
-    u8 *f1C;
+    s32 bit_count;
+    u8 *ring_start;
     u8 *end;
 } MpegBitReader;
 
 typedef struct {
     u32 ext;
     u32 scr;
-    u32 f8;
+    u32 scr_top_bit;
     u32 sys;
 } MpegPackHeader;
 
@@ -24,11 +24,11 @@ extern void mpeg_skip_system_header(MpegBitReader *, MpegPackHeader *);
 
 static __inline__ void var1(MpegBitReader *bs, s32 n) {
     bs->buf <<= n;
-    bs->f18 -= n;
-    while (bs->f18 <= 56) {
-        bs->buf |= (u64)*bs->ptr++ << (56 - bs->f18);
-        if (bs->ptr >= bs->end) bs->ptr = bs->f1C;
-        bs->f18 += 8;
+    bs->bit_count -= n;
+    while (bs->bit_count <= 56) {
+        bs->buf |= (u64)*bs->ptr++ << (56 - bs->bit_count);
+        if (bs->ptr >= bs->end) bs->ptr = bs->ring_start;
+        bs->bit_count += 8;
     }
     bs->pos += n;
 }
@@ -55,7 +55,7 @@ s32 mpeg_parse_pack_header(MpegBitReader *stream, MpegPackHeader *header) {
     var1(stream, 30);
     n = var2(stream, 3);
     header->scr = (a << 30) | (b << 15) | c;
-    header->f8 = a >> 2;
+    header->scr_top_bit = a >> 2;
     for (i = 0; i < n; i++) {
         var1(stream, 8);
     }

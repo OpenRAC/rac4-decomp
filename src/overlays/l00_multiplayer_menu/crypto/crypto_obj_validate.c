@@ -1,5 +1,5 @@
 /* cflags: */
-/* C from the PAL source src/pal/overlays/l00_multiplayer_menu/L00_00533318.c (same code), renamed to the US addresses retail uses. */
+/* C from the PAL source src/pal/overlays/l00_multiplayer_menu/crypto_obj_validate.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 #include "names/level_00.h"
 #include "names/levels.h"

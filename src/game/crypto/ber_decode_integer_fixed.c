@@ -19,8 +19,8 @@ typedef struct {
 } Req;
 
 extern s32 ber_decode_unsigned_integer(const Input *, Cursor *);
-extern void func_00403308(void *, s32, u32);
-extern void func_00403330(void *, const void *, u32);
+extern void mem_set_checked(void *, s32, u32);
+extern void mem_copy_checked(void *, const void *, u32);
 
 /* Decodes an unsigned integer into a fixed-size buffer, right aligned with leading zeros.
    Returns 0x801 when it does not fit. */
@@ -40,7 +40,7 @@ s32 ber_decode_integer_fixed(const Input *input, Req *request)
     if (length < remaining)
         return result;
     padding = length - remaining;
-    func_00403308(request->buf, 0, padding);
-    func_00403330(request->buf + padding, cursor.data, cursor.remaining);
+    mem_set_checked(request->buf, 0, padding);
+    mem_copy_checked(request->buf + padding, cursor.data, cursor.remaining);
     return 0;
 }

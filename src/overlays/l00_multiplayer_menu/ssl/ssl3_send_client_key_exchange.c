@@ -12,15 +12,15 @@ typedef struct {
     u8 session_id[0x20];
     u8 pad68[0x24];
     s32 not_resumable;
-} Type2;
+} SslSessionRecord;
 typedef struct {
     u8 pad0[0x64];
     u8 client_random[0x20];
-} Type3;
+} Ssl3State;
 typedef struct {
     s32 length;
     u8 *data;
-} Type4;
+} MessageBuffer;
 typedef struct {
     s32 version;
     u8 pad4[0x24];
@@ -28,16 +28,16 @@ typedef struct {
     u8 pad2C[0x4];
     s32 state;
     u8 pad34[0x8];
-    Type4 *init_buf;
+    MessageBuffer *init_buf;
     s32 init_num;
     s32 init_off;
     u8 pad48[0xC];
-    Type3 *s3;
+    Ssl3State *s3;
     u8 pad58[0x58];
-    Type2 *session;
+    SslSessionRecord *session;
     u8 padB4[0x58];
     s32 client_version;
-} Type5;
+} SslConnection;
 
 /* OpenSSL ssl3_send_client_key_exchange-like (RSA and DH branches) */
 typedef struct { s32 type; u8 pad4[8]; void *rsa; } EvpPkey;
@@ -71,12 +71,12 @@ typedef struct {
 } Ssl;
 
 extern void ssl3_send_alert(void *, s32, s32);
-extern s32 func_L00_00505F80(Type5 *, s32);
+extern s32 ssl3_do_write(SslConnection *, s32);
 extern void *ssl_dispatch_public_key(void *);
-extern s32 func_L00_00520E90(void);
-extern void func_L00_00520DC8(s32, u8 *, s32);
+extern s32 crypto_random_get_method(void);
+extern void crypto_random_bytes(s32, u8 *, s32);
 extern s32 rsa_public_encrypt(s32, u8 *, u8 *, void *, s32);
-extern void *func_L00_005193E0(void *);
+extern void *dhparams_dup(void *);
 extern s32 dh_generate_key(void *);
 extern s32 dh_get_param(void *, s32, u8 **, s32 *);
 extern s32 dh_compute_key(u8 *, s32 *, s32, u8 *, s32, void *);
@@ -127,7 +127,7 @@ s32 ssl3_send_client_key_exchange(Ssl *ssl) {
             length_field = cursor;
             premaster[0] = ssl->client_version >> 8;
             premaster[1] = ssl->client_version;
-            func_L00_00520DC8(func_L00_00520E90(), &premaster[2], 0x2E);
+            crypto_random_bytes(crypto_random_get_method(), &premaster[2], 0x2E);
             ssl->session->master_key_length = 0x30;
             if (ssl->version > 0x300) {
                 cursor += 2;
@@ -163,7 +163,7 @@ s32 ssl3_send_client_key_exchange(Ssl *ssl) {
                 ERR_put_error(0x14, 0x99, 0xEE, 0, 0);
                 goto err;
             }
-            client_dh = func_L00_005193E0(server_dh);
+            client_dh = dhparams_dup(server_dh);
             if (client_dh == 0) {
                 ERR_put_error(0x14, 0x99, 0x805, 0, 0);
                 goto err;
@@ -201,7 +201,7 @@ s32 ssl3_send_client_key_exchange(Ssl *ssl) {
         ssl->init_off = 0;
         ssl->init_num = n + 4;
     }
-    return func_L00_00505F80((Type5 *)ssl, 0x16);
+    return ssl3_do_write((SslConnection *)ssl, 0x16);
 err:
     if (client_dh != 0) {
         dh_free(client_dh);

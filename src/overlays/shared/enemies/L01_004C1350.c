@@ -26,21 +26,21 @@ typedef struct {
 typedef struct {
     u8 p0[2];
     u8 sprite;
-    u8 f3;
+    u8 blend_mode;
     u8 p4[5];
     u8 f9;
 } Particle;
 
 extern s32 current_view;
-f32 D_00221F60 = 10.0f;
-f32 D_00221F64 = 10.0f;
-f32 D_00221F68 = 4.0f;
-extern Params D_00221F70;
+f32 trooper_debris_max_speed = 10.0f;
+f32 trooper_debris_end_scale = 10.0f;
+f32 trooper_debris_start_scale = 4.0f;
+extern Params trooper_debris_colors;
 extern f32 D_00222B8C[2];
 extern s32 D_002239D0;
 extern View cameras[];
-extern u8 *D_00298958[];
-extern void *func_00422A98(vu0_q *, vu0_q *, s32, s32, s32, s32, Params *, s32, s16, s16, f32, f32);
+extern u8 *particle_texture_table[];
+extern void *debris_particle_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, Params *, s32, s16, s16, f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 func_0046C060(Moby *);
@@ -49,8 +49,8 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_00480EC8(Moby *, vu0_q, f32);
-extern Particle *func_00494FC8(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
+extern void moby_walk_to(Moby *, vu0_q, f32);
+extern Particle *particle_spawn_size_color_blend(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 
@@ -77,22 +77,22 @@ s32 func_L01_004C1350(Moby *moby, s32 event) {
                 Params params;
 
                 heading = math_atan2(vec_x(cameras[current_view].pos) - vec_x(pos), vec_y(cameras[current_view].pos) - vec_y(pos));
-                speed = rand_range(D_00221F60 * 0.3f, D_00221F60) * 0.016666668f;
+                speed = rand_range(trooper_debris_max_speed * 0.3f, trooper_debris_max_speed) * 0.016666668f;
                 pitch = rand_range_signed(0.0f, 1.3962634f);
                 velocity = vector_from_angles(&D_002239D0, speed, angle_add(heading, rand_range_signed(0.0f, 1.5707964f)), pitch);
                 color = 0x7F3F81A3;
                 if (rand_below(3)) {
                     color = 0x7F519DC5;
                 }
-                params = D_00221F70;
+                params = trooper_debris_colors;
                 if (D_00222B8C[0] < 0.8f && rand_below(4) == 0) {
                     small = 1;
                 } else {
                     small = 0;
                 }
                 life = rand_int(100, 250);
-                func_00422A98(&pos, &velocity, life, small, 0, color, &params, 0, rand_int(250, 300), 400, D_00221F68,
-                              D_00221F64);
+                debris_particle_spawn(&pos, &velocity, life, small, 0, color, &params, 0, rand_int(250, 300), 400, trooper_debris_start_scale,
+                              trooper_debris_end_scale);
             }
         }
         break;
@@ -118,12 +118,12 @@ s32 func_L01_004C1350(Moby *moby, s32 event) {
                 if (rand_below(2)) {
                     color = pale;
                 }
-                part = func_00494FC8(place, step, 30, mode, color, 0x133E49, 189000.0f, 66150.0f,
+                part = particle_spawn_size_color_blend(place, step, 30, mode, color, 0x133E49, 189000.0f, 66150.0f,
                                      rand_range(0.6f, 1.0f), 0);
                 if (part) {
                     part->f9 = 0xF2;
-                    part->f3 = 0x44;
-                    part->sprite = rand_below(6) ? D_00298958[4][0] : D_00298958[97][3];
+                    part->blend_mode = 0x44;
+                    part->sprite = rand_below(6) ? particle_texture_table[4][0] : particle_texture_table[97][3];
                 }
             }
         }
@@ -137,7 +137,7 @@ s32 func_L01_004C1350(Moby *moby, s32 event) {
             pair[1] = vec_x(__builtin_prot3w(lanes));
             ahead = vu0_set_xyz(ahead, join(vu0_quad_floats(pair[1], pair[0]), vu0_pair_const_q(0, 0)));
             ahead = vu0_add_xyz(ahead, moby->pos);
-            func_00480EC8(moby, ahead, 0.014460001f);
+            moby_walk_to(moby, ahead, 0.014460001f);
         }
         break;
     case 4:

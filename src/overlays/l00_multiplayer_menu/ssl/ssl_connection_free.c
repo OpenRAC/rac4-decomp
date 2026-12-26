@@ -1,6 +1,7 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* C adapted from rac3 func_L39_004C39F8 (L39); names from relocations vs retail. */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 
@@ -80,44 +81,44 @@ extern s32 *func_L00_00507D60(void);
 
 extern void crypto_free(void *);
 
-extern s32 func_L00_004FAAF0(void *, s32, s32, char *, s32);
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 
-extern void func_L00_0051A7B8(void *);
+extern void evp_md_ctx_free(void *);
 
 extern void SSL_CTX_free(A_004C37E0 *);
 
 typedef struct S_004C39F8 S_004C39F8;
 typedef struct {
     char _p0[0xC];
-    void (*fC)(S_004C39F8 *);
+    void (*free)(S_004C39F8 *);
 } M_004C39F8;
 struct S_004C39F8 {
     char _p0[0x8];
-    M_004C39F8 *f8;
-    void *fC;
-    void *f10;
-    void *f14;
+    M_004C39F8 *method;
+    void *read_bio;
+    void *write_bio;
+    void *buffer_bio;
     char _p18[0x3C - 0x18];
-    void *f3C;
+    void *init_buffer;
     char _p40[0x60 - 0x40];
-    void *f60;
-    void *f64;
+    void *cipher_list;
+    void *sorted_cipher_list;
     char _p68[0x84 - 0x68];
-    void *f84;
+    void *cert;
     void *f88;
     char _p8C[0xB0 - 0x8C];
-    void *fB0;
+    void *session;
     char _pB4[0xDC - 0xB4];
-    void *fDC;
+    void *ctx;
     char _pE0[0xF0 - 0xE0];
-    char fF0[0xF8 - 0xF0];
-    void *fF8;
-    s32 fFC;
+    char ex_data[0xF8 - 0xF0];
+    void *client_ca_names;
+    s32 references;
     char _p100[0x128 - 0x100];
     void *f128;
 };
 
-extern char D_004AC9F0[];
+extern char str_ssl_lib_c[];
 extern void crypto_free_ex_data(s32, void *, void *);
 extern void *bio_pop(void *);
 extern void bio_free(void *);
@@ -125,11 +126,11 @@ extern void bio_free_all(void *);
 extern void buf_mem_free(void *);
 extern void sk_free(void *);
 extern void ssl_clear_bad_session(S_004C39F8 *);
-extern void func_L00_00507938(void *);
+extern void ssl_session_free(void *);
 extern void ssl_clear_cipher_contexts(S_004C39F8 *);
 extern void ssl_dispatch_cert_free(void *);
-extern void D_004F7C28(void *);
-extern void func_L00_00508310(void *, void (*)(void *));
+extern void x509_name_free_callback(void *);
+extern void sk_pop_free(void *, void (*)(void *));
 extern void ssl_cert_free(void *);
 
 /* Drops a reference to the connection; when none is left, frees its BIOs, buffers, session,
@@ -138,54 +139,54 @@ void ssl_connection_free(S_004C39F8 *ssl) {
     s32 g;
 
     g = *func_L00_00507D60();
-    if (func_L00_004FAAF0(&ssl->fFC, -1, 0xF, D_004AC9F0, 0x160) > 0) {
+    if (crypto_add_lock(&ssl->references, -1, 0xF, str_ssl_lib_c, 0x160) > 0) {
         return;
     }
-    crypto_free_ex_data(g, ssl, ssl->fF0);
-    if (ssl->f14 != 0) {
-        if (ssl->f14 == ssl->f10) {
-            ssl->f10 = bio_pop(ssl->f10);
+    crypto_free_ex_data(g, ssl, ssl->ex_data);
+    if (ssl->buffer_bio != 0) {
+        if (ssl->buffer_bio == ssl->write_bio) {
+            ssl->write_bio = bio_pop(ssl->write_bio);
         }
-        bio_free(ssl->f14);
-        ssl->f14 = 0;
+        bio_free(ssl->buffer_bio);
+        ssl->buffer_bio = 0;
     }
-    if (ssl->fC != 0) {
-        bio_free_all(ssl->fC);
+    if (ssl->read_bio != 0) {
+        bio_free_all(ssl->read_bio);
     }
-    if (ssl->f10 != 0 && ssl->f10 != ssl->fC) {
-        bio_free_all(ssl->f10);
+    if (ssl->write_bio != 0 && ssl->write_bio != ssl->read_bio) {
+        bio_free_all(ssl->write_bio);
     }
-    if (ssl->f3C != 0) {
-        buf_mem_free(ssl->f3C);
+    if (ssl->init_buffer != 0) {
+        buf_mem_free(ssl->init_buffer);
     }
-    if (ssl->f60 != 0) {
-        sk_free(ssl->f60);
+    if (ssl->cipher_list != 0) {
+        sk_free(ssl->cipher_list);
     }
-    if (ssl->f64 != 0) {
-        sk_free(ssl->f64);
+    if (ssl->sorted_cipher_list != 0) {
+        sk_free(ssl->sorted_cipher_list);
     }
-    if (ssl->fB0 != 0) {
+    if (ssl->session != 0) {
         ssl_clear_bad_session(ssl);
-        func_L00_00507938(ssl->fB0);
+        ssl_session_free(ssl->session);
     }
     ssl_clear_cipher_contexts(ssl);
     if (ssl->f88 != 0) {
-        func_L00_00508310(ssl->f88, ssl_dispatch_cert_free);
+        sk_pop_free(ssl->f88, ssl_dispatch_cert_free);
     }
-    if (ssl->f84 != 0) {
-        ssl_cert_free(ssl->f84);
+    if (ssl->cert != 0) {
+        ssl_cert_free(ssl->cert);
     }
     if (ssl->f128 != 0) {
-        func_L00_0051A7B8(ssl->f128);
+        evp_md_ctx_free(ssl->f128);
     }
-    if (ssl->fDC != 0) {
-        SSL_CTX_free(ssl->fDC);
+    if (ssl->ctx != 0) {
+        SSL_CTX_free(ssl->ctx);
     }
-    if (ssl->fF8 != 0) {
-        func_L00_00508310(ssl->fF8, D_004F7C28);
+    if (ssl->client_ca_names != 0) {
+        sk_pop_free(ssl->client_ca_names, x509_name_free_callback);
     }
-    if (ssl->f8 != 0) {
-        ssl->f8->fC(ssl);
+    if (ssl->method != 0) {
+        ssl->method->free(ssl);
     }
     crypto_free(ssl);
 }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_41.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -30,12 +31,12 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern vu0_q D_0022CD00[];
-extern u8 D_00222590[4];
-extern f32 D_0038DF10[4][2];
-s32 D_00220F40 = 0x30;
+extern vu0_q camera_eye_position[];
+extern u8 quad_corners[4];
+extern f32 flickering_beam_uvs[4][2];
+s32 flickering_beam_blend_fix = 0x30;
 extern f32 rand_range_signed(f32, f32);
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Copies a vector. */
@@ -108,8 +109,8 @@ void flickering_beam_draw(Moby *moby) {
         width = width < 0.001f ? 0.001f : width;
     }
     beam = vu0_sub_xyz(vars->start, vars->end);
-    side_dir = vu0_sub_xyz(vars->start, D_0022CD00[0]);
-    set_difference(&view, &vars->end, &D_0022CD00[0]);
+    side_dir = vu0_sub_xyz(vars->start, camera_eye_position[0]);
+    set_difference(&view, &vars->end, &camera_eye_position[0]);
     side_dir = vu0_cross_xyz(side_dir, vu0_copy(beam), side_dir);
     {
         vu0_q scaled = resized(side_dir, moby->scale * (rand_range_signed(0.1f, 0.3f) + 0.65f) * width, saved);
@@ -120,23 +121,23 @@ void flickering_beam_draw(Moby *moby) {
         vu0_q scaled = resized_at_end(side_dir, moby->scale * (rand_range_signed(0.1f, 0.3f) + 0.65f) * width, saved);
         set(&wide_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3E, 1);
+    quad.texture = texture_cache_get_tex0(0x3E, 1);
     quad.clamp = 0xFF9000000260;
-    quad.primitive = ((u64)D_00220F40 << 32) | 0x48;
+    quad.primitive = ((u64)flickering_beam_blend_fix << 32) | 0x48;
     quad.zero = 0;
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = vars->color;
     for (i = 0; i < 4; i++) {
-        quad.uv[i][0] = D_0038DF10[i][0];
-        quad.uv[i][1] = D_0038DF10[i][1];
+        quad.uv[i][0] = flickering_beam_uvs[i][0];
+        quad.uv[i][1] = flickering_beam_uvs[i][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, wide_start);
     quad.v[1] = vu0_add_xyz(vars->start, wide_start);
     quad.v[2] = vu0_sub_xyz(vars->end, wide_end);
     quad.v[3] = vu0_add_xyz(vars->end, wide_end);
-    gfx_draw_textured_quad(D_00222590, &quad, 0, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
     beam = vu0_sub_xyz(vars->start, vars->end);
-    side_dir = vu0_sub_xyz(vars->start, D_0022CD00[0]);
-    set_difference(&core_view, &vars->end, &D_0022CD00[0]);
+    side_dir = vu0_sub_xyz(vars->start, camera_eye_position[0]);
+    set_difference(&core_view, &vars->end, &camera_eye_position[0]);
     side_dir = vu0_cross_xyz(side_dir, beam, side_dir);
     {
         vu0_q scaled = resized(side_dir, moby->scale * (rand_range_signed(0.05f, 0.15f) + 0.325f) * width, saved);
@@ -147,18 +148,18 @@ void flickering_beam_draw(Moby *moby) {
         vu0_q scaled = resized_at_end(side_dir, moby->scale * (rand_range_signed(0.05f, 0.15f) + 0.325f) * width, saved);
         set(&core_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3F, 1);
+    quad.texture = texture_cache_get_tex0(0x3F, 1);
     quad.clamp = 0xFF9000000260;
-    quad.primitive = ((u64)D_00220F40 << 32) | 0x48;
+    quad.primitive = ((u64)flickering_beam_blend_fix << 32) | 0x48;
     quad.zero = 0;
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x60DDDDDD;
     for (j = 0; j < 4; j++) {
-        quad.uv[j][0] = D_0038DF10[j][0];
-        quad.uv[j][1] = D_0038DF10[j][1];
+        quad.uv[j][0] = flickering_beam_uvs[j][0];
+        quad.uv[j][1] = flickering_beam_uvs[j][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, core_start);
     quad.v[1] = vu0_add_xyz(vars->start, core_start);
     quad.v[2] = vu0_sub_xyz(vars->end, core_end);
     quad.v[3] = vu0_add_xyz(vars->end, core_end);
-    gfx_draw_textured_quad(D_00222590, &quad, 0, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
 }

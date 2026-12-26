@@ -2,26 +2,27 @@
 /* OpenRAC/rac3-decomp references: func_L39_0050C6D8, func_L39_005075D0. */
 #include "common.h"
 #include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Connection Connection;
 
 typedef struct {
-    s32 (*f0)(s32 *, s32, s32);
-    s32 (*f4)(void *, s32, s32, s32, Connection *, s32, s32);
+    s32 (*get_output_size)(s32 *, s32, s32);
+    s32 (*convert)(void *, s32, s32, s32, Connection *, s32, s32);
     char _p8[0x10];
-    s32 (*f18)(void **);
+    s32 (*prepare)(void **);
 } Operations;
 
 struct Connection {
     char _p0[0xC];
-    Operations *fC;
+    Operations *operations;
 };
 
 typedef struct {
     char _p0[8];
     s32 f8;
     char _pC[4];
-    void *f10;
+    void *buffer;
 } Object;
 
 extern s32 buffer_record_resize(void **, s32);
@@ -52,26 +53,26 @@ s32 func_L00_00548A30(MenuTransferDispatch *dispatch, s32 arg1, s32 arg2, s32 ar
 
 /* Asks the method table for the output size, resizes the object buffer, runs the optional
    prepare step and converts the input. Returns 0 or an error status. */
-s32 func_L00_00548A78(Object *object, s32 arg1, s32 arg2, Connection *connection, s32 arg4, s32 arg5)
+s32 alg_object_size_and_convert(Object *object, s32 arg1, s32 arg2, Connection *connection, s32 arg4, s32 arg5)
 {
     s32 size;
     s32 result;
 
-    result = connection->fC->f0(&size, arg1, object->f8);
+    result = connection->operations->get_output_size(&size, arg1, object->f8);
     if (result != 0) {
         return crypto_error_to_status(result);
     }
-    result = buffer_record_resize(&object->f10, size);
+    result = buffer_record_resize(&object->buffer, size);
     if (result != 0) {
         return result;
     }
-    if (connection->fC->f18 != NULL) {
-        result = connection->fC->f18(&object->f10);
+    if (connection->operations->prepare != NULL) {
+        result = connection->operations->prepare(&object->buffer);
         if (result != 0) {
             return crypto_error_to_status(result);
         }
     }
-    result = connection->fC->f4(object->f10, arg1, object->f8, arg2, connection, arg4, arg5);
+    result = connection->operations->convert(object->buffer, arg1, object->f8, arg2, connection, arg4, arg5);
     if (result != 0) {
         return crypto_error_to_status(result);
     }

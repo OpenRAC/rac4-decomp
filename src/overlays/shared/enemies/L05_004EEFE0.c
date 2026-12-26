@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/levels.h"
 
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 
 // Stores a pending pair in the object's vars if none is set and the state is not 5, then switches the object to state 2.
 s32 func_L05_004EEFE0(u8 *moby, s32 a, s32 b) {
@@ -12,7 +13,7 @@ s32 func_L05_004EEFE0(u8 *moby, s32 a, s32 b) {
         *(s32 *)(vars + 0xF4) = a;
         *(s32 *)(vars + 0xF8) = b;
         vars[0x108] = 1;
-        func_L01_00591BD8(moby, 2, -1);
+        moby_set_state_level(moby, 2, -1);
         result = 1;
     } else {
         result = 0;

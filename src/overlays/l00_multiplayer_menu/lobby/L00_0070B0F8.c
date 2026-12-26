@@ -22,15 +22,15 @@ typedef struct {
 
 extern Session *mp_session;
 extern void *mp_menu_manager;
-extern char D_00220A80[];
+extern char mp_clan_channel_text_format[];
 extern char D_00220A78[];
 extern u8 mp_chat_log_wrapped;
 extern s32 mp_chat_log_next;
 
 extern s32 libc_sprintf(char *, const char *, ...);
 extern const char *text_get(s32);
-extern s32 func_L00_00777520(u8 *, MenuRequestText *, s32 *);
-extern s32 func_L00_007777A8(u8 *, s32, const char *, s32);
+extern s32 mp_channel_create(u8 *, MenuRequestText *, s32 *);
+extern s32 mp_channel_join(u8 *, s32, const char *, s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, PalDialogPredicate, s32, f32, s32);
 
 /* Uses the request descriptor and dialog retry pattern from matched routine L00_0070F288. */
@@ -49,12 +49,12 @@ s32 func_L00_0070B0F8(void)
     info.kind = 8;
     info.length = 0x50;
     info.detail[0] = 0;
-    libc_sprintf(info.text, D_00220A80, *session->selection);
+    libc_sprintf(info.text, mp_clan_channel_text_format, *session->selection);
     yes = 1;
     do {
         const char *title;
         const char *detail;
-        success = func_L00_00777520(flags, &info, &handle);
+        success = mp_channel_create(flags, &info, &handle);
         if (success != 0 || handle != missing) {
             success = yes;
             finished = yes;
@@ -73,7 +73,7 @@ s32 func_L00_0070B0F8(void)
         do {
             const char *title;
             const char *detail;
-            success = func_L00_007777A8(flags, handle, D_00220A78, 0);
+            success = mp_channel_join(flags, handle, D_00220A78, 0);
             finished = 1;
             if (success == 0) {
                 title = text_get(0x2ED6);

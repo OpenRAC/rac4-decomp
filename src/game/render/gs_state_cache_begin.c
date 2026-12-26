@@ -3,6 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 #include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -17,10 +18,10 @@ typedef struct {
     u64 f50;
     u64 pad58;
     u64 f60;
-} S_Regs;
+} GsStatePacket;
 
 typedef struct {
-    u8 f0;
+    u8 active;
     u8 pad1[3];
     s32 f4;
     s32 f8;
@@ -32,9 +33,9 @@ typedef struct {
     u64 f28;
     u64 f30;
     u64 f38;
-    u64 f40;
+    u64 tex0;
     u64 f48;
-} S_Ctx;
+} GsStateCache;
 
 typedef struct {
     u8 pad0[0x250];
@@ -43,27 +44,27 @@ typedef struct {
     s32 b;
 } S_Col;
 
-extern s32 D_001DFCF8[];
-extern u64 D_003D7740[];
-extern S_Regs gs_default_state_packet;
+extern s32 vram_depth_buffer_address[];
+extern u64 gs_default_zbuf_packet_data[];
+extern GsStatePacket gs_default_state_packet;
 extern u32 *display_list_cursor;
 extern S_Col view_render_params;
-extern u64 D_003D7AD0[];
+extern u64 gs_fog_color_packet_data[];
 extern u32 D_00221270;
-extern u32 D_00221274;
-extern u32 D_00221278;
+extern u32 ribbon_strip_colors;
+extern u32 ribbon_strip_uvs;
 extern u32 D_0022127C;
 
-extern void func_0044AD28(void);
+extern void vu1_sprite_program_setup(void);
 
 /* Queues the default GS state, records it in the state cache, sets the fog color, loads the VU1
    program, points the three vertex buffers into the scratchpad and marks the cache active. */
-void gs_state_cache_begin(S_Ctx *cache)
+void gs_state_cache_begin(GsStateCache *cache)
 {
-    s64 v = (D_001DFCF8[0] >> 13) | 0x1000000;
+    s64 v = (vram_depth_buffer_address[0] >> 13) | 0x1000000;
 
     gs_default_state_packet.f10 = v;
-    D_003D7740[0] = v;
+    gs_default_zbuf_packet_data[0] = v;
     display_list_cursor[0] = 0x30000007;
     display_list_cursor[1] = (u32)&gs_default_state_packet;
     display_list_cursor[2] = 0;
@@ -78,13 +79,13 @@ void gs_state_cache_begin(S_Ctx *cache)
     cache->f28 = gs_default_state_packet.f60;
     cache->f30 = gs_default_state_packet.f40;
     cache->f38 = gs_default_state_packet.f20;
-    cache->f40 = 0;
+    cache->tex0 = 0;
     cache->f48 = gs_default_state_packet.f10;
-    D_003D7AD0[0] = (s64)view_render_params.r | ((s64)view_render_params.g << 8) | ((s64)view_render_params.b << 16);
-    func_0044AD28();
+    gs_fog_color_packet_data[0] = (s64)view_render_params.r | ((s64)view_render_params.g << 8) | ((s64)view_render_params.b << 16);
+    vu1_sprite_program_setup();
     D_00221270 = 0x70000000;
-    D_00221274 = 0x70001000;
-    D_00221278 = 0x70001400;
+    ribbon_strip_colors = 0x70001000;
+    ribbon_strip_uvs = 0x70001400;
     D_0022127C = 0x70001C00;
-    cache->f0 = 1;
+    cache->active = 1;
 }

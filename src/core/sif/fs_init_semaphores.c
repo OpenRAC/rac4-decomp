@@ -4,22 +4,22 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fc; s32 f10; s32 f14; } Type1;
+typedef struct { s32 f0; s32 max_count; s32 initial_count; s32 fc; s32 f10; s32 name; } SemaphoreParams;
 extern s32 fs_iob_sema[];
-extern s32 D_00164734[];
-extern char D_00193020[];
-extern char D_00193030[];
-extern int func_00126BA0();
+extern s32 fs_reply_slot_semaphore[];
+extern char str_sce_stdio_iob_sema[];
+extern char str_sce_stdio_que_sema[];
+extern int create_sema();
 
 /* Creates the two semaphores of the file library on first use. */
 void fs_init_semaphores(void) {
-    Type1 sema_param;
+    SemaphoreParams sema_param;
     if (fs_iob_sema[0] == -1) {
-        sema_param.f8 = 1;
-        sema_param.f14 = (s32)D_00193020;
-        sema_param.f4 = 1;
-        fs_iob_sema[0] = func_00126BA0(&sema_param);
-        sema_param.f14 = (s32)D_00193030;
-        D_00164734[0] = func_00126BA0(&sema_param);
+        sema_param.initial_count = 1;
+        sema_param.name = (s32)str_sce_stdio_iob_sema;
+        sema_param.max_count = 1;
+        fs_iob_sema[0] = create_sema(&sema_param);
+        sema_param.name = (s32)str_sce_stdio_que_sema;
+        fs_reply_slot_semaphore[0] = create_sema(&sema_param);
     }
 }

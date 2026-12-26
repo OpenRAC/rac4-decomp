@@ -18,10 +18,10 @@ typedef struct { s32 pad0; void *object; ASN1_STRING_004CC810 *value; } NE_004CC
 typedef struct { s32 pad0; STACK_004CC810 *entries; } NAME_004CC810;
 typedef struct { s32 length; char *data; s32 max; } BUF_004CC810;
 
-extern char D_004ACEC0[];
+extern char str_no_x509_name[];
 extern char hex_digits[];
-extern void *func_L00_00516F10(void);
-extern s32 func_L00_00516FC0(void *, s32);
+extern void *buf_mem_new(void);
+extern s32 buf_mem_grow(void *, s32);
 extern void buf_mem_free(void *);
 extern s32 obj_obj2nid(void *);
 extern char *obj_nid2sn(s32);
@@ -46,11 +46,11 @@ char *X509_NAME_oneline(NAME_004CC810 *name, char *buf, s32 buf_size) {
     char object_text[80];
 
     if (name == 0) {
-        return D_004ACEC0;
+        return str_no_x509_name;
     }
     if (buf == 0) {
-        if ((mem_buffer = func_L00_00516F10()) == 0) goto err;
-        if (!func_L00_00516FC0(mem_buffer, 200)) goto err;
+        if ((mem_buffer = buf_mem_new()) == 0) goto err;
+        if (!buf_mem_grow(mem_buffer, 200)) goto err;
         mem_buffer->data[0] = '\0';
         buf_size = 200;
     }
@@ -93,7 +93,7 @@ char *X509_NAME_oneline(NAME_004CC810 *name, char *buf, s32 buf_size) {
         prior_length = total_length;
         total_length += 1 + name_length + 1 + value_length;
         if (mem_buffer != 0) {
-            if (!func_L00_00516FC0(mem_buffer, total_length + 1)) goto err;
+            if (!buf_mem_grow(mem_buffer, total_length + 1)) goto err;
             p = &(mem_buffer->data[prior_length]);
         } else if (total_length > buf_size) {
             break;

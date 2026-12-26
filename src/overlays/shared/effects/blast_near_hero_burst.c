@@ -14,7 +14,7 @@ typedef struct {
 } HeroEntry;
 extern HeroEntry hero_list[];
 extern s32 color_cycle_get(s32);
-extern void func_L01_00446848(vu0_q, vu0_q, s32, u32, f32, f32, f32, f32, f32, f32);
+extern void ring_effect_spawn(vu0_q, vu0_q, s32, u32, f32, f32, f32, f32, f32, f32);
 /* When any hero is within 6 units of the position, emits a burst of 25 particles along the
    direction, orange or in the cycling color when the flag is set. */
 void blast_near_hero_burst(vu0_q position, vu0_q direction, s32 cycle_color) {
@@ -38,6 +38,6 @@ void blast_near_hero_burst(vu0_q position, vu0_q direction, s32 cycle_color) {
         u32 color = ee_rgb(255, 128, 64) | ee_alpha(127);
         if (cycle_color)
             color = color_cycle_get(127);
-        func_L01_00446848(position, direction, 25, color, 2.f, 2.f, 3.f, 1.f, a, b);
+        ring_effect_spawn(position, direction, 25, color, 2.f, 2.f, 3.f, 1.f, a, b);
     }
 }

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -14,8 +15,8 @@ typedef struct {
 } Shot;
 
 extern s32 rand_below(s32);
-extern s32 func_004932F0(vu0_q *, f32, s32, f32, u32, s32, s32, vu0_q, f32, s32);
-s32 D_00221FB8 = 0xff2040ff;
+extern s32 particle_spawn_flat_ring(vu0_q *, f32, s32, f32, u32, s32, s32, vu0_q, f32, s32);
+s32 drone_beam_flash_color = 0xff2040ff;
 
 /* Starts a shot between two points, with a flash at both ends. */
 void func_L01_004C8460(void *unused, Shot *shot, vu0_q start, vu0_q end, vu0_q direction, f32 speed, f32 size) {
@@ -23,7 +24,7 @@ void func_L01_004C8460(void *unused, Shot *shot, vu0_q start, vu0_q end, vu0_q d
 
     shot->start = start;
     shot->end = end;
-    func_004932F0(&start, size, 2, size, D_00221FB8, 0, rand_below(5), none, 0.0f, 0);
-    func_004932F0(&end, size, 2, size, D_00221FB8, 0, rand_below(5), none, 0.0f, 0);
+    particle_spawn_flat_ring(&start, size, 2, size, drone_beam_flash_color, 0, rand_below(5), none, 0.0f, 0);
+    particle_spawn_flat_ring(&end, size, 2, size, drone_beam_flash_color, 0, rand_below(5), none, 0.0f, 0);
     shot->direction = shot->speed = vu0_scale_xyz(direction, vu0_float_x(speed));
 }

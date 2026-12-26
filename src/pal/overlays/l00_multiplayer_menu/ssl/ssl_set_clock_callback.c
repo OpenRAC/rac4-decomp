@@ -32,7 +32,7 @@ void ssl_set_time_formatter(MenuTimeFormat callback)
 }
 
 /* Default clock callback: reads the current time into out. Returns out, or null on failure. */
-TimeValue *func_L00_00520FB8(TimeValue *out)
+TimeValue *ssl_time_read(TimeValue *out)
 {
     TimeRequest request;
 
@@ -45,7 +45,7 @@ TimeValue *func_L00_00520FB8(TimeValue *out)
 
 /* Default time-add callback: offsets a time value (zero if none is given) by seconds and
    nanoseconds into the result. Returns null on failure. */
-TimeValue *func_L00_00521018(TimeValue *out, const TimeValue *value, s32 seconds, s32 nanoseconds)
+TimeValue *ssl_time_offset(TimeValue *out, const TimeValue *value, s32 seconds, s32 nanoseconds)
 {
     TimeRequest request;
 
@@ -83,7 +83,7 @@ s32 ssl_time_compare(const TimeValue *left, const TimeValue *right)
 
 /* Parses a timestamp of the given format into a time value. Returns 0x2721 without an output,
    otherwise the parser's status. */
-s32 func_L00_00521178(const char *text, s32 length, s32 mode, TimeValue *out)
+s32 ssl_time_decode(const char *text, s32 length, s32 mode, TimeValue *out)
 {
     TimeRequest request;
     s32 result;

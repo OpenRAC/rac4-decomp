@@ -1,5 +1,6 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
+#include "names/game_data.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -7,7 +8,7 @@ typedef struct {
     s32 stamp;
 } Entry;
 
-extern Entry D_003CEF90[];
+extern Entry multi_launcher_pending_shots[];
 extern s32 online_session_state[];
 
 /* Frees the first of 8 records with this id whose time stamp is within 2000 of the current time,
@@ -17,7 +18,7 @@ void func_00432178(s32 id)
     Entry *entry;
     s32 index;
 
-    for (index = 0, entry = D_003CEF90; index < 8; ++index, ++entry) {
+    for (index = 0, entry = multi_launcher_pending_shots; index < 8; ++index, ++entry) {
         if (entry->id == id && (s32)((u32)online_session_state[0x218 / sizeof(s32)] - 2000U) < entry->stamp) {
             entry->id = -1;
             return;

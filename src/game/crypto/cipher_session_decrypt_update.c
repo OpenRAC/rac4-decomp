@@ -6,24 +6,24 @@
 typedef struct {
     u8 _p0[0x10];
     u8 cipher[0x38];
-    void *f48;
+    void *key_algorithm;
     u8 _p4C[0xC];
-    void *f58;
+    void *key_state;
     u8 _p5C[0x8];
     s32 mode;
     u8 _p68[0x4];
     u32 bufLen;
     u8 *buf;
     u32 blockSize;
-} S_00506D78;
+} CipherSession;
 
 extern s32 alg_cipher_slot_update(void *, void *, void *, u8 *, u32 *, u8 *, u32, s32);
-extern void func_00403330(void *, void *, u32);
+extern void mem_copy_checked(void *, void *, u32);
 
 /* Decrypts input into out, keeping back the last block while padding is on so the final call can
    strip it, and stores the bytes written in *output_length. Returns 0x218 when the output is too small,
    else 0 or an error. */
-s32 cipher_session_decrypt_update(S_00506D78 *ctx, u8 *out, u32 *output_length, u32 output_size, u8 *in, u32 input_length, s32 arg6, s32 arg7) {
+s32 cipher_session_decrypt_update(CipherSession *ctx, u8 *out, u32 *output_length, u32 output_size, u8 *in, u32 input_length, s32 arg6, s32 arg7) {
     u32 bufLen;
     u32 block_size;
     u32 total;
@@ -46,11 +46,11 @@ s32 cipher_session_decrypt_update(S_00506D78 *ctx, u8 *out, u32 *output_length, 
         if (output_size < input_length) {
             return 0x218;
         }
-        return alg_cipher_slot_update(ctx->cipher, ctx->f48, ctx->f58, out, output_length, in, input_length, arg7);
+        return alg_cipher_slot_update(ctx->cipher, ctx->key_algorithm, ctx->key_state, out, output_length, in, input_length, arg7);
     }
     pad = (mode == 0);
     if (total <= block_size - pad) {
-        func_00403330(ctx->buf + bufLen, in, input_length);
+        mem_copy_checked(ctx->buf + bufLen, in, input_length);
         ctx->bufLen += input_length;
         return 0;
     }
@@ -64,8 +64,8 @@ s32 cipher_session_decrypt_update(S_00506D78 *ctx, u8 *out, u32 *output_length, 
     src = in;
     if (bufLen != 0) {
         src = ctx->buf;
-        func_00403330(src + bufLen, in, block_size - bufLen);
-        r = alg_cipher_slot_update(ctx->cipher, ctx->f48, ctx->f58, op, &done, src, block_size, arg7);
+        mem_copy_checked(src + bufLen, in, block_size - bufLen);
+        r = alg_cipher_slot_update(ctx->cipher, ctx->key_algorithm, ctx->key_state, op, &done, src, block_size, arg7);
         if (r != 0) {
             return r;
         }
@@ -77,7 +77,7 @@ s32 cipher_session_decrypt_update(S_00506D78 *ctx, u8 *out, u32 *output_length, 
         used = 0;
     }
     if (used < n) {
-        r = alg_cipher_slot_update(ctx->cipher, ctx->f48, ctx->f58, op, &done, src, n - used, arg7);
+        r = alg_cipher_slot_update(ctx->cipher, ctx->key_algorithm, ctx->key_state, op, &done, src, n - used, arg7);
         if (r != 0) {
             return r;
         }
@@ -85,7 +85,7 @@ s32 cipher_session_decrypt_update(S_00506D78 *ctx, u8 *out, u32 *output_length, 
     }
     if (n < total) {
         bufLen = total - n;
-        func_00403330(ctx->buf, in + input_length - bufLen, bufLen);
+        mem_copy_checked(ctx->buf, in + input_length - bufLen, bufLen);
         ctx->bufLen = bufLen;
     } else {
         ctx->bufLen = 0;

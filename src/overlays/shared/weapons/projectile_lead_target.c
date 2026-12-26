@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
@@ -53,12 +54,12 @@ typedef struct {
 extern Player *hero_pointers[];
 extern s32 draw_camera[2];
 extern s32 game_difficulty;
-extern Level D_003BD3C8[];
+extern Level difficulty_scaling_table[];
 
-extern s32 func_00452D98(void *, vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern vu0_q moby_random_volume_point(Moby *, s32);
-extern vu0_q func_L01_0064ED98(Shot *, vu0_q, f32);
-extern vu0_q func_L01_0064EFD8(vu0_q, Player *, f32);
+extern vu0_q projectile_lead_side_point(Shot *, vu0_q, f32);
+extern vu0_q projectile_intercept_route(vu0_q, Player *, f32);
 
 /* The player that a moby belongs to, or none. */
 static __inline__ Player *player_of(Moby *moby) {
@@ -142,7 +143,7 @@ vu0_q projectile_lead_target(Shot *shot, Moby *target, vu0_q offset, f32 pace, f
 
     if (player != 0) {
         if ((u8)on_rails(player)) {
-            return func_L01_0064EFD8(from, player, pace);
+            return projectile_intercept_route(from, player, pace);
         }
         to = player->position;
         if (player->vehicle != 0) {
@@ -153,14 +154,14 @@ vu0_q projectile_lead_target(Shot *shot, Moby *target, vu0_q offset, f32 pace, f
     } else {
         return center_of(target);
     }
-    clear = func_00452D98(draw_camera, &shot->position, shot->radius, 5.0f) == -1;
-    limit = share + D_003BD3C8[game_difficulty].lead;
+    clear = effect_sphere_is_visible(draw_camera, &shot->position, shot->radius, 5.0f) == -1;
+    limit = share + difficulty_scaling_table[game_difficulty].lead;
     limit = limit > 1.0f ? 1.0f : limit;
     gap = vu0_sub_xyz(to, from);
     speed = vu0_read_x(length_of(velocity));
     if (speed < 0.001f) {
         if (clear) {
-            return func_L01_0064ED98(shot, to, limit);
+            return projectile_lead_side_point(shot, to, limit);
         }
         return to;
     }
@@ -170,7 +171,7 @@ vu0_q projectile_lead_target(Shot *shot, Moby *target, vu0_q offset, f32 pace, f
     cosine = dot_of(gap, heading);
     if (cosine > 0.9f || cosine < -0.9f) {
         if (clear) {
-            return func_L01_0064ED98(shot, to, limit);
+            return projectile_lead_side_point(shot, to, limit);
         }
         return to;
     }
@@ -186,7 +187,7 @@ vu0_q projectile_lead_target(Shot *shot, Moby *target, vu0_q offset, f32 pace, f
         meet = 100.0f;
     }
     if (clear) {
-        result = func_L01_0064ED98(shot, vu0_add_xyz(to, vu0_scale_xyz(velocity, vu0_float_x(meet))), limit);
+        result = projectile_lead_side_point(shot, vu0_add_xyz(to, vu0_scale_xyz(velocity, vu0_float_x(meet))), limit);
     } else {
         result = vu0_add_xyz(to, vu0_scale_xyz(velocity, vu0_float_x(meet * limit)));
     }

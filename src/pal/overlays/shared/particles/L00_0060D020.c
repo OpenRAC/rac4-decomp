@@ -1,17 +1,17 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-extern s32 func_00453CE8(void *);
+extern s32 timer_tick_pal(void *);
 extern void particle_free(void *);
 
-// When func_00453CE8 on the block at +0x20 returns 0, adds the block's float at +0x4 to the float
+// When `timer_tick_pal` on the block at +0x20 returns 0, adds the block's float at +0x4 to the float
 // at +0xC and, while the block's first word is below 5, sets the top byte of +0x4 to n * 127 / 5;
 // otherwise calls `particle_free`.
 void func_L00_0060D020(u8 *arg0) {
     s32 *timer = (s32 *)(arg0 + 0x20);
     s32 t;
 
-    if (func_00453CE8(timer) != 0) {
+    if (timer_tick_pal(timer) != 0) {
         particle_free(arg0);
         return;
     }

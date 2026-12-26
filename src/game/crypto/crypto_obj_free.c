@@ -11,7 +11,7 @@ void crypto_obj_free(PalRecordObject **object_ptr) {
     if (object == 0) {
         return;
     }
-    if (func_003FF868(object) != 0) {
+    if (crypto_obj_validate_resident(object) != 0) {
         *object_ptr = 0;
         return;
     }

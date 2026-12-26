@@ -4,18 +4,18 @@
 #include "names/pal/levels.h"
 
 typedef struct {
-    u32 *d;
-    s32 top;
+    u32 *words;
+    s32 word_count;
     s32 dmax;
     s32 neg;
     s32 flags;
-} BN;
+} Bignum;
 
 typedef struct {
     s32 length;
     s32 type;
     u8 *data;
-} AS;
+} Asn1String;
 
 typedef struct {
     u8 *p;
@@ -29,49 +29,49 @@ typedef struct {
     u8 *q;
     u8 **pp;
     s32 line;
-} AC;
+} Asn1Context;
 
 typedef struct {
     s32 pad;
     s32 version;
     s32 write_params;
-    BN *p;
-    BN *q;
-    BN *g;
-    BN *pub_key;
-    BN *priv_key;
-    BN *kinv;
-    BN *r;
+    Bignum *p;
+    Bignum *q;
+    Bignum *g;
+    Bignum *pub_key;
+    Bignum *priv_key;
+    Bignum *kinv;
+    Bignum *r;
     s32 flags;
     void *method_mont_p;
-} DSA;
+} DsaKey;
 
 extern void *bn_ctx_new(void);
-extern void bn_init(BN *);
-extern s32 func_L00_005360B8(AC *, long *);
-extern void *d2i_ASN1_INTEGER(AS **, u8 **, long);
-extern BN *bn_bin2bn(u8 *, s32, BN *);
-extern s32 asn1_Finish(AC *);
+extern void bn_init(Bignum *);
+extern s32 asn1_GetSequence(Asn1Context *, long *);
+extern void *d2i_ASN1_INTEGER_ntsc(Asn1String **, u8 **, long);
+extern Bignum *bn_bin2bn(u8 *, s32, Bignum *);
+extern s32 asn1_Finish(Asn1Context *);
 extern void *bn_mont_ctx_new(void);
-extern s32 bn_mont_ctx_set(void *, BN *, void *);
-extern BN *bn_mod_inverse(BN *, BN *, BN *, void *);
-extern s32 bn_mod_mul(BN *, BN *, BN *, BN *, void *);
-extern s32 bn_mod_exp2_mont(BN *, BN *, BN *, BN *, BN *, BN *, void *, void *);
-extern s32 bn_mod(BN *, BN *, BN *, void *);
-extern s32 bn_ucmp(BN *, BN *);
+extern s32 bn_mont_ctx_set(void *, Bignum *, void *);
+extern Bignum *bn_mod_inverse(Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_mod_mul(Bignum *, Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_mod_exp2_mont(Bignum *, Bignum *, Bignum *, Bignum *, Bignum *, Bignum *, void *, void *);
+extern s32 bn_mod(Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_ucmp_ntsc(Bignum *, Bignum *);
 extern void ASN1_STRING_free(void *);
-extern void bn_free(BN *);
+extern void bn_free(Bignum *);
 extern void bn_ctx_free(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* Checks a DER-encoded DSA signature of a digest against the key. Returns 1 on a match and 0
    otherwise. */
-s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA *dsa) {
+s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey *dsa) {
     long length = siglen;
-    AC c;
+    Asn1Context c;
     void *ctx;
-    BN u1_value, inverse_s, sig_r, t1;
-    AS *bs = 0;
+    Bignum u1_value, inverse_s, sig_r, t1;
+    Asn1String *bs = 0;
     void *montgomery;
     s32 ret = 0;
 
@@ -85,13 +85,13 @@ s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA *ds
 
     c.p = sigbuf;
     c.max = (length == 0) ? 0 : (c.p + length);
-    if (!func_L00_005360B8(&c, &length)) { c.line = 57; goto err; }
+    if (!asn1_GetSequence(&c, &length)) { c.line = 57; goto err; }
     c.q = c.p;
-    if (d2i_ASN1_INTEGER(&bs, &c.p, c.slen) == 0) { c.line = 58; goto err; }
+    if (d2i_ASN1_INTEGER_ntsc(&bs, &c.p, c.slen) == 0) { c.line = 58; goto err; }
     c.slen -= (c.p - c.q);
     if (bn_bin2bn(bs->data, bs->length, &sig_r) == 0) goto err_bn;
     c.q = c.p;
-    if (d2i_ASN1_INTEGER(&bs, &c.p, c.slen) == 0) { c.line = 61; goto err; }
+    if (d2i_ASN1_INTEGER_ntsc(&bs, &c.p, c.slen) == 0) { c.line = 61; goto err; }
     c.slen -= (c.p - c.q);
     if (bn_bin2bn(bs->data, bs->length, &u1_value) == 0) goto err_bn;
     if (!asn1_Finish(&c)) goto err;
@@ -108,7 +108,7 @@ s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA *ds
     if (!bn_mod_mul(&inverse_s, &sig_r, &inverse_s, dsa->q, ctx)) goto err_bn;
     if (!bn_mod_exp2_mont(&t1, dsa->g, &u1_value, dsa->pub_key, &inverse_s, dsa->p, ctx, montgomery)) goto err_bn;
     if (!bn_mod(&u1_value, &t1, dsa->q, ctx)) goto err_bn;
-    ret = bn_ucmp(&u1_value, &sig_r) == 0;
+    ret = bn_ucmp_ntsc(&u1_value, &sig_r) == 0;
     if (0) {
 err:
         ERR_put_error(10, 0x6C, c.error, 0, 0);

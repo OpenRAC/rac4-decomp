@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -19,7 +20,7 @@ typedef struct {
     vu0_q r[4];
 } Matrix;
 
-extern Joint *func_00477FE0(Moby *);
+extern Joint *moby_pvar_header_word08(Moby *);
 
 static __inline__ void store_axis(vu0_q *p) {
     vu0_store_unit(p);
@@ -56,7 +57,7 @@ static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
 
 /* Turns a vector by a joint's own angles; a joint with a parent turns it back by the parent's and then by the object's. */
 s32 joint_turn_vector(s32 unused, Moby *moby, vu0_q *input, vu0_q *output) {
-    Joint *joint = func_00477FE0(moby);
+    Joint *joint = moby_pvar_header_word08(moby);
     vu0_q frame[4];
 
     if (joint == 0) {

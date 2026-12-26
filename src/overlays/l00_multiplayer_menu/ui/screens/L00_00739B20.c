@@ -2,26 +2,26 @@
 
 // Call method +0xE8 of the object at +0xB0.
 
-typedef struct Type3 Type3;
+typedef struct Widget Widget;
 
-typedef struct Type2 {
+typedef struct WidgetMethods {
     char _p0[0xE8];
-    void (*fE8)(Type3 *arg0);
-} Type2;
+    void (*set_text)(Widget *arg0);
+} WidgetMethods;
 
-struct Type3 {
+struct Widget {
     char _p0[0x58];
-    Type2 *f58;
+    WidgetMethods *vtable;
 };
 
-typedef struct Type1 {
+typedef struct PlayerPickerMenu {
     char _p0[0xB0];
-    Type3 *fB0;
-} Type1;
+    Widget *fB0;
+} PlayerPickerMenu;
 
 /* Calls the method at +0xE8 on the screen's first widget. */
-void func_L00_00739B20(Type1 *menu) {
-    Type3 *widget = menu->fB0;
+void func_L00_00739B20(PlayerPickerMenu *menu) {
+    Widget *widget = menu->fB0;
 
-    widget->f58->fE8(widget);
+    widget->vtable->set_text(widget);
 }

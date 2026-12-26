@@ -14,7 +14,7 @@ typedef struct {
 } Arc;
 
 extern vu0_q vector_cubic_curve(vu0_q, vu0_q, vu0_q, vu0_q, f32);
-extern vu0_q func_00477B90(f32);
+extern vu0_q vector_random_in_box(f32);
 extern s32 rand_int(s32, s32);
 extern void camera_facing_ribbon_draw(u8 *, s32, vu0_q *, s32);
 
@@ -23,7 +23,7 @@ static __inline__ vu0_q random_offset(f32 range) {
     if (range == 0.0f) { /* FAKEMATCH: never true here and leaves no code; as a second mention of the constant in the loop it stops loop.c putting 1.0f back into the call. */
         return vu0_zero();
     }
-    return func_00477B90(range);
+    return vector_random_in_box(range);
 }
 
 /* Draws an arc as a ribbon: 24 points along the curve from one end to the other, each jittered by a

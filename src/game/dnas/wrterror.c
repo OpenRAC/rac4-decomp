@@ -41,7 +41,7 @@ extern void libc_memset(void *, s32, s32);
 extern s32 dnas_heap_halted;
 extern s32 dnas_report_alloc_failure;
 extern s32 dnas_zero_new_blocks;
-extern void *func_003F99D0(u32);
+extern void *malloc_bytes(u32);
 extern u32 dnas_page_shift[];
 extern u32 dnas_page_adjustment[];
 extern u32 dnas_first_page_bias[];
@@ -63,9 +63,9 @@ extern char *dnas_heap_caller_name;
 extern s32 dnas_heap_depth;
 extern s32 dnas_zero_size_returns_null;
 extern s32 dnas_report_out_of_memory;
-extern u32 func_003F97C0(u32 size);
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BC0(s32);
+extern u32 malloc_pages(u32 size);
+extern s32 wait_sema(s32);
+extern s32 signal_sema(s32);
 extern s32 dnas_free_calls;
 extern s32 dnas_realloc_calls;
 
@@ -91,9 +91,9 @@ void *imalloc(u32 size) {
     if (size + dnas_page_size < size) {
         allocation = 0;
     } else if (size <= dnas_page_size >> 1) {
-        allocation = func_003F99D0(size);
+        allocation = malloc_bytes(size);
     } else {
-        allocation = (void *)func_003F97C0(size);
+        allocation = (void *)malloc_pages(size);
     }
     if (dnas_report_alloc_failure != 0 && allocation == 0) {
         DNAS_BEGIN(func_003F9D50, 0, func_003FBE88);
@@ -373,7 +373,7 @@ void *_sce_dnas_malloc(u32 size) {
     char *caller_name;
 
     DNAS_BEGIN(func_003FB530, 0, func_003FBE88);
-    func_00126BE0(dnas_heap_lock);
+    wait_sema(dnas_heap_lock);
     dnas_malloc_calls++;
     caller_name = DNAS_STRING(" in _sce_dnas_malloc():");
     dnas_heap_caller_name = caller_name;
@@ -394,7 +394,7 @@ void *_sce_dnas_malloc(u32 size) {
         allocation = imalloc(size);
     }
     dnas_heap_depth--;
-    do { func_00126BC0(dnas_heap_lock); } while (0);
+    do { signal_sema(dnas_heap_lock); } while (0);
     if (allocation == 0 && (size != 0 || dnas_zero_size_returns_null == 0) && dnas_report_out_of_memory != 0) {
         DNAS_BEGIN(func_003FB530, 1, func_003FBE88);
         wrterror(DNAS_STRING("out of memory."));
@@ -402,7 +402,7 @@ void *_sce_dnas_malloc(u32 size) {
     }
     return allocation;
 fail:
-    do { func_00126BC0(dnas_heap_lock); } while (0);
+    do { signal_sema(dnas_heap_lock); } while (0);
     return 0;
 }
 
@@ -412,7 +412,7 @@ void _sce_dnas_free(FreeRun *ptr) {
     char *caller_name;
 
     DNAS_BEGIN(func_003FB868, 0, func_003FBE88);
-    func_00126BE0(dnas_heap_lock);
+    wait_sema(dnas_heap_lock);
     dnas_free_calls++;
     caller_name = DNAS_STRING(" in _sce_dnas_free():");
     dnas_heap_caller_name = caller_name;
@@ -426,7 +426,7 @@ void _sce_dnas_free(FreeRun *ptr) {
     dnas_heap_depth--;
     DNAS_END_ONCE(func_003FB868, 0);
 out:
-    do { func_00126BC0(dnas_heap_lock); } while (0);
+    do { signal_sema(dnas_heap_lock); } while (0);
 }
 
 /* Resize ptr to size bytes under the heap lock. Return the resulting pointer
@@ -437,7 +437,7 @@ void *_sce_dnas_realloc(void *ptr, u32 size) {
     char *caller_name;
 
     DNAS_BEGIN(func_003FBA08, 0, func_003FBE88);
-    func_00126BE0(dnas_heap_lock);
+    wait_sema(dnas_heap_lock);
     dnas_realloc_calls++;
     caller_name = DNAS_STRING(" in _sce_dnas_realloc():");
     dnas_heap_caller_name = caller_name;
@@ -465,7 +465,7 @@ void *_sce_dnas_realloc(void *ptr, u32 size) {
         allocation = irealloc(ptr, size);
     }
     dnas_heap_depth--;
-    do { func_00126BC0(dnas_heap_lock); } while (0);
+    do { signal_sema(dnas_heap_lock); } while (0);
     if (allocation == 0 && (size != 0 || dnas_zero_size_returns_null == 0) && dnas_report_out_of_memory != 0) {
         DNAS_BEGIN(func_003FBA08, 1, func_003FBE88);
         wrterror(DNAS_STRING("out of memory."));
@@ -473,6 +473,6 @@ void *_sce_dnas_realloc(void *ptr, u32 size) {
     }
     return allocation;
 fail:
-    do { func_00126BC0(dnas_heap_lock); } while (0);
+    do { signal_sema(dnas_heap_lock); } while (0);
     return 0;
 }

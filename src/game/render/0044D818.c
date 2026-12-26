@@ -24,8 +24,8 @@ typedef struct Entry {
     u8 tail[8];
 } Entry;
 extern State gs_state_cache;
-extern s32 D_003D7A40[];
-extern Entry D_003D7A80[];
+extern s32 gs_secondary_blend_by_index[];
+extern Entry gs_secondary_blend_packets[];
 extern u32 *display_list_cursor;
 
 /* Selects entry id of the second table: id 1 means the entry mapped from the current index (2 when none).
@@ -40,19 +40,19 @@ void func_0044D818(void *unused, s32 id)
         if (gs_state_cache.index == -1)
             id = 2;
         else
-            id = D_003D7A40[gs_state_cache.index];
+            id = gs_secondary_blend_by_index[gs_state_cache.index];
     }
-    if (gs_state_cache.selector != id && gs_state_cache.current_secondary == D_003D7A80[id].value) {
+    if (gs_state_cache.selector != id && gs_state_cache.current_secondary == gs_secondary_blend_packets[id].value) {
         gs_state_cache.selector = id;
         return;
     }
-    if (gs_state_cache.current_secondary == D_003D7A80[id].value)
+    if (gs_state_cache.current_secondary == gs_secondary_blend_packets[id].value)
         return;
     display_list_cursor[0] = 0x30000002;
-    display_list_cursor[1] = (u32)&D_003D7A80[id];
+    display_list_cursor[1] = (u32)&gs_secondary_blend_packets[id];
     display_list_cursor[2] = 0;
     display_list_cursor[3] = 0x50000002;
     gs_state_cache.selector = id;
-    gs_state_cache.current_secondary = D_003D7A80[id].value;
+    gs_state_cache.current_secondary = gs_secondary_blend_packets[id].value;
     display_list_cursor += 4;
 }

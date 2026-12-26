@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern s32 func_L00_005C1050(u8 *s, s32 *pos);
+extern s32 utf8_decode_char_mp(u8 *s, s32 *pos);
 extern void utf8_to_ucs2_mp(u8 *, u8 *);
 
 /* Converts a zero-terminated UTF-8 string to big-endian 16-bit characters, ending with two zero
@@ -12,7 +12,7 @@ void utf8_to_ucs2_mp(u8 *input, u8 *output) {
     s32 v;
     if (*input != 0) {
         do {
-            v = func_L00_005C1050(input, &pos);
+            v = utf8_decode_char_mp(input, &pos);
             output[length] = v >> 8;
             length++;
             output[length] = v;

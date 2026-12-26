@@ -7,7 +7,7 @@
 extern s32 func_L00_00719EE8(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, PalDialogPredicate, s32, f32, s32);
 
-typedef struct PalMenuRequestText {
+typedef struct ChannelCreateRequest {
     char text[0x40];
     char detail[0x20];
     s32 f60;
@@ -16,20 +16,20 @@ typedef struct PalMenuRequestText {
     s32 f6C;
     s32 f70;
     s32 f74;
-} PalMenuRequestText;
+} ChannelCreateRequest;
 
 struct Session { char pad[0x60]; u8 *f60; };
 
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern const char *text_get(s32);
-extern s32 func_L00_00777520(u8 *st, PalMenuRequestText *info, s32 *out);
-extern int func_L00_007777A8(void *, int, char *, int);
+extern s32 mp_channel_create(u8 *st, ChannelCreateRequest *info, s32 *out);
+extern int mp_channel_join(void *, int, char *, int);
 extern struct Context *mp_menu_manager;
 extern struct Session *mp_session;
 extern s32 mp_lobby_slots[];
-extern s8 D_004B78D0[];
-extern char D_00220BB0[];
-extern u8 D_00220A20;
+extern s8 mp_lobby_player_channel_format[];
+extern char mp_lobby_channel_empty_password[];
+extern u8 mp_message_deferred_dispatch_enabled;
 extern u8 mp_chat_log_wrapped;
 extern s32 mp_chat_log_next;
 s32 mp_lobby_id = 0;
@@ -40,8 +40,8 @@ s32 mp_lobby_destination_game = 0;
 
 static inline u8 swap_00220AD0(u8 value)
 {
-    u8 old = D_00220A20;
-    D_00220A20 = value;
+    u8 old = mp_message_deferred_dispatch_enabled;
+    mp_message_deferred_dispatch_enabled = value;
     return old;
 }
 
@@ -49,7 +49,7 @@ static inline u8 swap_00220AD0(u8 value)
    the destination. Returns 0 if the player gives up. */
 s32 mp_lobby_channel_create(void)
 {
-    PalMenuRequestText request;
+    ChannelCreateRequest request;
     u8 *channel_service = mp_session->f60;
     struct Context *ctx = mp_menu_manager;
     s32 result = 1;
@@ -61,10 +61,10 @@ s32 mp_lobby_channel_create(void)
     request.kind = 8;
     request.f60 = 0x14;
     request.detail[0] = 0;
-    libc_sprintf((s8 *)request.text, D_004B78D0, mp_lobby_slots[0], mp_lobby_id);
+    libc_sprintf((s8 *)request.text, mp_lobby_player_channel_format, mp_lobby_slots[0], mp_lobby_id);
     saved = swap_00220AD0(0);
     do {
-        done = func_L00_00777520(channel_service, &request, &mp_lobby_channel_id);
+        done = mp_channel_create(channel_service, &request, &mp_lobby_channel_id);
         if (done != 0)
             break;
         if (mp_lobby_channel_id != -1) {
@@ -83,7 +83,7 @@ s32 mp_lobby_channel_create(void)
         mp_chat_log_wrapped = 0;
         mp_chat_log_next = 0;
         do {
-            done = func_L00_007777A8(channel_service, mp_lobby_channel_id, D_00220BB0, 1);
+            done = mp_channel_join(channel_service, mp_lobby_channel_id, mp_lobby_channel_empty_password, 1);
             if (done != 0)
                 break;
             title = text_get(0x2ED6);
@@ -99,6 +99,6 @@ s32 mp_lobby_channel_create(void)
             mp_lobby_destination_kind = 1;
         }
     }
-    D_00220A20 = saved;
+    mp_message_deferred_dispatch_enabled = saved;
     return result;
 }

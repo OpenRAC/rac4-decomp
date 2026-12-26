@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -7,7 +8,7 @@ typedef struct {
     s32 f08;
     u8 pad0C[0x108];
     s32 f114;
-} PalMenuConnectionState;
+} Ssl3State;
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 
@@ -17,24 +18,24 @@ typedef struct {
     PalConnectionRequest *f14;
     s32 f18;
     u8 pad1C[0x38];
-    PalMenuConnectionState *state;
-} PalMenuConnection;
+    Ssl3State *state;
+} SslConnection;
 
-extern s32 *func_0011A1A0(void);
-extern s32 ssl3_check_renegotiation(PalMenuConnection *);
-extern s32 ssl3_write_bytes(PalMenuConnection *, s32, void *, s32);
+extern s32 *libc_errno_ptr(void);
+extern s32 ssl3_check_renegotiation(SslConnection *);
+extern s32 ssl3_write_bytes(SslConnection *, s32, void *, s32);
 extern s64 func_L00_00517148(PalConnectionRequest *, s32, s32, void *);
-extern void func_L00_00501168(PalMenuConnection *);
+extern void ssl_free_buffering(SslConnection *);
 
 /* Writes application data as SSLv3 records, flushing the handshake write buffer when one is
    still in front. Returns the byte count or the I/O result. */
-s32 ssl3_write(PalMenuConnection *ssl, void *buffer, s32 len)
+s32 ssl3_write(SslConnection *ssl, void *buffer, s32 len)
 {
     s32 count;
     s32 result;
-    PalMenuConnectionState *state;
+    Ssl3State *state;
 
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     state = ssl->state;
     if (state->f114 != 0) {
         ssl3_check_renegotiation(ssl);
@@ -56,7 +57,7 @@ s32 ssl3_write(PalMenuConnection *ssl, void *buffer, s32 len)
         }
         {
             ssl->f18 = 1;
-            func_L00_00501168(ssl);
+            ssl_free_buffering(ssl);
             (ssl->state)->f00 &= ~4;
             count = ssl->state->f08;
             ssl->state->f08 = 0;

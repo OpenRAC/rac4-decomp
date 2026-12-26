@@ -48,7 +48,7 @@ typedef struct {
     s32 f10;
     s32 f14;
     s32 f18;
-    void *f1C;
+    void *socket;
     s32 f20[2];
     s32 f28[2];
     s32 f30;
@@ -94,13 +94,13 @@ typedef struct {
 extern s32 net_session_count;
 extern Type6 *net_callbacks;
 extern void *libc_memcpy(void *, const void *, u32);
-extern s32 func_01EA6D50(void *);
+extern s32 dme_ring_reset(void *);
 extern s32 rt_socket_create(void **, Type1, s32, Type2 *);
-extern void func_01EA8B78(Type1 *);
+extern void rt_address_clear(Type1 *);
 extern s32 dme_heap_calloc(void **, u64);
 extern s32 net_clock_get(void *);
-extern s32 func_01EC49F0(Type5 *);
-extern s32 func_01EC4E30(s32 *, Mode1, s32, s32);
+extern s32 net_session_check_connected(Type5 *);
+extern s32 net_session_allocate(s32 *, Mode1, s32, s32);
 extern Type5 *net_session_get(u32);
 
 /* Stores the callbacks of a session and the value they get. */
@@ -136,10 +136,10 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
     if (settings->f0 >= MODE_2) {
         return 2;
     }
-    func_01EA8B78(&any);
+    rt_address_clear(&any);
     mode = settings->f0;
     *id_out = net_session_count + 1;
-    result = func_01EC4E30(&id, mode, settings->f24, settings->f28);
+    result = net_session_allocate(&id, mode, settings->f24, settings->f28);
     if (result != 0) {
         return result;
     }
@@ -163,7 +163,7 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
         session->fC.f2C = 0;
         session->fC.f30 = 0;
     }
-    func_01EA8B78(&session->f80);
+    rt_address_clear(&session->f80);
     set_callbacks(session, settings->f3C, settings->f44, settings->f40, settings->f50, settings->f48, settings->f4C,
                   settings->f38, settings->f54);
     for (i = 0; i < 2; i++) {
@@ -178,8 +178,8 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
             net_clock_get(link->f34);
             link->f40 = settings->f20;
             link->f44 = 0;
-            func_01EA6D50(link->f54);
-            func_01EA6D50(link->f6C);
+            dme_ring_reset(link->f54);
+            dme_ring_reset(link->f6C);
         }
     }
     session->f8 = 2;
@@ -191,7 +191,7 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
         memset(&options, 0, sizeof(options));
         options.f0 = 1;
         options.f4 = 0x248;
-        result = rt_socket_create(&link->f1C, any, settings->f14, &options);
+        result = rt_socket_create(&link->socket, any, settings->f14, &options);
         if (result != 0) {
             return result;
         }
@@ -208,7 +208,7 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
         memset(&options, 0, sizeof(options));
         options.f0 = 0;
         options.f8 = 1;
-        result = rt_socket_create(&link->f1C, settings->f4, settings->fC, &options);
+        result = rt_socket_create(&link->socket, settings->f4, settings->fC, &options);
         if (result != 0) {
             return result;
         }
@@ -221,5 +221,5 @@ s32 net_session_open(s32 *id_out, Type3 *settings) {
     if (session->f0 != session->f9C->f8) {
         return 0xCB20;
     }
-    return func_01EC49F0(session);
+    return net_session_check_connected(session);
 }

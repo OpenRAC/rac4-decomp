@@ -8,15 +8,15 @@
 
 typedef struct {
     s32 f[10];
-} MI;
+} MallocInfo;
 
 extern void libc_malloc_lock(s32);
 extern void libc_malloc_unlock(s32);
 extern void malloc_update_mallinfo(void);
-extern MI malloc_mallinfo;
+extern MallocInfo malloc_mallinfo;
 
-MI libc_mallinfo_r(s32 reent_ptr) {
-    MI mi;
+MallocInfo libc_mallinfo_r(s32 reent_ptr) {
+    MallocInfo mi;
 
     libc_malloc_lock(reent_ptr);
     malloc_update_mallinfo();

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "object_record_lookup.h"
 #include "names/pal/game.h"
+#include "names/pal/level_08.h"
 
 typedef struct {
     u8 pad0[0xBC];
@@ -10,26 +11,26 @@ typedef struct {
 
 typedef struct {
     s32 f0;
-    void (*f4)(Moby *);
+    void (*early_update)(Moby *);
     s32 f8;
     s32 (*fC)(Moby *);
-} Handler;
+} GroupHandler;
 
-extern s32 D_00222760__pal;
+extern s32 moby_group_max;
 extern Moby *D_L08_00222714;
-extern s16 *D_L08_00288AA0[];
+extern s16 *moby_group_lists_l08[];
 
 /* Runs the handler of each moby of a group list until the list end mark */
 void func_L08_00676190(s32 group)
 {
     s16 *p;
     Moby *moby;
-    Handler *h;
+    GroupHandler *h;
 
     if (group == -1)
         return;
-    p = D_L08_00288AA0[group];
-    if ((group & 0xFF) == 0xFF || D_00222760__pal < group || p == NULL)
+    p = moby_group_lists_l08[group];
+    if ((group & 0xFF) == 0xFF || moby_group_max < group || p == NULL)
         return;
     for (;;) {
         moby = &D_L08_00222714[*p & 0x7FFF];
@@ -37,11 +38,11 @@ void func_L08_00676190(s32 group)
             return;
         h = class_vtable_get(moby->oclass, 0xC, 0x28);
         if (h != NULL && h->fC(moby) == 0)
-            h->f4(moby);
+            h->early_update(moby);
         p++;
-        if ((group & 0xFF) == 0xFF || D_00222760__pal < group || p == NULL)
+        if ((group & 0xFF) == 0xFF || moby_group_max < group || p == NULL)
             return;
-        if (p[-1] < 0 && p != D_L08_00288AA0[group])
+        if (p[-1] < 0 && p != moby_group_lists_l08[group])
             return;
     }
 }

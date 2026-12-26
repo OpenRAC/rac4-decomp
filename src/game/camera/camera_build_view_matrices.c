@@ -4,6 +4,7 @@
 #include "vu0_fixed.h"
 #include "names/game.h"
 #include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct {
     vu0_q f000[4];
@@ -24,18 +25,18 @@ typedef struct {
     u8 pad180[0x1A0 - 0x180];
     vu0_q f1A0;
     u8 pad1B0[0x1C0 - 0x1B0];
-    f32 f1C0;
-    f32 f1C4;
-} View;
+    f32 x_scale;
+    f32 y_scale;
+} ViewRenderParams;
 
 typedef struct {
     f32 x, y, z, w;
 } Vec4;
 
-extern u8 D_0021DE31;
+extern u8 screen_mirror_enabled;
 extern ViewMatrices view_matrices;
-extern View view_render_params;
-extern vu0_q D_002374C0[4];
+extern ViewRenderParams view_render_params;
+extern vu0_q camera_cull_matrix[4];
 extern void camera_build_screen_matrix(void);
 
 /* The product of two matrices: the four rows of a turned by b. */
@@ -71,9 +72,9 @@ static __inline__ void copy_axes(vu0_q *to, const vu0_q *from) {
 #define moved_lane(row, offset) vu0_add_xyz(row, vu0_scale_here(*(offset), vu0_float_x(vu0_lane_w_fp(row))))
 
 /* A projection with its first two rows scaled. */
-static __inline__ void scale_rows(vu0_q *to, const vu0_q *from, const View *view) {
-    to[0] = vu0_scale_xyz(from[0], vu0_load_x(view->f1C0));
-    to[1] = vu0_scale_xyz(from[1], vu0_load_x(view->f1C4));
+static __inline__ void scale_rows(vu0_q *to, const vu0_q *from, const ViewRenderParams *view) {
+    to[0] = vu0_scale_xyz(from[0], vu0_load_x(view->x_scale));
+    to[1] = vu0_scale_xyz(from[1], vu0_load_x(view->y_scale));
     to[2] = from[2];
     to[3] = from[3];
 }
@@ -87,7 +88,7 @@ void camera_build_view_matrices(void) {
     register f32 side __asm__("$f0");
     s32 acc;
 
-    if (D_0021DE31 != 0) {
+    if (screen_mirror_enabled != 0) {
         cross_axes(view_matrices.axes);
     }
     copy_axes((vu0_q *)axes, view_matrices.axes);
@@ -137,9 +138,9 @@ void camera_build_view_matrices(void) {
     TRANSFORM(view_matrices.f0C0, view_matrices.f000, view_render_params.f140);
     scale_rows(view_matrices.f100, view_render_params.f140, &view_render_params);
     TRANSFORM(view_matrices.f100, view_matrices.f000, view_matrices.f100);
-    D_002374C0[0] = view_matrices.f000[0];
-    D_002374C0[1] = view_matrices.f000[1];
-    D_002374C0[2] = view_matrices.f000[2];
-    D_002374C0[3] = vu0_set_w(vu0_scale_lit(view_matrices.position, 1024.0f), vu0_w_const(0x4480));
+    camera_cull_matrix[0] = view_matrices.f000[0];
+    camera_cull_matrix[1] = view_matrices.f000[1];
+    camera_cull_matrix[2] = view_matrices.f000[2];
+    camera_cull_matrix[3] = vu0_set_w(vu0_scale_lit(view_matrices.position, 1024.0f), vu0_w_const(0x4480));
     camera_build_screen_matrix();
 }

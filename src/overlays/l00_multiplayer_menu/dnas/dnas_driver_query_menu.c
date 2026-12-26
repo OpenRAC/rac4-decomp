@@ -9,14 +9,14 @@
 extern void dnas_block_driver_mp_menu(s32, s32, s32, u32);
 
 extern void dnas_prepare_rpc_nonce_menu(u8 *nonce);
-extern void func_L00_0050E268(u8 *, s32, u8 *);
+extern void dnas_sha1_mp_menu(u8 *, s32, u8 *);
 extern s32 dnas_random_menu(void);
 extern u8 dnas_rpc_buffer[];
-extern u8 D_00466CD0[];
+extern u8 dnas_driver_query_key[];
 extern u8 dnas_rpc_client[];
 extern u8 D_0049E550[];
-extern s32 func_L00_00511088(void *, s32, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_L00_0050B558(u8 *, u8 *, u32);
+extern s32 dnas_driver_rpc_call_menu(void *, s32, s32, s32, s32, void *, s32, s32, s32);
+extern s32 dnas_compare_bytes(u8 *, u8 *, u32);
 extern void dnas_rpc_digest_menu(u8 *, u8 *, u8 *);
 extern void dnas_decode_rpc_data_menu(u8 *, u8 *, u32);
 
@@ -51,7 +51,7 @@ s32 dnas_driver_query_menu(u8 *destination, s32 size, s32 command) {
         }
     }
     {
-        u8 *d = D_00466CD0;
+        u8 *d = dnas_driver_query_key;
         u8 *s = D_0049E550;
 
         for (k = 0; k < 8; k++) {
@@ -59,25 +59,25 @@ s32 dnas_driver_query_menu(u8 *destination, s32 size, s32 command) {
         }
     }
     for (k = 0; k < 8; k++) {
-        *(D_00466CD0 + k) ^= nonce[k];
+        *(dnas_driver_query_key + k) ^= nonce[k];
     }
-    if (func_L00_00511088(dnas_rpc_client, command, 0, (s32)dnas_rpc_buffer, 640, dnas_rpc_buffer, 640, 0, 0) < 0) {
+    if (dnas_driver_rpc_call_menu(dnas_rpc_client, command, 0, (s32)dnas_rpc_buffer, 640, dnas_rpc_buffer, 640, 0, 0) < 0) {
         status = -1;
     } else {
         status = -1;
         dnas_rpc_digest_menu(nonce, dnas_rpc_buffer, digest);
         dnas_decode_rpc_data_menu(dnas_rpc_buffer + 16, digest, 0x270);
-        func_L00_0050E268(dnas_rpc_buffer, length + 16, hash);
+        dnas_sha1_mp_menu(dnas_rpc_buffer, length + 16, hash);
         payload = dnas_rpc_buffer + 16;
         /* Publish only a reply with a matching digest. */
-        if (func_L00_0050B558(hash, payload + length, 20) == 0) {
+        if (dnas_compare_bytes(hash, payload + length, 20) == 0) {
             for (j = 0; j < length; j++) {
                 destination[j] = payload[j];
             }
             status = 0;
         }
     }
-    func_L00_00511088(dnas_rpc_client, 0x75C19, 0, (s32)dnas_rpc_buffer, 640, dnas_rpc_buffer, 640, 0, 0);
+    dnas_driver_rpc_call_menu(dnas_rpc_client, 0x75C19, 0, (s32)dnas_rpc_buffer, 640, dnas_rpc_buffer, 640, 0, 0);
     {
         u8 *b = dnas_rpc_buffer;
 

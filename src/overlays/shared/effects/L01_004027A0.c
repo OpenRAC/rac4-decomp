@@ -53,20 +53,20 @@ typedef union {
     f32 f[4];
 } Vec;
 
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s32 quad_corners;
 extern vu0_q cameras[];
 extern vu0_q refraction_quad_corners[];
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 extern void gs_set_register_cached(void *, s32, s64, s32);
 extern s32 timer_tick_short(s16 *);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern vu0_q func_L00_005AB750(vu0_q);
-extern void func_L01_00549EE0(vu0_q, f32 *, f32 *);
-extern void func_L01_0055B1C0(Quad *, s32, s32, s64);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern vu0_q view_project_point(vu0_q);
+extern void world_point_to_screen(vu0_q, f32 *, f32 *);
+extern void quad_set_texture_state(Quad *, s32, s32, s64);
 
 /* Copies a vector. */
 static __inline__ void copy_to(vu0_q *out, const vu0_q *v) {
@@ -320,7 +320,7 @@ void big_blast_draw(Moby *moby) {
     m[1].q = vu0_scale_xyz(m[1].q, vu0_float_x(size));
     m[2].q = vu0_scale_xyz(m[2].q, vu0_float_x(size));
     END_AXES();
-    func_L01_0055B1C0(&quad, 0x38, 1, 0x80);
+    quad_set_texture_state(&quad, 0x38, 1, 0x80);
     SET_COLOR(color | 0x7F7F7F);
     SET_UV();
     place(quad.corner, &m[0].q);
@@ -364,7 +364,7 @@ void big_blast_draw(Moby *moby) {
     if (alpha > 255) {
         alpha = 255;
     }
-    func_L01_0055B1C0(&quad, 0x39, 1, 0x80);
+    quad_set_texture_state(&quad, 0x39, 1, 0x80);
     {
     vu0_q basis[4];
     basis[3] = moby->position;
@@ -401,7 +401,7 @@ void big_blast_draw(Moby *moby) {
         from = vu0_sub_xyz(cameras[0], moby->position);
         from = vu0_resize_at(&from, 0.25f);
         from = vu0_add_xyz(moby->position, from);
-        up = func_0047ACC0(basis[3], 1);
+        up = gravity_get_direction(basis[3], 1);
         copy_to(&axis, &up);
         copy_to(&seen, &up);
         copy_to(&above, &seen);
@@ -431,7 +431,7 @@ void big_blast_draw(Moby *moby) {
     place(quad.corner, &m[0].q);
     gfx_draw_textured_quad(&quad_corners, &quad, 0, 0);
     alpha = (s32)(((color >> 24) & 0xFF) * 0.2f) << 24;
-    func_L01_0055B1C0(&quad, 0x38, 1, 0x80);
+    quad_set_texture_state(&quad, 0x38, 1, 0x80);
     SET_COLOR(alpha | 0xFFFFFF);
     if (fabs_asm(pvars->angle[1]) > 1e-5f) {
         spin(m, moby->axes, -pvars->angle[1]);
@@ -448,7 +448,7 @@ void big_blast_draw(Moby *moby) {
     if (!timer_tick_short(&pvars->ray_frames)) {
         Vec screen;
 
-        screen.q = func_L00_005AB750(moby->position);
+        screen.q = view_project_point(moby->position);
         if (28492.0f <= screen.f[0] && screen.f[0] <= 37082.0f && 28492.0f <= screen.f[1] && screen.f[1] <= 37082.0f) {
             f32 reach[4];
             vu0_q ray, pull, moved;
@@ -462,7 +462,7 @@ void big_blast_draw(Moby *moby) {
             c = pvars->ray_frames * pvars->ray_per_frame;
             color = (s32)(c * 64.0f) << 24;
             turn_about(&ray, axis, from_camera, 0.7853982f);
-            func_L01_0055B1C0(&quad, 0xB, 1, 0x80);
+            quad_set_texture_state(&quad, 0xB, 1, 0x80);
             quad.registers[0] = 5;
             one = 1.0f;
             quad.uv[0][0] = 0.0f;
@@ -540,7 +540,7 @@ void big_blast_draw(Moby *moby) {
         vu0_q offset, center, right, over, a, b, way, pushed, moved;
 
         c = pvars->flash_frames * pvars->flash_per_frame;
-        func_L01_0055B1C0(&quad, 0xB, 4, 0x80);
+        quad_set_texture_state(&quad, 0xB, 4, 0x80);
         SET_COLOR(((s32)(c * 255.0f) << 24) | 0x808080);
         SET_UV();
         offset = vu0_sub_xyz(moby->position, cameras[0]);
@@ -561,7 +561,7 @@ void big_blast_draw(Moby *moby) {
         quad.corner[3] = vu0_sub_xyz(b, right);
         gfx_draw_textured_quad(&quad_corners, &quad, 0, 0);
     }
-    if (D_0021E824 == 0 && D_0021E828 == 0 && pvars->warp_frames != 0 && pvars->warp_frames < 16) {
+    if (multiplayer_match_mode == 0 && coop_campaign_active == 0 && pvars->warp_frames != 0 && pvars->warp_frames < 16) {
         vu0_q offset, center, right, over, a, b, way, moved;
 
         c = pvars->warp_frames * pvars->warp_per_frame;
@@ -570,7 +570,7 @@ void big_blast_draw(Moby *moby) {
         way = vu0_resize_at(&offset, 0.3f);
         copy_to(&offset, &way);
         add_to(&center, &cameras[0], &offset);
-        func_L01_0055B1C0(&quad, 0x36, 1, 0x80);
+        quad_set_texture_state(&quad, 0x36, 1, 0x80);
         quad.registers[3] = 0x800000004AUL;
         SET_COLOR(((s32)(c * 255.0f) << 24) | 0x808080);
         SET_UV();
@@ -594,11 +594,11 @@ void big_blast_draw(Moby *moby) {
             }
         }
         for (i = 0; i < 4; i++) {
-            func_L01_00549EE0(quad.corner[i], &quad.uv[i][0], &quad.uv[i][1]);
+            world_point_to_screen(quad.corner[i], &quad.uv[i][0], &quad.uv[i][1]);
             quad.uv[i][0] = larger(smaller(quad.uv[i][0], 0.9f), 0.0f);
             quad.uv[i][1] = larger(smaller(quad.uv[i][1], 0.9f), 0.0f);
         }
-        quad.registers[1] = func_00448F98(-7, 1);
+        quad.registers[1] = texture_cache_get_tex0(-7, 1);
         quad.registers[2] = 0xFF9000000260UL;
         quad.registers[3] = 0x8000000054UL;
         quad.registers[0] = 0;

@@ -3,13 +3,13 @@
 
 // Write bytes 2, 1, 0 of +0x8 to out[0..2] (when given) and return 3.
 
-typedef struct Type1 {
+typedef struct SslCipher {
     char _p0[0x8];
     s64 id;
-} Type1;
+} SslCipher;
 
 /* Writes the low three bytes of the cipher id to `out` when given and returns 3. */
-s32 ssl23_put_cipher(Type1 *cipher, u8 *out) {
+s32 ssl23_put_cipher(SslCipher *cipher, u8 *out) {
     s64 id;
 
     if (out != 0) {

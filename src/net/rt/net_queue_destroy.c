@@ -5,9 +5,9 @@
 
 typedef struct NetQueue NetQueue;
 struct NetQueue {
-    s32 f0;
-    char _p4[0x4];
-    s32 f8;
+    s32 capacity;
+    char used_bytes[0x4];
+    s32 pool_count;
 };
 
 s32 libc_memset(void *, s32, s32);
@@ -18,9 +18,9 @@ s32 net_queue_free_all();
 void net_queue_destroy(NetQueue *queue) {
     s32 *pool_count;
 
-    if ((queue != NULL) && (queue->f8 != NULL) && (queue->f0 != 0)) {
+    if ((queue != NULL) && (queue->pool_count != NULL) && (queue->capacity != 0)) {
         net_queue_free_all();
-        pool_count = queue->f8;
+        pool_count = queue->pool_count;
         *pool_count -= 1;
         libc_memset(queue, 0, 0x10);
     }

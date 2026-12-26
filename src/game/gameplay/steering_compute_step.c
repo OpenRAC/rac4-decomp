@@ -13,7 +13,7 @@ typedef struct {
     s32 flags;
 } Info;
 
-extern Info *func_0048F440(Moby *);
+extern Info *moby_get_target_info(Moby *);
 
 static inline f32 dot(vu0_q a, vu0_q b)
 {
@@ -86,7 +86,7 @@ s32 steering_compute_step(vu0_q *step, vu0_q *goal, vu0_q *pos, Moby **list, s32
         if (moby == 0 || moby == self) {
             continue;
         }
-        info = func_0048F440(moby);
+        info = moby_get_target_info(moby);
         if (info == 0) {
             continue;
         }

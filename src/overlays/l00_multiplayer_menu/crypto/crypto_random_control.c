@@ -6,7 +6,7 @@
 extern void func_004FAD28(void *);
 extern void *crypto_malloc();
 extern void *evp_md_ctx_new(void);
-extern void func_L00_0051A7B8(void *);
+extern void evp_md_ctx_free(void *);
 extern s32 crypto_random_add(void *arg0, void *arg1, s32 arg2);
 extern s64 ssl_read_clock(void);
 extern s32 crypto_random_default_generator[];
@@ -47,7 +47,7 @@ s32 crypto_random_control(s32 *generator, s32 command, void *arg) {
         state = (u8 *)generator[3];
         if (state != 0) {
             if (*(void **)(state + 0x24) != 0) {
-                func_L00_0051A7B8(*(void **)(state + 0x24));
+                evp_md_ctx_free(*(void **)(state + 0x24));
                 *(s32 *)(state + 0x24) = 0;
             }
             if (*(s32 *)(state + 0x30) & 1) {

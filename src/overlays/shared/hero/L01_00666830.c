@@ -2,7 +2,7 @@
 #include "names/level_01.h"
 
 s32 func_L01_00666888(s32);
-extern s32 D_003660F8_[];
+extern s32 hero_pointers_view[];
 #define D_003660F8 (D_003660F8_[0])
 
 /* Runs the per-player unlock pass for every non-null entry of the 10 hero pointers. */

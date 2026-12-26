@@ -2,15 +2,15 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u16 id; u16 f2; } IdEntry;
-typedef struct { s32 f0; u32 n; IdEntry *ids; } IdTable;
+typedef struct { u16 id; u16 f2; } NetIdEntry;
+typedef struct { s32 f0; u32 n; NetIdEntry *ids; } NetIdTable;
 extern s32 net_id_table_create(void **arg0);
 extern void net_id_table_erase(s32 idx, void *p);
 
 /* For each bit set in the mask, starting at index base_index, erases the table entry if it holds id
    match_id and otherwise clears the bit. Returns 0, or 0xDAC2 for a missing mask, an empty table or
    a start past the end. */
-s32 net_id_table_remove_from_mask(u8 *mask_bytes, u32 mask_size, u32 base_index, u32 match_id, IdTable *table) {
+s32 net_id_table_remove_from_mask(u8 *mask_bytes, u32 mask_size, u32 base_index, u32 match_id, NetIdTable *table) {
     u32 i;
     u32 bit;
     u32 index;

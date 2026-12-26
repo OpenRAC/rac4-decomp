@@ -3,18 +3,18 @@
 #include "common.h"
 #include "names/core.h"
 
-typedef struct { u8 pad[0xC]; s32 xC; u8 pad2[0x858]; s32 x868; } Type1;
-extern s32 func_00142290(s32, s32 *);
-extern s32 func_001464C0(s32);
+typedef struct { u8 pad[0xC]; s32 error_callback; u8 pad2[0x858]; s32 mpeg; } MpegDecoder;
+extern s32 mpeg_dispatch_callback(s32, s32 *);
+extern s32 mpeg_default_error(s32);
 /* Reports error text b: calls the registered error callback with it when p has one, else the
    default printer. */
-s32 mpeg_error(Type1 *player, s32 message) {
-    s32 callbacks = player->x868;
-    if (callbacks != 0 && player != 0 && player->xC != 0) {
+s32 mpeg_error(MpegDecoder *player, s32 message) {
+    s32 callbacks = player->mpeg;
+    if (callbacks != 0 && player != 0 && player->error_callback != 0) {
         s32 event[2];
         event[1] = message;
         event[0] = 0;
-        return func_00142290(callbacks, event);
+        return mpeg_dispatch_callback(callbacks, event);
     }
-    return func_001464C0(message);
+    return mpeg_default_error(message);
 }

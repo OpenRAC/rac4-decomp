@@ -5,39 +5,39 @@
 #include "names/game.h"
 
 typedef struct Pull {
-    vu0_q *f0;
+    vu0_q *point;
     u8 pad4[0xC];
-    struct Pull *f10;
+    struct Pull *next;
     s32 f14;
-    f32 f18;
+    f32 weight;
 } Pull;
 
 typedef struct {
-    vu0_q f0;
-    vu0_q f10;
-    u8 f20;
+    vu0_q bounding_sphere;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x1F];
-    vu0_q *f40;
+    vu0_q *anim_sequence;
     u8 pad44[0xC];
-    Pull *f50;
-    u8 f54;
+    Pull *anim_layers;
+    u8 anim_id;
     u8 pad55;
-    u8 f56;
+    u8 bounds_anim_id;
     u8 pad57[0x19];
-    f32 f70;
+    f32 scale;
     u8 pad74[0xC];
-    vu0_q f80;
+    vu0_q local_center;
     u8 pad90[4];
     u16 f94;
     u8 pad96[2];
-    s32 f98;
+    s32 collision;
     u8 pad9C[8];
-    u8 fA4;
+    u8 grid_cells;
     u8 padA5[0x1B];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
-extern void func_00470410(Moby *, s32);
+extern void moby_grid_update_cells(Moby *, s32);
 
 /* Works out where the middle of an object's bounds is: the centre, pulled towards the points in its list, scaled and
  * turned, plus 1024 times its place. When that takes it to another cell of the grid, it is filed there. */
@@ -48,36 +48,36 @@ void moby_update_bounding_center(Moby *moby) {
     Pull *pull;
     vu0_q *axes;
 
-    if (moby->f20 & 0x80) {
+    if (moby->state & 0x80) {
         return;
     }
-    if (moby->f54 == moby->f56) {
-        centre = moby->f80;
+    if (moby->anim_id == moby->bounds_anim_id) {
+        centre = moby->local_center;
     } else {
-        centre = *moby->f40;
-        moby->f56 = moby->f54;
-        moby->f80 = centre;
+        centre = *moby->anim_sequence;
+        moby->bounds_anim_id = moby->anim_id;
+        moby->local_center = centre;
     }
-    for (pull = moby->f50; pull != NULL; pull = pull->f10) {
-        centre = vu0_add(centre, vu0_scale(vu0_sub(*pull->f0, centre), vu0_load_x(pull->f18)));
+    for (pull = moby->anim_layers; pull != NULL; pull = pull->next) {
+        centre = vu0_add(centre, vu0_scale(vu0_sub(*pull->point, centre), vu0_load_x(pull->weight)));
     }
-    axes = moby->fC0;
+    axes = moby->basis;
     m[0] = axes[0];
     m[1] = axes[1];
     m[2] = axes[2];
     vu0_store_unit(&m[3]);
-    middle = vu0_turn_self_xyz(vu0_scale(centre, vu0_load_x(moby->f70)), m);
-    middle = vu0_add_xyz(middle, vu0_scale_xyz(moby->f10, vu0_const_x(0x44800000)));
+    middle = vu0_turn_self_xyz(vu0_scale(centre, vu0_load_x(moby->scale)), m);
+    middle = vu0_add_xyz(middle, vu0_scale_xyz(moby->position, vu0_const_x(0x44800000)));
     moby->f94++;
-    moby->f0 = middle;
-    if (moby->f98 != 0) {
+    moby->bounding_sphere = middle;
+    if (moby->collision != 0) {
         s32 r = vec_w(middle);
         s32 x = vec_x(middle);
         s32 y = vec_y(middle);
         s32 cell = ((y + r) >> 14 << 24) | (((x + r) >> 14 & 0xFF) << 16) | ((y - r) >> 6 & 0xFF00) | ((x - r) >> 14 & 0xFF);
 
-        if (cell != moby->fA4 && !(cell & 0xC0C0)) {
-            func_00470410(moby, cell);
+        if (cell != moby->grid_cells && !(cell & 0xC0C0)) {
+            moby_grid_update_cells(moby, cell);
         }
     }
 }

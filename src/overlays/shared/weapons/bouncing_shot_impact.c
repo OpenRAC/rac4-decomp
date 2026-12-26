@@ -62,7 +62,7 @@ typedef struct {
     u16 kind;
     f32 damage;
     s32 pad20[4];
-} Damage;
+} BouncingShotDamageRecord;
 
 typedef struct {
     u8 pad00[0x2F];
@@ -83,7 +83,7 @@ typedef struct {
 } Stats;
 
 extern Stats hero_stats[];
-extern s32 D_0021E824;
+extern s32 multiplayer_match_mode;
 f32 damage_bonus_per_mod = 0.4f;
 /* What the last trace hit. */
 typedef struct {
@@ -94,19 +94,19 @@ typedef struct {
 
 extern Hit trace_result;
 
-extern vu0_q func_004FE0E0(vu0_q, vu0_q);
-extern vu0_q func_L01_003F3368(Moby *, vu0_q);
-extern void func_L01_003F17A0(Moby *);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
+extern vu0_q straight_shot_pick_direction(Moby *, vu0_q);
+extern void shot_predict_impact(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
+extern void damage_record_init(BouncingShotDamageRecord *, Moby *, s32, vu0_q, f32);
 extern Item *weapon_def_get(s32, s32);
-extern s32 func_0054A7E0(s32, s32);
+extern s32 weapon_get_omega_mod(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
-extern void moby_damage_queue(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, BouncingShotDamageRecord *);
 extern void sound_play_class_on_moby(s32, s32, Moby *, s32);
-extern Level *func_L00_00701450(s32);
-extern s32 func_L01_003EEA20(vu0_q *, f32, f32, s32, Moby *, Moby *);
-extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, Damage *);
+extern Level *alpha_mod_def_get_level(s32);
+extern s32 explosion_spawn_preset(vu0_q *, f32, f32, s32, Moby *, Moby *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, BouncingShotDamageRecord *);
 
 /* Whether a shot may hit something: anything but the moby that fired it. */
 static __inline__ s32 is_hit(Moby *moby, Moby *target) {
@@ -159,16 +159,16 @@ void bouncing_shot_impact(Moby *moby, vu0_q hit_point, Moby *target, f32 hit_rad
     if (vars->bounces != 0 && target == 0) {
         vars->ricochet_count++;
         vars->bounces++;
-        vars->direction = func_004FE0E0(vars->direction, vars->bounce);
+        vars->direction = vector_reflect_off_plane(vars->direction, vars->bounce);
         moby->pos = vu0_add_xyz(vars->contact, vu0_scale_xyz(vars->bounce, vu0_const_x(0x3C23D70A)));
-        vars->direction = func_L01_003F3368(moby, vars->direction);
+        vars->direction = straight_shot_pick_direction(moby, vars->direction);
         vars->start = moby->pos;
         vars->last = moby->pos;
         vars->state = vars->step + 10;
         vars->still = 0;
-        func_L01_003F17A0(moby);
+        shot_predict_impact(moby);
     } else if (vars->landed == 0) {
-        Damage damage;
+        BouncingShotDamageRecord damage;
         vu0_q push;
         s32 power, blast;
 
@@ -177,23 +177,23 @@ void bouncing_shot_impact(Moby *moby, vu0_q hit_point, Moby *target, f32 hit_rad
         push = vu0_scale_xyz(vars->direction, vu0_load_x(vars->push));
         push = vu0_scale_xyz(push, vu0_const_x(0x3F000000));
         push = vu0_set_w(push, vu0_w_bits(0x45AFDF66));
-        func_004742B0(&damage, moby, vars->flags, push, vars->damage);
+        damage_record_init(&damage, moby, vars->flags, push, vars->damage);
         damage.b18 = 0;
         damage.level = weapon_def_get(2, 0)->level;
         damage.kind = moby->kind;
-        if (func_0054A7E0(vars->owner->inventory, 2) == 3) {
+        if (weapon_get_omega_mod(vars->owner->inventory, 2) == 3) {
             damage.flags |= 0x800000;
         }
-        if (func_0054A7E0(vars->owner->inventory, 2) == 7) {
+        if (weapon_get_omega_mod(vars->owner->inventory, 2) == 7) {
             damage.flags |= 0x80;
         }
-        if (func_0054A7E0(vars->owner->inventory, 2) == 8) {
+        if (weapon_get_omega_mod(vars->owner->inventory, 2) == 8) {
             damage.flags |= 0x40;
         }
-        if (func_0054A7E0(vars->owner->inventory, 2) == 6) {
+        if (weapon_get_omega_mod(vars->owner->inventory, 2) == 6) {
             damage.flags |= 0x100;
         }
-        if (func_0054A7E0(vars->owner->inventory, 2) == 5) {
+        if (weapon_get_omega_mod(vars->owner->inventory, 2) == 5) {
             damage.flags |= 0x400;
         }
         power = alpha_mod_installed_count(vars->owner->inventory, 2, 4);
@@ -209,7 +209,7 @@ void bouncing_shot_impact(Moby *moby, vu0_q hit_point, Moby *target, f32 hit_rad
             if (kind == 5 || kind == 9 || kind == 0x16) {
                 vars->hit_player = 1;
             }
-            if (D_0021E824 != 1) {
+            if (multiplayer_match_mode != 1) {
                 count_hit(vars->owner->index, 2);
             }
             moby_damage_queue(target, &damage);
@@ -217,11 +217,11 @@ void bouncing_shot_impact(Moby *moby, vu0_q hit_point, Moby *target, f32 hit_rad
         }
         blast = alpha_mod_installed_count(vars->owner->inventory, 2, 5);
         if (blast > 0) {
-            Level level = *func_L00_00701450(5);
+            Level level = *alpha_mod_def_get_level(5);
 
-            func_L01_003EEA20(&hit_point, hit_radius + level.blast_radius_per_mod * blast, damage.damage * 0.5f, damage.flags, moby, target);
+            explosion_spawn_preset(&hit_point, hit_radius + level.blast_radius_per_mod * blast, damage.damage * 0.5f, damage.flags, moby, target);
         } else if (target == 0) {
-            if (D_0021E824 != 1) {
+            if (multiplayer_match_mode != 1) {
                 count_miss(vars->owner->index, 2);
             }
             coll_test_sphere(&hit_point, hit_radius, 1, vars->ignored_moby, &damage);

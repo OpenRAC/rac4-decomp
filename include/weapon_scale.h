@@ -4,9 +4,9 @@
 #include "common.h"
 
 typedef struct {
-    f32 f0;
+    f32 experience_quadratic;
     f32 f4;
-    s32 f8;
+    s32 experience_step;
     u32 fC;
 } WeaponScale;
 

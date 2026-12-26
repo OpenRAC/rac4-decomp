@@ -5,39 +5,39 @@
 
 typedef struct Model {
     u8 pad0[0x24];
-    f32 f24;
+    f32 scale;
 } Model;
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[4];
-    Model *f24;
+    Model *class_data;
     u8 pad28[0xC];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x12];
-    f32 f48;
+    f32 anim_speed;
     u8 pad4C[0x24];
-    f32 f70;
+    f32 scale;
     u8 pad74[0x4C];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 typedef struct Attachment {
     u8 pad0[0x32];
-    u8 f32;
+    u8 jump_state;
     u8 pad33[0x29];
-    Moby *f5C;
-    s32 f60;
+    Moby *held_moby;
+    s32 held_joint;
     u8 pad64[0x6C];
-    f32 fD0;
-    f32 fD4;
+    f32 move_yaw;
+    f32 facing_yaw;
 } Attachment;
 
 extern f32 angle_sub(f32, f32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
-extern void func_004700C8(Moby *, s32 *, s32 *, s32 *);
-extern void func_004700B0(Moby *, s32, s32, s32);
+extern void moby_get_rgb(Moby *, s32 *, s32 *, s32 *);
+extern void moby_set_rgb(Moby *, s32, s32, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -73,29 +73,29 @@ void moby_update_held_moby(Moby *owner, Attachment *motion) {
     s32 r, g, b;
     f32 angle;
 
-    angle = angle_sub(motion->fD4, motion->fD0);
-    moby_joint_world_matrix(owner, motion->f60, m);
+    angle = angle_sub(motion->facing_yaw, motion->move_yaw);
+    moby_joint_world_matrix(owner, motion->held_joint, m);
     turn_about(&m[0], m[0], m[2], angle);
     m[1] = cross(m[2], m[0]);
-    if (motion->f5C->f34 & 0x8000) {
+    if (motion->held_moby->mode_flags & 0x8000) {
         m[1] = vu0_scale_xyz(m[1], vu0_const_x(0xBF800000));
     }
-    motion->f5C->f10 = m[3];
+    motion->held_moby->position = m[3];
     {
-        vu0_q *rows = motion->f5C->fC0;
+        vu0_q *rows = motion->held_moby->basis;
         rows[0] = m[0];
         rows[1] = m[1];
         rows[2] = m[2];
     }
-    motion->f5C->f70 = motion->f5C->f24->f24 * (owner->f70 / owner->f24->f24);
-    if (owner->f34 & 1) {
-        motion->f5C->f34 |= 1;
+    motion->held_moby->scale = motion->held_moby->class_data->scale * (owner->scale / owner->class_data->scale);
+    if (owner->mode_flags & 1) {
+        motion->held_moby->mode_flags |= 1;
     } else {
-        motion->f5C->f34 &= 0xFFFE;
+        motion->held_moby->mode_flags &= 0xFFFE;
     }
-    func_004700C8(owner, &r, &g, &b);
-    func_004700B0(motion->f5C, r, g, b);
-    if (motion->f32 != 0) {
-        motion->f5C->f48 = owner->f48;
+    moby_get_rgb(owner, &r, &g, &b);
+    moby_set_rgb(motion->held_moby, r, g, b);
+    if (motion->jump_state != 0) {
+        motion->held_moby->anim_speed = owner->anim_speed;
     }
 }

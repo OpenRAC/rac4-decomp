@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
 
@@ -32,10 +33,10 @@ typedef struct {
 
 extern Hero *hero_pointers[10];
 extern s32 func_00510CA8(Moby *);
-extern Hero *func_00510DE0(Moby *);
+extern Hero *mp_player_from_moby(Moby *);
 
 static __inline__ Hero *hero_of(Moby *moby) {
-    Hero *hero = func_00510DE0(moby);
+    Hero *hero = mp_player_from_moby(moby);
     s32 i;
 
     if (!hero) {

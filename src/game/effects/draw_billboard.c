@@ -25,11 +25,11 @@ typedef struct {
 
 extern DrawContext D_00221270;
 extern View camera_position[];
-extern Axes D_00229E50[];
+extern Axes view_billboard_axes[];
 extern s32 current_view;
-extern s32 D_003D7BA0[];
-extern u8 D_003D0030[];
-extern vu0_q D_003CFFF0[];
+extern s32 billboard_blend_modes[];
+extern u8 billboard_texture_coords[];
+extern vu0_q billboard_corner_offsets[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
@@ -82,7 +82,7 @@ static __inline__ void place_turned(const vu0_q *at, f32 size, f32 depth, f32 an
 
     view = vu0_sub_xyz(camera_position[0].position, *at);
     vu0_normalize(&view);
-    side = cross(view, D_00229E50[current_view].rows[0], view, &acc);
+    side = cross(view, view_billboard_axes[current_view].rows[0], view, &acc);
     up = cross(side, view, side, &acc);
     quat = vu0_axis_quat(view, angle * 0.5f);
     view = turn(view, quat, &acc);
@@ -96,7 +96,7 @@ static __inline__ void place_turned(const vu0_q *at, f32 size, f32 depth, f32 an
     side = set_w1(vu0_add_xyz(side, *at));
     set_rows(m, view, right, up, side);
     for (i = 0; i < 4; i++) {
-        put_at(&D_00221270.verts[i], &D_003CFFF0[i], m);
+        put_at(&D_00221270.verts[i], &billboard_corner_offsets[i], m);
     }
 }
 
@@ -106,7 +106,7 @@ static __inline__ void place(const vu0_q *at, f32 size, f32 depth, vu0_q *m) {
     s32 acc;
 
     eye = vu0_sub_xyz(camera_position[0].position, *at);
-    row = D_00229E50[current_view].rows[0];
+    row = view_billboard_axes[current_view].rows[0];
     view = eye;
     side = cross(view, row, view, &acc);
     up = cross(side, view, side, &acc);
@@ -122,12 +122,12 @@ static __inline__ void place(const vu0_q *at, f32 size, f32 depth, vu0_q *m) {
 /* Draws a sprite that faces the camera, moved towards it by a depth and turned by an angle. */
 void draw_billboard(const vu0_q *position, s32 texture, u32 color, s32 blend_index, f32 size, f32 depth, f32 rotation) {
     gs_set_texture(&D_00221270, texture);
-    gs_set_blend_mode(&D_00221270, D_003D7BA0[blend_index], 1, 1);
+    gs_set_blend_mode(&D_00221270, billboard_blend_modes[blend_index], 1, 1);
     D_00221270.colors[0] = color;
     D_00221270.colors[1] = color;
     D_00221270.colors[2] = color;
     D_00221270.colors[3] = color;
-    copy_aligned(D_00221270.texcoords, entry(D_003D0030, 3), 0x20);
+    copy_aligned(D_00221270.texcoords, entry(billboard_texture_coords, 3), 0x20);
     if (rotation != 0.0f) {
         place_turned(position, size, depth, rotation);
     } else {
@@ -136,7 +136,7 @@ void draw_billboard(const vu0_q *position, s32 texture, u32 color, s32 blend_ind
 
         place(position, size, depth, m);
     for (i = 0; i < 4; i++) {
-        put_at(&D_00221270.verts[i], &D_003CFFF0[i], m);
+        put_at(&D_00221270.verts[i], &billboard_corner_offsets[i], m);
     }
     }
     draw_buffers_submit_quad(&D_00221270, 1);

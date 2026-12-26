@@ -6,8 +6,8 @@
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern s32 func_L00_005C9F50(s32);
 extern void mp_lobby_host_time_stamp(void);
-u8 D_00220B14 = 0;
-u8 D_00220B15 = 0;
+u8 mp_lobby_join_reply_pending = 0;
+u8 mp_lobby_join_accepted = 0;
 extern s32 mp_lobby_slots[];
 extern u8 mp_lobby_status_text[];
 
@@ -16,11 +16,11 @@ extern u8 mp_lobby_status_text[];
 s32 func_L00_0070F188(s32 event, u8 *message) {
     mp_lobby_host_time_stamp();
     if (event == 0) {
-        if (D_00220B14 != 0) {
+        if (mp_lobby_join_reply_pending != 0) {
             if (*(s32 *)(message + 8) == mp_lobby_slots[0]) {
                 libc_sprintf(mp_lobby_status_text, func_L00_005C9F50(0x3406), message + 0x1B);
-                D_00220B15 = 0;
-                D_00220B14 = 0;
+                mp_lobby_join_accepted = 0;
+                mp_lobby_join_reply_pending = 0;
             }
         }
     }

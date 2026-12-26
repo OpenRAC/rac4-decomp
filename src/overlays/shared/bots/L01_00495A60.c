@@ -1,7 +1,8 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
+#include "names/levels.h"
 
-extern s64 func_L01_004958F0(void *object);
+extern s64 combat_bot_is_down(void *object);
 
 /* Returns 1 when the bot is down and the pvars byte at +0x458 is clear, else 0. */
 u32 func_L01_00495A60(void *moby)
@@ -14,7 +15,7 @@ u32 func_L01_00495A60(void *moby)
     disabled = ((u8 *)value)[0x458];
     result = 0;
     if (disabled == 0) {
-        value = func_L01_004958F0(moby) != 0;
+        value = combat_bot_is_down(moby) != 0;
         result = value;
     }
     value = result;

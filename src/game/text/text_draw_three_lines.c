@@ -20,7 +20,7 @@ typedef struct {
 } Box;
 
 extern u32 libc_strlen(const char *);
-extern void func_00455E78(Box *, f32, f32, long, const char *, u32, unsigned long);
+extern void font_draw_wrapped_text(Box *, f32, f32, long, const char *, u32, unsigned long);
 
 void text_draw_three_lines(Box *place, s32 color, char *first, s32 a3, s32 a4, s32 a5, s32 a6, char *second, char *third, s32 a9) STACK_ARGS;
 
@@ -29,9 +29,9 @@ void text_draw_three_lines(Box *place, s32 color, char *first, s32 a3, s32 a4, s
 {
     Box box = *place;
 
-    func_00455E78(&box, 1.0f, 1.0f, color, first, first != 0 ? libc_strlen(first) : 0, 0x80000000);
+    font_draw_wrapped_text(&box, 1.0f, 1.0f, color, first, first != 0 ? libc_strlen(first) : 0, 0x80000000);
     box.y += box.height * 9;
-    func_00455E78(&box, 1.0f, 1.0f, color, second, second != 0 ? libc_strlen(second) : 0, 0x80000000);
+    font_draw_wrapped_text(&box, 1.0f, 1.0f, color, second, second != 0 ? libc_strlen(second) : 0, 0x80000000);
     box.y += box.height;
-    func_00455E78(&box, 1.0f, 1.0f, color, third, third != 0 ? libc_strlen(third) : 0, 0x80000000);
+    font_draw_wrapped_text(&box, 1.0f, 1.0f, color, third, third != 0 ? libc_strlen(third) : 0, 0x80000000);
 }

@@ -1,5 +1,7 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 #include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -7,20 +9,20 @@ typedef struct {
     u8 pad4[0x2C];
 } ThreadInfo;
 
-extern s32 D_L00_004885AC;
+extern s32 dnas_initialized_l00;
 extern u8 D_L00_004885B0[];
 extern s32 func_L00_005116E0(void);
 extern s32 func_L00_005116F0(void);
-extern s32 func_00126AA0(s32, void *);
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BC0(s32);
-extern s32 func_00126BF0(s32);
+extern s32 refer_thread_status(s32, void *);
+extern s32 wait_sema(s32);
+extern s32 signal_sema(s32);
+extern s32 poll_sema(s32);
 
 static inline void request_close(u8 *state)
 {
-    func_00126BE0(*(s32 *)(state + 0x106C8));
+    wait_sema(*(s32 *)(state + 0x106C8));
     *(s32 *)(state + 0x106F4) = 1;
-    func_00126BC0(*(s32 *)(state + 0x106C8));
+    signal_sema(*(s32 *)(state + 0x106C8));
 }
 
 /* Asks the running operation to stop: marks the abort flag, and either interrupts the transport
@@ -32,11 +34,11 @@ s32 dnas_abort(void)
     s32 status;
 
 
-    if (!D_L00_004885AC) return -8;
+    if (!dnas_initialized_l00) return -8;
     if (func_L00_005116E0() > 0 || func_L00_005116F0() > 0) {
         u8 *state = D_L00_004885B0;
 
-        status = func_00126AA0(*(s32 *)(state + 0x418), &info);
+        status = refer_thread_status(*(s32 *)(state + 0x418), &info);
         if (status < 0) return status;
         if (info.status != 2) return -6;
         request_close(state);
@@ -44,7 +46,7 @@ s32 dnas_abort(void)
         u8 *state = D_L00_004885B0;
 
         request_close(state);
-        if (func_00126BF0(*(s32 *)(state + 0x106D0)) >= 0) {
+        if (poll_sema(*(s32 *)(state + 0x106D0)) >= 0) {
             if ((*(s32 (**)(void))(state + 0x10728))() < 0) return -6;
         }
     }

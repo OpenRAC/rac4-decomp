@@ -3,7 +3,7 @@
 #include "names/net.h"
 
 typedef struct { s32 len; s32 blocks; char data[1]; } Pkt_8;
-typedef struct { s32 f0; char _p4[0xC]; s32 size; } RInfo;
+typedef struct { s32 f0; char _p4[0xC]; s32 write_offset; } RingCursors;
 typedef struct {
     char _p0[4];
     s32 count;
@@ -12,11 +12,11 @@ typedef struct {
     char _p20[8];
     char *base;
     char *limit;
-    RInfo *info;
-} Ring;
+    RingCursors *info;
+} NetTransferRing;
 /* Advances the ring over one padded record and returns its payload as one or two spans, two when
    it wraps. All outputs are zero when the ring is empty. */
-s32 net_ring_read(Ring *ring, char **p1, s32 *first_size, char **second, s32 *second_size) {
+s32 net_ring_read(NetTransferRing *ring, char **p1, s32 *first_size, char **second, s32 *second_size) {
     Pkt_8 *record;
     s32 size;
     char *next;
@@ -29,7 +29,7 @@ s32 net_ring_read(Ring *ring, char **p1, s32 *first_size, char **second, s32 *se
     *second = 0;
     *second_size = 0;
     record = (Pkt_8 *)ring->cur;
-    if ((char *)record == ring->base + ring->info->size) {
+    if ((char *)record == ring->base + ring->info->write_offset) {
         return 0;
     }
     data = record->data;

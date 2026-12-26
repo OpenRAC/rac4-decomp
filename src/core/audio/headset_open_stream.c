@@ -45,12 +45,12 @@ extern s32 headset_sema;
 extern u8 headset_rpc_client[];
 extern s32 libc_printf(const char *, ...);
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BC0(s32);
-extern const char D_001A3DE0[];
-extern const char D_001A3E08[];
-extern const char D_001A3E38[];
-extern const char D_001A3E68[];
+extern s32 wait_sema(s32);
+extern s32 signal_sema(s32);
+extern const char str_lg_aud_open_invalid_parameter_device[];
+extern const char str_lg_aud_open_invalid_parameter_openparam[];
+extern const char str_lg_aud_open_invalid_parameter_openparam_2[];
+extern const char str_lg_aud_open_rpc_call_failed[];
 
 /* Opens device with the stream formats in config, writes the returned handle and returns the
    device status or an RPC error. */
@@ -61,27 +61,27 @@ s32 headset_open_stream(s32 device, VoiceStreamConfig *config, s32 *handle) {
         return 0x8000000A;
     }
     if (!handle) {
-        libc_printf(D_001A3DE0);
+        libc_printf(str_lg_aud_open_invalid_parameter_device);
         return 0x80000004;
     }
     if (!config) {
-        libc_printf(D_001A3E08);
+        libc_printf(str_lg_aud_open_invalid_parameter_openparam);
         return 0x80000004;
     }
     if (!config->mode) {
-        libc_printf(D_001A3E38);
+        libc_printf(str_lg_aud_open_invalid_parameter_openparam_2);
         return 0x80000004;
     }
-    func_00126BE0(headset_sema);
+    wait_sema(headset_sema);
     headset_rpc_buffer->device = device;
     headset_rpc_buffer->payload.config = *config;
     if (sce_sif_call_rpc(headset_rpc_client, 2, 0, headset_rpc_buffer, 48, headset_rpc_buffer, 32, 0, 0) == 0) {
         result = headset_rpc_buffer->result;
         *handle = headset_rpc_buffer->handle;
-        func_00126BC0(headset_sema);
+        signal_sema(headset_sema);
         return result;
     }
-    libc_printf(D_001A3E68);
-    func_00126BC0(headset_sema);
+    libc_printf(str_lg_aud_open_rpc_call_failed);
+    signal_sema(headset_sema);
     return 0x80000000;
 }

@@ -7,10 +7,10 @@ typedef struct {
     u8 pad00[0x14];
     u16 *f14;
     u8 pad18[4];
-    s32 f1C;
-} Type1;
+    s32 use_tfrag_remap;
+} ChunkState;
 
-extern Type1 chunk_state;
+extern ChunkState chunk_state;
 extern u8 *tfrags;
 extern s32 tfrag_count;
 
@@ -20,7 +20,7 @@ void func_L00_005CF440(void)
     s32 i;
     s32 j;
 
-    if (chunk_state.f1C == 0) {
+    if (chunk_state.use_tfrag_remap == 0) {
         for (i = 0; i < tfrag_count; i++) {
             *(s16 *)(tfrags + i * 0x40 + 0x3A) = 0x7F80;
         }

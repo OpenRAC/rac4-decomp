@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
@@ -9,14 +10,14 @@ typedef struct Hero Hero;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q q10;
+    vu0_q position;
     u8 pad20[0x47];
-    u8 b67;
+    u8 state;
     u8 pad68[0x58];
     vu0_q qC0;
     vu0_q qD0;
     vu0_q qE0;
-    vu0_q qF0;
+    vu0_q rotation;
 } Obj;
 typedef struct {
     u8 pad0[0x1A4];
@@ -28,11 +29,11 @@ typedef struct {
 } Cam;
 typedef struct {
     u8 pad0[0x34];
-    s32 w34;
+    s32 swap_button;
     u8 pad38[0x64];
     void (*f9C)(Obj *);
     u8 padA0[0x14];
-    s32 (*fB4)(Obj *);
+    s32 (*can_exit)(Obj *);
 } Ops;
 typedef struct {
     u8 pad0[0x2B0];
@@ -46,31 +47,31 @@ typedef struct {
     u8 pad2DE[0x2];
     u8 b2E0;
     u8 pad2E1[0x43];
-    Ops *ops;
+    Ops *methods;
 } Veh;
 struct Hero {
     s32 id;
     u8 pad4[0x1C];
     vu0_q m[4];
     u8 pad60[0x40];
-    vu0_q qA0;
-    vu0_q qB0;
+    vu0_q position;
+    vu0_q rotation;
     u8 padC0[0x230];
     s32 w2F0;
     u8 pad2F4[0x7C];
-    s32 w370;
+    s32 state_frames;
     u8 pad374[0x46];
-    s16 h3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x2210];
-    s32 w25CC;
+    s32 state;
     u8 pad25D0[0x9D];
-    u8 b266D;
+    u8 is_local;
     u8 pad266E[0x76E];
     s32 w2DDC;
     u8 pad2DE0[0x40];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0xC4];
-    s32 w2EE8;
+    s32 carried_moby;
     u8 pad2EEC[0x8];
     Veh *vehicle;
     Veh *last_vehicle;
@@ -83,14 +84,14 @@ struct Hero {
 };
 typedef struct { u8 pad0[0x32]; u8 b32; u8 pad33[7]; u8 b3A; } Glob;
 
-extern s32 D_00172434[];
+extern s32 session_host_client_id[];
 extern s32 is_multiplayer;
 extern Glob *match_rules;
 extern Hero *func_00511D08(Hero *);
-extern void func_0053E0A0(Veh *, u32, u16, s32);
-extern void func_L00_005F4188(void *, void *, s32);
+extern void vehicle_event_send(Veh *, u32, u16, s32);
+extern void moby_get_aim_point(void *, void *, s32);
 extern void func_L00_006D55A8(void *);
-extern void func_L00_006F6C90(Veh *, Hero *);
+extern void vehicle_eject_hero(Veh *, Hero *);
 
 /* Copies the three rows of an orientation and gives it a fourth row without translation. */
 static __inline__ void frame(vu0_q *d, vu0_q *s) {
@@ -109,7 +110,7 @@ static __inline__ u8 riding(Hero *hero) {
 
     r.f = 0;
     if (hero->camera != 0 && hero->camera->b27B != 0) {
-        r.f = hero->w25CC == 0x31;
+        r.f = hero->state == 0x31;
     }
     return r.f;
 }
@@ -119,23 +120,23 @@ static __inline__ u8 riding(Hero *hero) {
 /* Runs the two seats of a vehicle: a hero leaves it or changes seats, and the driver is carried along; done is set when one of them has moved. */
 void vehicle_seats_update(Veh *vehicle, u8 *done) {
     s32 swap = 0;
-    Ops *ops = vehicle->ops;
+    Ops *ops = vehicle->methods;
     Hero *hero = func_00511D08(vehicle->driver);
 
     if (hero != 0) {
         s32 leave = 0;
 
-        if (is_multiplayer == 1 && match_rules->b32 != 0 && hero->team == 1 && vehicle->moby->b67 == 9) {
+        if (is_multiplayer == 1 && match_rules->b32 != 0 && hero->team == 1 && vehicle->moby->state == 9) {
             swap = 1;
         }
-        if (is_multiplayer == 1 && hero->w2EE8 != 0 && (match_rules->b3A == 0 || vehicle->passenger != 0 || ops->w34 == 0)) {
+        if (is_multiplayer == 1 && hero->carried_moby != 0 && (match_rules->b3A == 0 || vehicle->passenger != 0 || ops->swap_button == 0)) {
             leave = 1;
         }
-        if ((*done == 0 && hero->w370 >= 0x1A && vehicle->moby->b67 != 0xB && vehicle->b2E0 == 0 && hero->h3BA == 0 &&
-             (hero->pad->w1A4 & 0x10) && (ops->fB4 == 0 || ops->fB4(vehicle->moby) != 0)) ||
-            hero->f2E20 <= 0.0f || riding(hero) || leave) {
+        if ((*done == 0 && hero->state_frames >= 0x1A && vehicle->moby->state != 0xB && vehicle->b2E0 == 0 && hero->input_lock_timer == 0 &&
+             (hero->pad->w1A4 & 0x10) && (ops->can_exit == 0 || ops->can_exit(vehicle->moby) != 0)) ||
+            hero->health <= 0.0f || riding(hero) || leave) {
             *done = 1;
-            func_L00_006F6C90(vehicle, hero);
+            vehicle_eject_hero(vehicle, hero);
         } else {
             if (hero->seat_state == 5 || hero->seat_state == 3) {
                 if (ops->f9C != 0) {
@@ -145,38 +146,38 @@ void vehicle_seats_update(Veh *vehicle, u8 *done) {
                     hero->w2DDC = 0x1D;
                 }
                 if (!(vehicle->flags & 0x10000000)) {
-                    hero->qA0 = vehicle->moby->q10;
-                    hero->qB0 = vehicle->moby->qF0;
+                    hero->position = vehicle->moby->position;
+                    hero->rotation = vehicle->moby->rotation;
                     frame(hero->m, &vehicle->moby->qC0);
                     func_L00_006D55A8(hero);
-                    func_L00_005F4188(vehicle->moby, (u8 *)hero + 0xE0, 0);
+                    moby_get_aim_point(vehicle->moby, (u8 *)hero + 0xE0, 0);
                     hero->w2F0 = vehicle->b2E0 == 0;
                 }
             }
-            if (ops->w34 != 0 && *done == 0 && vehicle->passenger == 0 && hero->h3BA == 0 &&
-                ((hero->pad->w1A4 & ops->w34) || hero->w2EE8 != 0) && vehicle->moby->b67 != 0xB &&
-                vehicle->moby->b67 != 0xA && vehicle->moby->b67 != 9 && hero->seat_state != 3) {
+            if (ops->swap_button != 0 && *done == 0 && vehicle->passenger == 0 && hero->input_lock_timer == 0 &&
+                ((hero->pad->w1A4 & ops->swap_button) || hero->carried_moby != 0) && vehicle->moby->state != 0xB &&
+                vehicle->moby->state != 0xA && vehicle->moby->state != 9 && hero->seat_state != 3) {
                 *done = 1;
                 hero->seat_state = 3;
                 hero->seat_time = 0;
                 hero->last_vehicle = vehicle;
-                func_0053E0A0(vehicle, hero->id, 1, D_00172434[0]);
+                vehicle_event_send(vehicle, hero->id, 1, session_host_client_id[0]);
                 *done = 1;
             }
         }
     }
     hero = func_00511D08(vehicle->passenger);
     if (hero != 0) {
-        if (is_multiplayer == 1 && match_rules->b32 != 0 && hero->team == 1 && vehicle->moby->b67 == 9) {
+        if (is_multiplayer == 1 && match_rules->b32 != 0 && hero->team == 1 && vehicle->moby->state == 9) {
             swap = 1;
         }
-        if (ops->w34 != 0 && *done == 0 && vehicle->driver == 0 && hero->h3BA == 0 && (hero->pad->w1A4 & ops->w34) &&
-            vehicle->passenger->w2EE8 == 0 && vehicle->moby->b67 != 0xB && vehicle->moby->b67 != 0xA &&
-            vehicle->moby->b67 != 9 && hero->seat_state != 4 && (vehicle->h2DC != 0 || hero->seat_time >= 0x1E)) {
+        if (ops->swap_button != 0 && *done == 0 && vehicle->driver == 0 && hero->input_lock_timer == 0 && (hero->pad->w1A4 & ops->swap_button) &&
+            vehicle->passenger->carried_moby == 0 && vehicle->moby->state != 0xB && vehicle->moby->state != 0xA &&
+            vehicle->moby->state != 9 && hero->seat_state != 4 && (vehicle->h2DC != 0 || hero->seat_time >= 0x1E)) {
             hero->seat_state = 4;
             hero->seat_time = 0;
             hero->last_vehicle = vehicle;
-            func_0053E0A0(vehicle, hero->id, 0, D_00172434[0]);
+            vehicle_event_send(vehicle, hero->id, 0, session_host_client_id[0]);
             *done = 1;
         }
     }
@@ -185,10 +186,10 @@ void vehicle_seats_update(Veh *vehicle, u8 *done) {
         Hero *passenger = func_00511D08(vehicle->passenger);
 
         if (driver != 0) {
-            func_L00_006F6C90(vehicle, driver);
+            vehicle_eject_hero(vehicle, driver);
         }
         if (passenger != 0) {
-            func_L00_006F6C90(vehicle, passenger);
+            vehicle_eject_hero(vehicle, passenger);
         }
     }
 }

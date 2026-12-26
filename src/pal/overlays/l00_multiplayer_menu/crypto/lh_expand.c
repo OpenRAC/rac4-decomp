@@ -36,7 +36,7 @@ void lh_expand(HashTable *table) {
 
     if (table->minIndex >= table->altSize) {
         u32 newSize = table->size * 2;
-        HashNode **buckets = func_L00_004FB200(table->buckets, newSize * sizeof(*buckets), table->size * sizeof(*buckets));
+        HashNode **buckets = crypto_realloc(table->buckets, newSize * sizeof(*buckets), table->size * sizeof(*buckets));
         if (buckets == NULL) {
             table->minIndex = 0;
             table->allocationFailures++;
@@ -60,7 +60,7 @@ void lh_expand(HashTable *table) {
 }
 
 /* Merge the last active bucket into its partner, halving storage between rounds. */
-void func_L00_004F9350(HashTable *t) {
+void lh_contract(HashTable *t) {
     u32 lastIndex = t->minIndex + t->altSize;
     HashNode **buckets = t->buckets;
     HashNode *nodes = buckets[lastIndex - 1];
@@ -68,7 +68,7 @@ void func_L00_004F9350(HashTable *t) {
 
     buckets[lastIndex - 1] = NULL;
     if (t->minIndex == 0) {
-        HashNode **resized = func_L00_004FB200(t->buckets, (t->size >> 1) * sizeof(*buckets), t->size * sizeof(*buckets));
+        HashNode **resized = crypto_realloc(t->buckets, (t->size >> 1) * sizeof(*buckets), t->size * sizeof(*buckets));
         if (resized == NULL) {
             t->allocationFailures++;
             return;

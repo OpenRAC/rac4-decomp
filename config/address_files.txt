@@ -7,3 +7,4 @@ src/overlays/shared/render/L01_003D49F8.c
 src/pal/overlays/l01_dreadzone_station/L01_003D4D78.c
 src/pal/overlays/l01_dreadzone_station/L01_00461818.c
 src/pal/overlays/shared/L01_00485D10.c
+src/overlays/l05_dark_cathedral/L05_004F3320.c

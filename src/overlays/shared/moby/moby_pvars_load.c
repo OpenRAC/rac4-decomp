@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/level_00.h"
 #include "names/levels.h"
-typedef struct { u8 pad0[0xAC]; s32 fAC; u8 padB0[0xBC-0xB0]; s16 fBC; } Type1;
+typedef struct { u8 pad0[0xAC]; s32 pvars; u8 padB0[0xBC-0xB0]; s16 class_id; } Type1;
 extern Type1 *moby_array;
 extern Type1 *moby_pool_end;
 void func_L00_005BCCA8(s32, s32, s32);
@@ -12,13 +12,13 @@ void moby_pvars_load(s32 *block_table, s32 block_data, s32 *arena_pos, Type1 *st
     Type1 *moby_end = end != 0 ? end : moby_pool_end;
     if (moby != moby_end) {
         do {
-            if (moby->fBC == 0) moby->fAC = 0;
-            else if (moby->fAC < 0) moby->fAC = 0;
+            if (moby->class_id == 0) moby->pvars = 0;
+            else if (moby->pvars < 0) moby->pvars = 0;
             else {
-                s32 *entry = (s32 *)(moby->fAC * 8 + (u32)block_table);
+                s32 *entry = (s32 *)(moby->pvars * 8 + (u32)block_table);
                 s32 size = entry[1];
                 s32 offset = entry[0];
-                moby->fAC = *arena_pos;
+                moby->pvars = *arena_pos;
                 func_L00_005BCCA8(*arena_pos, block_data + offset, size);
                 entry[0] = *arena_pos;
                 *arena_pos += size;

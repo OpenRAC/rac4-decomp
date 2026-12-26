@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -20,7 +21,7 @@ typedef struct {
     u8 pad08D[0x170 - 0x8D];
     void *vehicle;
     u8 pad174[0x1CD - 0x174];
-    u8 f1CD;
+    u8 camera_index;
     u8 pad1CE[0x20F - 0x1CE];
     u8 f20F;
     u8 f210;
@@ -41,7 +42,7 @@ typedef struct {
 
 typedef struct Moby {
     u8 pad00[0x24];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0x30 - 0x28];
     u8 f30;
     u8 pad31;
@@ -59,17 +60,17 @@ typedef struct Moby {
 } Moby;
 
 extern void moby_delete(void *);
-extern void func_0046C718(Moby *, s32, Limb *);
+extern void moby_add_joint_modifier(Moby *, s32, Limb *);
 extern void moby_set_state(void *, s32, s32);
-extern void func_L00_006A96C0(Moby *, s32);
-extern void *func_L01_006ACC90(s32, Moby *);
-extern void func_L01_006ACE20(void *, f32, f32, f32);
-extern void func_L02_004C9030(Moby *);
+extern void autoaim_table_add_moby(Moby *, s32);
+extern void *vehicle_state_create(s32, Moby *);
+extern void vehicle_stats_init(void *, f32, f32, f32);
+extern void hoverbike_reset_pose(Moby *);
 typedef struct {
     s32 value;
 } Setting;
-extern Setting D_0021E6F4;
-extern s32 D_0021E6F8;
+extern Setting is_multiplayer;
+extern s32 local_play_mode;
 extern s8 *match_rules;
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
@@ -100,45 +101,45 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
 s32 hoverbike_setup(Moby *moby, Vars *vars) {
     s32 i;
 
-    if (vars->f212 && (D_0021E6F4.value != 0 || D_0021E6F8 != 1)) {
+    if (vars->f212 && (is_multiplayer.value != 0 || local_play_mode != 1)) {
         moby_delete(moby);
         return 0;
     }
     moby->f30 = 0xFF;
     moby->f32 = 0x1FF;
-    moby->scale = moby->f24->scale * 1.2f;
+    moby->scale = moby->class_data->scale * 1.2f;
     moby->flags |= 0x100;
     euler_basis(moby, moby->angle);
     vars->f00 = vars->f50;
     moby->flags |= 0x5020;
-    if (D_0021E6F4.value != 1) {
+    if (is_multiplayer.value != 1) {
         vars->f10 = 0;
     }
     vars->f8C = 3;
     vars->f64 = 0.5f;
     moby->fBE &= 0xE7;
-    func_L00_006A96C0(moby, -1);
-    vars->vehicle = func_L01_006ACC90(0x2054, moby);
-    if (D_0021E6F4.value == 1) {
-        func_L01_006ACE20(vars->vehicle, 75.0f, 7.0f, 0.0f);
+    autoaim_table_add_moby(moby, -1);
+    vars->vehicle = vehicle_state_create(0x2054, moby);
+    if (is_multiplayer.value == 1) {
+        vehicle_stats_init(vars->vehicle, 75.0f, 7.0f, 0.0f);
     } else {
-        func_L01_006ACE20(vars->vehicle, 100.0f, 2.0f, 0.0f);
+        vehicle_stats_init(vars->vehicle, 100.0f, 2.0f, 0.0f);
     }
-    vars->f1CD = 0x40;
-    func_0046C718(moby, 4, &vars->f2A0[0]);
-    func_0046C718(moby, 7, &vars->f2A0[1]);
-    func_0046C718(moby, 5, &vars->f2A0[2]);
-    func_0046C718(moby, 8, &vars->f2A0[3]);
-    func_0046C718(moby, 6, &vars->f2A0[4]);
-    func_0046C718(moby, 2, &vars->f220[0]);
-    func_0046C718(moby, 3, &vars->f220[1]);
+    vars->camera_index = 0x40;
+    moby_add_joint_modifier(moby, 4, &vars->f2A0[0]);
+    moby_add_joint_modifier(moby, 7, &vars->f2A0[1]);
+    moby_add_joint_modifier(moby, 5, &vars->f2A0[2]);
+    moby_add_joint_modifier(moby, 8, &vars->f2A0[3]);
+    moby_add_joint_modifier(moby, 6, &vars->f2A0[4]);
+    moby_add_joint_modifier(moby, 2, &vars->f220[0]);
+    moby_add_joint_modifier(moby, 3, &vars->f220[1]);
     for (i = 0; i < 3; i++) {
-        func_0046C718(moby, i + 10, &vars->f3E0[i]);
-        func_0046C718(moby, i + 13, &vars->f4A0[i]);
-        func_0046C718(moby, i + 16, &vars->f560[i]);
+        moby_add_joint_modifier(moby, i + 10, &vars->f3E0[i]);
+        moby_add_joint_modifier(moby, i + 13, &vars->f4A0[i]);
+        moby_add_joint_modifier(moby, i + 16, &vars->f560[i]);
     }
-    func_L02_004C9030(moby);
-    if (D_0021E6F4.value == 1 && vars->f20F && match_rules[2] == 0) {
+    hoverbike_reset_pose(moby);
+    if (is_multiplayer.value == 1 && vars->f20F && match_rules[2] == 0) {
         vars->f20F = 0;
     }
     if (!vars->f20F) {

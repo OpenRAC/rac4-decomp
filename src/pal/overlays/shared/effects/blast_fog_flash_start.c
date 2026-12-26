@@ -1,5 +1,6 @@
 /* cflags:  */
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 /* Ported from rac3-decomp's func_L01_0034B8A8 (src/us/levels/func_L01_0034B8A8.c, GPL-3.0), the same code in both games. */
@@ -17,7 +18,7 @@ typedef struct {
     s32 blue;
 } ViewFog;
 extern ViewFog view_fog;
-extern void func_004481E8(void);
+extern void view_setup_projection(void);
 /* This PAL data address is specific to level 01. */
 void blast_fog_flash_start(u8 *vars, f32 strength) {
     f32 far_distance;
@@ -31,5 +32,5 @@ void blast_fog_flash_start(u8 *vars, f32 strength) {
     view_fog.red = 255;
     view_fog.green = 255;
     view_fog.blue = 255;
-    func_004481E8();
+    view_setup_projection();
 }

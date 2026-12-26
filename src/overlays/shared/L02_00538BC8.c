@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_02.h"
 #include "names/resident_data.h"
 
 typedef struct Slot {
@@ -39,7 +40,7 @@ extern u8 D_001F8878[];
 extern Stats D_00171BC0;
 extern s32 current_level;
 // Initial value from level 01; the other levels sharing this code hold 0 at this address.
-s32 D_0021EA98 = -1;
+s32 current_challenge_id = -1;
 
 
 /* Check whether the current level and challenge slot allow the state change. */
@@ -48,7 +49,7 @@ s32 func_L02_00538BC8(void)
     s32 level = current_level;
 
     if (level == 1 || level == 0x15) {
-        s32 slot = D_0021EA98;
+        s32 slot = current_challenge_id;
 
         if (slot == 0xD || slot == 0x11 || slot == 0x15 || slot == 0x1C) {
             return 1;

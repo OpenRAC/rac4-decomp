@@ -18,7 +18,7 @@ typedef struct {
     s32 f1C;
     u8 pad20[0x30];
     vu0_q centre;
-} Vars;
+} RepairDronePvars;
 
 typedef struct Moby {
     u8 pad00[0x10];
@@ -28,9 +28,9 @@ typedef struct Moby {
     u8 pad31[3];
     u16 flags;
     u8 pad36[0x98 - 0x36];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
-    Vars *vars;
+    RepairDronePvars *vars;
     u8 padB0[8];
     struct Moby *owner;
     u8 padBC[4];
@@ -132,11 +132,11 @@ static __inline__ void set_dir(vu0_q *dir, const vu0_q *v, f32 length) {
  * (update_equiv_regs) puts a constant that is set and used once back in front of its use, but only after the first
  * scheduling pass, which on the disc does not see those two loads. */
 void repair_drone_init(Moby *moby) {
-    Vars *vars;
+    RepairDronePvars *vars;
     f32 y_z_length = 0.25f;
     f32 x_z_length;
 
-    moby->f98 = 0;
+    moby->collision = 0;
     vars = moby->vars;
     moby->flags |= 0x41;
     if (moby->owner != 0) {

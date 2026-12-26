@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
-extern void func_L01_00591BD8(void *, s32, s32);
+extern void moby_set_state_level(void *, s32, s32);
 extern s32 hero_pointers[];
 
 // In state 0 only: for each of the ten `hero_pointers` flags that is set, clear the
@@ -26,7 +27,7 @@ s32 func_L01_004AE510(void *object) {
             remaining -= 1;
             flag = *flag_ptr;
         } while (remaining >= 0);
-        func_L01_00591BD8(object, 1, -1);
+        moby_set_state_level(object, 1, -1);
         result = 1;
     }
     return result;

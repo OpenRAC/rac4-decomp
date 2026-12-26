@@ -6,7 +6,7 @@ extern void func_004FAD28(void *);
 extern void func_00530210(s32);
 extern void func_005362F8(s32);
 extern void func_00542440(s32);
-extern void func_L00_00508310(s32, void *);
+extern void sk_pop_free(s32, void *);
 extern void X509_PUBKEY_free(s32);
 extern void X509_NAME_free(s32);
 extern s32 X509_EXTENSION_free[];
@@ -22,7 +22,7 @@ void X509_CINF_free(void *cinf) {
         X509_PUBKEY_free(*(s32 *)((u8 *)cinf + 0x18));
         func_005362F8(*(s32 *)((u8 *)cinf + 0x1C));
         func_005362F8(*(s32 *)((u8 *)cinf + 0x20));
-        func_L00_00508310(*(s32 *)((u8 *)cinf + 0x24), X509_EXTENSION_free);
+        sk_pop_free(*(s32 *)((u8 *)cinf + 0x24), X509_EXTENSION_free);
         func_004FAD28(cinf);
     }
 }

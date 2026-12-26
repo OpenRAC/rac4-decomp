@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern void func_L00_005E7538(void *, s32, f32);
-extern void func_L01_00591BD8(void *, s32, s32);
+extern void moby_set_state_level(void *, s32, s32);
 s32 func_L14_003E8F38(void *);
 
 /* Reset the state record, copy its current field, and advance the object. */
@@ -15,6 +16,6 @@ s32 func_L14_003E94E0(void *object) {
     }
     *(s32 *)((u8 *)object + 0x98) = *(s32 *)(*(u8 **)((u8 *)object + 0x24) + 0x10);
     func_L00_005E7538(object, 0, 0.0f);
-    func_L01_00591BD8(object, 2, 0);
+    moby_set_state_level(object, 2, 0);
     return 1;
 }

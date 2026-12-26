@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/levels.h"
 
 typedef struct RangeNode {
     u8 pad00[0x1AC];
@@ -10,7 +11,7 @@ typedef struct RangeNode {
     f32 halfWidth;
 } RangeNode;
 
-extern s32 func_L01_0056B748(u8 *node);
+extern s32 spawn_wave_is_finished(u8 *node);
 
 /* Check later nodes with overlapping ranges. Strict comparisons let
  * unordered values fall through to the next test. */
@@ -33,7 +34,7 @@ s32 func_L01_0056D560(void *object)
         distance = fabs_asm(node->position - root->position);
         if (widths < distance)
             continue;
-        if (func_L01_0056B748((u8 *)node) == 0)
+        if (spawn_wave_is_finished((u8 *)node) == 0)
             return 0;
     }
     return 1;

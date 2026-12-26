@@ -2,25 +2,26 @@
 #include "names/core.h"
 #include "names/game.h"
 #include "names/game_data.h"
+#include "names/resident_data.h"
 
 extern s32 is_online_game;
 extern s32 D_0021EDD8;
-extern void *D_0021DDCC;
-extern u8 D_0021DA60;
-extern u8 D_21DA60;
-extern u8 D_003D8C90[];
+extern void *first_player_pad;
+extern u8 pad_first_player_disconnected;
+extern u8 pad_first_player_disconnected_short;
+extern u8 pad_neutral_input[];
 
-extern s32 func_0013BA98(s32, s32);
+extern s32 sce_pad_get_state(s32, s32);
 extern void pad_process_input(void *, void *, s32);
 extern s32 pad_info_mode(s32, s32, s32, s32);
 extern s32 pad_set_main_mode(s32, s32, s32, s32);
-extern s32 func_0013BBD0(s32, s32);
+extern s32 sce_pad_get_req_state(s32, s32);
 extern s32 pad_info_act(s32, s32, s32, s32);
 extern s32 pad_set_actuator_align(s32, s32, u8 *);
-extern s32 func_0013C190(s32, s32);
-extern s32 func_0013C210(s32, s32);
-extern u8 func_0013B0F8(s32);
-extern s32 func_0013BA20(s32, s32, void *);
+extern s32 pad_info_press_mode(s32, s32);
+extern s32 sce_pad_enter_press_mode(s32, s32);
+extern u8 mtap_get_connection(s32);
+extern s32 sce_pad_read(s32, s32, void *);
 extern void pad_set_actuators(s32, s32, void *);
 
 /* Updates one pad for a frame: reads the connection state, steps the setup of analog mode,
@@ -41,31 +42,31 @@ void pad_update(u8 *pad)
   *((s32 *) (pad + 0x1AC)) = *((s32 *) (pad + 0x348));
   *((s32 *) (pad + 0x1B0)) = 0;
   *((s32 *) (pad + 0x1BC)) = v1;
-  *((s32 *) (pad + 0x19C)) = func_0013BA98(port, slot);
+  *((s32 *) (pad + 0x19C)) = sce_pad_get_state(port, slot);
   if ((*((s32 *) (pad + 0x19C))) == 0)
   {
     *((s32 *) (pad + 0x198)) = 0;
     pad[0x551] = 1;
   }
-  if (((is_online_game == 0) && (D_0021EDD8 == 0)) && (pad == D_0021DDCC))
+  if (((is_online_game == 0) && (D_0021EDD8 == 0)) && (pad == first_player_pad))
   {
-    D_0021DA60 = 0;
+    pad_first_player_disconnected = 0;
   }
   switch (*((s32 *) (pad + 0x198)))
   {
     case 0:
-      if (((is_online_game == 0) && (D_0021EDD8 == 0)) && (pad == D_0021DDCC))
+      if (((is_online_game == 0) && (D_0021EDD8 == 0)) && (pad == first_player_pad))
     {
-      D_21DA60 = 1;
+      pad_first_player_disconnected_short = 1;
     }
       v1 = *((s32 *) (pad + 0x19C));
       if ((v1 != 6) && (v1 != 2))
     {
       if ((*((void **) (pad + 0x56C))) != ((void *) 0))
       {
-        ((void (*)(void *, void *, s32, s32)) (*((void **) (pad + 0x56C))))(pad, D_003D8C90, 0x20, *((s32 *) (pad + 0x570)));
+        ((void (*)(void *, void *, s32, s32)) (*((void **) (pad + 0x56C))))(pad, pad_neutral_input, 0x20, *((s32 *) (pad + 0x570)));
       }
-      pad_process_input(pad, D_003D8C90, 0x20);
+      pad_process_input(pad, pad_neutral_input, 0x20);
       pad[0x559] = 0;
       return;
     }
@@ -113,11 +114,11 @@ void pad_update(u8 *pad)
       return;
 
     case 0x2A:
-      if (func_0013BBD0(port, slot) == 1)
+      if (sce_pad_get_req_state(port, slot) == 1)
     {
       *((s32 *) (pad + 0x198)) -= 1;
     }
-      if (func_0013BBD0(port, slot) == 0)
+      if (sce_pad_get_req_state(port, slot) == 0)
     {
       *((s32 *) (pad + 0x198)) = 0;
     }
@@ -147,7 +148,7 @@ void pad_update(u8 *pad)
     }
 
     case 0x48:
-      if (func_0013C190(port, slot) == 0)
+      if (pad_info_press_mode(port, slot) == 0)
     {
       *((s32 *) (pad + 0x55C)) = 0;
       *((s32 *) (pad + 0x198)) = 0x63;
@@ -159,7 +160,7 @@ void pad_update(u8 *pad)
       return;
 
     case 0x4C:
-      if (func_0013C210(port, slot) == 0)
+      if (sce_pad_enter_press_mode(port, slot) == 0)
     {
       *((s32 *) (pad + 0x198)) = 0x48;
       return;
@@ -170,11 +171,11 @@ void pad_update(u8 *pad)
     case 0x47:
 
     case 0x4D:
-      if (func_0013BBD0(port, slot) == 1)
+      if (sce_pad_get_req_state(port, slot) == 1)
     {
       *((s32 *) (pad + 0x198)) -= 1;
     }
-      if (func_0013BBD0(port, slot) == 0)
+      if (sce_pad_get_req_state(port, slot) == 0)
     {
       *((s32 *) (pad + 0x198)) += 1;
     }
@@ -188,7 +189,7 @@ void pad_update(u8 *pad)
 
   if (pad[0x559] == 0)
   {
-    pad[0x550] = func_0013B0F8(pad[0x54C]);
+    pad[0x550] = mtap_get_connection(pad[0x54C]);
   }
   pad[0x559] = 1;
   v0 = *((s32 *) (pad + 0x19C));
@@ -196,7 +197,7 @@ void pad_update(u8 *pad)
   {
     return;
   }
-  if (func_0013BA20(port, slot, pad + 0x574) == 0)
+  if (sce_pad_read(port, slot, pad + 0x574) == 0)
   {
     return;
   }

@@ -1,21 +1,22 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
-extern s32 D_0021DE3C;
+extern s32 game_state;
 extern s32 game_frame_count;
 extern u8 *moby_array;
 
 extern void message_trigger_init(u8 *);
 extern s32 func_L00_005A1078(void);
-extern s32 func_00453CE8(void *);
+extern s32 timer_tick_pal(void *);
 extern s32 func_L01_005706F8(s32);
-extern s32 func_L01_0056C038(void *, void *);
+extern s32 squad_condition_is_met(void *, void *);
 extern void message_trigger_pick_message(u8 *, s32 *, s32 *);
 extern s32 message_trigger_play(u8 *, s32, s32);
 extern void func_00474368(u8 *, s32, s32);
-extern void func_0047D970(u8 *, s32);
+extern void squad_notice_add_for_moby(u8 *, s32);
 
 static inline s32 once(u8 *moby) {
     if ((moby[0xBE] ^ 1) & 1) {
@@ -47,11 +48,11 @@ void message_trigger_update(u8 *moby) {
         if (func_L00_005A1078() != 0) {
             return;
         }
-        if (D_0021DE3C == 2) {
+        if (game_state == 2) {
             return;
         }
         if (*(s32 *)(pvars + 0x80) != -1) {
-            func_00453CE8(pvars + 0x80);
+            timer_tick_pal(pvars + 0x80);
         }
         if ((game_frame_count & 0xF) != (((s32)moby >> 8) & 0xF)) {
             return;
@@ -70,7 +71,7 @@ void message_trigger_update(u8 *moby) {
         hit = 0;
         t = moby[0xBE] & 4;
         flag = t != 0;
-        if (func_L01_0056C038(pvars, 0) != 0) {
+        if (squad_condition_is_met(pvars, 0) != 0) {
             hit = low;
             x94 = pvars[0x94];
         } else {
@@ -115,13 +116,13 @@ void message_trigger_update(u8 *moby) {
         if (once(moby)) {
             *(s32 *)(pvars + 0x80) = (f32)*(s32 *)(pvars + 0x78) * 50.0f;
         }
-        if (func_00453CE8(pvars + 0x78) != 0) {
+        if (timer_tick_pal(pvars + 0x78) != 0) {
             func_00474368(moby, 1, -1);
         }
         break;
     case 3:
         if (once(moby) && *(s32 *)(pvars + 0x7C) >= 0) {
-            func_0047D970(moby_array + (*(s32 *)(pvars + 0x7C) << 8), 0);
+            squad_notice_add_for_moby(moby_array + (*(s32 *)(pvars + 0x7C) << 8), 0);
         }
         *(u16 *)(moby + 0x34) |= 2;
         break;

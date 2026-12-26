@@ -3,12 +3,13 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_05.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct {
     u8 p0[0x10];
-    u8 *f10;
+    u8 *collision;
 } Class;
 
 typedef struct {
@@ -19,7 +20,7 @@ typedef struct {
     u8 p28[0x98 - 0x28];
     u8 *collision;
     u8 p9C[0xAC - 0x9C];
-    struct Vars *vars;
+    struct HoverShipVars *vars;
     u8 pB0[0xBC - 0xB0];
     s16 class_id;
     u8 pBE[2];
@@ -33,7 +34,7 @@ typedef struct {
     s32 f2BC;
 } Driver;
 
-typedef struct Vars {
+typedef struct HoverShipVars {
     u8 p0[0x170];
     Driver *vehicle;
     u8 p174[8];
@@ -45,38 +46,38 @@ typedef struct Vars {
     f32 f22C;
     u8 p230[0x2A0 - 0x230];
     vu0_q velocity;
-} Vars;
+} HoverShipVars;
 
 typedef struct {
     u8 p0[0x18];
-    Moby *f18;
+    Moby *moby;
     u8 p1C[0x30 - 0x1C];
     vu0_q f30;
-    vu0_q f40;
-} Hit;
+    vu0_q normal;
+} CollisionHit;
 
 typedef struct {
     u8 p0[9];
     u8 f9;
-} Rules;
+} MatchRules;
 
 typedef struct {
-    Rules *f0;
-} Game;
+    MatchRules *f0;
+} MatchRulesPointer;
 
 typedef struct {
-    u8 *f0;
-} Mobys;
+    u8 *base;
+} MobyArrayBase;
 
-extern Game match_rules;
-extern Mobys D_00222B14;
-extern Hit D_0023F280;
-extern vu0_q D_0023F2B0;
-extern s32 func_004420A0(vu0_q *, s32, void *, f32);
-extern s32 func_00444710(vu0_q *, s32, f32);
+extern MatchRulesPointer match_rules;
+extern MobyArrayBase moby_array;
+extern CollisionHit collision_hit;
+extern vu0_q coll_hit_pushed_position;
+extern s32 coll_sphere_push(vu0_q *, s32, void *, f32);
+extern s32 coll_sphere_collision_pieces(vu0_q *, s32, f32);
 extern f32 collision_sweep_sphere(vu0_q, vu0_q, s32, void *, f32);
 extern s32 sound_play_moby(s32, s32, void *);
-extern void func_L05_00465448(Moby *, Vars *);
+extern void hover_ship_push_off_bounds(Moby *, HoverShipVars *);
 
 /* The dot product of two vectors. */
 static __inline__ f32 dot(vu0_q a, vu0_q b) {
@@ -90,7 +91,7 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 
 /* A moby by its index. */
 static __inline__ Moby *moby_at(s32 index) {
-    return (Moby *)(D_00222B14.f0 + (index << 8));
+    return (Moby *)(moby_array.base + (index << 8));
 }
 
 /* A vector made one long. */
@@ -107,7 +108,7 @@ static __inline__ vu0_q level(vu0_q v) {
 }
 
 /* Whether a surface is flat enough to land on while the vehicle falls. */
-static __inline__ s32 is_floor(vu0_q normal, Vars *vars) {
+static __inline__ s32 is_floor(vu0_q normal, HoverShipVars *vars) {
     s32 floor = 0;
 
     if (vec_z(normal) > 0.8f && vu0_lane_z(vars->velocity) < 0.0f) {
@@ -117,11 +118,11 @@ static __inline__ s32 is_floor(vu0_q normal, Vars *vars) {
 }
 
 /* Whether what was hit ends the fall: the level itself or one of two kinds of moby. */
-static __inline__ s64 is_stopped(Vars *vars) {
+static __inline__ s64 is_stopped(HoverShipVars *vars) {
     s64 stopped = 0;
 
     if (vec_z(vars->velocity) < 0.0f) {
-        if (D_0023F280.f18 == 0 || D_0023F280.f18->class_id == 0x10C6 || D_0023F280.f18->class_id == 0x1A47) {
+        if (collision_hit.moby == 0 || collision_hit.moby->class_id == 0x10C6 || collision_hit.moby->class_id == 0x1A47) {
             stopped = 1;
         }
     }
@@ -156,7 +157,7 @@ static __inline__ vu0_q half_up(const vu0_q *rows) {
 /* Moves a vehicle by its speed: slides it along what it hits, takes off the part of the speed that runs into it, pushes
  * it out of walls and keeps it inside the level. Returns 1 if it came down on something it bounces from. */
 s32 hover_ship_move_and_collide(Moby *moby) {
-    Vars *vars = moby->vars;
+    HoverShipVars *vars = moby->vars;
     s32 landed;
     vu0_q next, last, normal, delta, lifted, speed;
     s32 sounded;
@@ -181,13 +182,13 @@ s32 hover_ship_move_and_collide(Moby *moby) {
                 Moby *part = moby_at(slots[i]);
 
                 if (all || part->class_id != 0x10C6) {
-                    part->collision = part->class_->f10;
+                    part->collision = part->class_->collision;
                 }
             }
         }
     }
     if (vars->f1D0 != -1) {
-        func_L05_00465448(moby, vars);
+        hover_ship_push_off_bounds(moby, vars);
     }
     lifted = moby->position;
     lifted = vu0_add_xyz(lifted, half_up(moby->axes));
@@ -200,7 +201,7 @@ again:
     fraction = collision_sweep_sphere(moby->position, next, 0x10004, moby, 2.5f);
     if (0.0f <= fraction && fraction < 1.0f) {
     hit:
-        normal = unit_at(&D_0023F280.f40);
+        normal = unit_at(&collision_hit.normal);
         moby->position = vu0_add_xyz(moby->position, vu0_scale_apart_xyz(normal, vu0_const_x(0x3C03126F)));
         if (is_floor(normal, vars)) {
             floor = 1;
@@ -223,9 +224,9 @@ again:
         vars->velocity = speed;
         delta = vu0_scale_apart_xyz(delta, vu0_float_x(fraction));
         moby->position = vu0_add_xyz(moby->position, delta);
-        if (vars->vehicle != 0 && D_0023F280.f18 != 0 && vars->vehicle->f2B8 == 0 && vars->vehicle->f2BC == 0
-            && (D_0023F280.f18->class_id == 0x10C6 || D_0023F280.f18->class_id == 0x1A47)) {
-            vu0_q side = vu0_cross_xyz(D_0023F280.f40, moby->axes[0], D_0023F280.f40);
+        if (vars->vehicle != 0 && collision_hit.moby != 0 && vars->vehicle->f2B8 == 0 && vars->vehicle->f2BC == 0
+            && (collision_hit.moby->class_id == 0x10C6 || collision_hit.moby->class_id == 0x1A47)) {
+            vu0_q side = vu0_cross_xyz(collision_hit.normal, moby->axes[0], collision_hit.normal);
 
             if (vec_z(side) > 0.0f) {
                 side = vu0_scale_apart_xyz(side, vu0_const_x(0xBCDF0124));
@@ -238,7 +239,7 @@ again:
         if (is_stopped(vars) & 0xFF) {
             vars->velocity = level(vars->velocity);
         }
-        if (D_0023F280.f18 != 0 && D_0023F280.f18->class_id == 0x1981) {
+        if (collision_hit.moby != 0 && collision_hit.moby->class_id == 0x1981) {
             if (vec_z(vars->velocity) <= 0.0f) {
                 if (vars->vehicle->f2B8 != 0) {
                     vars->velocity = level(vars->velocity);
@@ -270,12 +271,12 @@ again:
     for (tries = 0; tries < 4; tries++) {
         s32 moved = 0;
 
-        if (func_004420A0(&moby->position, 4, moby, 2.5f)) {
-            moby->position = D_0023F2B0;
+        if (coll_sphere_push(&moby->position, 4, moby, 2.5f)) {
+            moby->position = coll_hit_pushed_position;
             moved = 1;
         }
-        if (func_00444710(&moby->position, 0, 2.5f)) {
-            moby->position = D_0023F2B0;
+        if (coll_sphere_collision_pieces(&moby->position, 0, 2.5f)) {
+            moby->position = coll_hit_pushed_position;
             moved = 1;
         }
         if (moved == 0) {
@@ -301,7 +302,7 @@ again:
         }
     }
     if (vars->f1D0 != -1) {
-        func_L05_00465448(moby, vars);
+        hover_ship_push_off_bounds(moby, vars);
     }
     vars->height = vu0_lane_z(moby->position);
     return landed;

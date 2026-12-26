@@ -1,8 +1,9 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
-extern s32 func_0011A2DC();
+extern s32 libc_memcmp();
 extern s32 evp_pkey_base_id(s32 *arg0);
 extern s32 rsa_get_param(void *arg0, s32 arg1, s32 *arg2, s32 *arg3);
 extern s32 x509_get_pubkey();
@@ -29,13 +30,13 @@ s32 X509_check_private_key(s32 *cert, s32 *key) {
             if (fields[1] != fields[3]) goto end;
             b = fields[2];
             a = fields[0];
-            if (func_0011A2DC(a, b, fields[1])) goto end;
+            if (libc_memcmp(a, b, fields[1])) goto end;
             if (rsa_get_param((void *)public_key[3], 0x11, &fields[0], &fields[1])) goto end;
             if (rsa_get_param((void *)key[3], 0x11, &fields[2], &fields[3])) goto end;
             if (fields[1] != fields[3]) goto end;
             b = fields[2];
             a = fields[0];
-            r = func_0011A2DC(a, b, fields[1]);
+            r = libc_memcmp(a, b, fields[1]);
             break;
         case 0x74:
             r = bn_cmp((void *)*(s32 *)((u8 *)public_key[3] + 0x18), *(s32 *)((u8 *)key[3] + 0x18));

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_11.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -55,14 +57,14 @@ extern s32 *hero_count_ptr;
 extern u8 D_00221388[4];
 extern vu0_q D_00229CE0[4];
 extern Player D_00230380[];
-extern Style D_L11_0039C8A8[1];
-extern Moby *func_0046C1F0(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E40(s32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00475FB0(f32, f32, f32);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00472F70(void);
+extern Style meteor_trail_style_l11[1];
+extern Moby *moby_spawn_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_below_pal(s32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 lerp_float_pal(f32, f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern f32 rand_angle_pal(void);
 extern void func_004534E0(void *, vu0_q, Trail *, Style *, vu0_q *, s32, u8 *);
 extern void func_00474368(void *, s32, s32);
 
@@ -157,7 +159,7 @@ Moby *meteor_spawn(void) {
     f32 near, far, heading, spread, t;
     vu0_q offset, flat, size;
 
-    moby = func_0046C1F0(0x26EE, 0x260);
+    moby = moby_spawn_pal(0x26EE, 0x260);
     if (moby == 0) {
         return 0;
     }
@@ -165,11 +167,11 @@ Moby *meteor_spawn(void) {
     moby->f31 = 0;
     moby->f30 = 0xFF;
     vars = moby->vars;
-    near = func_00472EB8(0.0f, 1.0f);
+    near = rand_range_pal(0.0f, 1.0f);
     far = 1.05f - near * near;
     near = 1.0f - near * near;
-    moby->position = D_00230380[func_00472E40(*hero_count_ptr)].position;
-    heading = func_00454208(vec_x(D_00229CE0[0]), vec_y(D_00229CE0[0]));
+    moby->position = D_00230380[rand_below_pal(*hero_count_ptr)].position;
+    heading = math_atan2_pal(vec_x(D_00229CE0[0]), vec_y(D_00229CE0[0]));
     t = vu0_lane_z(D_00229CE0[0]);
     if (t > 0.8f) {
         far = near * 200.0f;
@@ -179,18 +181,18 @@ Moby *meteor_spawn(void) {
         spread = 0.785398185f;
     } else {
         t = (t - 0.3f) * 2.0f;
-        far = func_00475FB0(far, near, t);
-        far *= func_00475FB0(600.0f, 200.0f, t);
-        spread = func_00475FB0(0.785398185f, 3.14159274f, t * t * t * t);
+        far = lerp_float_pal(far, near, t);
+        far *= lerp_float_pal(600.0f, 200.0f, t);
+        spread = lerp_float_pal(0.785398185f, 3.14159274f, t * t * t * t);
     }
-    set_level(&offset, func_00454328(heading, func_00472EB8(-spread, spread)), far);
+    set_level(&offset, angle_add_pal(heading, rand_range_pal(-spread, spread)), far);
     moby->position = vu0_add_xyz(moby->position, offset);
     moby->position = vu0_set_z(moby->position, vu0_const_x(0x43960000));
     {
         f32 angle[4];
         vu0_q basis[3];
 
-        angle[0] = func_00472F70();
+        angle[0] = rand_angle_pal();
         angle[1] = 1.04719758f;
         angle[2] = 0.0f;
         angle[3] = 0.0f;
@@ -206,9 +208,9 @@ Moby *meteor_spawn(void) {
     }
     set_angle(moby->angle, 0.0f, -1.57079637f, 0.0f);
     euler_moby(moby, moby->angle);
-    moby->angle[2] = func_00472F70();
+    moby->angle[2] = rand_angle_pal();
     vars->f60 = 0.0f;
-    func_004534E0(D_00221388, moby->position, &vars->trail, D_L11_0039C8A8, vars->points, 0x18, vars->f240);
+    func_004534E0(D_00221388, moby->position, &vars->trail, meteor_trail_style_l11, vars->points, 0x18, vars->f240);
     func_00474368(moby, 1, -1);
     return moby;
 }

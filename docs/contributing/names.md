@@ -25,7 +25,8 @@ You can always write the address in new C. `tools/names.py apply FILE` puts the 
 
 ## The tables
 
-`config/names.tsv` has one row for each named symbol of the NTSC-U disc:
+`config/names.tsv` has one row for each named symbol of the NTSC-U disc, and one with the symbol `X__pal` for each
+function or global that only the PAL disc has, or that the PAL C spells in a second way:
 
 | Column | What it says |
 |---|---|
@@ -49,6 +50,9 @@ headers of `include/names/pal/`, so the same name stands for each disc's own add
 to the same place, from `0x21E180` on. A file's own path says which program its addresses belong to, and an overlay
 file uses those of the level in its function's name (`func_L05_...`: level 5).
 
+**An overlay lies over the game's code.** When an overlay file declares `func_00498DA8` as data (`extern Record
+func_00498DA8[];`), it means what the overlay has there, not the game's function, and the address stays.
+
 ## Add or change a name
 
 1. Read the function and its callers. Say in `evidence` what the code shows. Never copy a name from another source
@@ -63,9 +67,11 @@ file uses those of the level in its function's name (`func_L05_...`: level 5).
 
 4. A file may be called after its function: `tools/move_src.py` ([`layout.md`](layout.md)).
 
-One name stands for one symbol. A name may come back only for the data of programs that never meet in one file. It
-must not be a C keyword, a word of a header in `include/`, or a local, member or type of a file that includes its
-header: `header` and `apply` report the file, and leave it without names. Choose a name that says the difference.
+One name stands for one symbol. Where the C spells an address in two ways, the second spelling's name says so
+(`_view`, `_short`, `_l05`; `_ntsc` or `_pal` for a PAL file that calls one function by either disc's address). A name
+may come back only for the data of programs that never meet in one file. It must not be a C keyword, a word of a
+header in `include/`, or a local, member or type of a file that includes its header: `header` and `apply` report the
+file, and leave it without names. Choose a name that says the difference.
 
 These keep the address: preprocessor lines, strings, the first argument of `ASM_FUNC` and the `DNAS_` macros, and the
 files of `config/address_files.txt`, whose code changes with a line more ([`layout.md`](layout.md)).

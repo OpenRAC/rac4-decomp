@@ -3,8 +3,8 @@
 #include "names/level_01.h"
 
 struct Obj;
-extern void *func_0046B4E0(u8 *);
-extern s32 func_00472518(s32, s32, void *);
+extern void *respawn_point_get(u8 *);
+extern s32 cuboid_contains_point(s32, s32, void *);
 extern void moby_set_state(struct Obj *, u8, s32);
 
 typedef struct {
@@ -50,10 +50,10 @@ void func_L01_004AE678(u8 *object)
                 value = entry->fA8;
                 if (value < threshold) {
                     s32 key = inner->f4;
-                    match = key == no_key || func_00472518((s32)((u8 *)entry + 0xA0), key, 0) != 0;
+                    match = key == no_key || cuboid_contains_point((s32)((u8 *)entry + 0xA0), key, 0) != 0;
                 }
                 if (match & 0xFF) {
-                    if (func_0046B4E0((u8 *)entry)) {
+                    if (respawn_point_get((u8 *)entry)) {
                         u8 *vtable = *(u8 **)((u8 *)entry + 0x14);
                         Callback callback = *(Callback *)(vtable + 0x3C);
                         callback(entry, 0x92, 1, 0, 1);

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern u8 D_00329550[];
-void func_L00_00665160(void *table);
+void moby_patches_apply(void *table);
 
-/* Applies the record table at D_00329550 (func_L00_00665160 returns nothing). */
+/* Applies the record table at D_00329550 (`moby_patches_apply` returns nothing). */
 void func_L00_00665218(void) {
-    func_L00_00665160(D_00329550);
+    moby_patches_apply(D_00329550);
 }

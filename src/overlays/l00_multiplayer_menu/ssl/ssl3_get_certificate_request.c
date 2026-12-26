@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing @eeas */
 /* C adapted from rac3 func_L39_004C7CD0 (L39); names from relocations vs retail. */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 
@@ -9,8 +10,8 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern long ssl3_get_message(void *, s32, s32, s32, long, s32 *);
 extern void ssl3_send_alert(void *, s32, s32);
 extern void *sk_new(s32);
-extern s32 func_L00_005081E0(void *, void *);
-extern void func_L00_00508310(void *, void (*)(void *));
+extern s32 sk_push(void *, void *);
+extern void sk_pop_free(void *, void (*)(void *));
 
 /* OpenSSL ssl3_get_certificate_request (s3_clnt.c) */
 typedef struct {
@@ -28,34 +29,34 @@ typedef struct {
     s32 ctype_num;
     u8 ctype[8];
     void *ca_names;
-} S3_004C7CD0;
+} Ssl3State;
 
 typedef struct {
     s32 length;
     u8 *data;
-} BUF_004C7CD0;
+} MessageBuffer;
 
 typedef struct {
     s32 version;
     u8 pad4[0x38];
-    BUF_004C7CD0 *init_buf;
+    MessageBuffer *init_buf;
     u8 pad40[0x14];
-    S3_004C7CD0 *s3;
+    Ssl3State *s3;
     u8 pad58[0x100 - 0x58];
     unsigned long options;
     u8 pad108[0x120 - 0x108];
     long max_cert_list;
-} SSL_004C7CD0;
+} SslConnection;
 
 extern s32 ssl3_ca_name_compare(void **, void **);
-extern void *func_L00_004F7CB8(void *, u8 **, long);
-extern void D_004F7C28(void *);
+extern void *ssl_dispatch_name_decode(void *, u8 **, long);
+extern void x509_name_free_callback(void *);
 extern void err_clear_error(void);
 
 /* Reads an optional CertificateRequest, keeping the accepted certificate types and the list of
    CA names. Returns 1 on success, leaving the message for the next step if it is a
    ServerHelloDone. */
-s32 ssl3_get_certificate_request(SSL_004C7CD0 *ssl) {
+s32 ssl3_get_certificate_request(SslConnection *ssl) {
     s32 got_message;
     s32 result;
     unsigned long n, names_read, l;
@@ -136,7 +137,7 @@ s32 ssl3_get_certificate_request(SSL_004C7CD0 *ssl) {
 
         name_end = cursor;
 
-        if ((name = func_L00_004F7CB8(0, &name_end, l)) == 0) {
+        if ((name = ssl_dispatch_name_decode(0, &name_end, l)) == 0) {
             if (ssl->options & 0x20000000) {
                 goto cont;
             } else {
@@ -151,7 +152,7 @@ s32 ssl3_get_certificate_request(SSL_004C7CD0 *ssl) {
             ERR_put_error(20, 135, 131, 0, 0);
             goto err;
         }
-        if (!func_L00_005081E0(ca_names, name)) {
+        if (!sk_push(ca_names, name)) {
             ERR_put_error(20, 135, 33, 0, 0);
             goto err;
         }
@@ -168,7 +169,7 @@ cont:
     ssl->s3->cert_req = 1;
     ssl->s3->ctype_num = ctype_num;
     if (ssl->s3->ca_names != 0) {
-        func_L00_00508310(ssl->s3->ca_names, D_004F7C28);
+        sk_pop_free(ssl->s3->ca_names, x509_name_free_callback);
     }
     ssl->s3->ca_names = ca_names;
     ca_names = 0;
@@ -176,7 +177,7 @@ cont:
     result = 1;
 err:
     if (ca_names != 0) {
-        func_L00_00508310(ca_names, D_004F7C28);
+        sk_pop_free(ca_names, x509_name_free_callback);
     }
     return result;
 }

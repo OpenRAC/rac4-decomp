@@ -21,13 +21,13 @@ typedef struct Moby {
     u8 pad40[0x70 - 0x40];
     f32 scale;
     u8 pad74[0xAC - 0x74];
-    struct Bolt *vars;
+    struct EnergyBoltVars *vars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q basis[3];
     f32 angle[4];
 } Moby;
 
-typedef struct Bolt {
+typedef struct EnergyBoltVars {
     vu0_q velocity;
     Moby *owner;
     f32 damage;
@@ -43,7 +43,7 @@ typedef struct Bolt {
     f32 front;
     s32 colors[3];
     s32 kind;
-} Bolt;
+} EnergyBoltVars;
 
 typedef struct {
     s32 rgba;
@@ -53,14 +53,14 @@ extern Moby *moby_spawn(s32, s32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
-extern void func_004932F0(vu0_q *, s32, f32, f32, s32, s32, s32, vu0_q, f32, s32);
+extern void particle_spawn_flat_ring(vu0_q *, s32, f32, f32, s32, s32, s32, vu0_q, f32, s32);
 extern void sound_play_moby(s32, s32, Moby *);
-extern s32 D_0021E694;
+extern s32 is_multiplayer;
 extern s32 zero_vector[2];
-Color D_00220F20 = {0x4096200A};
-Color D_00220F24 = {0x96200A};
-Color D_00220F28 = {0x8000004F};
-Color D_00220F2C = {0x4F};
+Color energy_bolt_first_color = {0x4096200A};
+Color energy_bolt_second_color = {0x96200A};
+Color energy_bolt_alt_first_color = {0x8000004F};
+Color energy_bolt_alt_second_color = {0x4F};
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
@@ -100,7 +100,7 @@ static __inline__ f32 length_xy(vu0_q v) {
 /* Spawns an energy bolt that flies along its velocity, with a flash of its colour. */
 Moby *energy_bolt_spawn(Moby *owner, f32 damage, vu0_q *velocity, vu0_q *position, s32 damage_flags, s32 shooter, s32 flag, s32 kind) {
     Moby *moby;
-    Bolt *bolt;
+    EnergyBoltVars *bolt;
     f32 size, front, drag;
     s32 life = 10;
 
@@ -132,36 +132,36 @@ Moby *energy_bolt_spawn(Moby *owner, f32 damage, vu0_q *velocity, vu0_q *positio
         moby->scale = 0.0725f;
         bolt->age = 0;
         size = rand_range(1.5f, 3.0f);
-        if (D_0021E694 == 1) {
+        if (is_multiplayer == 1) {
             switch (kind) {
             case 1:
             case -1:
-                bolt->colors[0] = D_00220F28.rgba;
-                bolt->colors[1] = D_00220F2C.rgba;
-                bolt->colors[2] = D_00220F28.rgba;
+                bolt->colors[0] = energy_bolt_alt_first_color.rgba;
+                bolt->colors[1] = energy_bolt_alt_second_color.rgba;
+                bolt->colors[2] = energy_bolt_alt_first_color.rgba;
                 break;
             case 0:
             default:
-                bolt->colors[0] = D_00220F20.rgba;
-                bolt->colors[1] = D_00220F24.rgba;
+                bolt->colors[0] = energy_bolt_first_color.rgba;
+                bolt->colors[1] = energy_bolt_second_color.rgba;
                 bolt->colors[2] = 0x80803010;
                 break;
             }
         } else {
             if (kind == -1) {
-                bolt->colors[0] = D_00220F28.rgba;
-                bolt->colors[1] = D_00220F2C.rgba;
-                bolt->colors[2] = D_00220F28.rgba;
+                bolt->colors[0] = energy_bolt_alt_first_color.rgba;
+                bolt->colors[1] = energy_bolt_alt_second_color.rgba;
+                bolt->colors[2] = energy_bolt_alt_first_color.rgba;
             } else {
-                bolt->colors[0] = D_00220F20.rgba;
-                bolt->colors[1] = D_00220F24.rgba;
+                bolt->colors[0] = energy_bolt_first_color.rgba;
+                bolt->colors[1] = energy_bolt_second_color.rgba;
                 bolt->colors[2] = 0x80803010;
             }
         }
         bolt->kind = kind;
         drag = 0.0f;
-        func_004932F0(&moby->position, 0xF, size * 0.3f, size, bolt->colors[2], 0, life, *(vu0_q *)zero_vector, drag, 0);
-        func_004932F0(&moby->position, 0xF, size * 0.04f, size * 0.4f, -1, 1, -life, *(vu0_q *)zero_vector, drag, 0);
+        particle_spawn_flat_ring(&moby->position, 0xF, size * 0.3f, size, bolt->colors[2], 0, life, *(vu0_q *)zero_vector, drag, 0);
+        particle_spawn_flat_ring(&moby->position, 0xF, size * 0.04f, size * 0.4f, -1, 1, -life, *(vu0_q *)zero_vector, drag, 0);
         sound_play_moby(0, 0, moby);
     }
     return moby;

@@ -24,7 +24,7 @@ typedef struct {
 } Stream;
 
 extern u32 lib_malloc(s32);
-extern void func_00403358(u32, u32, u32);
+extern void mem_move_checked(u32, u32, u32);
 
 /* Drops the bytes already consumed from the stream buffer (allocating 32000 bytes on first use),
    reads more from the source and returns the buffer start and fill. Returns 0 or an error. */
@@ -45,7 +45,7 @@ s32 ber_stream_refill(Stream *stream, u32 *cursor, u32 *length)
     }
     if (*cursor != stream->buffer) {
         stream->filled -= *cursor - stream->buffer;
-        func_00403358(stream->buffer, *cursor, stream->filled);
+        mem_move_checked(stream->buffer, *cursor, stream->filled);
         stream->position = 0;
         if (stream->ended == 0) {
             error = stream->source->operations->read(stream->source, stream->buffer + stream->filled, &read_count,

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct S_arg0 S_arg0;
 typedef struct S_temp_v0 S_temp_v0;
@@ -21,7 +22,7 @@ struct S_arg0 {
 
 void func_00585D88(void *);
 s32 func_L01_004DE290();
-void func_L01_00591BD8(void *, s32, s32);
+void moby_set_state_level(void *, s32, s32);
 
 
 // In state 0 only: set the +0x30 byte to 0xFF, convert the linked +0x70 and
@@ -40,6 +41,6 @@ s32 func_L01_004DDFC8(S_arg0 *object) {
     temp_v0->f80 = (f32) ((f32) temp_v0->f74 * 60.0f);
     func_L01_004DE290();
     func_00585D88(object);
-    func_L01_00591BD8(object, 1, -1);
+    moby_set_state_level(object, 1, -1);
     return 1;
 }

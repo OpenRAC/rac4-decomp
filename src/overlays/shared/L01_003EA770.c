@@ -12,7 +12,7 @@ typedef struct {
     u8 pad0[0x634];
     Moby *f634;
     u8 pad638[0x266D - 0x638];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x26E4 - 0x266E];
     s32 items;
     u8 pad26E8[0x2F00 - 0x26E8];
@@ -20,7 +20,7 @@ typedef struct {
     u8 pad2F04[0x2F10 - 0x2F04];
     s32 index;
     u8 pad2F14[0x2FB0 - 0x2F14];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Player;
 
 typedef struct {
@@ -30,7 +30,7 @@ typedef struct {
     Player *player;
     u8 pad4C[0x56 - 0x4C];
     s16 f56;
-} Vars;
+} StraightShotWeaponVars;
 
 struct Moby {
     u8 pad0[0x10];
@@ -40,7 +40,7 @@ struct Moby {
     u8 pad4C[0x54 - 0x4C];
     u8 frame;
     u8 pad55[0xAC - 0x55];
-    Vars *vars;
+    StraightShotWeaponVars *vars;
     u8 padB0[0xD0 - 0xB0];
     vu0_q back;
 };
@@ -55,44 +55,44 @@ typedef struct {
     u8 pad4C[4];
 } __attribute__((aligned(16))) Shot;
 
-typedef struct Body {
+typedef struct GuberObject {
     u8 pad0[0x14];
     struct {
         u8 pad0[0x10];
-        Moby *(*f10)(struct Body *);
-    } *f14;
-} Body;
+        Moby *(*f10)(struct GuberObject *);
+    } *vtable;
+} GuberObject;
 
 typedef struct {
     u8 pad0[0x210];
-    u16 f210[8][9];
-} Counts;
+    u16 weapon_shot_counts[8][9];
+} HeroShotStats;
 
-extern Counts D_0038EAC0;
-extern s32 D_0021E824;
-extern s32 D_00220630;
+extern HeroShotStats match_state;
+extern s32 multiplayer_match_mode;
+extern s32 guber_uid_none;
 extern vu0_q D_00220E10;
 const vu0_q *D_00220E20 = &D_00220E10;
 f32 D_00220E30[4] __attribute__((aligned(16))) = {1.0f, -0.5f, 0.7f, 0.0f};
 f32 *joint_spark_axis = D_00220E30;
-extern vu0_q D_00242360[];
-extern u8 D_003A4BD0[];
-extern s32 func_00546940(s32);
-extern s32 func_0054A7E0(s32, s32);
+extern vu0_q collision_hit_point[];
+extern u8 straight_shot_rumble_pattern[];
+extern s32 weapon_get_stat_column(s32);
+extern s32 weapon_get_omega_mod(s32, s32);
 extern s32 omega_mod_allows_weapon(s32, s32);
 extern void omega_mod_unlock(s32, s32, s32, s32);
-extern Body *guber_find_by_id(s32);
+extern GuberObject *guber_find_by_id(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_005165F8(Player *, s32);
-extern s32 func_00438D38(void *, void *);
+extern void hero_equip_item_mobys(Player *, s32);
+extern s32 rumble_start(void *, void *);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern s32 func_L01_0063B728(vu0_q, vu0_q, Moby *, Player *);
-extern f32 func_00548478(s32, s32, s32, s32);
-extern Moby *func_L01_003F1AB0(Moby *, Player *, const vu0_q *, const vu0_q *, f32, s32, s32, s32, s32, s32);
-extern s32 func_L01_00677E70(Player *);
+extern s32 hero_aim_is_blocked(vu0_q, vu0_q, Moby *, Player *);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
+extern Moby *straight_shot_spawn(Moby *, Player *, const vu0_q *, const vu0_q *, f32, s32, s32, s32, s32, s32);
+extern s32 player_update_effect_detail_rating(Player *);
 extern void moby_joint_spark_emit(Moby *);
-extern void func_L01_00441588(Moby *, vu0_q, f32, f32, f32, const vu0_q *, s32, u32, u32);
+extern void flash_spawn(Moby *, vu0_q, f32, f32, f32, const vu0_q *, s32, u32, u32);
 extern void func_L01_003EA440(Moby *);
 
 /* The low halves of two quadwords as one vector. */
@@ -102,9 +102,9 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 
 /* Finds the moby of a network id. */
 static __inline__ Moby *moby_of(s32 id) {
-    Body *body = guber_find_by_id(id);
+    GuberObject *body = guber_find_by_id(id);
 
-    return body ? body->f14->f10(body) : 0;
+    return body ? body->vtable->f10(body) : 0;
 }
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -134,14 +134,14 @@ static __inline__ vu0_q vec3_of(const f32 *p) {
  * takes the level of a remote player's weapon over. */
 void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
     vu0_q place, way;
-    Vars *vars = moby->vars;
+    StraightShotWeaponVars *vars = moby->vars;
     Moby *target;
     s32 hit;
     s32 state;
     s32 at_place;
 
-    func_005165F8(player, -1);
-    D_0038EAC0.f210[player->index][func_00546940(2)]++;
+    hero_equip_item_mobys(player, -1);
+    match_state.weapon_shot_counts[player->index][weapon_get_stat_column(2)]++;
     moby->rate = 3.0f;
     state = moby->frame;
     if (state != 2) {
@@ -156,10 +156,10 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
         hit = moby->frame;
     }
     vars->f56 = state;
-    vars->rumble = func_00438D38(D_003A4BD0, player->pad);
+    vars->rumble = rumble_start(straight_shot_rumble_pattern, player->pad);
     at_place = 0;
     target = 0;
-    if (shot.id != D_00220630) {
+    if (shot.id != guber_uid_none) {
         target = moby_of(shot.id);
     }
     place = vars->muzzle;
@@ -185,7 +185,7 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
     }
     sound_play_moby(3, 0, moby);
     if (coll_test_line(&moby->position, &place, 0, vars->player->f634, 0) != 0) {
-        vu0_q toward = vu0_sub_xyz(D_00242360[0], moby->position);
+        vu0_q toward = vu0_sub_xyz(collision_hit_point[0], moby->position);
         f32 length = length_of(toward) - 0.05f;
 
         {
@@ -210,18 +210,18 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
         }
         way = vu0_resize_at(&moby->back, -1.1666667f);
     }
-    if (D_0021E824 == 1 && player->f266D == 0) {
+    if (multiplayer_match_mode == 1 && player->is_local == 0) {
         u8 level = shot.level / 10;
 
-        if (level != 0 && func_0054A7E0(player->items, 2) != level && omega_mod_allows_weapon(2, level) != 0) {
+        if (level != 0 && weapon_get_omega_mod(player->items, 2) != level && omega_mod_allows_weapon(2, level) != 0) {
             omega_mod_unlock(player->items, level, -1, 2);
         }
     }
-    hit = func_L01_0063B728(place, unit_of(way), moby, vars->player) != 0;
-    func_L01_003F1AB0(moby, player, &place, &way, func_00548478(player->items, 2, 0, (s32)vars->player->f2FB0), 0x801, 0, 0, hit, 0);
-    if (player != 0 && func_L01_00677E70(player) >= 2) {
+    hit = hero_aim_is_blocked(place, unit_of(way), moby, vars->player) != 0;
+    straight_shot_spawn(moby, player, &place, &way, weapon_get_level_value(player->items, 2, 0, (s32)vars->player->damage_multiplier), 0x801, 0, 0, hit, 0);
+    if (player != 0 && player_update_effect_detail_rating(player) >= 2) {
         moby_joint_spark_emit(moby);
     }
-    func_L01_00441588(moby, vu0_unit_r(), 0.3f, 0.7f, 0.75f, D_00220E20, 0, 0, 0);
+    flash_spawn(moby, vu0_unit_r(), 0.3f, 0.7f, 0.75f, D_00220E20, 0, 0, 0);
     func_L01_003EA440(moby);
 }

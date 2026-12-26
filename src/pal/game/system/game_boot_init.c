@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/pal/core.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 #include "names/pal/resident_data.h"
 
 typedef struct {
@@ -21,19 +22,19 @@ typedef struct {
     u8 f261;
     u8 pad262;
     u8 f263;
-} Profile;
+} OnlineSessionState;
 
 typedef struct {
-    s32 f0;
+    s32 bank0_id;
     u8 pad4[0x1C];
-    s32 f20;
+    s32 bank1_id;
     u8 pad24[0x1C];
-    s32 f40;
+    s32 bank2_id;
     u8 pad44[0x14];
-    s32 f58;
+    s32 bank3_id;
     u8 pad5C[0x14];
-    s32 f70;
-} Slots;
+    s32 bank4_id;
+} StreamedBankState;
 
 typedef struct {
     u8 pad0[0x10];
@@ -48,7 +49,7 @@ typedef struct {
     s32 f48;
     s32 f4C;
     s32 f50;
-} Vram;
+} VramLayout;
 
 typedef struct {
     u8 pad0[0x64C];
@@ -58,83 +59,83 @@ typedef struct {
     s32 sectors;
 } Toc;
 
-extern Options D_00171DB8;
-extern Profile D_001721E0;
-extern Slots D_001DFCE0;
-extern Vram D_001DFD70;
-extern Toc D_001C20C0;
-extern u8 D_0021DEF1;
+extern Options game_settings;
+extern OnlineSessionState online_session_state_pal;
+extern StreamedBankState streamed_bank_state_full;
+extern VramLayout vram_layout_pal;
+extern Toc disc_file_table_pal;
+extern u8 game_boot_pass_count;
 extern s32 progressive_scan;
 extern u8 D_0021DEA0;
 u8 D_0021EF90 = 1;
 extern s32 current_level;
-extern u8 D_001599D8[];
+extern u8 game_vsync_callback[];
 extern u8 D_0010F1E0[];
-extern u8 D_003D0760[];
+extern u8 str_cdrom0_dnas300_img[];
 extern u8 D_L01_00243900[];
-extern u8 D_0023A900[];
-extern u8 D_01F27658[];
+extern u8 popup_queue[];
+extern u8 disc_toc_buffer[];
 extern u8 D_01E9A000[];
 
-extern void func_00131968(void);
+extern void gs_reset_path(void);
 extern s32 sceDmaReset(s32);
-extern void func_00458E88(void);
-extern void func_0046A198__pal(void);
-extern void func_00448990(s32);
+extern void video_reset_mode(void);
+extern void dma_init(void);
+extern void video_setup_screen(s32);
 extern void sceGsSyncVCallback(void *);
-extern void func_004E8448(void);
-extern void func_0045FF18(void);
-extern void func_004E8560(void);
+extern void packet_buffer_set_level_size(void);
+extern void memory_layout_init_level(void);
+extern void dma_buffer_reset(void);
 extern void func_004E8F90(void);
-extern void func_00448DC8(void);
-extern void func_001376B0(s32);
+extern void frame_draw_state_setup(void);
+extern void cd_init(s32);
 extern s32 cd_disk_ready_with_fallback(s32);
-extern s32 func_0012CE00(void *);
-extern s32 func_0012CDB0(void);
-extern void func_00129D90(s32);
+extern s32 sif_reboot_iop(void *);
+extern s32 sif_iop_sync(void);
+extern void sif_rpc_init(s32);
 extern void disable_interrupts(void);
 extern void sce_sif_init_iop_heap(void);
 extern void enable_interrupts(void);
 extern void sce_lf_reset(void);
-extern void func_00460210__pal(void);
-extern void func_0012B300(void);
-extern void func_00159A30(s32, s32, void *);
-extern void func_00126E20(s32);
-extern void func_00466780(void *);
-extern void func_004E8378(void *);
-extern void func_00159A80(void *);
+extern void disc_set_media_mode(void);
+extern void fs_reset(void);
+extern void snd_cd_read_sync_pal(s32, s32, void *);
+extern void flush_cache(s32);
+extern void memcard_names_init(void *);
+extern void vif0_send_chain_once(void *);
+extern void disc_toc_load(void *);
 extern void func_0046A500(void *, s32);
 extern void func_004618C0(void);
-extern void func_00461340(s32);
-extern void func_004E3818(void);
-extern void func_00489970(void);
+extern void iop_boot_modules_load(s32);
+extern void staging_buffer_pool_init(void);
+extern void music_state_init(void);
 extern s32 func_0045E850__pal(s32);
 extern void libc_strcpy(void *, s32);
-extern void func_00159C90(void);
-extern void func_004693B0(void);
-extern void func_00448050(void);
-extern void func_004481E8(void);
+extern void mp_profiles_reset_defaults(void);
+extern void memcard_library_init(void);
+extern void screen_info_setup(void);
+extern void view_setup_projection(void);
 extern void func_004648C8(void);
 extern s32 scf_get_language(void);
-extern s32 func_00155628(void);
+extern s32 scf_get_screen_type(void);
 extern void fill_words(void *, s32, s32);
-extern void func_00138E08(void *, s16, s16, s16, s32, s32, s16, s16);
+extern void sce_gs_set_def_load_image(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void sceGsExecLoadImage(void *, void *);
-extern s32 func_00131A08(s32, s32);
-extern void func_004618E8(void);
-extern void func_00461588(s32);
-extern void func_004614E0(s32);
+extern s32 graphics_wait_paths_idle(s32, s32);
+extern void sound_streaming_start_without_banks(void);
+extern void iop_extra_modules_load(s32);
+extern void sound_bank_streaming_start(s32);
 extern void func_0043A5B0(void);
-extern void func_004606F8(s32);
-extern void func_0045CF60(void *);
+extern void boot_register_fonts(s32);
+extern void popup_queue_init(void *);
 
 static __inline__ void reset_profile(s32 level) {
-    D_001721E0.name[0] = 0;
-    D_001721E0.f260 = 0;
-    D_001721E0.f263 = 1;
-    D_001721E0.f261 = 1;
-    D_001721E0.f2C = 0;
-    D_001721E0.f30 = level % 22;
+    online_session_state_pal.name[0] = 0;
+    online_session_state_pal.f260 = 0;
+    online_session_state_pal.f263 = 1;
+    online_session_state_pal.f261 = 1;
+    online_session_state_pal.f2C = 0;
+    online_session_state_pal.f30 = level % 22;
 }
 
 /* Boot initialization: resets the video and IOP, loads the disc table and front end, sets up the
@@ -143,124 +144,124 @@ void game_boot_init(void) {
     u32 buffer[512];
     u8 *load_address;
 
-    func_00131968();
+    gs_reset_path();
     sceDmaReset(1);
     D_0021DEA0 = 0xFF;
-    if (!D_0021DEF1) {
+    if (!game_boot_pass_count) {
         progressive_scan = 0;
-        D_00171DB8.language = 0;
+        game_settings.language = 0;
     }
-    func_00458E88();
-    func_0046A198__pal();
-    func_00448990(1);
-    sceGsSyncVCallback(D_001599D8);
-    func_004E8448();
-    func_0045FF18();
-    func_004E8448();
-    func_004E8560();
+    video_reset_mode();
+    dma_init();
+    video_setup_screen(1);
+    sceGsSyncVCallback(game_vsync_callback);
+    packet_buffer_set_level_size();
+    memory_layout_init_level();
+    packet_buffer_set_level_size();
+    dma_buffer_reset();
     func_004E8F90();
-    func_00448DC8();
-    func_001376B0(0);
+    frame_draw_state_setup();
+    cd_init(0);
     cd_disk_ready_with_fallback(0);
-    while (!func_0012CE00(D_003D0760)) {}
-    while (!func_0012CDB0()) {}
-    func_00129D90(0);
+    while (!sif_reboot_iop(str_cdrom0_dnas300_img)) {}
+    while (!sif_iop_sync()) {}
+    sif_rpc_init(0);
     disable_interrupts();
     sce_sif_init_iop_heap();
     enable_interrupts();
     sce_lf_reset();
-    func_001376B0(0);
+    cd_init(0);
     cd_disk_ready_with_fallback(0);
-    func_00460210__pal();
-    func_0012B300();
-    D_00171DB8.state = 1;
-    func_00159A30(1000, 1, buffer);
-    func_00126E20(0);
-    func_00466780(buffer);
-    func_004E8378(D_0010F1E0);
-    func_00159A80(D_01F27658);
-    load_address = D_01E9A000 - (D_001C20C0.sectors << 11);
-    func_00159A30(D_001C20C0.offset + D_001C20C0.base, D_001C20C0.sectors, load_address);
+    disc_set_media_mode();
+    fs_reset();
+    game_settings.state = 1;
+    snd_cd_read_sync_pal(1000, 1, buffer);
+    flush_cache(0);
+    memcard_names_init(buffer);
+    vif0_send_chain_once(D_0010F1E0);
+    disc_toc_load(disc_toc_buffer);
+    load_address = D_01E9A000 - (disc_file_table_pal.sectors << 11);
+    snd_cd_read_sync_pal(disc_file_table_pal.offset + disc_file_table_pal.base, disc_file_table_pal.sectors, load_address);
     func_0046A500(load_address, 0x1000000);
     func_004618C0();
-    func_00461340(0x1000000);
-    func_004E3818();
-    func_00489970();
+    iop_boot_modules_load(0x1000000);
+    staging_buffer_pool_init();
+    music_state_init();
     reset_profile(1);
-    libc_strcpy(D_001721E0.name, func_0045E850__pal(0x14BE));
-    func_00159C90();
+    libc_strcpy(online_session_state_pal.name, func_0045E850__pal(0x14BE));
+    mp_profiles_reset_defaults();
     cd_disk_ready_with_fallback(0);
-    D_001DFD70.f30 = 0;
-    D_001DFD70.f34 = 0x50000;
-    D_001DFD70.f38 = 0xA0000;
-    D_001DFD70.f3C = 0xC0000;
-    D_001DFD70.f40 = 0xE0000;
-    D_001DFD70.f44 = 0x110000;
-    D_001DFD70.f48 = 0x1C0000;
-    D_001DFD70.f4C = 0x1D0000;
-    D_001DFD70.f50 = 0x1E0000;
-    D_001DFCE0.f0 = -1;
-    D_001DFCE0.f20 = -1;
-    D_001DFCE0.f40 = -1;
-    D_001DFCE0.f58 = -1;
-    D_001DFCE0.f70 = -1;
+    vram_layout_pal.f30 = 0;
+    vram_layout_pal.f34 = 0x50000;
+    vram_layout_pal.f38 = 0xA0000;
+    vram_layout_pal.f3C = 0xC0000;
+    vram_layout_pal.f40 = 0xE0000;
+    vram_layout_pal.f44 = 0x110000;
+    vram_layout_pal.f48 = 0x1C0000;
+    vram_layout_pal.f4C = 0x1D0000;
+    vram_layout_pal.f50 = 0x1E0000;
+    streamed_bank_state_full.bank0_id = -1;
+    streamed_bank_state_full.bank1_id = -1;
+    streamed_bank_state_full.bank2_id = -1;
+    streamed_bank_state_full.bank3_id = -1;
+    streamed_bank_state_full.bank4_id = -1;
     cd_disk_ready_with_fallback(0);
-    func_004693B0();
-    func_00448050();
-    func_004481E8();
-    func_004E8560();
+    memcard_library_init();
+    screen_info_setup();
+    view_setup_projection();
+    dma_buffer_reset();
     cd_disk_ready_with_fallback(0);
     func_004648C8();
-    if (!D_0021DEF1) {
+    if (!game_boot_pass_count) {
         switch (scf_get_language()) {
         case 2:
-            D_00171DB8.screen = 2;
+            game_settings.screen = 2;
             break;
         case 3:
-            D_00171DB8.screen = 4;
+            game_settings.screen = 4;
             break;
         case 4:
-            D_00171DB8.screen = 3;
+            game_settings.screen = 3;
             break;
         case 5:
-            D_00171DB8.screen = 5;
+            game_settings.screen = 5;
             break;
         case 1:
         default:
-            D_00171DB8.screen = 0;
+            game_settings.screen = 0;
             break;
         }
     }
-    if (!D_0021DEF1) {
-        switch (func_00155628()) {
+    if (!game_boot_pass_count) {
+        switch (scf_get_screen_type()) {
         case 1:
-            D_00171DB8.language = 1;
+            game_settings.language = 1;
             break;
         case 0:
         case 2:
-            D_00171DB8.language = 0;
+            game_settings.language = 0;
             break;
         }
     }
     fill_words(D_L01_00243900, 0x80808080, 0x100);
-    func_00138E08(buffer, D_001DFD70.f10 >> 8, 1, 0, 0, 0, 8, 8);
-    func_00126E20(0);
+    sce_gs_set_def_load_image(buffer, vram_layout_pal.f10 >> 8, 1, 0, 0, 0, 8, 8);
+    flush_cache(0);
     sceGsExecLoadImage(buffer, D_L01_00243900);
-    func_00131A08(0, 0);
+    graphics_wait_paths_idle(0, 0);
     if (!D_0021EF90) {
-        func_004618E8();
+        sound_streaming_start_without_banks();
     } else {
         s32 level = current_level;
 
         if (level - 0x29 < 0xFu || level - 0x3D < 0xFu || level == 0 || level == 0x1A0A || level == 0x25EC) {
-            func_00461588(0x1000000);
+            iop_extra_modules_load(0x1000000);
         } else {
-            func_004614E0(0x1000000);
+            sound_bank_streaming_start(0x1000000);
         }
     }
     func_0043A5B0();
-    func_004606F8(0);
+    boot_register_fonts(0);
     *(volatile u32 *)0x10000810 = 0x82;
     *(volatile u32 *)0x10000800 = 0;
-    func_0045CF60(D_0023A900);
+    popup_queue_init(popup_queue);
 }

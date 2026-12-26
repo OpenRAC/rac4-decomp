@@ -1,10 +1,11 @@
 #include "score_display.h"
 #include "names/game.h"
+#include "names/level_14.h"
 #include "names/levels.h"
 
-extern Score D_L14_0038B6C0;
-extern Pl *D_L14_00362CF8[];
-extern u8 D_L14_0038BD0C[];
+extern Score score_state_block;
+extern Pl *hero_list_l14[];
+extern u8 score_ready_row_points[];
 extern void func_L00_00658440(s32);
 extern void func_L00_00658420(s32, s32);
 extern s32 match_get_player_score(s32);
@@ -12,17 +13,17 @@ extern s32 func_00512748(Pl *);
 
 static inline Score *score_state(void)
 {
-    return &D_L14_0038B6C0;
+    return &score_state_block;
 }
 
 static inline Pl **score_players(void)
 {
-    return D_L14_00362CF8;
+    return hero_list_l14;
 }
 
 static inline u8 *score_output(void)
 {
-    return D_L14_0038BD0C;
+    return score_ready_row_points;
 }
 
 static inline void score_set_time(s32 value)

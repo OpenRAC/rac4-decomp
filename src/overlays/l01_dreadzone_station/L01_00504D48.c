@@ -14,9 +14,9 @@ typedef struct {
     u8 pad86[0x280 - 0x86];
     f32 health;
     s32 full;
-    u8 f288;
-    u8 f289;
-    u8 f28A;
+    u8 melee_damage;
+    u8 missile_damage;
+    u8 beam_damage;
     u8 pad28B[0x310 - 0x28B];
     vu0_q aim;         /* where its target is */
     Moby *target;
@@ -31,7 +31,7 @@ typedef struct {
     u8 pad54C[4];
     s32 places[4];
     vu0_q place;       /* the place it goes to */
-} Vars;
+} ShieldBossVars;
 
 struct Moby {
     u8 pad0[0x10];
@@ -45,19 +45,19 @@ struct Moby {
     u8 pad36[2];
     u64 color;
     u8 pad40[8];
-    f32 f48;
+    f32 anim_speed;
     u8 pad4C[8];
     u8 anim;
-    u8 f55;
+    u8 anim_flags;
     u8 pad56[0x11];
     u8 f67;
     u8 pad68;
-    u8 f69;
+    u8 state_type;
     u16 age;
     u8 pad6C[0x2C];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x10];
-    Vars *vars;
+    ShieldBossVars *vars;
     u8 padB0[8];
     Moby *owner;
     u8 padBC[2];
@@ -82,15 +82,15 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x20];
-    f32 f20;
+    f32 shake_amplitude;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
+    s32 shake_frames;
+    s32 shake_elapsed;
     u8 pad30[0x10];
     f32 f40;
     u8 pad44[4];
     s32 f48;
-} Shake;
+} CameraShake;
 
 typedef struct {
     u8 pad0[0x10];
@@ -105,48 +105,48 @@ typedef struct {
     u8 pad40[0x40];
 } Cuboid;
 
-extern void func_L01_00506568(Moby *);
-extern s32 func_L01_00506848(Moby *);
-extern void func_004E1A58(Moby *, s32);
-extern void func_L00_006295A0(s32, s32, s32);
+extern void shield_boss_init(Moby *);
+extern s32 shield_boss_update(Moby *);
+extern void sound_stop_moby_voices(Moby *, s32);
+extern void ui_menu_enter_pending_page_level(s32, s32, s32);
 extern void func_L00_00658440(s32);
 extern void moby_set_state(Moby *, s32, s32);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void moby_delete(Moby *);
 extern s32 anim_passed_frame_mp(Moby *, f32);
-extern void func_00480EC8(Moby *, vu0_q, f32);
-extern s32 func_L01_005AB390(Moby *, vu0_q);
-extern s32 func_L01_0064E8F0(void *);
+extern void moby_walk_to(Moby *, vu0_q, f32);
+extern s32 moby_mover_turn_to_point(Moby *, vu0_q);
+extern s32 moby_switch_is_satisfied(void *);
 extern f32 math_approach(f32 *, f32, f32);
 extern s32 func_L01_005B4FE8(Moby *, s32, s32);
 extern f32 func_0046C060(Moby *);
-extern s32 func_L01_00592EB8(Moby *, s32, f32, f32, s32, f32, s32, s32, s32);
-extern s32 func_L01_005AB2A0(Moby *, vu0_q, f32, vu0_q);
+extern s32 ball_damage_pushed_at_joint(Moby *, s32, f32, f32, s32, f32, s32, s32, s32);
+extern s32 moby_mover_walk_to_facing_point(Moby *, vu0_q, f32, vu0_q);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
-extern Moby *func_L01_00504A48(Moby *, vu0_q, vu0_q, Moby *, s32, s32);
+extern Moby *enemy_missile_spawn(Moby *, vu0_q, vu0_q, Moby *, s32, s32);
 extern Moby *moby_spawn(s32, s32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00506CC8(Moby *, s32);
-extern void func_004DFF28(s32 *, Moby *, s32);
+extern void shield_boss_release_and_delete(Moby *, s32);
+extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
 extern Sound *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
-extern void func_L01_00506C30(Moby *, s32);
-extern void func_L01_00506C78(Moby *);
+extern void shield_boss_revive_if_dead(Moby *, s32);
+extern void shield_boss_advance_state_timer(Moby *);
 extern s32 game_state;
-extern s32 D_0021E824;
-extern s32 D_0021E828;
-extern s32 D_00223DA0;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
+extern s32 shield_boss_hero_defeat_count;
 extern Cuboid *level_cuboids[1];
 extern u8 (*moby_array)[0x100];
 extern Player *hero_pointers[];
-extern Shake cameras[];
-extern u8 *D_00298958[];
+extern CameraShake cameras[];
+extern u8 *particle_texture_table[];
 f32 D_00222700 = 3.5f;
 extern f32 D_00222704;
 
@@ -206,7 +206,7 @@ static __inline__ void play(Moby *moby, s32 anim, s32 blend, f32 start) {
 }
 
 /* Removes the beam. */
-static __inline__ void remove_beam(Vars *vars) {
+static __inline__ void remove_beam(ShieldBossVars *vars) {
     if (vars->beam != 0) {
         moby_delete(vars->beam);
         vars->beam = 0;
@@ -214,7 +214,7 @@ static __inline__ void remove_beam(Vars *vars) {
 }
 
 /* Ends the sound of the beam. */
-static __inline__ void stop_sound(Moby *moby, Vars *vars) {
+static __inline__ void stop_sound(Moby *moby, ShieldBossVars *vars) {
     Sound *sound = sound_from_handle(vars->sound);
 
     if (sound != 0 && moby == sound->moby && sound->active != 0) {
@@ -234,7 +234,7 @@ static __inline__ void use_part(Moby *moby, s32 part) {
 }
 
 /* Whether it is close to its target and has no place to go to yet. */
-static __inline__ s32 needs_goal(Moby *moby, Vars *vars) {
+static __inline__ s32 needs_goal(Moby *moby, ShieldBossVars *vars) {
     s32 r = 0;
 
     if (flat_length(vu0_sub_xyz(moby->position, vars->target->position)) < 12.0f && vu0_load_f(&((f32 *)&vars->goal)[0]) == 0.0f) {
@@ -244,7 +244,7 @@ static __inline__ s32 needs_goal(Moby *moby, Vars *vars) {
 }
 
 /* Whether it is at its goal or cannot get there. */
-static __inline__ s32 arrived(Moby *moby, Vars *vars) {
+static __inline__ s32 arrived(Moby *moby, ShieldBossVars *vars) {
     s32 r = 0;
 
     if (flat_length(vu0_sub_xyz(moby->position, vars->goal)) <= 1.0f || vars->stuck > 10) {
@@ -267,7 +267,7 @@ static __inline__ s32 is_stuck(Moby *moby, vu0_q before) {
 static __inline__ void set_look(u8 *spark) {
     if (spark != 0) {
         spark[3] = 0x44;
-        spark[2] = *D_00298958[0x35];
+        spark[2] = *particle_texture_table[0x35];
     }
 }
 
@@ -276,29 +276,29 @@ static __inline__ void set_look(u8 *spark) {
  * w is left. The search for the farthest place measures it again but never notes the length, so the last place that is
  * farther than the first one wins. */
 void func_L01_00504D48(Moby *moby) {
-    Vars *vars = moby->vars;
+    ShieldBossVars *vars = moby->vars;
     vu0_q before;
 
     if (moby->state == 0) {
-        func_L01_00506568(moby);
+        shield_boss_init(moby);
     }
-    if (func_L01_00506848(moby) != 0) {
+    if (shield_boss_update(moby) != 0) {
         return;
     }
     if (game_state == 2) {
-        moby->f98 = 0;
+        moby->collision = 0;
         moby->flags |= 0x41;
         moby->flags &= ~0x1000;
-        func_004E1A58(moby, 1);
+        sound_stop_moby_voices(moby, 1);
         return;
     }
     moby->flags |= 0x1000;
     moby->flags &= ~0x41;
     before = moby->position;
-    switch (moby->f69) {
+    switch (moby->state_type) {
     case 0:
         if (vars->target != 0) {
-            func_L00_006295A0(0, 0x400, 1);
+            ui_menu_enter_pending_page_level(0, 0x400, 1);
             func_L00_00658440(0x75AE);
             moby_set_state(moby, 2, 1);
         }
@@ -325,16 +325,16 @@ void func_L01_00504D48(Moby *moby) {
         if (hero_pointers[0]->health <= 0.0f && moby->f67 == 0) {
             f32 left = vars->health / vars->full;
 
-            if (D_0021E824 == 0 && D_0021E828 == 1 && hero_pointers[1]->health <= 0.0f) {
+            if (multiplayer_match_mode == 0 && coop_campaign_active == 1 && hero_pointers[1]->health <= 0.0f) {
                 remove_beam(vars);
                 if (left < 0.95f) {
-                    D_00223DA0++;
+                    shield_boss_hero_defeat_count++;
                 }
                 moby->f67 = 1;
-            } else if (D_0021E824 != 0 || D_0021E828 != 1) {
+            } else if (multiplayer_match_mode != 0 || coop_campaign_active != 1) {
                 remove_beam(vars);
                 if (left < 0.95f) {
-                    D_00223DA0++;
+                    shield_boss_hero_defeat_count++;
                 }
                 moby->f67 = 1;
             }
@@ -367,15 +367,15 @@ void func_L01_00504D48(Moby *moby) {
             }
         }
         if (flat_length(vu0_sub_xyz(moby->position, vars->place)) > 1.5f) {
-            func_00480EC8(moby, vars->place, 0.15f);
+            moby_walk_to(moby, vars->place, 0.15f);
         } else if (vars->target != 0) {
-            func_L01_005AB390(moby, vars->aim);
+            moby_mover_turn_to_point(moby, vars->aim);
         }
-        if (func_L01_0064E8F0(moby_array[vars->phase == 1 ? vars->area[0] : vars->area[1]]) || moby->age > 400) {
+        if (moby_switch_is_satisfied(moby_array[vars->phase == 1 ? vars->area[0] : vars->area[1]]) || moby->age > 400) {
             vars->leaving = 0;
             moby_set_state(moby, 6, -1);
             play(moby, 0x1F, 6, 0.0f);
-            moby->f55 |= 0x10;
+            moby->anim_flags |= 0x10;
         }
         break;
     case 6:
@@ -404,19 +404,19 @@ void func_L01_00504D48(Moby *moby) {
         }
         func_0046C060(moby);
         if (vec_x(vars->goal) != 0.0f) {
-            func_00480EC8(moby, vars->goal, 0.15f);
+            moby_walk_to(moby, vars->goal, 0.15f);
         } else {
-            func_00480EC8(moby, vars->aim, 0.15f);
+            moby_walk_to(moby, vars->aim, 0.15f);
         }
         if (arrived(moby, vars)) {
             vars->f85 = 2;
             moby_set_state(moby, 3, -1);
-            moby->f48 = 1.0f;
+            moby->anim_speed = 1.0f;
         }
-        func_L01_00592EB8(moby, 0, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 1, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 2, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 3, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 0, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 1, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 2, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 3, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
         break;
     case 3:
         if (enter_state(moby)) {
@@ -424,22 +424,22 @@ void func_L01_00504D48(Moby *moby) {
         }
         use_part(moby, 3);
         func_0046C060(moby);
-        func_00480EC8(moby, vars->aim, 0.15f);
+        moby_walk_to(moby, vars->aim, 0.15f);
         if (flat_length(vu0_sub_xyz(moby->position, vars->aim)) < 6.0f) {
             vars->f85 = 2;
-            moby->f55 &= 0x10;
+            moby->anim_flags &= 0x10;
             moby_set_state(moby, 9, -1);
             play(moby, 4, 15, 0.0f);
-            moby->f48 = 1.0f;
+            moby->anim_speed = 1.0f;
         }
-        func_L01_00592EB8(moby, 0, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 1, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 2, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 3, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 0, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 1, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 2, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 3, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
         break;
     case 11:
-        func_L01_005AB2A0(moby, vu0_add_xyz(vu0_resize_copy(moby->basis[1], -4.0f), moby->position), 0.13333334f, vars->aim);
-        if (moby->f55 & 2) {
+        moby_mover_walk_to_facing_point(moby, vu0_add_xyz(vu0_resize_copy(moby->basis[1], -4.0f), moby->position), 0.13333334f, vars->aim);
+        if (moby->anim_flags & 2) {
             moby_set_state(moby, 14, -1);
             play(moby, 0x1B, 6, 0.0f);
             vars->f85 = 2;
@@ -456,27 +456,27 @@ void func_L01_00504D48(Moby *moby) {
                 way = vu0_set_xyz(way, flat_direction(angle_add(facing, rand_range_signed(15.0f, 35.0f) * 0.017453292f)));
                 way = vu0_set_z(way, vu0_float_x(rand_range(0.0f, 25.0f) * 0.017453292f));
                 way = vu0_resize_at(&way, 0.6666667f);
-                func_L01_00504A48(moby, muzzle, way, vars->target, rand_below(3), vars->f289);
+                enemy_missile_spawn(moby, muzzle, way, vars->target, rand_below(3), vars->missile_damage);
                 moby_joint_world_position(moby, 8, &muzzle);
                 facing = moby->turn[2];
                 way = vu0_set_xyz(way, flat_direction(angle_add(facing, rand_range_signed(15.0f, 35.0f) * 0.017453292f)));
                 way = vu0_set_z(way, vu0_float_x(rand_range(0.0f, 25.0f) * 0.017453292f));
                 way = vu0_resize_at(&way, 0.6666667f);
-                func_L01_00504A48(moby, muzzle, way, vars->target, rand_below(3), vars->f289);
+                enemy_missile_spawn(moby, muzzle, way, vars->target, rand_below(3), vars->missile_damage);
             }
         }
         break;
     case 12:
         vars->f85 = 2;
         play(moby, 3, 10, 0.0f);
-        if (moby->f55 & 2) {
-            moby->f55 &= ~0x10;
+        if (moby->anim_flags & 2) {
+            moby->anim_flags &= ~0x10;
             moby_set_state(moby, 2, -1);
         }
         break;
     case 13:
         vars->f85 = 2;
-        func_L01_005AB390(moby, vars->aim);
+        moby_mover_turn_to_point(moby, vars->aim);
         if (moby->age > 60) {
             moby_set_state(moby, 14, -1);
             play(moby, 0x1B, 6, 0.0f);
@@ -484,7 +484,7 @@ void func_L01_00504D48(Moby *moby) {
         break;
     case 14:
         vars->f85 = 2;
-        func_L01_005AB390(moby, vars->aim);
+        moby_mover_turn_to_point(moby, vars->aim);
         math_approach(&D_00222700, D_00222704, 0.26666668f);
         if (moby->age > 60) {
             vu0_q point;
@@ -517,10 +517,10 @@ void func_L01_00504D48(Moby *moby) {
             data->player = player;
             cameras[0].f40 = 0.1f;
             cameras[0].f48 = 0x5A;
-            cameras[0].f20 = 0.2f;
-            cameras[0].f28 = 0x3C;
-            cameras[0].f2C = 0;
-            data->power = vars->f28A;
+            cameras[0].shake_amplitude = 0.2f;
+            cameras[0].shake_frames = 0x3C;
+            cameras[0].shake_elapsed = 0;
+            data->power = vars->beam_damage;
             vars->beam = beam;
             for (i = 0; i < 300; i++) {
                 vu0_q start, velocity;
@@ -528,7 +528,7 @@ void func_L01_00504D48(Moby *moby) {
                 f32 size;
 
                 copy_place(&start, moby);
-                func_00472798(&velocity, 0.5f, 0.5833334f);
+                vector_random_speed(&velocity, 0.5f, 0.5833334f);
                 life = rand_range_signed(2.0f, 3.0f);
                 size = rand_range(0.8f, 1.25f) * 210000.0f;
                 set_look(particle_type_61_spawn(&start, &velocity, 0x3C, 0, life, 0x7F, 0x7F, 6, size, 2100.0f, 0.0f));
@@ -543,7 +543,7 @@ void func_L01_00504D48(Moby *moby) {
         vu0_q reach;
 
         vars->f85 = 2;
-        func_L01_005AB390(moby, vars->aim);
+        moby_mover_turn_to_point(moby, vars->aim);
         moby_joint_world_position(moby, 9, &point);
         reach = beam_reach(moby);
         point = vu0_add_xyz(point, reach);
@@ -555,26 +555,26 @@ void func_L01_00504D48(Moby *moby) {
             vars->beam = 0;
             moby_set_state(moby, 7, -1);
             play(moby, 0x1F, 6, 0.0f);
-            moby->f55 |= 0x10;
+            moby->anim_flags |= 0x10;
         }
         break;
     }
     case 8:
-        func_L01_005AB390(moby, vars->aim);
+        moby_mover_turn_to_point(moby, vars->aim);
         vars->f85 = 2;
-        if (moby->f55 & 2) {
-            moby->f55 &= 0x10;
+        if (moby->anim_flags & 2) {
+            moby->anim_flags &= 0x10;
             moby_set_state(moby, 9, -1);
             play(moby, 4, 10, 4.0f);
         }
-        func_L01_00592EB8(moby, 4, 1.4f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 5, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 6, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 4, 1.4f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 5, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 6, 0.75f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
         break;
     case 9:
         vars->f85 = 2;
-        if (moby->f55 & 2) {
-            moby->f55 |= 0x10;
+        if (moby->anim_flags & 2) {
+            moby->anim_flags |= 0x10;
             if (vars->phase == 1 || vars->phase == 2) {
                 moby_set_state(moby, 11, -1);
             } else if (vars->phase == 0) {
@@ -583,24 +583,24 @@ void func_L01_00504D48(Moby *moby) {
                 vars->f85 = 2;
             }
         }
-        func_L01_00592EB8(moby, 0, 0.5f, vars->f288, 1, 1.0f, 0, 1, 0);
-        func_L01_00592EB8(moby, 2, 0.5f, vars->f288, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 0, 0.5f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
+        ball_damage_pushed_at_joint(moby, 2, 0.5f, vars->melee_damage, 1, 1.0f, 0, 1, 0);
         break;
     case 16:
         if (enter_state(moby)) {
-            func_L01_00506CC8(moby, 0);
+            shield_boss_release_and_delete(moby, 0);
             moby_delete(moby);
             return;
         }
         break;
     }
     if (vars->beam != 0) {
-        func_004DFF28(&vars->sound, moby, 0x12);
+        sound_keep_playing_on_moby(&vars->sound, moby, 0x12);
     } else {
         stop_sound(moby, vars);
     }
-    func_L01_00506C30(moby, 1);
-    func_L01_00506C78(moby);
+    shield_boss_revive_if_dead(moby, 1);
+    shield_boss_advance_state_timer(moby);
     if (is_stuck(moby, before)) {
         vars->stuck++;
     } else if (moby->state == 2 && moby->age > 10) {

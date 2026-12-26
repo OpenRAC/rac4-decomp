@@ -1,17 +1,20 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x98];
-    s32 f98;
+    s32 collision;
 } Linked;
 
 typedef struct {
     u8 pad0[0x2F0];
     s32 f2F0;
     u8 pad2F4[0x31C - 0x2F4];
-    s32 f31C;
+    s32 team;
     s32 f320;
     u8 pad324[0x348 - 0x324];
     Linked *f348;
@@ -19,9 +22,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Vars *fAC;
+    Vars *pvars;
 } Moby;
 
 typedef struct {
@@ -30,15 +33,15 @@ typedef struct {
 } Other;
 
 typedef struct {
-    s32 f0;
+    s32 id;
     u8 pad4[0x25CC - 4];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2E20 - 0x25D0];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0x2EFC - 0x2E24];
-    Other *f2EFC;
+    Other *view_camera;
     u8 pad2F00[0x2F14 - 0x2F00];
-    s32 f2F14;
+    s32 team;
 } Player;
 
 typedef struct {
@@ -48,25 +51,25 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2F14];
-    s32 f2F14;
+    s32 team;
 } Owner;
 
 typedef struct {
-    s32 f0;
+    s32 uid;
     u8 pad4[0x2B0 - 4];
     Info *f2B0;
     u8 pad2B4[4];
-    Owner *f2B8;
-    Owner *f2BC;
+    Owner *driver;
+    Owner *gunner;
 } Turret;
 
-extern const s32 D_00220630;
-extern u32 D_00220628;
-extern u32 D_00220620;
-extern u32 func_00511298(s32);
-extern void *func_005112C8(s32);
-extern s32 func_0053F550(void *);
-extern s32 func_L01_004D53B8(Moby *, Vars *, vu0_q *);
+extern const s32 guber_uid_none;
+extern u32 guber_uid_type_mask;
+extern u32 guber_uid_type_shift;
+extern u32 moby_guber_uid(s32);
+extern void *moby_get_guber(s32);
+extern s32 hero_vehicle_is_wrecked(void *);
+extern s32 node_turret_find_target(Moby *, Vars *, vu0_q *);
 extern void *func_L01_006AE9E8(s32);
 
 /* Copies a point and raises it by half a unit. */
@@ -79,7 +82,7 @@ static __inline__ void raise_point(vu0_q *out, const vu0_q *in) {
    local team handle when there is none or the moby's team takes no part. The do/while(0) around
    the handle's word lookup is only there to give the registers of the disc. */
 s32 func_L01_004D5698(Moby *moby, s32 force) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     vu0_q pos;
     s32 targets[12];
     s32 count;
@@ -89,24 +92,24 @@ s32 func_L01_004D5698(Moby *moby, s32 force) {
     s32 owner;
     s32 i;
 
-    team = vars->f31C;
+    team = vars->team;
     owner = vars->f2F0;
-    raise_point(&pos, &moby->f10);
-    if (owner == D_00220630 || force) {
+    raise_point(&pos, &moby->position);
+    if (owner == guber_uid_none || force) {
         if (team != -2) {
             count = 0;
             saved = 0;
             if (vars->f348 != 0) {
-                saved = vars->f348->f98;
-                vars->f348->f98 = 0;
+                saved = vars->f348->collision;
+                vars->f348->collision = 0;
             }
-            handle = func_L01_004D53B8(moby, vars, &pos);
+            handle = node_turret_find_target(moby, vars, &pos);
             if (handle != 0) {
                 targets[0] = handle;
                 count = 1;
             }
             if (vars->f348 != 0) {
-                vars->f348->f98 = saved;
+                vars->f348->collision = saved;
             }
             if (handle != 0) {
                 for (i = 0; i < count; i++) {
@@ -114,22 +117,22 @@ s32 func_L01_004D5698(Moby *moby, s32 force) {
                     Player *obj;
 
                     handle = targets[i];
-                    if (handle == 0) return D_00220630;
-                    do { id = func_00511298(handle); } while (0);
-                    obj = (Player *)func_005112C8(handle);
+                    if (handle == 0) return guber_uid_none;
+                    do { id = moby_guber_uid(handle); } while (0);
+                    obj = (Player *)moby_get_guber(handle);
                     if (obj != 0) {
-                        switch ((obj->f0 & D_00220628) >> D_00220620) {
+                        switch ((obj->id & guber_uid_type_mask) >> guber_uid_type_shift) {
                         case 0: {
                             s32 state;
                             u8 flag;
 
-                            if (vars->f320 == 0 && obj->f2F14 != team && !(obj->f2E20 <= 0.0f) &&
-                                (state = obj->f25CC) != 0x39 && state != 0x68 && state != 0x6A && state != 0x76 &&
+                            if (vars->f320 == 0 && obj->team != team && !(obj->health <= 0.0f) &&
+                                (state = obj->state) != 0x39 && state != 0x68 && state != 0x6A && state != 0x76 &&
                                 state != 0x7A && state != 0x7B && state != 0x7E && state != 0x7F && state != 0x94 &&
-                                state != 0x99 && func_0053F550(obj) == 0) {
-                                if (!(flag = (obj->f2EFC != 0 && obj->f2EFC->f27B != 0 && obj->f25CC == 0x31))) {
-                                    if (obj->f25CC != 0x31) {
-                                        if (id != D_00220630) return obj->f0;
+                                state != 0x99 && hero_vehicle_is_wrecked(obj) == 0) {
+                                if (!(flag = (obj->view_camera != 0 && obj->view_camera->f27B != 0 && obj->state == 0x31))) {
+                                    if (obj->state != 0x31) {
+                                        if (id != guber_uid_none) return obj->id;
                                     }
                                 }
                             }
@@ -139,12 +142,12 @@ s32 func_L01_004D5698(Moby *moby, s32 force) {
                             Turret *turret = (Turret *)func_L01_006AE9E8(handle);
 
                             if (turret->f2B0->f67 != 7 && turret->f2B0->f67 != 0xA) {
-                                if (turret->f2B8 == 0) {
-                                    if (turret->f2BC == 0) break;
-                                } else if (turret->f2B8->f2F14 == team) {
+                                if (turret->driver == 0) {
+                                    if (turret->gunner == 0) break;
+                                } else if (turret->driver->team == team) {
                                     break;
                                 }
-                                if (turret->f2BC == 0 || turret->f2BC->f2F14 != team) return turret->f0;
+                                if (turret->gunner == 0 || turret->gunner->team != team) return turret->uid;
                             }
                             break;
                         }
@@ -160,5 +163,5 @@ s32 func_L01_004D5698(Moby *moby, s32 force) {
             }
         }
     }
-    return D_00220630;
+    return guber_uid_none;
 }

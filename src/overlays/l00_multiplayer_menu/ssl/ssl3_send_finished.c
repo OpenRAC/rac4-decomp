@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 typedef struct C_004C8568 C_004C8568;
-extern s32 func_L00_00505F80(C_004C8568 *, s32);
+extern s32 ssl3_do_write(C_004C8568 *, s32);
 
 /* In state A, builds the Finished message with the handshake hash and moves to state B; then
    writes the pending handshake bytes. Returns -1 if the hash fails. C adapted from rac3-decomp's func_L39_004EAED8. */
@@ -30,5 +30,5 @@ s32 ssl3_send_finished(u8 *ssl, s32 state_a, s32 state_b, s32 sender, s32 sender
         *(s32 *)(ssl + 0x30) = state_b;
         *(s32 *)(ssl + 0x44) = 0;
     }
-    return func_L00_00505F80((C_004C8568 *)ssl, 0x16);
+    return ssl3_do_write((C_004C8568 *)ssl, 0x16);
 }

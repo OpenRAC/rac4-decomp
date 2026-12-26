@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/level_02.h"
 
-extern s32 D_0021E6F4;
+extern s32 is_multiplayer;
 
-// While D_0021E6F4 is 1, sets bit 0 of the byte at +0xBE if it was clear, then sets bit 0 of the word at +0x8C of the object at +0xAC.
+// While `is_multiplayer` is 1, sets bit 0 of the byte at +0xBE if it was clear, then sets bit 0 of the word at +0x8C of the object at +0xAC.
 void func_L02_004CBF38(u8 *object) {
     u8 flags;
     s32 changed;
     u8 *linked;
 
-    if (D_0021E6F4 == 1) {
+    if (is_multiplayer == 1) {
         flags = object[0xBE];
         if ((flags ^ 1) & 1) {
             changed = 1;

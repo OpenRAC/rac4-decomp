@@ -1,7 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -28,7 +30,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -41,9 +43,9 @@ typedef struct {
     Vars vars;
 } Particle;
 
-extern Particle *func_00490968(s32);
-extern s32 func_001633D0(void);
-extern u8 *D_00270A40[];
+extern Particle *particle_alloc(s32);
+extern s32 random_next_int(void);
+extern u8 *jet_puff_particle_textures[];
 
 static __inline__ void set_offset(Vars *vars, vu0_q v) {
     f32 *offset = vars->offset;
@@ -61,7 +63,7 @@ static __inline__ void copy_rows(vu0_q *out, const vu0_q *in) {
 
 /* Makes one puff of a jet: where it is, how it moves, and its place in the frame of the object it belongs to. */
 Particle *particle_spawn_jet_puff(Moby *owner, vu0_q *position, vu0_q *velocity, JetConfig *config, s32 additive) {
-    Particle *p = func_00490968(0x4A);
+    Particle *p = particle_alloc(0x4A);
 
     if (p != 0) {
         Vars *vars;
@@ -73,8 +75,8 @@ Particle *particle_spawn_jet_puff(Moby *owner, vu0_q *position, vu0_q *velocity,
             p->render = 0x44;
         }
         p->blend = 0;
-        p->texture = D_00270A40[0][0];
-        p->angle = func_001633D0();
+        p->texture = jet_puff_particle_textures[0][0];
+        p->angle = random_next_int();
         vars = &p->vars;
         p->size = 0;
         p->position = *position;

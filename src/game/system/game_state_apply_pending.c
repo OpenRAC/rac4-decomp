@@ -1,0 +1,228 @@
+/* cflags: -ffast-math */
+#include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
+
+typedef struct {
+    s32 offsets[83];
+} Row;
+
+typedef struct {
+    u8 pad0[0xDAB8];
+    s32 header, base;
+    u8 padDAC0[0x30];
+    Row rows[80];
+} Archive;
+
+typedef struct {
+    u8 pad0[0x8E];
+    s16 loaded;
+} State;
+
+extern s32 is_online_game, pending_game_state, D_0021EDC0, split_screen_mode, D_0021EDCC;
+extern s32 game_state, current_level, game_state_delay_frames, game_state_request_arg, game_state_request_extra_arg;
+extern s32 game_state_seven_saved_arg;
+extern u8 *game_state_entered_flag;
+extern u8 D_0021EE19;
+extern f32 level_fade_in_progress, D_002211D0, D_002211D4;
+extern s32 *hero_count_ptr;
+extern s32 D_00241B00[];
+extern f32 camera_fov_tangent[];
+extern State level_load_state;
+extern Archive disc_file_table;
+extern s16 D_0020694C[];
+extern u32 packet_buffer_size;
+extern u32 D_0023AB0C[];
+extern s32 audio_group_fade_levels[];
+
+extern void func_004EAAE0(void *);
+extern s32 memcard_screen_get_state(void);
+extern void pause_menu_close(void);
+extern void func_00459978(void);
+extern void movie_restore_game_state(void);
+extern void scripted_scene_end(void);
+extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
+extern void view_setup_projection(void);
+extern void func_004DCC38(void);
+extern void menu_preview_close(void);
+extern void func_00437E10(void);
+extern void game_state_credits_leave(void);
+extern void func_004E49D0(void);
+extern void map_load_level_image_forward(s32, s32);
+extern void func_0047F538(s32);
+extern s32 overlay_get_mode(void);
+extern void pause_menu_open(s32);
+extern void overlay_enter_state(s32, s32);
+extern void tip_movie_request(s32);
+extern void func_00489458(s32);
+extern s32 disc_read_wait_update_streams(s32);
+extern s32 func_004E2AF8(s32);
+extern void packet_buffer_set_level_size(void);
+extern s32 disc_read_start(s32, u32, s32, s32, void *, s32, s32);
+extern f32 math_approach(f32 *, f32, f32);
+extern void level_chunk_load(s32);
+extern void func_004DCBA8(s32, s32);
+extern void menu_preview_start(void *);
+extern void func_00437E18(void);
+extern void func_004D38F8(s32);
+extern void game_state_credits_enter(void);
+extern s32 screen_fade_to_black(s32, s32);
+
+/* Finish the active mode and enter the requested one, waiting for the fade when necessary. */
+void game_state_apply_pending(void)
+{
+    s32 waiting;
+    s32 i, id, fallback;
+    f32 fade, target;
+
+    if (!is_online_game)
+        func_004EAAE0(0);
+    D_0021EDC0 = game_state;
+    if (pending_game_state == -2)
+        return;
+    if (game_state_delay_frames > 0) {
+        game_state_delay_frames--;
+        return;
+    }
+    if (!is_online_game && !game_state)
+        memcard_screen_get_state();
+    switch (game_state) {
+    case 0:
+        break;
+    case 3:
+        if (pending_game_state != 4 || game_state_request_arg == 7)
+            pause_menu_close();
+        break;
+    case 4:
+        func_00459978();
+        break;
+    case 1:
+        movie_restore_game_state();
+        goto reset;
+    case 2:
+        if (is_online_game)
+            break;
+        scripted_scene_end();
+    reset:
+        camera_fov_tangent[0] = 0.62f;
+        camera_set_fov(0, 0, 3, 1.11002934f, 0.005f, 0.2f, 0.0f);
+        view_setup_projection();
+        break;
+    case 7:
+        func_004DCC38();
+        break;
+    case 8:
+        menu_preview_close();
+        break;
+    case 10:
+        func_00437E10();
+        break;
+    case 9:
+        game_state_credits_leave();
+        break;
+    case 15:
+        split_screen_mode = *hero_count_ptr - 1;
+        func_004E49D0();
+        map_load_level_image_forward(current_level, D_00241B00[0]);
+        break;
+    case 16:
+        break;
+    }
+    func_0047F538(10);
+    waiting = 0;
+    switch (pending_game_state) {
+    case 3:
+        if (is_online_game) {
+            waiting = 0;
+            break;
+        }
+        if (D_0021EDC0 != 4 || overlay_get_mode() == 7 ||
+            (D_0021EDC0 == 4 && overlay_get_mode() == 10) || D_0021EE19)
+            pause_menu_open(game_state_request_arg);
+    case 0:
+        waiting = 0;
+        break;
+    case 4:
+        overlay_enter_state(game_state_request_arg, game_state_request_extra_arg);
+        break;
+    case 1:
+        tip_movie_request(game_state_request_extra_arg);
+        waiting = 0;
+        break;
+    case 2:
+        if (game_state == 1 || game_state == 2)
+            goto enter;
+        if (!level_load_state.loaded) {
+            level_load_state.loaded = 1;
+            if (D_002211D0 > level_fade_in_progress)
+                level_fade_in_progress = D_002211D0;
+            func_00489458(0);
+            disc_read_wait_update_streams(0);
+            if (level_fade_in_progress < 0.25f) {
+                id = func_004E2AF8(game_state_request_arg);
+                if (disc_file_table.rows[id].offsets[1] > 0) {
+                    if (D_0020694C[0])
+                        disc_read_wait_update_streams(1);
+                    packet_buffer_set_level_size();
+                    packet_buffer_size -= 4096;
+                    disc_read_start(0, D_0023AB0C[0] + packet_buffer_size, disc_file_table.rows[id].offsets[0] + disc_file_table.base,
+                                  1, &disc_file_table.header, 0, 0);
+                }
+            }
+        }
+        target = 1.1f;
+        math_approach(&level_fade_in_progress, target, 0.050000004f);
+        fade = level_fade_in_progress < 1.0f ? level_fade_in_progress : 1.0f;
+        D_002211D0 = fade;
+        D_002211D4 = fade;
+        for (i = 5; i >= 0; i--)
+            audio_group_fade_levels[i] = (s32)((1.0f - fade) * 1024.0f);
+        if (level_fade_in_progress >= target) {
+            level_fade_in_progress = 1.0f;
+            if (split_screen_mode) {
+                D_0021EDCC = 0;
+                waiting = 1;
+            } else {
+                level_chunk_load(game_state_request_arg);
+                waiting = 0;
+            }
+        } else {
+            waiting = 1;
+        }
+        break;
+    enter:
+        level_chunk_load(game_state_request_arg);
+        break;
+    case 7:
+        fallback = game_state_seven_saved_arg;
+        id = game_state_request_arg;
+        if (!id)
+            id = fallback;
+        func_004DCBA8(id, game_state_request_extra_arg);
+        break;
+    case 8:
+        menu_preview_start(0);
+        break;
+    case 10:
+        func_00437E18();
+        break;
+    case 16:
+        func_004D38F8(game_state_request_arg);
+        break;
+    case 9:
+        game_state_credits_enter();
+        break;
+    case 15:
+        screen_fade_to_black(2, 0);
+        break;
+    }
+    if (!waiting) {
+        if (game_state_entered_flag)
+            *game_state_entered_flag = 1;
+        game_state = pending_game_state;
+        pending_game_state = -2;
+        game_state_entered_flag = 0;
+    }
+}

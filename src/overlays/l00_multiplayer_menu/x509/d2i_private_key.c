@@ -12,10 +12,10 @@ struct EvpPkey {
 
 void ERR_put_error(s32, s32, s32, s32, s32);
 s32 d2i_dsa_private_key(s32, s32, s32);
-EvpPkey *func_L00_0051CEB0(void);
+EvpPkey *evp_pkey_new(void);
 s32 evp_pkey_type(s32);
 void evp_pkey_free(EvpPkey *);
-s32 func_L00_00526868(s32, s32, s32);
+s32 d2i_rsa_private_key(s32, s32, s32);
 
 /* Decodes an RSA or DSA private key of the given type into a key wrapper, reusing the one in out
    if present. Returns it, or null on error. */
@@ -27,7 +27,7 @@ EvpPkey *d2i_private_key(s32 key_type, EvpPkey **out, s32 cursor, s32 length) {
     if (out != NULL && *out != NULL) {
         pkey = *out;
     } else {
-        pkey = func_L00_0051CEB0();
+        pkey = evp_pkey_new();
         if (pkey == NULL) {
             ERR_put_error(0xD, 0x9B, 0x806, 0, 0);
             return NULL;
@@ -38,7 +38,7 @@ EvpPkey *d2i_private_key(s32 key_type, EvpPkey **out, s32 cursor, s32 length) {
     pkey->type = base_type;
     switch (base_type) {
     case 6:
-        decoded = func_L00_00526868(0, cursor, length);
+        decoded = d2i_rsa_private_key(0, cursor, length);
         pkey->key = decoded;
         break;
     case 0x74:

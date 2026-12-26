@@ -2,8 +2,9 @@
 /* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern char D_0019C3A8[];
+extern char str_svostring_cpp[];
 extern void assert_fail(char *, s32);
 
 /* Copies a string into a buffer of `n` bytes, always terminating it, and asserts that the
@@ -11,13 +12,13 @@ extern void assert_fail(char *, s32);
 char *web_strncpy(char *dst, const char *src, u32 n) {
     u32 i = 0;
     if (src == 0) {
-        assert_fail(D_0019C3A8, 0x44);
+        assert_fail(str_svostring_cpp, 0x44);
     }
     if (dst == 0) {
-        assert_fail(D_0019C3A8, 0x45);
+        assert_fail(str_svostring_cpp, 0x45);
     }
     if (n == 0) {
-        assert_fail(D_0019C3A8, 0x48);
+        assert_fail(str_svostring_cpp, 0x48);
     }
     for (;;) {
         char *p = dst + i;

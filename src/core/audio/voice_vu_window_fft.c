@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/core.h"
 
-extern void func_001473E8(f32 *arg0, f32 *arg1, s32 arg2);
+extern void voice_vu_real_fft(f32 *arg0, f32 *arg1, s32 arg2);
 
 /* VU version of voice_prepare_spectrum: splits arg1 alternating samples into real and imaginary
    arrays of 256 with wrapping and zero fill, then transforms half of length 1 shifted by arg2. */
@@ -32,5 +32,5 @@ void voice_vu_window_fft(const f32 *samples, s32 count, s32 bits, f32 *real, f32
         *real_dst++ = 0.0f;
         *imag_dst++ = 0.0f;
     }
-    func_001473E8(real, imag, length / 2);
+    voice_vu_real_fft(real, imag, length / 2);
 }

@@ -1,31 +1,33 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
+#include "names/level_41.h"
 #include "names/levels.h"
 
 typedef struct Guber {
-    u32 f0;
-    s32 f4;
+    u32 uid;
+    s32 owner_uid;
     u8 pad8[0x24];
-    u8 f2C;
+    u8 claimed;
 } Guber;
 
-extern Guber *func_005112C8(u8 *);
+extern Guber *moby_get_guber(u8 *);
 extern s32 uid_matches_local_target(Guber *);
-extern s32 D_002204A0[];
-extern s32 D_002204A8[];
-extern s32 D_00223754;
+extern s32 guber_uid_type_shift_l41[];
+extern s32 guber_uid_type_mask_l41[];
+extern s32 local_target_uid;
 
 /* Tells whether this machine owns the object: a claimed type 6 record by its owner, any other by the general test. */
 s64 func_L41_0061C668(u8 *moby) {
-    Guber *guber = func_005112C8(moby);
+    Guber *guber = moby_get_guber(moby);
     Guber *other;
     s64 result;
     s32 owned;
 
-    if (guber != 0 && ((guber->f0 & D_002204A8[0]) >> D_002204A0[0]) == 6 && guber->f2C != 0) {
-        return guber->f4 == D_00223754;
+    if (guber != 0 && ((guber->uid & guber_uid_type_mask_l41[0]) >> guber_uid_type_shift_l41[0]) == 6 && guber->claimed != 0) {
+        return guber->owner_uid == local_target_uid;
     }
-    other = func_005112C8(moby);
+    other = moby_get_guber(moby);
     result = 0;
     if (other != 0) {
         owned = uid_matches_local_target(other) != 0;

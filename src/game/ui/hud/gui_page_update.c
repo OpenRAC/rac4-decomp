@@ -52,20 +52,20 @@ typedef struct Manager {
 extern Manager gui_manager[];
 
 extern void gui_timeline_update(void *, u32);
-extern s32 func_004FF8E0(GuiPage **);
-extern s32 func_004FF900(GuiPage **);
-extern s32 func_004FFD60(GuiPage **, u32);
-extern GuiElement *func_005005E8(GuiPage **, s32);
-extern void *func_00500608(void *, s32);
-extern GuiElement *func_00500AA0(GuiElement *);
-extern Manager *func_005010E0(void);
-extern s32 func_005014A0(void *);
-extern void func_005014A8(void *, s32);
-extern void func_005014D0(void *);
-extern void func_005014F8(void *);
-extern void func_00501520(void *);
-extern s32 func_00502940(s32, s32, s32, s32, s32, u32);
-extern GuiEvent *func_00503B70(GuiEvent *);
+extern s32 gui_page_get_resource(GuiPage **);
+extern s32 gui_page_get_load_slot(GuiPage **);
+extern s32 gui_page_release_root(GuiPage **, u32);
+extern GuiElement *gui_page_find_element(GuiPage **, s32);
+extern void *gui_page_find_timeline(void *, s32);
+extern GuiElement *gui_element_cast(GuiElement *);
+extern Manager *gui_manager_init(void);
+extern s32 gui_id_base_get(void *);
+extern void gui_id_base_set(void *, s32);
+extern void gui_screen_run_start(void *);
+extern void gui_screen_run_stop(void *);
+extern void gui_screen_run_update(void *);
+extern s32 gui_layout_build_screen(s32, s32, s32, s32, s32, u32);
+extern GuiEvent *gui_event_construct(GuiEvent *);
 extern s32 gui_event_queue_pop(GuiEventQueue *, GuiEvent *);
 
 static __inline__ Manager *manager(void) {
@@ -74,7 +74,7 @@ static __inline__ Manager *manager(void) {
     if (p->table) {
         return p;
     }
-    return func_005010E0();
+    return gui_manager_init();
 }
 
 /* Whether an event is of a kind. */
@@ -91,7 +91,7 @@ static __inline__ void *find_timer(s32 id) {
     if (state) {
         table = *(void **)((u32)state + ((u32)*(s32 *)(state + 0x14) << 2));
     }
-    return func_00500608(table, id);
+    return gui_page_find_timeline(table, id);
 }
 
 /* Whether an element takes events. */
@@ -137,8 +137,8 @@ void gui_page_update(GuiPage **page) {
 
     for (i = 0; i < 16; i++) {
         (*page)->current_place = i;
-        if ((*page)->screens[i] != 0 && func_005014A0((*page)->screens[i]) == 0) {
-            func_005014F8((*page)->screens[i]);
+        if ((*page)->screens[i] != 0 && gui_id_base_get((*page)->screens[i]) == 0) {
+            gui_screen_run_stop((*page)->screens[i]);
             (*page)->screens[i] = 0;
         }
         if ((*page)->pending[i] != 0 || (*page)->close_requested[i] != 0) {
@@ -148,14 +148,14 @@ void gui_page_update(GuiPage **page) {
                     (*page)->close_requested[i] = 0;
                 } else {
                     (*page)->screens[i] = (*page)->pending[i];
-                    func_005014D0((*page)->screens[i]);
-                    func_005014A8((*page)->screens[i], 1);
+                    gui_screen_run_start((*page)->screens[i]);
+                    gui_id_base_set((*page)->screens[i], 1);
                     (*page)->pending[i] = 0;
                 }
             }
         }
-        if ((*page)->screens[i] != 0 && func_005014A0((*page)->screens[i]) == 1) {
-            func_00501520((*page)->screens[i]);
+        if ((*page)->screens[i] != 0 && gui_id_base_get((*page)->screens[i]) == 1) {
+            gui_screen_run_update((*page)->screens[i]);
         }
     }
     (*page)->current_place = -1;
@@ -175,12 +175,12 @@ void gui_page_update(GuiPage **page) {
     while (queue->left != 0) {
         GuiEvent event;
 
-        func_00503B70(&event);
+        gui_event_construct(&event);
         gui_event_queue_pop(queue, &event);
         if (has(&event, 0x20000)) {
             if ((event.flags & 0xFFFF) == 0x6F) {
-                func_004FFD60(page, func_004FF900(page));
-                func_00502940(func_004FF8E0(page), func_004FF900(page), event.value, 1, 1, 0xFF000000);
+                gui_page_release_root(page, gui_page_get_load_slot(page));
+                gui_layout_build_screen(gui_page_get_resource(page), gui_page_get_load_slot(page), event.value, 1, 1, 0xFF000000);
             }
         } else if (has(&event, 0x10000)) {
             s32 j;
@@ -191,10 +191,10 @@ void gui_page_update(GuiPage **page) {
                 }
             }
         } else {
-            GuiElement *element = func_005005E8(page, event.target);
+            GuiElement *element = gui_page_find_element(page, event.target);
 
             if (element != 0) {
-                element = func_00500AA0(element);
+                element = gui_element_cast(element);
                 if (element != 0) {
                     element->methods->handle(element, &event);
                 }

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
-typedef struct CommentLine {
+typedef struct AnnouncerComment {
     s32 message_ids[2];
     f32 chance;
     u8 unlock_rule;
@@ -12,125 +13,125 @@ typedef struct CommentLine {
     s32 repeat_delay_seconds;
     s32 record_id;
     s32 f18;
-} CommentLine;
+} AnnouncerComment;
 
-typedef struct Stat {
-    u16 f0;
+typedef struct MessageRecord {
+    u16 play_count;
     u8 pad2[2];
-    u32 f4;
+    u32 last_play_frame;
     u8 pad8[4];
-} Stat;
+} MessageRecord;
 
-typedef struct Level {
-    f32 f0;
+typedef struct DifficultyThreshold {
+    f32 health_loss_tenths;
     u8 pad4[0x20];
-} Level;
+} DifficultyThreshold;
 
 typedef struct Moby {
     u8 pad0[0xBC];
-    s16 fBC;
+    s16 class_id;
 } Moby;
 
 typedef struct Vehicle {
     u8 pad0[0x2B0];
-    Moby *f2B0;
+    Moby *moby;
 } Vehicle;
 
-typedef struct Pad {
+typedef struct PadButtons {
     u8 pad0[0x1A0];
     union {
         u64 all;
         s32 word[2];
-    } f1A0;
-} Pad;
+    } buttons;
+} PadButtons;
 
 typedef struct Player {
     u8 pad0[0x2318];
-    s32 f2318;
+    s32 weapon_id;
     u8 pad231C[0x26E4 - 0x231C];
-    s32 f26E4;
+    s32 inventory;
     u8 pad26E8[0x2E20 - 0x26E8];
     f32 health;
     u8 pad2E24[0x2EF4 - 0x2E24];
-    Vehicle *f2EF4;
+    Vehicle *vehicle;
     u8 pad2EF8[8];
-    Pad *f2F00;
+    PadButtons *f2F00;
     u8 pad2F04[0x20];
     f32 max_health;
 } Player;
 
-typedef struct Squad {
+typedef struct SquadInfo {
     u8 pad0[0x1D0];
-    Moby *f1D0[4];
-} Squad;
+    Moby *members[4];
+} SquadInfo;
 
-typedef struct State {
+typedef struct AnnouncerState {
     s32 pause_timer;
     s32 current_line;
     s32 quiet_count;
     u8 fC;
-    u8 fD;
-    u8 fE;
-    u8 fF;
-    u8 f10;
-    u8 f11;
-    s16 f12;
-    s32 f14;
+    u8 low_health_announced;
+    u8 squad_down_announced;
+    u8 event8_announced;
+    u8 event9_announced;
+    u8 event6_announced;
+    s16 event10_frames;
+    s32 event11_frames;
     f32 last_health[2];
     s32 f20;
-    s32 f24;
-    s32 f28;
+    s32 event8_frames;
+    s32 event9_frames;
     s32 f2C;
     s32 health_pause_timer;
-} State;
+} AnnouncerState;
 
-typedef struct Announcer {
+typedef struct AnnouncerMoby {
     u8 pad0[0xAC];
-    State *fAC;
-} Announcer;
+    AnnouncerState *state;
+} AnnouncerMoby;
 
-extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 *func_00476F70(void *);
-extern Squad *func_0047DE20(void);
-extern s32 func_0054BD48(s32, s32);
+extern s32 message_request_pal(s16, s16, s16, s32, f32, f32, f32, f32);
+extern s32 timer_tick_pal(s32 *);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 *moby_get_damage_vars_pal(void *);
+extern SquadInfo *squad_get_pal(void);
+extern s32 weapon_get_omega_mod(s32, s32);
 extern s32 tracked_moby_slot_is_free(s32);
-extern Stat message_records[];
-extern u8 D_001F8A55[];
+extern MessageRecord message_records[];
+extern u8 announcer_rule_one_blocker[];
 extern u8 D_001F8E7C[];
-extern u8 D_001F9484[];
-extern u8 D_001F9D90[];
-extern u8 D_001FA094[];
-extern u32 D_0021DAF0;
+extern u8 announcer_rule_seven_flags[];
+extern u8 announcer_rule_five_flags[];
+extern u8 announcer_rule_two_flags[];
+extern u32 play_time_frames;
 extern s32 game_difficulty;
 extern s32 D_L01_0021EC5C;
-extern Player *D_003367B8[];
-extern CommentLine announcer_comment_lines[];
-extern Level D_L01_003BD58C[];
+extern Player *hero_pointers_pal[];
+extern AnnouncerComment announcer_comment_lines[];
+extern DifficultyThreshold D_L01_003BD58C[];
 
 static __inline__ s32 flag(s32 flags, s32 bit) {
     return (flags >> bit) & 1;
 }
 
 /* Collects the comments whose event has happened and that have not been heard lately, plays one of them at random and sets the pauses until the next. */
-void func_L01_0049C210__pal(Announcer *announcer) {
+void func_L01_0049C210__pal(AnnouncerMoby *announcer) {
     s32 candidates[84];
-    State *state = announcer->fAC;
+    AnnouncerState *state = announcer->state;
     s32 candidate_count = 0;
     s32 i;
 
     state->current_line = -1;
-    func_00453CE8(&state->pause_timer);
-    func_00453CE8(&state->health_pause_timer);
+    timer_tick_pal(&state->pause_timer);
+    timer_tick_pal(&state->health_pause_timer);
     for (i = 0; i < 81; i++) {
         u8 ok;
         u8 quiet;
         u8 quiet2;
 
-        if (message_records[announcer_comment_lines[i].record_id].f0 != 0 &&
-            D_0021DAF0 - message_records[announcer_comment_lines[i].record_id].f4 < (s32)((f32)announcer_comment_lines[i].repeat_delay_seconds * 50.0f)) {
+        if (message_records[announcer_comment_lines[i].record_id].play_count != 0 &&
+            play_time_frames - message_records[announcer_comment_lines[i].record_id].last_play_frame < (s32)((f32)announcer_comment_lines[i].repeat_delay_seconds * 50.0f)) {
             continue;
         }
         ok = 0;
@@ -147,9 +148,9 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
                 if (player != NULL &&
-                    state->last_health[j] - player->health > player->max_health * (D_L01_003BD58C[game_difficulty].f0 * 0.1f)) {
+                    state->last_health[j] - player->health > player->max_health * (D_L01_003BD58C[game_difficulty].health_loss_tenths * 0.1f)) {
                     ok = quiet2;
                 }
             }
@@ -159,19 +160,19 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
                 if (player != NULL && state->pause_timer <= 0 && player->health / player->max_health < 0.15f && player->health > 0.0f) {
                     ok = 1;
                 }
             }
             if (ok) {
-                if (state->fD) {
+                if (state->low_health_announced) {
                     ok = 0;
                 } else {
-                    state->fD = 1;
+                    state->low_health_announced = 1;
                 }
-            } else if (state->fD) {
-                state->fD = 0;
+            } else if (state->low_health_announced) {
+                state->low_health_announced = 0;
             }
             break;
         }
@@ -182,10 +183,10 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             ok = 1;
             any = 0;
             for (j = 0; j < 4; j++) {
-                Moby *moby = func_0047DE20()->f1D0[j];
+                Moby *moby = squad_get_pal()->members[j];
 
                 if (moby != NULL) {
-                    f32 *health = func_00476F70(moby);
+                    f32 *health = moby_get_damage_vars_pal(moby);
 
                     any = 1;
                     if (health != NULL && *health > 0.0f) {
@@ -197,34 +198,34 @@ void func_L01_0049C210__pal(Announcer *announcer) {
                 ok = 0;
             }
             if (ok) {
-                if (state->fE) {
+                if (state->squad_down_announced) {
                     ok = 0;
                 } else {
-                    state->fE = 1;
+                    state->squad_down_announced = 1;
                 }
-            } else if (state->fE) {
-                state->fE = 0;
+            } else if (state->squad_down_announced) {
+                state->squad_down_announced = 0;
             }
             break;
         }
         case 6:
             ok = D_L01_0021EC5C == 1;
             if (ok) {
-                if (state->f11) {
+                if (state->event6_announced) {
                     ok = 0;
                 } else {
-                    state->f11 = 1;
+                    state->event6_announced = 1;
                 }
-            } else if (state->f11) {
-                state->f11 = 0;
+            } else if (state->event6_announced) {
+                state->event6_announced = 0;
             }
             break;
         case 7: {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
-                if (player != NULL && state->quiet_count >= 26 && func_0054BD48(player->f26E4, player->f2318) == 1) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
+                if (player != NULL && state->quiet_count >= 26 && weapon_get_omega_mod(player->inventory, player->weapon_id) == 1) {
                     s32 k;
 
                     ok = 1;
@@ -242,50 +243,50 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
-                if (player != NULL && player->f2EF4 != NULL && player->f2EF4->f2B0 != NULL && player->f2EF4->f2B0->fBC == 0x2038) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
+                if (player != NULL && player->vehicle != NULL && player->vehicle->moby != NULL && player->vehicle->moby->class_id == 0x2038) {
                     ok = 1;
                 }
             }
-            if (state->fF == 0 && ok) {
-                state->f24++;
+            if (state->event8_announced == 0 && ok) {
+                state->event8_frames++;
             } else {
-                state->f24 = 0;
+                state->event8_frames = 0;
             }
             if (ok) {
-                if (state->fF || state->f24 < 500) {
+                if (state->event8_announced || state->event8_frames < 500) {
                     ok = 0;
                 } else {
-                    state->fF = 1;
+                    state->event8_announced = 1;
                 }
-            } else if (state->fF) {
-                state->fF = 0;
+            } else if (state->event8_announced) {
+                state->event8_announced = 0;
             }
             break;
         }
         case 9: {
-            u8 was = state->fF;
+            u8 was = state->event8_announced;
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
-                if (player != NULL && player->f2EF4 != NULL && player->f2EF4->f2B0 != NULL && player->f2EF4->f2B0->fBC == 0x2064) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
+                if (player != NULL && player->vehicle != NULL && player->vehicle->moby != NULL && player->vehicle->moby->class_id == 0x2064) {
                     ok = 1;
                 }
             }
             if (was == 0 && ok) {
-                state->f28++;
+                state->event9_frames++;
             } else {
-                state->f28 = 0;
+                state->event9_frames = 0;
             }
             if (ok) {
-                if (state->f10 == 0 && state->f28 >= 500) {
-                    state->f10 = 1;
+                if (state->event9_announced == 0 && state->event9_frames >= 500) {
+                    state->event9_announced = 1;
                 } else {
                     ok = 0;
                 }
-            } else if (state->f10) {
-                state->f10 = 0;
+            } else if (state->event9_announced) {
+                state->event9_announced = 0;
             }
             break;
         }
@@ -293,14 +294,14 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
                 if (player != NULL) {
-                    if ((player->f2F00->f1A0.word[1] & 0x80) && player->f2318 == 1 && quiet) {
-                        if (++state->f12 >= 10) {
+                    if ((player->f2F00->buttons.word[1] & 0x80) && player->weapon_id == 1 && quiet) {
+                        if (++state->event10_frames >= 10) {
                             ok = 1;
                         }
                     } else {
-                        state->f12--;
+                        state->event10_frames--;
                     }
                 }
             }
@@ -310,14 +311,14 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             s32 j;
             Player *player;
 
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
                 if (player != NULL) {
-                    if ((player->f2F00->f1A0.all & 0x2800000000) && player->f2318 == 2 && quiet) {
-                        if (++state->f14 >= 200) {
+                    if ((player->f2F00->buttons.all & 0x2800000000) && player->weapon_id == 2 && quiet) {
+                        if (++state->event11_frames >= 200) {
                             ok = 1;
                         }
                     } else {
-                        state->f14 = 0;
+                        state->event11_frames = 0;
                     }
                 }
             }
@@ -328,8 +329,8 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             Player *player;
 
             ok = quiet;
-            for (j = 0, player = D_003367B8[0]; j < 10; player = D_003367B8[++j]) {
-                if (player != NULL && player->f2EF4 != NULL && player->f2EF4->f2B0 != NULL) {
+            for (j = 0, player = hero_pointers_pal[0]; j < 10; player = hero_pointers_pal[++j]) {
+                if (player != NULL && player->vehicle != NULL && player->vehicle->moby != NULL) {
                     ok = 0;
                 }
             }
@@ -339,23 +340,23 @@ void func_L01_0049C210__pal(Announcer *announcer) {
 
         switch (announcer_comment_lines[i].unlock_rule) {
         case 1:
-            if (D_001F8A55[0]) {
+            if (announcer_rule_one_blocker[0]) {
                 ok = 0;
             }
             break;
         case 2:
-            if (!flag(D_001FA094[0], 2)) {
+            if (!flag(announcer_rule_two_flags[0], 2)) {
                 ok = 0;
             }
             break;
         case 3:
-            ok = (announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].f0 == 0) ? ok : 0;
+            ok = (announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].play_count == 0) ? ok : 0;
             break;
         case 4:
-            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].f0 == 0) && !flag(D_001F8E7C[0], 3)) ? ok : 0;
+            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].play_count == 0) && !flag(D_001F8E7C[0], 3)) ? ok : 0;
             break;
         case 5:
-            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].f0 == 0) && flag(D_001F9D90[0], 2)) ? ok : 0;
+            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].play_count == 0) && flag(announcer_rule_five_flags[0], 2)) ? ok : 0;
             break;
         case 6:
             if (announcer_comment_lines[i].f18) {
@@ -363,7 +364,7 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             }
             break;
         case 7:
-            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].f0 == 0) && flag(D_001F9484[0], 3)) ? ok : 0;
+            ok = ((announcer_comment_lines[i].record_id == 0 || message_records[announcer_comment_lines[i].record_id].play_count == 0) && flag(announcer_rule_seven_flags[0], 3)) ? ok : 0;
             break;
         }
         if (ok) {
@@ -372,7 +373,7 @@ void func_L01_0049C210__pal(Announcer *announcer) {
     }
 
     if (candidate_count > 0) {
-        f32 roll = func_00472EB8(0.0f, (f32)candidate_count);
+        f32 roll = rand_range_pal(0.0f, (f32)candidate_count);
         s32 k = (s32)roll;
         s32 pick = candidates[k];
 
@@ -383,7 +384,7 @@ void func_L01_0049C210__pal(Announcer *announcer) {
             state->current_line = pick;
             for (slot = 0; slot < 2; slot++) {
                 if (announcer_comment_lines[state->current_line].message_ids[slot] != -1) {
-                    func_0045DFC8(announcer_comment_lines[state->current_line].message_ids[slot], slot == 0 ? announcer_comment_lines[state->current_line].record_id : -1, 3, 0,
+                    message_request_pal(announcer_comment_lines[state->current_line].message_ids[slot], slot == 0 ? announcer_comment_lines[state->current_line].record_id : -1, 3, 0,
                                   0.0f, 1.0f, 0.0f, 64.0f);
                 }
             }
@@ -392,10 +393,10 @@ void func_L01_0049C210__pal(Announcer *announcer) {
                 state->quiet_count = 0;
             }
             if (state->pause_timer <= 0 && event != 2 && event != 1) {
-                state->pause_timer = (s32)((f32)func_00472E70(110, 170) * 50.0f);
+                state->pause_timer = (s32)((f32)rand_int_pal(110, 170) * 50.0f);
             }
             if (state->health_pause_timer <= 0 && (event == 1 || event == 2)) {
-                state->health_pause_timer = (s32)((f32)func_00472E70(110, 170) * 50.0f);
+                state->health_pause_timer = (s32)((f32)rand_int_pal(110, 170) * 50.0f);
             }
         }
     }

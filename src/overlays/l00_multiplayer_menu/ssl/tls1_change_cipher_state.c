@@ -12,7 +12,7 @@
 
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-extern s32 func_L00_0051A6E0(s32);
+extern s32 evp_md_get_size(s32);
 
 extern void *hmac_ctx_new(void);
 
@@ -80,11 +80,11 @@ extern void *libc_memset(void *, s32, u32);
 extern char tls_label_client_write_key[];
 extern char tls_label_server_write_key[];
 extern char tls_label_iv_block[];
-extern char D_004AF9B0[];
+extern char tls1_export_iv_empty_secret[];
 extern void *evp_cipher_ctx_new(void);
-extern s32 func_L00_0051A258(void *);
-extern s32 func_L00_0051A6F8(void *);
-extern s32 func_L00_0051A700(void *);
+extern s32 evp_cipher_ctx_reset(void *);
+extern s32 evp_cipher_key_length(void *);
+extern s32 evp_cipher_iv_length(void *);
 extern s32 evp_cipher_init(void *, void *, u8 *, u8 *, s32);
 
 /* Sets up the MAC and cipher of one direction from the key block after a cipher change, deriving
@@ -129,19 +129,19 @@ s32 tls1_change_cipher_state(SSL_004EF448 *s, s32 direction) {
     if (!hmac_init(d->hmac, 0, 0, (s32)m)) {
         goto err;
     }
-    d->mac_size = func_L00_0051A6E0((s32)m);
+    d->mac_size = evp_md_get_size((s32)m);
     dd = d->cipher;
-    if (!func_L00_0051A258(dd)) {
+    if (!evp_cipher_ctx_reset(dd)) {
         goto err;
     }
 
     p = s->s3->key_block;
-    i = func_L00_0051A6E0((s32)m);
+    i = evp_md_get_size((s32)m);
     j = (s32)(s->s3->new_cipher->algo_strength & 0xFF);
     if (j == 0) {
-        j = func_L00_0051A6F8(c);
+        j = evp_cipher_key_length(c);
     }
-    k = func_L00_0051A700(c);
+    k = evp_cipher_iv_length(c);
     if (direction == 0x12 || direction == 0x21) {
         ms = &p[0];
         n = i + i;
@@ -180,7 +180,7 @@ s32 tls1_change_cipher_state(SSL_004EF448 *s, s32 direction) {
         __builtin_memcpy(p, s->s3->server_random, 32);
         p += 32;
         if (!tls1_prf(s->ctx->md5, s->ctx->sha1, (s32)buf, p - buf, key, j,
-                               tmp1, tmp2, func_L00_0051A6F8(c))) {
+                               tmp1, tmp2, evp_cipher_key_length(c))) {
             return 0;
         }
         key = tmp1;
@@ -194,7 +194,7 @@ s32 tls1_change_cipher_state(SSL_004EF448 *s, s32 direction) {
             __builtin_memcpy(p, s->s3->server_random, 32);
             p += 32;
             if (!tls1_prf(s->ctx->md5, s->ctx->sha1, (s32)buf, p - buf,
-                                   (u8 *)D_004AF9B0, 0, iv1, iv2, k * 2)) {
+                                   (u8 *)tls1_export_iv_empty_secret, 0, iv1, iv2, k * 2)) {
                 return 0;
             }
             if (client_write) {

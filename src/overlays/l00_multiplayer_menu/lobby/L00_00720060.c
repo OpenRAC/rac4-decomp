@@ -1,73 +1,74 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/level_00.h"
+#include "names/levels.h"
 
 extern s32 mp_session;
 extern char *libc_strcpy(char *, char *);
 extern s32 libc_strlen(u8 *);
 extern void func_005C17B0(void *, void *, s32);
-extern s32 func_L00_0076B4E8(void *, u8, s32);
-extern s32 func_L00_0076C1F0(void *, s32, s32);
+extern s32 mp_clan_request_challenges(void *, u8, s32);
+extern s32 mp_clan_find_by_id(void *, s32, s32);
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1C;
-    s32 f20;
+    s32 challenger_id;
+    s32 challenged_id;
     u8 pad24[0x19C];
-    s32 f1C0;
-} Type4;
+    s32 challenge_id;
+} ClanChallenge;
 
 typedef struct {
     s32 f0;
-    s32 f4;
-    Type4 **f8;
-} Type5;
+    s32 entry_count;
+    ClanChallenge **entries;
+} ChallengeList;
 
 typedef struct {
-    s32 f0;
+    s32 local_player_id;
     u8 pad4[0x4F4];
     u8 f4F8;
     u8 pad4F9[3];
-    s32 f4FC;
-    u8 f500;
+    s32 current_list;
+    u8 is_busy;
     u8 pad501[7];
-    s32 f508;
+    s32 revision;
     u8 pad50C[4];
-    Type5 f510[1];
-} Type3;
+    ChallengeList lists[1];
+} ClanData;
 
 typedef struct {
     u8 pad0[4];
     s32 f4;
     u8 pad8[0x50];
-    s32 *f58;
-} Type6;
+    s32 *vtable;
+} ListWidget;
 
 typedef struct {
     u8 pad0[0xBC];
-    Type6 *fBC;
+    ListWidget *fBC;
     u8 padC0[0x1A5];
-    u8 f265;
+    u8 sent_loading;
     u8 pad266[0x146];
-    s32 f3AC;
-    u8 f3B0;
-    u8 f3B1;
+    s32 received_revision;
+    u8 received_dirty;
+    u8 received_loading;
     u8 pad3B2[2];
-    s32 f3B4;
-    s32 f3B8[16];
-    char f3F8[16][16];
+    s32 received_count;
+    s32 received_ids[16];
+    char received_names[16][16];
     u8 pad4F8[5];
     u8 f4FD;
-} Type2;
+} ChallengesScreen;
 
 /* Refreshes the second list on the challenges screen in the same way, taking entries whose field
    +0x20 is the local player and showing the name from field +0x1C. */
-void func_L00_00720060(Type2 *screen) {
+void func_L00_00720060(ChallengesScreen *screen) {
     char *sp[16];
     char buf[16][0x50];
-    Type3 *data;
-    Type5 *entries;
-    Type4 *entry;
+    ClanData *data;
+    ChallengeList *entries;
+    ClanChallenge *entry;
     s32 i;
     s32 entry_count;
     s32 selected_id;
@@ -75,71 +76,71 @@ void func_L00_00720060(Type2 *screen) {
     s32 j;
     s32 r;
 
-    data = *(Type3 **)(mp_session + 0x3C);
-    if (screen->f3B0 == 1) {
-        if (data->f500 != 0) {
+    data = *(ClanData **)(mp_session + 0x3C);
+    if (screen->received_dirty == 1) {
+        if (data->is_busy != 0) {
             return;
         }
-        if (screen->f265 == 0 && screen->f3B1 == 0 && screen->f4FD == 0) {
-            func_L00_0076B4E8(data, 0, 0);
-            screen->f3B1 = 1;
-            screen->f3AC = data->f508;
-            screen->f3B0 = 0;
+        if (screen->sent_loading == 0 && screen->received_loading == 0 && screen->f4FD == 0) {
+            mp_clan_request_challenges(data, 0, 0);
+            screen->received_loading = 1;
+            screen->received_revision = data->revision;
+            screen->received_dirty = 0;
         }
     }
-    if (data->f500 != 0 || screen->f3B1 == 0) {
+    if (data->is_busy != 0 || screen->received_loading == 0) {
         return;
     }
-    if (data->f508 == screen->f3AC) {
+    if (data->revision == screen->received_revision) {
         return;
     }
     entries = 0;
-    if (data->f4F8 != 0 && data->f4FC >= 0) {
-        entries = &data->f510[data->f4FC];
+    if (data->f4F8 != 0 && data->current_list >= 0) {
+        entries = &data->lists[data->current_list];
     }
-    screen->f3B1 = 0;
+    screen->received_loading = 0;
     if (entries == 0) {
         return;
     }
-    if (data->f508 == screen->f3AC) {
+    if (data->revision == screen->received_revision) {
         return;
     }
     selected_id = -1;
-    screen->f3AC = data->f508;
-    entry_count = entries->f4;
-    screen->f3B4 = 0;
+    screen->received_revision = data->revision;
+    entry_count = entries->entry_count;
+    screen->received_count = 0;
     selected_row = 0;
-    r = ((s32 (*)(Type6 *))screen->fBC->f58[0xA8 / 4])(screen->fBC);
+    r = ((s32 (*)(ListWidget *))screen->fBC->vtable[0xA8 / 4])(screen->fBC);
     if (r != selected_id) {
-        selected_id = screen->f3B8[r];
+        selected_id = screen->received_ids[r];
     }
-    for (i = 0; i < entry_count && screen->f3B4 < 16; i++) {
-        entry = entries->f8[i];
-        if (entry->f20 == data->f0) {
+    for (i = 0; i < entry_count && screen->received_count < 16; i++) {
+        entry = entries->entries[i];
+        if (entry->challenged_id == data->local_player_id) {
             s32 n;
 
-            screen->f3B8[screen->f3B4] = entry->f1C0;
-            r = func_L00_0076C1F0(data, entry->f1C, entry->f1C);
-            libc_strcpy(screen->f3F8[screen->f3B4], (char *)(r + 0x20));
-            n = screen->f3B4;
-            sp[n] = screen->f3F8[n];
-            if ((selected_id ^ screen->f3B8[n]) == 0) {
+            screen->received_ids[screen->received_count] = entry->challenge_id;
+            r = mp_clan_find_by_id(data, entry->challenger_id, entry->challenger_id);
+            libc_strcpy(screen->received_names[screen->received_count], (char *)(r + 0x20));
+            n = screen->received_count;
+            sp[n] = screen->received_names[n];
+            if ((selected_id ^ screen->received_ids[n]) == 0) {
                 selected_row = n;
             }
-            screen->f3B4 = n + 1;
+            screen->received_count = n + 1;
         }
     }
-    for (j = 0; j < screen->f3B4; j++) {
+    for (j = 0; j < screen->received_count; j++) {
         func_005C17B0(buf[j], sp[j], libc_strlen((u8 *)sp[j]));
         sp[j] = buf[j];
     }
-    ((void (*)(Type6 *, s32, char **))screen->fBC->f58[0x80 / 4])(screen->fBC, screen->f3B4, sp);
-    ((void (*)(Type6 *, s32))screen->fBC->f58[0xA4 / 4])(screen->fBC, selected_row);
-    if (screen->f3B4 > 0) {
+    ((void (*)(ListWidget *, s32, char **))screen->fBC->vtable[0x80 / 4])(screen->fBC, screen->received_count, sp);
+    ((void (*)(ListWidget *, s32))screen->fBC->vtable[0xA4 / 4])(screen->fBC, selected_row);
+    if (screen->received_count > 0) {
         if (screen->fBC->f4 < 4) {
-            ((void (*)(Type6 *, s32, s32))screen->fBC->f58[0x20 / 4])(screen->fBC, 4, 0);
+            ((void (*)(ListWidget *, s32, s32))screen->fBC->vtable[0x20 / 4])(screen->fBC, 4, 0);
         }
     } else if (screen->fBC->f4 >= 4) {
-        ((void (*)(Type6 *, s32, s32))screen->fBC->f58[0x20 / 4])(screen->fBC, 3, 0);
+        ((void (*)(ListWidget *, s32, s32))screen->fBC->vtable[0x20 / 4])(screen->fBC, 3, 0);
     }
 }

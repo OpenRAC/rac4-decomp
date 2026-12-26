@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -9,15 +10,15 @@ typedef struct {
 } Type1;
 
 typedef struct {
-    s32 f0;
-    void *f4;
-} Type2;
+    s32 weapon_id;
+    void *weapon_moby;
+} WeaponPickupVars;
 
 typedef struct {
     u8 pad0[0x10];
     u128 f10;
     u8 pad20[0xAC - 0x20];
-    Type2 *fAC;
+    WeaponPickupVars *fAC;
 } Type3;
 
 typedef struct {
@@ -52,9 +53,9 @@ typedef struct {
 } Type6;
 
 extern void *local_hero_get(s32 arg0);
-extern s32 func_00548DA0(u8 *a0, s32 a1);
+extern s32 weapon_is_owned(u8 *a0, s32 a1);
 extern void *weapon_def_get(s32 arg0, s32 arg1);
-extern s32 func_L01_004B0068(void);
+extern s32 weapon_pickup_choose_random_weapon(void);
 extern s32 func_L01_004B0120(void *arg0);
 extern Type6 *func_005869E0(s32 classId, s32 privateSize);
 extern void func_005919B8(Type6 *object, s32 index, s32 mode, f32 frame);
@@ -63,18 +64,18 @@ extern void func_0058DF58(void *object);
 /* Keeps or re-picks the slot, spawns its class, copies self's quadword at 0x10, stores the object in fAC->f4; returns 1, or 0 on failure. */
 s32 func_L01_004B0238(Type3 *self)
 {
-    Type2 *data = self->fAC;
+    WeaponPickupVars *data = self->fAC;
     Type1 *player = local_hero_get(0);
     s16 classId;
     Type6 *object;
 
-    if (func_00548DA0(player->unk26E4, data->f0) == 0 || data->f0 == 0) {
-        data->f0 = func_L01_004B0068();
-        if (data->f0 == 0) {
+    if (weapon_is_owned(player->unk26E4, data->weapon_id) == 0 || data->weapon_id == 0) {
+        data->weapon_id = weapon_pickup_choose_random_weapon();
+        if (data->weapon_id == 0) {
             return 0;
         }
     }
-    classId = ((Type4 *)weapon_def_get(data->f0, 0))->f20;
+    classId = ((Type4 *)weapon_def_get(data->weapon_id, 0))->f20;
     if (classId == -1) {
         return 0;
     }
@@ -95,6 +96,6 @@ s32 func_L01_004B0238(Type3 *self)
         func_005919B8(object, 1, 0, 0.0f);
     }
     func_0058DF58(object);
-    data->f4 = object;
+    data->weapon_moby = object;
     return 1;
 }

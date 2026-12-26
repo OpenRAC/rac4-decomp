@@ -13,7 +13,7 @@ typedef struct {
     vu0_q position;
 } View;
 
-extern View D_0022C980;
+extern View side_planes_view;
 extern vu0_q view_side_planes[4];
 
 /* Puts two halves together into one vector. */
@@ -57,19 +57,19 @@ static __inline__ f32 right_side(const Row *row) {
 
 /* Makes the four side planes of the picture from the camera's matrix and position. */
 void view_side_planes_build(void) {
-    vu0_q *eye = &D_0022C980.position;
+    vu0_q *eye = &side_planes_view.position;
     vu0_q position = *eye;
 
-    set_normal(&view_side_planes[0], vector(right_side(&D_0022C980.rows[0]), right_side(&D_0022C980.rows[1]), right_side(&D_0022C980.rows[2])));
+    set_normal(&view_side_planes[0], vector(right_side(&side_planes_view.rows[0]), right_side(&side_planes_view.rows[1]), right_side(&side_planes_view.rows[2])));
     vu0_normalize(&view_side_planes[0]);
     set_distance(&view_side_planes[0], position);
-    set_normal(&view_side_planes[1], vector(D_0022C980.rows[0].w + D_0022C980.rows[0].y, D_0022C980.rows[1].w + D_0022C980.rows[1].y, D_0022C980.rows[2].w + D_0022C980.rows[2].y));
+    set_normal(&view_side_planes[1], vector(side_planes_view.rows[0].w + side_planes_view.rows[0].y, side_planes_view.rows[1].w + side_planes_view.rows[1].y, side_planes_view.rows[2].w + side_planes_view.rows[2].y));
     vu0_normalize(&view_side_planes[1]);
     set_distance(&view_side_planes[1], position);
-    set_normal(&view_side_planes[2], vector(D_0022C980.rows[0].w - D_0022C980.rows[0].x, D_0022C980.rows[1].w - D_0022C980.rows[1].x, D_0022C980.rows[2].w - D_0022C980.rows[2].x));
+    set_normal(&view_side_planes[2], vector(side_planes_view.rows[0].w - side_planes_view.rows[0].x, side_planes_view.rows[1].w - side_planes_view.rows[1].x, side_planes_view.rows[2].w - side_planes_view.rows[2].x));
     vu0_normalize(&view_side_planes[2]);
     set_distance(&view_side_planes[2], position);
-    set_normal(&view_side_planes[3], vector(D_0022C980.rows[0].w - D_0022C980.rows[0].y, D_0022C980.rows[1].w - D_0022C980.rows[1].y, D_0022C980.rows[2].w - D_0022C980.rows[2].y));
+    set_normal(&view_side_planes[3], vector(side_planes_view.rows[0].w - side_planes_view.rows[0].y, side_planes_view.rows[1].w - side_planes_view.rows[1].y, side_planes_view.rows[2].w - side_planes_view.rows[2].y));
     vu0_normalize(&view_side_planes[3]);
     set_distance(&view_side_planes[3], position);
 }

@@ -4,10 +4,10 @@
 
 typedef struct {
     s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_yday, tm_isdst;
-} Type2;
+} BrokenDownTime;
 
 /* Seconds between (year, yday, hour, min, sec) and the broken-down time base (1 if base is NULL). */
-long calendar_seconds_difference(s32 year, s32 yday, s32 hour, s32 min, s32 sec, Type2 *base) {
+long calendar_seconds_difference(s32 year, s32 yday, s32 hour, s32 min, s32 sec, BrokenDownTime *base) {
     if (base == NULL) {
         return 1;
     } else {

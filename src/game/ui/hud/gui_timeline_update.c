@@ -30,16 +30,16 @@ typedef struct {
 /* Type id read through $gp. */
 u32 gui_anim_type_id = 0;
 extern Manager gui_manager[];
-extern void *func_005010E0(void);
-extern void *func_005005E8(s32 *, s32);
-extern s32 func_004FF880(s32 *, s32);
+extern void *gui_manager_init(void);
+extern void *gui_page_find_element(s32 *, s32);
+extern s32 gui_id_list_at(s32 *, s32);
 
 static inline Manager *manager(void)
 {
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_005010E0();
+    return gui_manager_init();
 }
 
 static inline Object *valid(Object *p)
@@ -56,7 +56,7 @@ static inline Object *lookup(s32 id)
     void *table = NULL;
     if (state)
         table = *(void **)((u32)state + ((u32) * (s32 *)(state + 0x14) << 2));
-    return valid(func_005005E8(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 
 /* Advances a timeline by dt in its direction, clamping, looping or ping-ponging by its mode, and
@@ -101,7 +101,7 @@ void gui_timeline_update(GuiTimeline *timeline, u32 dt)
     ratio = (f32)timeline->time / (f32)timeline->duration;
     count = timeline->count;
     for (i = 0; i < count; i++) {
-        obj = lookup(*(s32 *)func_004FF880(&timeline->count, i));
+        obj = lookup(*(s32 *)gui_id_list_at(&timeline->count, i));
         if (obj)
             obj->vtable->setRatio(obj, ratio);
     }

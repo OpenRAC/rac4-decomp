@@ -4,7 +4,7 @@
 /* Ported from rac3-decomp's func_L39_004BB898 (src/levels/39_multiplayer_menu/L39_004BB4C0.c, GPL-3.0), the same code in both games. */
 
 extern s32 ssl_cert_methods[];
-extern s32 D_004667FC[];
+extern s32 ssl_cert_second_option[];
 /* Stores `value` in option slot 0 or 1 of the certificate method table. Returns 0 for any other
    index. */
 s32 ssl_set_cert_option(s32 index, s32 value) {
@@ -14,7 +14,7 @@ s32 ssl_set_cert_option(s32 index, s32 value) {
         ssl_cert_methods[0] = value;
         break;
     case 1:
-        D_004667FC[0] = value;
+        ssl_cert_second_option[0] = value;
         break;
     default:
         result = 0;

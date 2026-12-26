@@ -4,7 +4,7 @@
 
 extern s32 net_session_on_peer_lost(s32, s32, s32, s32);
 
-typedef struct Pkt { u8 b0; u8 b1; u8 b2; u8 b3; s8 c; s8 d; } Pkt;
+typedef struct Pkt { u8 b0; u8 b1; u8 reporter_index; u8 b3; s8 c; s8 d; } Pkt;
 
 /* Host only: a peer reports that it lost another one. When the reporter is still linked, the
    host drops its own link to the lost peer. */
@@ -21,7 +21,7 @@ s32 net_session_on_lost_peer_report(u8 *session, s32 a1, Pkt *message) {
     }
     p = *message;
     peers = *(s32 *)(session + 0x184);
-    reporter_index = *(u16 *)(&p.b2);
+    reporter_index = *(u16 *)(&p.reporter_index);
     reporter = (u8 *)((((reporter_index << 2) + reporter_index) << 4) + peers);
     if (*(s32 *)(reporter + 4) == 0 && *(s32 *)(reporter + 8) == 0) {
         return 0;

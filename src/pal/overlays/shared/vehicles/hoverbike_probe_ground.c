@@ -8,11 +8,11 @@
 /* The vehicle's object: position f10, forward axis fC0, up axis fE0. */
 typedef struct {
     u8 p0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 p20[0xC0 - 0x20];
     vu0_q fC0;
     u8 pD0[0x10];
-    vu0_q fE0;
+    vu0_q up_direction;
 } Moby;
 
 /* f250 is the velocity, f2E0 is set while nothing touches the ground. */
@@ -21,11 +21,11 @@ typedef struct {
     vu0_q velocity;
     u8 p260[0x80];
     u8 airborne;
-} Vars;
+} HoverbikeGroundVars;
 
 typedef struct {
-    u8 p0[0x170];
-    Vars *vehicle;
+    u8 net_id[0x170];
+    HoverbikeGroundVars *vehicle;
     u8 p174[0x5A];
     u8 no_jump;
     u8 p1CF;
@@ -55,7 +55,7 @@ typedef struct {
     u8 blocked;
     u8 low_bounce;
     u8 pBD[3];
-} Probe;
+} GroundProbe;
 
 /* What the three probes found together: f48 of them stand, f4C is their share. */
 typedef struct {
@@ -63,20 +63,20 @@ typedef struct {
     s32 contacts;
     f32 contact_fraction;
     u8 slippery;
-} Contact;
+} GroundContacts;
 
 f32 hoverbike_probe_offsets[3] = { 1.43f, -0.2f, -1.2f };
 extern s32 D_00223220[2];
-extern u8 D_00239840[];
-extern Probe D_L02_0039AC30[3];
-extern Contact D_L02_0039AE70;
+extern u8 coll_hit[];
+extern GroundProbe hoverbike_ground_probes_l02[3];
+extern GroundContacts hoverbike_work_l02;
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_00445AB0(void);
+extern s32 collision_hit_material(void);
 extern void copy_aligned(void *, const void *, u32);
 extern f32 collision_sweep_sphere(vu0_q, vu0_q, s32, s32, f32);
-extern vu0_q func_004FF558(void *, vu0_q, vu0_q, s32, f32, f32, s32);
-extern s32 func_L02_004C74E8(s32);
-extern s32 func_L02_004C7538(s32);
+extern vu0_q vector_turn_toward(void *, vu0_q, vu0_q, s32, f32, f32, s32);
+extern s32 hoverbike_surface_is_low_bounce(s32);
+extern s32 hoverbike_surface_is_hazard(s32);
 
 /* Dot product of two vectors. */
 static __inline__ f32 dot(vu0_q a, vu0_q b) {
@@ -118,18 +118,18 @@ static __inline__ void flat_direction(vu0_q *v) {
  * vehicle off a wall it leans on. way is read before it is set, as on the disc: only its w is left. */
 void hoverbike_probe_ground(Moby *moby, Vehicle *bike_vars) {
     vu0_q way, up, low, high, small, fifth, fraction, two;
-    Vars *vars = bike_vars->vehicle;
-    Probe *probe;
+    HoverbikeGroundVars *vars = bike_vars->vehicle;
+    GroundProbe *probe;
     s32 i;
 
     way = vu0_set_xy(way, moby->fC0);
     flat_direction(&way);
-    D_L02_0039AE70.slippery = 0;
+    hoverbike_work_l02.slippery = 0;
     vars->airborne = 1;
     bike_vars->no_jump = 0;
-    up = vu0_neg_xyz(func_004FF558(D_00223220, upright(), moby->fE0, 1, 0.75f, 0.0f, 0));
+    up = vu0_neg_xyz(vector_turn_toward(D_00223220, upright(), moby->up_direction, 1, 0.75f, 0.0f, 0));
     fraction = vu0_const_x(0x3E4CCCCD);
-    probe = D_L02_0039AC30;
+    probe = hoverbike_ground_probes_l02;
     two = vu0_const_x(0x40000000);
     low = up;
     low = vu0_scale_xyz(low, vu0_const_x(0x3E800000));
@@ -141,28 +141,28 @@ void hoverbike_probe_ground(Moby *moby, Vehicle *bike_vars) {
     for (i = 0; i < 3; i++, probe++) {
         vu0_q from, to;
 
-        from = vu0_sub_apart_xyz(vu0_add_apart_xyz(vu0_scale_apart_xyz(moby->fC0, vu0_load_x(hoverbike_probe_offsets[i])), moby->f10), low);
+        from = vu0_sub_apart_xyz(vu0_add_apart_xyz(vu0_scale_apart_xyz(moby->fC0, vu0_load_x(hoverbike_probe_offsets[i])), moby->position), low);
         to = vu0_add_apart_xyz(from, high);
         probe->start = from;
         probe->end = to;
         probe->fraction = collision_sweep_sphere(from, to, 0x10B26, 0, 0.2f);
-        probe->surface = func_00445AB0();
+        probe->surface = collision_hit_material();
         probe->hit = probe->fraction < 1.0f;
-        copy_aligned(probe, D_00239840, 0x80);
+        copy_aligned(probe, coll_hit, 0x80);
         probe->point = vu0_add_apart_xyz(vu0_lerp_xyz(probe->start, probe->end, vu0_load_x(probe->fraction)), small);
-        if (probe->hit && !func_L02_004C7538(probe->surface)) {
+        if (probe->hit && !hoverbike_surface_is_hazard(probe->surface)) {
             probe->floor = vu0_lane_z(probe->normal) > 0.6f;
             if (probe->floor) {
                 if (probe->surface == 2 || probe->surface == 5 || probe->surface == 6) {
                     probe->slippery = 1;
-                    D_L02_0039AE70.slippery = 1;
+                    hoverbike_work_l02.slippery = 1;
                 } else {
                     probe->slippery = 0;
                 }
             } else {
                 probe->slippery = 0;
             }
-            probe->low_bounce = func_L02_004C74E8(probe->surface);
+            probe->low_bounce = hoverbike_surface_is_low_bounce(probe->surface);
             if (probe->low_bounce) {
                 bike_vars->no_jump = 1;
                 if (fabs_asm(vec_z(probe->normal)) > 0.01f) {
@@ -189,33 +189,33 @@ void hoverbike_probe_ground(Moby *moby, Vehicle *bike_vars) {
         }
     }
 
-    D_L02_0039AC30[0].blocked = coll_test_line(&D_L02_0039AC30[1].start, &D_L02_0039AC30[0].start, 6, 0, 0) != 0;
-    D_L02_0039AC30[2].blocked = coll_test_line(&D_L02_0039AC30[1].start, &D_L02_0039AC30[2].start, 6, 0, 0) != 0;
-    D_L02_0039AC30[1].blocked = 0;
-    D_L02_0039AE70.contacts = 0;
-    probe = D_L02_0039AC30;
+    hoverbike_ground_probes_l02[0].blocked = coll_test_line(&hoverbike_ground_probes_l02[1].start, &hoverbike_ground_probes_l02[0].start, 6, 0, 0) != 0;
+    hoverbike_ground_probes_l02[2].blocked = coll_test_line(&hoverbike_ground_probes_l02[1].start, &hoverbike_ground_probes_l02[2].start, 6, 0, 0) != 0;
+    hoverbike_ground_probes_l02[1].blocked = 0;
+    hoverbike_work_l02.contacts = 0;
+    probe = hoverbike_ground_probes_l02;
     for (i = 0; i < 3; i++, probe++) {
         if (probe->floor) {
-            D_L02_0039AE70.contacts++;
+            hoverbike_work_l02.contacts++;
         } else if (probe->blocked) {
-            D_L02_0039AE70.contacts++;
+            hoverbike_work_l02.contacts++;
         }
     }
-    D_L02_0039AE70.contact_fraction = part_of(D_L02_0039AE70.contacts, 3.0f);
-    if (D_L02_0039AE70.contacts != 0) {
+    hoverbike_work_l02.contact_fraction = part_of(hoverbike_work_l02.contacts, 3.0f);
+    if (hoverbike_work_l02.contacts != 0) {
         vars->airborne = 0;
     }
-    bike_vars->f1D0 = D_L02_0039AC30[0].fraction;
-    if (D_L02_0039AE70.contacts == 0) {
+    bike_vars->f1D0 = hoverbike_ground_probes_l02[0].fraction;
+    if (hoverbike_work_l02.contacts == 0) {
         bike_vars->f1D4 = 1.0f;
     } else {
         bike_vars->f1D4 = 0.0f;
-        probe = D_L02_0039AC30;
+        probe = hoverbike_ground_probes_l02;
         for (i = 0; i < 3; i++, probe++) {
             if (probe->hit) {
                 bike_vars->f1D4 += probe->fraction;
             }
         }
-        bike_vars->f1D4 /= D_L02_0039AE70.contacts;
+        bike_vars->f1D4 /= hoverbike_work_l02.contacts;
     }
 }

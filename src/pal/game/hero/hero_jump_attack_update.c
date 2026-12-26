@@ -7,9 +7,9 @@
 
 typedef struct {
     u8 pad00[0x18];
-    s32 f18;
+    s32 end_frame;
     u8 pad1C[0x2C - 0x1C];
-} Attack;
+} HeroAttackTiming;
 
 typedef struct {
     u8 pad00[0x10];
@@ -27,11 +27,11 @@ typedef struct {
     u8 pad0160[0x2CC - 0x160];
     f32 height_above_ground;
     u8 pad02D0[0x2FE - 0x2D0];
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad0300[0x370 - 0x300];
     s32 state_frames;
     u8 pad0374[0x3BE - 0x374];
-    s16 f3BE;
+    s16 rumble_hold_timer;
     u8 pad03C0[0x430 - 0x3C0];
     u64 f430;
     u8 pad0438;
@@ -55,19 +55,19 @@ typedef struct {
     u8 pad1840[0x184C - 0x1840];
     s16 attack_index;
     u8 pad184E[2];
-    f32 f1850;
+    f32 leap_falling;
     u8 pad1854[0x2309 - 0x1854];
     u8 f2309;
     u8 pad230A[0x25C4 - 0x230A];
     f32 time_scale;
     u8 pad25C8[0x26E4 - 0x25C8];
-    s32 f26E4;
+    s32 inventory;
     u8 pad26E8[0x2EF0 - 0x26E8];
     void *moby;
     u8 pad2EF4[0x2F00 - 0x2EF4];
     s32 pad;
     u8 pad2F04[0x2FB0 - 0x2F04];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Hero;
 
 typedef struct {
@@ -83,8 +83,8 @@ typedef struct {
     f32 value;
 } Rate;
 
-extern Attack hero_attack_timings[];
-extern Rate D_0021DE74;
+extern HeroAttackTiming hero_attack_timings[];
+extern Rate hero_motion_rate_scale;
 extern Rate seconds_per_frame;
 extern Rate seconds_per_frame_squared;
 extern s32 D_0021EEA8;
@@ -93,15 +93,15 @@ extern void hero_approach_speed(Hero *, f32, f32);
 extern void hero_set_ground_length(Hero *, vu0_q *, vu0_q *, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_pick_lock_on_target(Hero *, f32, f32, f32);
-extern void func_005253B8(Hero *, vu0_q *, vu0_q *, f32);
-extern f32 func_005499E0(s32, s32, s32, s32);
-extern void func_00474B88(Damage *, void *, s32, f32, vu0_q);
-extern s32 func_00444060(vu0_q *, f32, s32, void *, Damage *);
-extern s32 func_0051C2B0(Hero *, f32);
-extern s32 func_00439288(s32, s32);
-extern f32 func_00525D80(Hero *, vu0_q *);
+extern void hero_apply_gravity(Hero *, vu0_q *, vu0_q *, f32);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
+extern void damage_record_init_pal(Damage *, void *, s32, f32, vu0_q);
+extern s32 coll_sphere_mobys(vu0_q *, f32, s32, void *, Damage *);
+extern s32 hero_anim_passed_frame(Hero *, f32);
+extern s32 rumble_start_id(s32, s32);
+extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern f32 func_00476080(f32 *, f32, f32);
-extern void func_00525DE8(Hero *, vu0_q *, vu0_q *, f32);
+extern void hero_set_point_height(Hero *, vu0_q *, vu0_q *, f32);
 
 static __inline__ f32 paced(f32 rate, f32 factor, f32 step) {
     return rate * factor * step;
@@ -112,7 +112,7 @@ static __inline__ s32 is_falling(Hero *hero) {
     s32 falling = 0;
 
     if (vu0_lane_z(hero->f150) < 0.0f) {
-        falling = hero->f2FE != 0;
+        falling = hero->airborne_frames != 0;
     }
     return (u8)falling;
 }
@@ -123,7 +123,7 @@ void hero_jump_attack_update(Hero *hero) {
     s32 high_leap, late;
     f32 distance, rise, step;
 
-    if (hero->f64C != 0 || hero->anim_frame < (f32)hero_attack_timings[hero->attack_index].f18) {
+    if (hero->f64C != 0 || hero->anim_frame < (f32)hero_attack_timings[hero->attack_index].end_frame) {
         hero->f2309 = 2;
     }
     hero->target_speed = 0.0f;
@@ -153,7 +153,7 @@ void hero_jump_attack_update(Hero *hero) {
     if (hero->has_input != 0 || hero->target != 0) {
         hero->target_yaw = hero->input_yaw;
         hero->target_direction = hero->input_direction;
-        hero_turn_to_heading(hero, 0, paced(D_0021DE74.value, 0.05f, hero->time_scale), paced(D_0021DE74.value, 0.2f, hero->time_scale),
+        hero_turn_to_heading(hero, 0, paced(hero_motion_rate_scale.value, 0.05f, hero->time_scale), paced(hero_motion_rate_scale.value, 0.2f, hero->time_scale),
                       paced(seconds_per_frame.value, 16.929693f, hero->time_scale));
     } else if (hero->anim_frame < 25.0f) {
         hero_pick_lock_on_target(hero, 8.0f, 1.0471976f, 1.0471976f);
@@ -170,38 +170,38 @@ void hero_jump_attack_update(Hero *hero) {
         vu0_q point, push;
 
         point = hero->position;
-        func_005253B8(hero, &point, &point, 0.5f);
+        hero_apply_gravity(hero, &point, &point, 0.5f);
         push = vu0_resize_at(&hero->f20, 2.0f);
-        func_00474B88(&hit, hero->moby, 0x800, func_005499E0(hero->f26E4, 1, 1, (s32)hero->f2FB0), push);
+        damage_record_init_pal(&hit, hero->moby, 0x800, weapon_get_level_value(hero->inventory, 1, 1, (s32)hero->damage_multiplier), push);
         hit.f0 = vu0_set_w(hit.f0, vu0_w_bits(0x45AFDF66));
         hit.f19 = 1;
         hit.f1A = 0x47;
         hit.f18 = 0;
-        func_00444060(&point, 0.4f, 0x1000, hero->moby, &hit);
+        coll_sphere_mobys(&point, 0.4f, 0x1000, hero->moby, &hit);
     }
-    if (func_0051C2B0(hero, 25.7f)) {
-        func_00439288(0x19, hero->pad);
-        hero->f3BE = 0x2A;
+    if (hero_anim_passed_frame(hero, 25.7f)) {
+        rumble_start_id(0x19, hero->pad);
+        hero->rumble_hold_timer = 0x2A;
     }
     late = 12;
     if (hero->state_frames < 7) {
-        f32 up = func_00525D80(hero, hero->velocity);
+        f32 up = hero_get_point_height(hero, hero->velocity);
 
         func_00476080(&up, rise, step);
-        func_00525DE8(hero, hero->velocity, hero->velocity, up);
+        hero_set_point_height(hero, hero->velocity, hero->velocity, up);
     } else if (hero->state_frames > late) {
         f32 lowest;
 
-        func_005253B8(hero, hero->velocity, hero->velocity, paced(seconds_per_frame_squared.value, 130.0f, hero->time_scale));
-        if (func_00525D80(hero, hero->velocity) < 0.0f) {
-            hero->f1850 = 1.0f;
+        hero_apply_gravity(hero, hero->velocity, hero->velocity, paced(seconds_per_frame_squared.value, 130.0f, hero->time_scale));
+        if (hero_get_point_height(hero, hero->velocity) < 0.0f) {
+            hero->leap_falling = 1.0f;
         }
         lowest = paced(seconds_per_frame.value, -37.0f, hero->time_scale);
         if (D_0021EEA8 != 0) {
             lowest = paced(seconds_per_frame.value, -70.0f, hero->time_scale);
         }
-        if (func_00525D80(hero, hero->velocity) < lowest) {
-            func_00525DE8(hero, hero->velocity, hero->velocity, lowest);
+        if (hero_get_point_height(hero, hero->velocity) < lowest) {
+            hero_set_point_height(hero, hero->velocity, hero->velocity, lowest);
         }
     }
 }

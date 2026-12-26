@@ -8,7 +8,7 @@ extern s32 disable_interrupts(void);
 extern s32 enable_interrupts(void);
 
 /* The time in 147456000 ticks a second: the 16-bit count of timer 0 below its overflows (`timer_system_state`), with an overflow
- * that no interrupt has counted yet added in. func_0012E320 is the same routine as a function of its own.
+ * that no interrupt has counted yet added in. `get_timer_system_time` is the same routine as a function of its own.
  * FAKEMATCH: asm body: hand-written in the original and expanded here: the compiler never emits lwu for a zero-extending
  * read, nor daddiu beside it in $8 to $10 while lower registers are free. */
 static __inline__ long timer_ticks_unlocked(void) {

@@ -3,22 +3,22 @@
 #include "names/pal/net.h"
 #include "names/pal/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct WebManager WebManager;
+struct WebManager {
     char _p0[132];
-    s32 f98;
+    s32 heap;
 };
 
 s32 assert_fail(void *, s32);
-extern Type1 *web_manager[];
-extern s32 D_0019C480[];
+extern WebManager *web_manager[];
+extern s32 str_svbrowser_cpp[];
 
 s32 web_get_heap(void) {
     if (web_manager[0] == NULL) {
-        assert_fail(D_0019C480, 109);
+        assert_fail(str_svbrowser_cpp, 109);
     }
-    if (web_manager[0]->f98 == 0) {
-        assert_fail(D_0019C480, 110);
+    if (web_manager[0]->heap == 0) {
+        assert_fail(str_svbrowser_cpp, 110);
     }
-    return web_manager[0]->f98;
+    return web_manager[0]->heap;
 }

@@ -12,7 +12,7 @@ typedef struct {
     vu0_q end[2];
 } Capsule;
 
-extern s32 func_0046C590(void *, void *);
+extern s32 moby_collect_volumes(void *, void *);
 
 /* The distance of two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -33,7 +33,7 @@ f32 moby_get_surface_area(Moby *moby) {
     if (!moby) {
         return 0.0f;
     }
-    count = func_0046C590(moby, capsules);
+    count = moby_collect_volumes(moby, capsules);
     if (count < 1 || count > 64) {
         f32 r = moby->radius * 0.0009765625f;
 

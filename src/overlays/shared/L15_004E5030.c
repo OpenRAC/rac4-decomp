@@ -1,16 +1,17 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern void *func_00565080(void *);
 extern void func_L00_005EB6C0(void *, s32);
 extern void func_L00_0066CCE8(void *, s32);
-extern void func_L01_00591BD8(void *, s32, s32);
+extern void moby_set_state_level(void *, s32, s32);
 
 /* Reset the selected record, clear its halfword slots and enter state one. */
 void func_L15_004E5030(void *object) {
     u8 *record;
     s16 *slot;
     s32 i;
-    func_L01_00591BD8(object, 6, -1);
+    moby_set_state_level(object, 6, -1);
     func_L00_005EB6C0(object, 0);
     record = func_00565080(object);
     if (record != 0) {

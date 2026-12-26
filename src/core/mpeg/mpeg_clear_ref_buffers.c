@@ -4,7 +4,7 @@
 
 typedef struct {
     u8 pad[0x28];
-    s32 f28;
+    s32 has_picture;
 } FrameBuffer;
 
 typedef struct {
@@ -27,22 +27,22 @@ s32 mpeg_clear_ref_buffers(Mpeg *mpeg) {
     u8 *decoder = mpeg->in;
 
     if (*(FrameBuffer **)(decoder + 0x1C8)) {
-        (*(FrameBuffer **)(decoder + 0x1C8))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1C8))->has_picture = 0;
     }
     if (*(FrameBuffer **)(decoder + 0x1D8)) {
-        (*(FrameBuffer **)(decoder + 0x1D8))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1D8))->has_picture = 0;
     }
     if (*(FrameBuffer **)(decoder + 0x1E8)) {
-        (*(FrameBuffer **)(decoder + 0x1E8))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1E8))->has_picture = 0;
     }
     if (*(FrameBuffer **)(decoder + 0x1CC)) {
-        (*(FrameBuffer **)(decoder + 0x1CC))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1CC))->has_picture = 0;
     }
     if (*(FrameBuffer **)(decoder + 0x1DC)) {
-        (*(FrameBuffer **)(decoder + 0x1DC))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1DC))->has_picture = 0;
     }
     if (*(FrameBuffer **)(decoder + 0x1EC)) {
-        (*(FrameBuffer **)(decoder + 0x1EC))->f28 = 0;
+        (*(FrameBuffer **)(decoder + 0x1EC))->has_picture = 0;
     }
     return 1;
 }

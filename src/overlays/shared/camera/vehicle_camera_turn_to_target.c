@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_04.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -45,7 +46,7 @@ typedef struct {
     vu0_q axes[3];
     vu0_q position;
     u8 pad40[0x30];
-    u8 *f70;
+    u8 *follow_data;
     u8 pad74[0x10];
     s16 row;
     u8 pad86[0xE];
@@ -77,16 +78,16 @@ typedef struct {
 } Hook;
 
 extern CameraRow *D_00222390;
-extern Settings D_00171D38;
+extern Settings game_settings;
 extern s32 camera_invert_yaw[][10];
-extern f32 D_L04_003A55B0[];
+extern f32 vehicle_camera_fov_by_kind_l04[];
 extern Player *local_hero_get(s32);
 extern Vehicle *func_L01_006AE9E8(Moby *);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_add(f32, f32);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern f32 math_approach(f32 *, f32, f32);
-extern void func_0043A118(s32, s32, s32, f32, f32, f32, f32);
+extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -144,7 +145,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
     hero = local_hero_get(player);
     xy = vu0_pair_const_q(0, 0);
     up = vu0_join(xy, vu0_pair_const_q(0x3F800000, 0));
-    height = (f32 *)(camera->f70 + 0x90);
+    height = (f32 *)(camera->follow_data + 0x90);
     target = vars->target[player];
     if (target != 0) {
         Vehicle *vehicle;
@@ -152,11 +153,11 @@ void vehicle_camera_turn_to_target(Camera *camera) {
 
         moby = target;
         vehicle = func_L01_006AE9E8(moby);
-        view = D_L04_003A55B0[vehicle->type];
+        view = vehicle_camera_fov_by_kind_l04[vehicle->type];
         kind = *vehicle->kind;
         if (kind == steered) {
             s32 index = hero->index;
-            s32 set = D_00171D38.invert[index];
+            s32 set = game_settings.invert[index];
             f32 gain = 0.012f;
             f32 sign = 1.0f;
             f32 stick, goal;
@@ -185,7 +186,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
             if (speed < vehicle->speed && vars->last_speed[player] <= vehicle->speed) {
                 math_approach(&vars->view[player], 97.0f, 0.29088822f);
             } else {
-                math_approach(&vars->view[player], D_L04_003A55B0[0], 0.08726647f);
+                math_approach(&vars->view[player], vehicle_camera_fov_by_kind_l04[0], 0.08726647f);
             }
             view = vars->view[player];
             vars->last_speed[player] = vehicle->speed;
@@ -193,7 +194,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
     } else {
         moby = hero->moby;
     }
-    func_0043A118(camera->player, 0, 0, view * 0.017453292f, 0.005f, 0.2f, 0.0f);
+    camera_set_fov(camera->player, 0, 0, view * 0.017453292f, 0.005f, 0.2f, 0.0f);
     aim = vu0_set_z(moby->position, vu0_load_x(*(f32 *)((u8 *)vars + (camera->player << 2) + 0xE0)));
     aim = vu0_add_z(aim, vu0_load_x(*height));
     look(camera->axes, camera->position, vu0_add_xyz(aim, offset), up);

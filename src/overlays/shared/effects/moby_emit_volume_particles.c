@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef union {
@@ -21,14 +22,14 @@ typedef struct {
     u8 *texture;
 } Textures;
 
-extern s32 func_0046C590(void *, s32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern s32 moby_collect_volumes(void *, s32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_type_61_spawn(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 D_00222B50;
-extern Textures D_00298958;
+extern Textures particle_texture_table;
 
 static __inline__ vu0_q with_w_one(vu0_q v) {
     __asm__("vmove.w %0, $vf0" : "=j"(v) : "0"(v));
@@ -59,7 +60,7 @@ static __inline__ void add_z(vu0_q *v, f32 d) {
  * them at a random place between the ends. Returns 0 when there are no shapes. */
 s32 moby_emit_volume_particles(void *moby, s32 color, s32 glow) {
     vu0_q position, second, point;
-    s32 shape_count = func_0046C590(moby, 0);
+    s32 shape_count = moby_collect_volumes(moby, 0);
     Shape *shape;
     s32 i, spin, life;
     u8 *particle;
@@ -72,7 +73,7 @@ s32 moby_emit_volume_particles(void *moby, s32 color, s32 glow) {
 
             position = shape->center.quad;
             set_w_one(&position);
-            func_00472798(&second, 0.0f, vu0_load_f(&shape->center.f.w));
+            vector_random_speed(&second, 0.0f, vu0_load_f(&shape->center.f.w));
             move_xyz(&position, second);
             spin = rand_range_signed(2.0f, 5.0f);
             size = rand_range(0.7f, 1.0f) * vu0_load_f(&shape->center.f.w);
@@ -81,7 +82,7 @@ s32 moby_emit_volume_particles(void *moby, s32 color, s32 glow) {
             life = rand_int(10, 15);
             glow_size = size * 6.0f;
             particle = particle_type_61_spawn(&position, &D_00222B50, life, glow, spin, 0x30, 0x30, glow_size * 210000.0f, 4200.0f, -0.00083333335f, 0);
-            if (particle != 0) particle[2] = *D_00298958.texture;
+            if (particle != 0) particle[2] = *particle_texture_table.texture;
         } else {
             f32 size, reach, glow_size;
 
@@ -101,7 +102,7 @@ s32 moby_emit_volume_particles(void *moby, s32 color, s32 glow) {
             life = rand_int(10, 15);
             glow_size = size * 6.0f;
             particle = particle_type_61_spawn(&point, &D_00222B50, life, glow, spin, 0x30, 0x30, glow_size * 210000.0f, 4200.0f, -0.00083333335f, 0);
-            if (particle != 0) particle[2] = *D_00298958.texture;
+            if (particle != 0) particle[2] = *particle_texture_table.texture;
         }
     }
     return 1;

@@ -2,6 +2,7 @@
 #include "net_session.h"
 #include "net_session_shutdown.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 struct Type2;
 
@@ -20,13 +21,13 @@ typedef struct {
     SessionPeer *active;
 } Session;
 
-extern s32 func_01EC7920(s32 peer, void *data, s32 size, s32 kind);
-extern s32 func_01EA71C8(void *buffer, s32 *out);
-extern s32 func_01EC72E0(u32 size);
+extern s32 net_link_send_command(s32 peer, void *data, s32 size, s32 kind);
+extern s32 dme_ring_used_bytes(void *buffer, s32 *out);
+extern s32 net_session_grow_packet_buffer(u32 size);
 extern s32 dme_ring_peek(u8 *buffer, void *source, u32 size);
 extern s32 net_link_send_all(s32 peer, s32 buffer, s32 size, u32 timeout);
 extern void rt_socket_close(struct Type2 *peer);
-extern s32 D_0016954C[];
+extern s32 net_link_scratch_buffer[];
 
 /* Drain the active connection, notify it, then close both peer slots. */
 void net_session_disconnect(u32 index, s32 reason)
@@ -49,22 +50,22 @@ void net_session_disconnect(u32 index, s32 reason)
         if (state == 8) {
             u8 *buffer = peer->f6C;
             pending = 0;
-            func_01EA71C8(buffer, &pending);
+            dme_ring_used_bytes(buffer, &pending);
             if (pending != 0) {
-                func_01EC72E0(pending);
-                if (dme_ring_peek((u8 *)D_0016954C[0], buffer, pending) == 0) {
-                    net_link_send_all((s32)peer, D_0016954C[0], pending, 10000);
-                    if (func_01EA71C8(buffer, &pending) == 0 && pending != 0) {
-                        func_01EC72E0(pending);
-                        if (dme_ring_peek((u8 *)D_0016954C[0], buffer, pending) == 0)
-                            net_link_send_all((s32)peer, D_0016954C[0], pending, 10000);
+                net_session_grow_packet_buffer(pending);
+                if (dme_ring_peek((u8 *)net_link_scratch_buffer[0], buffer, pending) == 0) {
+                    net_link_send_all((s32)peer, net_link_scratch_buffer[0], pending, 10000);
+                    if (dme_ring_used_bytes(buffer, &pending) == 0 && pending != 0) {
+                        net_session_grow_packet_buffer(pending);
+                        if (dme_ring_peek((u8 *)net_link_scratch_buffer[0], buffer, pending) == 0)
+                            net_link_send_all((s32)peer, net_link_scratch_buffer[0], pending, 10000);
                     }
                 }
             }
         }
         reasonByte = reason;
         session->state = 9;
-        func_01EC7920((s32)peer, &reasonByte, 1, 0x20);
+        net_link_send_command((s32)peer, &reasonByte, 1, 0x20);
     }
     session->state = 10;
     i = 0;

@@ -38,16 +38,16 @@ typedef struct {
 } Manager;
 
 extern Manager gui_manager[];
-extern Manager *func_005010E0(void);
-extern s32 func_0050C090(Object *, const Event *);
-extern void *func_00500ED0(Manager *);
+extern Manager *gui_manager_init(void);
+extern s32 gui_element_handle_flag_message(Object *, const Event *);
+extern void *gui_manager_event_queue(Manager *);
 extern s32 gui_event_queue_push(void *, const Action *);
 
 static inline Manager *getManager(void)
 {
     if (gui_manager[0].context)
         return gui_manager;
-    return func_005010E0();
+    return gui_manager_init();
 }
 
 /* Handles an input or command message for an element: applies the built-in flag messages, then
@@ -62,7 +62,7 @@ s32 gui_element_handle_message(Object *element, const Event *message)
 
     if (!(element->flags & 2) && !message->enabled)
         goto done;
-    handled = func_0050C090(element, message);
+    handled = gui_element_handle_flag_message(element, message);
     if (element->handlers) {
         for (index = 0; *(const Handler **)((u32)element->handlers + (index << 2)); index++) {
             handler = *(const Handler **)((u32)element->handlers + (index << 2));
@@ -78,7 +78,7 @@ s32 gui_element_handle_message(Object *element, const Event *message)
                 for (action = 0;
                      action < 15 && handler->actions[action].kind;
                      action++) {
-                    gui_event_queue_push(func_00500ED0(getManager()),
+                    gui_event_queue_push(gui_manager_event_queue(getManager()),
                                   &handler->actions[action]);
                 }
             }

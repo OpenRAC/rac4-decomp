@@ -3,10 +3,10 @@
 #include "names/core.h"
 #include "names/levels.h"
 
-typedef union Type2 {
+typedef union Asn1Length {
     s64 l;
     s32 w;
-} Type2;
+} Asn1Length;
 
 typedef struct Asn1DecodeContext {
     s32 p;
@@ -15,44 +15,44 @@ typedef struct Asn1DecodeContext {
     s32 inf;
     s32 tag;
     s32 xclass;
-    Type2 slen;
+    Asn1Length slen;
     s32 max;
     s32 q;
     s32 *pp;
     s32 line;
 } Asn1DecodeContext;
 
-typedef struct Item {
+typedef struct X509NameEntry {
     s32 f0;
     s32 f4;
     s32 f8;
-    s32 fC;
-} Item;
+    s32 set_number;
+} X509NameEntry;
 
-typedef struct List {
-    s32 f0;
-    Item **f4;
-} List;
+typedef struct PointerStack {
+    s32 count;
+    X509NameEntry **items;
+} PointerStack;
 
-typedef struct Dest {
-    s32 f0;
-    u8 *f4;
-} Dest;
+typedef struct BufMem {
+    s32 length;
+    u8 *data;
+} BufMem;
 
 struct MenuPacketParseObject {
     s32 f0;
     s32 f4;
     s32 f8;
-    Dest *fC;
+    BufMem *fC;
 };
 
 extern void *libc_memcpy(u8 *, u8 *, s32);
 extern void func_00536A10(s32);
 extern void ERR_put_error(int, int, int, int, int);
-extern s32 sk_pop(List *arg0);
-extern s32 func_L00_00516FC0(Dest *, s32);
+extern s32 sk_pop(PointerStack *arg0);
+extern s32 buf_mem_grow(BufMem *, s32);
 extern s32 asn1_Finish(void *object);
-extern s32 func_L00_005360B8(Asn1DecodeContext *arg0, s64 *arg1);
+extern s32 asn1_GetSequence(Asn1DecodeContext *arg0, s64 *arg1);
 extern void asn1_add_error(s32 arg0, s32 arg1);
 extern MenuPacketParseObject *X509_NAME_new(void);
 extern void X509_NAME_free(MenuPacketParseObject *);
@@ -86,12 +86,12 @@ MenuPacketParseObject *d2i_X509_NAME(MenuPacketParseObject **out, s32 *pp, s64 l
         }
     }
     start = *pp;
-    while (((List *)name->f4)->f0 > 0) {
-        func_00536A10(sk_pop((List *)name->f4));
+    while (((PointerStack *)name->f4)->count > 0) {
+        func_00536A10(sk_pop((PointerStack *)name->f4));
     }
     c.p = *pp;
     c.max = remaining ? *pp + (s32)remaining : 0;
-    if (func_L00_005360B8(&c, &remaining) == 0) {
+    if (asn1_GetSequence(&c, &remaining) == 0) {
         c.line = 0xBB;
         goto fail;
     }
@@ -110,17 +110,17 @@ MenuPacketParseObject *d2i_X509_NAME(MenuPacketParseObject **out, s32 *pp, s64 l
             goto fail;
         }
         c.slen.l -= c.p - c.q;
-        while (index < ((List *)name->f4)->f0) {
-            ((List *)name->f4)->f4[index++]->fC = set_number;
+        while (index < ((PointerStack *)name->f4)->count) {
+            ((PointerStack *)name->f4)->items[index++]->set_number = set_number;
         }
         set_number++;
     }
     size = c.p - start;
-    if (func_L00_00516FC0(name->fC, size) == 0) {
+    if (buf_mem_grow(name->fC, size) == 0) {
         goto fail;
     }
-    libc_memcpy(name->fC->f4, (u8 *)start, size);
-    name->fC->f0 = size;
+    libc_memcpy(name->fC->data, (u8 *)start, size);
+    name->fC->length = size;
     name->f8 = 0;
     if (asn1_Finish(&c) == 0) {
         c.line = 0xCF;

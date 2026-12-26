@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_0045C768(char *);
+extern void popup_queue_init(char *);
 
 /* Resets a popup queue. */
 void popup_queue_clear(char *queue) {
-    func_0045C768(queue);
+    popup_queue_init(queue);
 }

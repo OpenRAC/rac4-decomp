@@ -17,7 +17,7 @@ typedef struct {
 } Vector;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -30,11 +30,11 @@ typedef struct {
     Vars vars;
 } Particle;
 
-extern vu0_q camera_position[];
+extern vu0_q camera_position_l00_menu[];
 extern vu0_q coll_push_point[];
 extern vu0_q coll_hit_normal[];
-extern s32 func_004420A0(vu0_q *, f32, s32, s32);
-extern vu0_q func_004FE0E0(vu0_q, vu0_q);
+extern s32 coll_sphere_push(vu0_q *, f32, s32, s32);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern f32 math_atan2(f32, f32);
 extern void particle_free(Particle *);
 
@@ -105,7 +105,7 @@ void particle_update_chain_link(Particle *p) {
                 away = vu0_resize_at(&away, 0.15f);
                 position.q = vu0_add_xyz(away, *(vu0_q *)(vars->anchor + 0x10));
             }
-            if (func_004420A0(&position.q, 0.15f, 0, 0)) {
+            if (coll_sphere_push(&position.q, 0.15f, 0, 0)) {
                 if (!vars->collision) position.q = coll_push_point[0];
                 else position.q = p->position;
                 vars->collision = 1;
@@ -113,7 +113,7 @@ void particle_update_chain_link(Particle *p) {
                 vars->collision = 0;
             }
             if (vars->collision) {
-                vars->velocity = func_004FE0E0(vars->velocity, coll_hit_normal[0]);
+                vars->velocity = vector_reflect_off_plane(vars->velocity, coll_hit_normal[0]);
                 vars->velocity = vu0_scale_xyz(vars->velocity, vu0_const_x(0x3F733333));
             } else {
                 settle(vars, &position.q, &p->position);
@@ -133,7 +133,7 @@ void particle_update_chain_link(Particle *p) {
         }
     }
     if (vars->anchor) {
-        vu0_q *camera = camera_position;
+        vu0_q *camera = camera_position_l00_menu;
         vu0_q *matrix = camera - 8;
         vu0_q a, b;
         s32 acc;

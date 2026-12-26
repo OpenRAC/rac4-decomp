@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/resident_data.h"
 
-extern u8 D_0020FF08[];
-/* Sets bit 1 of the flag byte for the given index in the table at D_0020FF08. */
+extern u8 unlock_flags[];
+/* Sets bit 1 of the flag byte for the given index in the table at `unlock_flags`. */
 s32 func_L01_00633050(s32 index)
-{ D_0020FF08[index] |= 2; return (s32)D_0020FF08; }
+{ unlock_flags[index] |= 2; return (s32)unlock_flags; }

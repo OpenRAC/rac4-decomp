@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_02.h"
+#include "names/levels.h"
 
 typedef struct Type3 {
     u8 pad0[0x86];
@@ -39,26 +41,26 @@ typedef struct Type4 {
     Type2 *f2B8;
 } Type4;
 
-typedef struct Owner {
+typedef struct HoverbikeVars {
     u8 pad0[0x170];
     Type4 *f170;
     u8 pad174[0x190 - 0x174];
-    vu0_q f190;
+    vu0_q camera_offset;
     vu0_q f1A0;
     u8 pad1B0[0x1CD - 0x1B0];
-    u8 f1CD;
-} Owner;
+    u8 view;
+} HoverbikeVars;
 
 typedef struct Obj {
     u8 pad0[0x10];
     vu0_q f10;
 } Obj;
 
-extern Ent D_0022CE00[];
-extern void func_L01_00520A98(s32, vu0_q, void *, s32, s32, s32);
+extern Ent view_cameras[];
+extern void camera_scripted_start(s32, vu0_q, void *, s32, s32, s32);
 
 /* Picks the owner's target slot and stores the offset from obj to the target point; returns 1 without a target. */
-s32 func_L02_004C4C98(Obj *obj, Owner *owner)
+s32 func_L02_004C4C98(Obj *obj, HoverbikeVars *owner)
 {
     Type2 *target = owner->f170->f2B8;
     s32 idx;
@@ -67,11 +69,11 @@ s32 func_L02_004C4C98(Obj *obj, Owner *owner)
     if (target != NULL) {
         if (target->f266D != 0) {
             idx = target->vt->f4C(target);
-            kind = D_0022CE00[idx].f50->f86;
+            kind = view_cameras[idx].f50->f86;
             if (kind != 5 && kind != 0x17 && kind != 0x13) {
-                owner->f1CD = idx;
-                func_L01_00520A98(owner->f1CD, D_0022CE00[owner->f1CD].f0, D_0022CE00[owner->f1CD].f10, 3, 0x1E, 0);
-                owner->f190 = vu0_sub_xyz(target->f2EFC->f0, obj->f10);
+                owner->view = idx;
+                camera_scripted_start(owner->view, view_cameras[owner->view].f0, view_cameras[owner->view].f10, 3, 0x1E, 0);
+                owner->camera_offset = vu0_sub_xyz(target->f2EFC->f0, obj->f10);
                 owner->f1A0 = target->f2EFC->f10;
             }
         }

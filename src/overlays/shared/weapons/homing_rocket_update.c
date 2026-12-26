@@ -12,24 +12,24 @@ typedef struct Moby Moby;
 
 typedef struct {
     u8 pad0[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x1A80 - 0xB0];
-    vu0_q f1A80;
+    vu0_q aim_point;
     u8 pad1A90[0x1AE0 - 0x1A90];
-    s32 f1AE0;
+    s32 view_mode;
     u8 pad1AE4[0x2318 - 0x1AE4];
-    s32 f2318;
+    s32 weapon_id;
     u8 pad231C[0x26E4 - 0x231C];
-    s32 f26E4;
+    s32 inventory;
     u8 pad26E8[0x2CD0 - 0x26E8];
-    vu0_q f2CD0;
+    vu0_q view_camera_position;
     u8 pad2CE0[0x2EF0 - 0x2CE0];
-    Moby *f2EF0;
+    Moby *moby;
     u8 pad2EF4[0x2F10 - 0x2EF4];
-    s32 f2F10;
-    s32 f2F14;
+    s32 player_index;
+    s32 team;
     u8 pad2F18[0x2FB0 - 0x2F18];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Player;
 
 typedef struct {
@@ -43,7 +43,7 @@ typedef struct {
     f32 f40[3];
     u8 f4C;
     u8 pad4D[3];
-    Moby *f50;
+    Moby *target;
     s32 f54;
     f32 f58;
     u8 pad5C[8];
@@ -52,53 +52,53 @@ typedef struct {
     u8 f67;
     s32 f68;
     s32 f6C;
-    vu0_q f70;
+    vu0_q forward;
     vu0_q f80;
     vu0_q f90;
-    s32 fA0;
+    s32 path;
     s32 fA4;
-    Player *fA8;
+    Player *owner;
     s32 fAC;
     f32 fB0;
     s32 fB4;
-    s32 fB8;
+    s32 team;
     u8 fBC;
     u8 fBD;
     u8 fBE;
     u8 fBF;
-} Vars;
+} HomingRocketPvars;
 
 typedef struct {
     u8 pad0[0x46];
-    u8 f46;
+    u8 kind;
 } Class;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q f10;
-    u8 f20;
+    u8 state;
     u8 pad21[3];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x34 - 0x28];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x67 - 0x36];
     u8 f67;
     u8 pad68[2];
-    u16 f6A;
+    u16 state_frames;
     u8 pad6C[0xAC - 0x6C];
-    Vars *fAC;
+    HomingRocketPvars *pvars;
     u8 padB0[8];
-    Moby *fB8;
-    s16 fBC;
+    Moby *parent;
+    s16 class_id;
     u8 padBE[2];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 };
 
 typedef struct {
-    f32 f0;
+    f32 health;
     u8 pad4[0x10];
-    f32 f14;
-} Health;
+    f32 aim_height;
+} DamageVars;
 
 typedef struct {
     s32 f0;
@@ -127,7 +127,7 @@ typedef struct {
     s32 f24;
     s32 f28;
     s32 f2C;
-} Damage;
+} DamageRecord;
 
 typedef struct {
     u8 pad00[0x2F];
@@ -139,16 +139,16 @@ typedef struct {
     u8 pad0[0x18];
     Moby *f18;
     s32 f1C;
-    vu0_q f20;
+    vu0_q hit_position;
     vu0_q f30;
     vu0_q f40;
-} Hit;
+} TraceResult;
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-} Message;
+    u8 rocket_id;
+    u8 type;
+    u8 team;
+} HomingRocketMessage;
 
 typedef struct {
     u8 pad0[8];
@@ -167,53 +167,53 @@ typedef struct {
 
 extern f32 damage_bonus_per_mod;
 extern Link online_session_state;
-extern s32 D_00212100[];
+extern s32 homing_rocket_dme_message_type[];
 extern s32 game_frame_count;
-extern s32 D_0021E824;
+extern s32 multiplayer_match_mode;
 extern u8 draw_callbacks[4];
 extern s32 D_00222B50[2];
-extern Hit trace_result;
+extern TraceResult trace_result;
 extern Player *hero_pointers[];
 extern vu0_q rocket_trail_points[][4];
 
-extern void dme_send_app(s32, s32, s32, s32, s32, Message *);
+extern void dme_send_app(s32, s32, s32, s32, s32, HomingRocketMessage *);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_00421CC8(Moby *, Vars *, s16, s32, s32, s32, s32);
-extern void func_00422130(Moby *, Vars *, s16, s32, s32);
-extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
+extern void charge_attached_update(Moby *, HomingRocketPvars *, s16, s32, s32, s32, s32);
+extern void moby_timed_attachment_update(Moby *, HomingRocketPvars *, s16, s32, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, DamageRecord *);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern s32 timer_tick_short(s16 *);
 extern void moby_delete(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern void moby_damage_queue(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, DamageRecord *);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
-extern Motion *func_004765F0(Moby *);
-extern Health *func_00476690(Moby *);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern Motion *moby_get_motion_vars(Moby *);
+extern DamageVars *moby_get_damage_vars(Moby *);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern void func_004EA8B0(s32);
-extern void func_004EA8D0(s32, vu0_q *, s32, s32);
+extern void projectile_path_release(s32);
+extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern f32 func_00548478(s32, s32, s32, s32);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *weapon_def_get(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
-extern s32 func_0054A7E0(s32, s32);
-extern s32 func_0054A810(s32, s32);
-extern void func_L00_00584BA8(Moby *, vu0_q *);
+extern s32 weapon_get_omega_mod(s32, s32);
+extern s32 weapon_get_special_mod(s32, s32);
+extern void homing_rocket_get_tail_position_level(Moby *, vu0_q *);
 extern Entry *func_L00_00701468(s32);
-extern void func_L01_0040B9B0(Moby *);
-extern void func_L01_0040C5E8(Moby *, vu0_q, vu0_q, f32, f32, f32);
-extern void func_L01_0040E5B8(Moby *, vu0_q *, Moby *, s32);
-extern void func_L01_0040ECC0(Moby *, vu0_q, s32);
-extern void func_L01_0040EF90(Moby *);
+extern void homing_rocket_release_team_slot(Moby *);
+extern void homing_rocket_turn_toward(Moby *, vu0_q, vu0_q, f32, f32, f32);
+extern void rocket_burst(Moby *, vu0_q *, Moby *, s32);
+extern void homing_rocket_lay_exhaust_trail(Moby *, vu0_q, s32);
+extern void homing_rocket_draw_tail_effects(Moby *);
 extern void func_L01_0040F0B0(Moby *, vu0_q *, vu0_q *, f32);
-extern f32 func_L01_0063AEE8(Player *, s32, f32, f32, f32);
-extern s32 func_L01_00677E70(Player *);
+extern f32 weapon_get_distance_damage(Player *, s32, f32, f32, f32);
+extern s32 player_update_effect_detail_rating(Player *);
 
 /* Returns 1 when a is greater than b. */
 static __inline__ s32 is_far(f32 a, f32 b) {
@@ -265,18 +265,18 @@ static __inline__ s32 is_guiding(Player *player) {
     Flag guiding;
 
     guiding.on = 0;
-    if (player != 0 && player->f26E4 != 0 && func_0054A810(player->f26E4, 4) == 1) {
-        guiding.on = player->f1AE0 != 0;
+    if (player != 0 && player->inventory != 0 && weapon_get_special_mod(player->inventory, 4) == 1) {
+        guiding.on = player->view_mode != 0;
     }
     return guiding.on;
 }
 
 /* Whether what was hit is alive and of one of two kinds. */
-static __inline__ s32 is_target(Hit *hit) {
+static __inline__ s32 is_target(TraceResult *hit) {
     Moby *moby = hit->f18;
     s32 valid = 0;
 
-    if (moby != 0 && moby->f20 != 0xFE && moby->f20 != 0xFD && (moby->fBC == 0x186D || moby->fBC == 0x10A9)) {
+    if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD && (moby->class_id == 0x186D || moby->class_id == 0x10A9)) {
         valid = 1;
     }
     return (u8)valid;
@@ -284,17 +284,17 @@ static __inline__ s32 is_target(Hit *hit) {
 
 /* Returns 1 when the moby is in the given state. */
 static __inline__ s32 in_state(Moby *moby, s32 state) {
-    return (u8)(moby->f20 ^ state) == 0;
+    return (u8)(moby->state ^ state) == 0;
 }
 
 /* Hands damage to what lies between two points. */
-static __inline__ s32 strike(s32 index, vu0_q *from, s32 mode, Moby *skip, Damage *damage, vu0_q *to) {
+static __inline__ s32 strike(s32 index, vu0_q *from, s32 mode, Moby *skip, DamageRecord *damage, vu0_q *to) {
     s32 hit;
 
     if (index >= 0) {
         Player *player = hero_pointers[index];
 
-        index = player ? player->f2F14 : -1;
+        index = player ? player->team : -1;
     } else {
         index = -1;
     }
@@ -311,7 +311,7 @@ static __inline__ s32 strike(s32 index, vu0_q *from, s32 mode, Moby *skip, Damag
 
 /* Makes a moby at a point the last thing hit. */
 static __inline__ void set_hit(Moby *moby, vu0_q point) {
-    vu0_q *at = &trace_result.f20;
+    vu0_q *at = &trace_result.hit_position;
 
     *at = point;
     trace_result.f18 = moby;
@@ -324,41 +324,41 @@ static __inline__ vu0_q *hit_normal(void) {
 }
 
 /* Sends a message about a shot to the other players. */
-static __inline__ void post(Message *message, s32 flags) {
+static __inline__ void post(HomingRocketMessage *message, s32 flags) {
     Link *link = &online_session_state;
 
     if (link->f258 == 0) {
-        dme_send_app(link->f7F8 | flags, link->f8, -1, D_00212100[0], 3, message);
+        dme_send_app(link->f7F8 | flags, link->f8, -1, homing_rocket_dme_message_type[0], 3, message);
     }
 }
 
 /* Sends a shot message of the given type. */
-static __inline__ void send(Vars *vars, s32 type) {
-    Message message;
+static __inline__ void send(HomingRocketPvars *vars, s32 type) {
+    HomingRocketMessage message;
 
-    message.f0 = vars->fB4;
-    message.f2 = vars->fB8;
-    message.f1 = type;
+    message.rocket_id = vars->fB4;
+    message.team = vars->team;
+    message.type = type;
     post(&message, 0);
 }
 
 /* Sends a shot message of the given type, filling the fields in another order. */
-static __inline__ void send_lost(Vars *vars, s32 type) {
-    Message message;
+static __inline__ void send_lost(HomingRocketPvars *vars, s32 type) {
+    HomingRocketMessage message;
 
-    message.f2 = vars->fB8;
-    message.f0 = vars->fB4;
-    message.f1 = type;
+    message.team = vars->team;
+    message.rocket_id = vars->fB4;
+    message.type = type;
     post(&message, 0);
 }
 
 /* Tells whether the shot hit its target. */
-static __inline__ void send_result(Vars *vars) {
-    Message message;
+static __inline__ void send_result(HomingRocketPvars *vars) {
+    HomingRocketMessage message;
 
-    message.f0 = vars->fB4;
-    message.f2 = vars->fB8;
-    message.f1 = vars->f4C ? 2 : 4;
+    message.rocket_id = vars->fB4;
+    message.team = vars->team;
+    message.type = vars->f4C ? 2 : 4;
     post(&message, 0x40);
 }
 
@@ -409,7 +409,7 @@ static __inline__ f32 length_s(vu0_q sum) {
     up = func_0047ACC0(moby->f10, 1); snap = 1; \
     if (D_00242340.f18 != 0 && D_00242340.f1C <= 0) {                                                                  \
         vu0_q away; \
-        way = vu0_sub_xyz(vars->fA8->f2CD0, moby->f10); \
+        way = vu0_sub_xyz(vars->owner->view_camera_position, moby->f10); \
         away = way; \
         vu0_normalize(&away); \
     } else {                                                                                                           \
@@ -425,9 +425,9 @@ static __inline__ f32 length_s(vu0_q sum) {
     }
 
 /* Takes a shot out of the game. */
-static __inline__ void finish(Moby *moby, Vars *vars) {
-    func_004EA8B0(vars->fA0);
-    func_L01_0040B9B0(moby);
+static __inline__ void finish(Moby *moby, HomingRocketPvars *vars) {
+    projectile_path_release(vars->path);
+    homing_rocket_release_team_slot(moby);
     moby_delete(moby);
 }
 
@@ -439,10 +439,10 @@ static __inline__ s32 load_id(const s32 *id) {
 /* Updates a homing shot: steers it at its target or by its owner's hand, moves it, hands damage to what it meets, sticks
  * to it or bursts, and tells the other players. */
 void homing_rocket_update(Moby *moby) {
-    Vars *vars = moby->fAC;
+    HomingRocketPvars *vars = moby->pvars;
     Moby *skip = 0;
-    Player *player = vars->fA8;
-    Moby *target = vars->f50;
+    Player *player = vars->owner;
+    Moby *target = vars->target;
     vu0_q before;
     vu0_q aim;
     vu0_q up;
@@ -455,23 +455,23 @@ void homing_rocket_update(Moby *moby) {
     f32 limit, tip, rate, size;
     f32 range;
 
-    if (moby->f20 == 0) {
+    if (moby->state == 0) {
         vars->f4C = 0;
         moby_set_state(moby, 1, -1);
     }
     before = moby->f10;
     can = 1;
-    up = func_0047ACC0(before, 1);
+    up = gravity_get_direction(before, 1);
     if (target != 0) {
-        Health *health = func_00476690(target);
+        DamageVars *health = moby_get_damage_vars(target);
 
-        if (vars->fBC != 2 && (target->f20 == 0xFE || (target->f20 == 0xFD || (health != 0 && health->f0 <= 0.0f)))) {
-            vars->f50 = 0;
+        if (vars->fBC != 2 && (target->state == 0xFE || (target->state == 0xFD || (health != 0 && health->health <= 0.0f)))) {
+            vars->target = 0;
             target = 0;
         } else {
             aim = target->f10;
             if (health != 0) {
-                aim = vu0_add_xyz(aim, vu0_scale_xyz(target->fC0[2], vu0_load_x(health->f14)));
+                aim = vu0_add_xyz(aim, vu0_scale_xyz(target->basis[2], vu0_load_x(health->aim_height)));
             }
         }
     }
@@ -480,20 +480,20 @@ void homing_rocket_update(Moby *moby) {
     if (vars->fB4 != -1 && vars->fBD == 0 && vars->fBF == 0 && vars->fBC != 2 && vars->fBC != 4) {
         can = 0;
     }
-    way = vu0_sub_xyz(vars->fA8->f1A80, moby->f10);
+    way = vu0_sub_xyz(vars->owner->aim_point, moby->f10);
     size = dot(way, way);
     limit = 2.0f;
     tip = 0.01872f;
     rate = 40.0f;
-    if (target == 0 && 0.0f < size && vars->fA8->f2318 == 4 && is_guiding(player)) {
-        f32 cosine = dot_lo(vars->f70, way);
+    if (target == 0 && 0.0f < size && vars->owner->weapon_id == 4 && is_guiding(player)) {
+        f32 cosine = dot_lo(vars->forward, way);
 
         if (size < 40.0f) {
             rate += (40.0f - size) / 40.0f * 35.0f;
         }
-        func_L01_0040C5E8(moby, way, up, cosine, rate, 0.01872f);
+        homing_rocket_turn_toward(moby, way, up, cosine, rate, 0.01872f);
     }
-    if (target != 0 && ((game_frame_count & 3) || (vars->fBC == 2 && vars->fBD == 0)) && vars->f64 <= 0x128 && (s8)target->f20 >= 0 &&
+    if (target != 0 && ((game_frame_count & 3) || (vars->fBC == 2 && vars->fBD == 0)) && vars->f64 <= 0x128 && (s8)target->state >= 0 &&
         vars->f66 != 0) {
         vu0_q moved;
         s32 id, none;
@@ -521,12 +521,12 @@ void homing_rocket_update(Moby *moby) {
                 break;
             }
         }
-        cosine = dot_a(vars->f70, step, acc); far = length_a(step, acc);
+        cosine = dot_a(vars->forward, step, acc); far = length_a(step, acc);
         size = distance(moby->f10, aim);
         speed = length(moved);
         if (limit < cosine && far != 0.0f && speed != 0.0f) {
-            func_L01_0040C5E8(moby, step, up, cosine, rate, tip);
-            if (size <= vars->f58 && can && coll_test_line(&moby->f10, &aim, 0x1002, vars->fA8->f2EF0, 0) == 0) {
+            homing_rocket_turn_toward(moby, step, up, cosine, rate, tip);
+            if (size <= vars->f58 && can && coll_test_line(&moby->f10, &aim, 0x1002, vars->owner->moby, 0) == 0) {
                 set_hit(target, aim);
                 hit = 1;
             }
@@ -544,10 +544,10 @@ void homing_rocket_update(Moby *moby) {
         }
         func_L01_0040F0B0(moby, &aim, &moved, size);
     } else {
-        func_004EA8D0(vars->fA0, &vars->f70, 0, 0);
+        projectile_path_follow_ground(vars->path, &vars->forward, 0, 0);
         {
-            vu0_q *m = moby->fC0;
-            vu0_q front = vars->f70;
+            vu0_q *m = moby->basis;
+            vu0_q front = vars->forward;
             vu0_q side = cross(up, front);
             vu0_normalize(&side);
             m[0] = front;
@@ -558,13 +558,13 @@ void homing_rocket_update(Moby *moby) {
     if (target != 0) {
         store_point(vars->f40, aim);
     }
-    ((f32 *)&moby->fC0[0])[3] = 0;
-    ((f32 *)&moby->fC0[1])[3] = 0;
-    ((f32 *)&moby->fC0[2])[3] = 0;
-    if (moby->f20 == 2) {
+    ((f32 *)&moby->basis[0])[3] = 0;
+    ((f32 *)&moby->basis[1])[3] = 0;
+    ((f32 *)&moby->basis[2])[3] = 0;
+    if (moby->state == 2) {
         vars->f58 = 0.05f;
     }
-    velocity = moby->fC0[0];
+    velocity = moby->basis[0];
     velocity = vu0_scale_xyz(velocity, vu0_load_x(vars->f58));
     moby->f10 = vu0_add_xyz(moby->f10, velocity);
     if (vars->fBC == 2) {
@@ -577,7 +577,7 @@ void homing_rocket_update(Moby *moby) {
         finish(moby, vars);
         return;
     }
-    func_L00_00584BA8(moby, &spot);
+    homing_rocket_get_tail_position_level(moby, &spot);
     {
         vu0_q *row = rocket_trail_points[vars->f6C];
         s32 kind;
@@ -589,7 +589,7 @@ void homing_rocket_update(Moby *moby) {
         }
         row[0] = spot;
         kind = 4;
-        if (func_0047BDC0(vu0_set_w(moby->f10, vu0_unit_r()), 96.0f, &height) != -1) {
+        if (camera_test_sphere(vu0_set_w(moby->f10, vu0_unit_r()), 96.0f, &height) != -1) {
             if (height < 1024.0f) {
                 kind = 1;
             } else if (height < 4096.0f) {
@@ -601,87 +601,87 @@ void homing_rocket_update(Moby *moby) {
         vars->f67++;
         if (kind < 4) {
             if (vars->f67 >= 4) {
-                callback_list_append(draw_callbacks, func_L01_0040EF90, moby);
+                callback_list_append(draw_callbacks, homing_rocket_draw_tail_effects, moby);
             }
-            func_L01_0040ECC0(moby, before, kind);
+            homing_rocket_lay_exhaust_trail(moby, before, kind);
         }
     }
-    switch (moby->f20) {
+    switch (moby->state) {
     case 1:
     {{
-    Damage damage;
-    Damage *given;
+    DamageRecord damage;
+    DamageRecord *given;
     s32 upgrades;
     s32 mode;
 
     damage.f10 = moby;
     damage.f14 = 0x81801;
-    if (D_0021E824 == 1 && target != 0) {
-        damage.f1C = func_L01_0063AEE8(player, 4, 5.0f, distance(moby->f10, target->f10), 0.0f);
+    if (multiplayer_match_mode == 1 && target != 0) {
+        damage.f1C = weapon_get_distance_damage(player, 4, 5.0f, distance(moby->f10, target->f10), 0.0f);
     } else {
-        damage.f1C = func_00548478(vars->fA8->f26E4, 4, 0, player->f2FB0);
+        damage.f1C = weapon_get_level_value(vars->owner->inventory, 4, 0, player->damage_multiplier);
     }
     damage.f20 = 1;
     damage.f0 = vu0_resize_at(&velocity, 1.5f);
     damage.f0 = vu0_set_w(damage.f0, vu0_w_bits(0x45AFDF66));
     damage.f18 = 3;
     damage.f19 = weapon_def_get(4, 0)->f2F;
-    if (D_0021E824 == 1) {
+    if (multiplayer_match_mode == 1) {
         damage.f19 = 3;
     }
-    damage.f1A = moby->fBC;
+    damage.f1A = moby->class_id;
     damage.f28 = vars->fA4;
-    upgrades = alpha_mod_installed_count(vars->fA8->f26E4, 4, 4);
+    upgrades = alpha_mod_installed_count(vars->owner->inventory, 4, 4);
     if (upgrades > 0) {
         damage.f14 |= 0x20;
         damage.f19 += upgrades;
         damage.f0 = vu0_scale_xyz(damage.f0, vu0_float_x(upgrades * damage_bonus_per_mod + 1.0f));
     }
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 3) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 3) {
         damage.f14 |= 0x800000;
     }
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 7) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 7) {
         damage.f14 |= 0x80;
     }
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 8) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 8) {
         damage.f14 |= 0x40;
     }
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 6) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 6) {
         damage.f14 |= 0x100;
     }
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 5) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 5) {
         damage.f14 |= 0x400;
     }
     mode = 0;
-    skip = vars->fA8->f2EF0;
+    skip = vars->owner->moby;
     if (!can) {
         mode = 2;
     } else if (vars->fBC == 3) {
         skip = target;
     }
     given = &damage;
-    if (func_0054A7E0(vars->fA8->f26E4, 4) == 2) {
+    if (weapon_get_omega_mod(vars->owner->inventory, 4) == 2) {
         given = 0;
     }
-    if (hit || strike(vars->fA8->f2F10, &before, mode, skip, given, &moby->f10) ||
-        strike(vars->fA8->f2F10, &before, 4, skip, given, &moby->f10)) {
+    if (hit || strike(vars->owner->player_index, &before, mode, skip, given, &moby->f10) ||
+        strike(vars->owner->player_index, &before, 4, skip, given, &moby->f10)) {
         vu0_q normal;
 
         skip = 0;
         normal = *hit_normal();
         vu0_normalize(&normal);
         vars->f80 = normal;
-        if (target != 0 && func_0054A7E0(vars->fA8->f26E4, 4) != 2 && 0.0f < damage.f1C) {
+        if (target != 0 && weapon_get_omega_mod(vars->owner->inventory, 4) != 2 && 0.0f < damage.f1C) {
             if (hit || trace_result.f18 == target) {
                 vars->f4C = 1;
                 moby_damage_queue(target, &damage);
             }
         }
-        if (trace_result.f18 != 0 && func_0054A7E0(vars->fA8->f26E4, 4) == 2) {
-            Motion *motion = func_004765F0(trace_result.f18);
+        if (trace_result.f18 != 0 && weapon_get_omega_mod(vars->owner->inventory, 4) == 2) {
+            Motion *motion = moby_get_motion_vars(trace_result.f18);
 
-            if (motion == 0 && trace_result.f18->fB8 != 0) {
-                motion = func_004765F0(trace_result.f18->fB8);
+            if (motion == 0 && trace_result.f18->parent != 0) {
+                motion = moby_get_motion_vars(trace_result.f18->parent);
                 if (motion == 0 || motion->f5C != trace_result.f18) {
                     motion = 0;
                 }
@@ -689,37 +689,37 @@ void homing_rocket_update(Moby *moby) {
             if (motion != 0 && (motion->f0 & 0x8000)) {
                 motion = 0;
             }
-            if (motion != 0 || trace_result.f18->f24->f46 == 13) {
+            if (motion != 0 || trace_result.f18->class_data->kind == 13) {
                 if (motion == 0) {
                     vars->f30 = trace_result.f18;
                     vars->f34 = 0;
                 } else if (motion->f5C == trace_result.f18) {
-                    vars->f30 = trace_result.f18->fB8;
+                    vars->f30 = trace_result.f18->parent;
                     vars->f34 = trace_result.f18;
                 } else {
                     vars->f30 = trace_result.f18;
                     vars->f34 = motion->f5C;
                 }
                 vars->f80 = vu0_scale_xyz(up, vu0_const_x(0xBF800000));
-                vars->f20 = vars->f70;
+                vars->f20 = vars->forward;
                 moby_set_state(moby, 2, -1);
-            } else if (trace_result.f18->fBC != 0x2084) {
+            } else if (trace_result.f18->class_id != 0x2084) {
                 moby_set_state(moby, 4, -1);
             }
-        } else if (trace_result.f18 == 0 || trace_result.f18->fBC != 0x2084) {
+        } else if (trace_result.f18 == 0 || trace_result.f18->class_id != 0x2084) {
             moby_set_state(moby, 4, -1);
         }
-        if (moby->f20 == 4 && trace_result.f18 != 0) {
-            if (trace_result.f18 != vars->fA8->f2EF0 && trace_result.f18 != moby->fB8) {
+        if (moby->state == 4 && trace_result.f18 != 0) {
+            if (trace_result.f18 != vars->owner->moby && trace_result.f18 != moby->parent) {
                 skip = moby;
-                moby->f10 = trace_result.f20;
+                moby->f10 = trace_result.hit_position;
                 if (trace_result.f18 == target) {
                     vars->f4C = 1;
                 }
             }
-            vars->f50 = trace_result.f18;
-        } else if (trace_result.f1C > 0 && (trace_result.f18 == 0 || trace_result.f18->fBC != 0x2084)) {
-            moby->f10 = trace_result.f20;
+            vars->target = trace_result.f18;
+        } else if (trace_result.f1C > 0 && (trace_result.f18 == 0 || trace_result.f18->class_id != 0x2084)) {
+            moby->f10 = trace_result.hit_position;
         }
     }
     if (moby->f67 == 0 && vars->fBC == 1) {
@@ -734,25 +734,25 @@ void homing_rocket_update(Moby *moby) {
     }}
     break;
     case 2:
-        if (vars->f30 == 0 || vars->f30->f20 == 0xFE || vars->f30->f20 == 0xFD || func_004765F0(vars->f30) == 0 || (func_004765F0(vars->f30)->f4 & 0x100)) {
+        if (vars->f30 == 0 || vars->f30->state == 0xFE || vars->f30->state == 0xFD || moby_get_motion_vars(vars->f30) == 0 || (moby_get_motion_vars(vars->f30)->f4 & 0x100)) {
             moby_set_state(moby, 4, -1);
         } else {
             {
             Entry entry = *func_L00_00701468(2);
 
-            func_00421CC8(moby, vars, entry.f26, 1, 3, 4, 1);
+            charge_attached_update(moby, vars, entry.f26, 1, 3, 4, 1);
             }
         }
         vars->f3C++;
         break;
     case 3:
-        if (vars->f30 == 0 || vars->f30->f20 == 0xFE || vars->f30->f20 == 0xFD || func_004765F0(vars->f30) == 0 || (func_004765F0(vars->f30)->f4 & 0x100) || (vars->f30->f34 & 1)) {
+        if (vars->f30 == 0 || vars->f30->state == 0xFE || vars->f30->state == 0xFD || moby_get_motion_vars(vars->f30) == 0 || (moby_get_motion_vars(vars->f30)->f4 & 0x100) || (vars->f30->mode_flags & 1)) {
             moby_set_state(moby, 4, -1);
         } else {
             {
             Entry entry = *func_L00_00701468(2);
 
-            func_00422130(moby, vars, entry.f26, 4, 1);
+            moby_timed_attachment_update(moby, vars, entry.f26, 4, 1);
             vars->f3C++;
             if (vars->f3C % 30 == 0) {
                 moby_damage_queue_hit(vars->f30, moby, 0x20800, moby->f10, (vu0_q)0, entry.f28 * 30.0f / entry.f26);
@@ -768,7 +768,7 @@ void homing_rocket_update(Moby *moby) {
         if (vars->fB4 != -1) {
             if (vars->fBD != 0) {
                 send_result(vars);
-            } else if (vars->fB8 == online_session_state.f10) {
+            } else if (vars->team == online_session_state.f10) {
                 if (vars->f4C) {
                     send(vars, 2);
                 } else {
@@ -778,19 +778,19 @@ void homing_rocket_update(Moby *moby) {
         }
         sound_play_moby(0, 0, moby);
         BURST_UP(above)
-        level = func_L01_00677E70(player);
+        level = player_update_effect_detail_rating(player);
         explosion_spawn(moby->f10, 1, level * 5, level * 4, level * 4, level * 4, (s16)(level * 7), 2, 0.55f, 0.0f, 0.0f, 2.0f,
             0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7,
             0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
-        func_L01_0040E5B8(moby, &above, 0, 0);
+        rocket_burst(moby, &above, 0, 0);
         finish(moby, vars);
         return;
     }
     }
-    moby->f6A++;
-    range = is_guiding(vars->fA8) ? 128.0f : 75.0f;
-    if (moby->f20 != 3) {
-        if (timer_tick_short(&vars->f64) || (u8)is_far(flat_distance(vars->fA8->fA0, moby->f10), range + 15.0f)) {
+    moby->state_frames++;
+    range = is_guiding(vars->owner) ? 128.0f : 75.0f;
+    if (moby->state != 3) {
+        if (timer_tick_short(&vars->f64) || (u8)is_far(flat_distance(vars->owner->position, moby->f10), range + 15.0f)) {
             vu0_q above;
             s32 snap;
 
@@ -802,7 +802,7 @@ void homing_rocket_update(Moby *moby) {
             explosion_spawn(moby->f10, 1, 0x19, 0x14, 0x14, 0x14, 0x23, 2, 0.55f, 0.0f, 0.0f, 2.0f,
                 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7,
                 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
-            func_L01_0040E5B8(moby, &above, skip, spent);
+            rocket_burst(moby, &above, skip, spent);
             finish(moby, vars);
         }
     }

@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "pal/net_peers.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 pad, mode;
@@ -22,7 +23,7 @@ typedef struct {
     u16 seq;
     u8 p66[14];
     int key;
-} Peer;
+} NetConnection;
 typedef struct {
     u16 flags, seq;
 } Hdr;
@@ -36,14 +37,14 @@ typedef struct {
     u8 pad[48];
     void (*fill)(int, int, u8 *);
 } Ops;
-extern Ops *D_00168220;
+extern Ops *net_callbacks_pal;
 extern void net_queue_free_all(s32 *);
-extern void net_packet_write_header(Obj *, Peer *, u16, s32, Hdr *);
+extern void net_packet_write_header(Obj *, NetConnection *, u16, s32, Hdr *);
 extern s32 net_queue_packet(Obj *, s32 *, PalNetSpans *, u16, int);
 /* Queues a connection message from a peer to the transport's other side, with 64 extra bytes
    from a hook when the object's mode is 1. Does nothing while an earlier queued entry is still
    active, unless that entry is flagged 0x800, in which case it is dropped first. */
-s32 func_01EC0DB8__pal(Obj *transport, Peer *peer) {
+s32 func_01EC0DB8__pal(Obj *transport, NetConnection *peer) {
     Hdr hdr;
     PalNetSpans list;
     Msg msg;
@@ -69,7 +70,7 @@ build:
     msg.zero = 0;
     if (transport->mode == 1) {
         message_size = 74;
-        D_00168220->fill(-1, peer->key, msg.data);
+        net_callbacks_pal->fill(-1, peer->key, msg.data);
         flags = 0xc000;
     } else {
         message_size = 10;

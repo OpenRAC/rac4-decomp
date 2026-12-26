@@ -10,7 +10,7 @@
 typedef struct {
     vu0_q rows[4];
     u8 pad40[0x30];
-    vu0_q f70;
+    vu0_q angles;
 } Place;
 
 typedef struct {
@@ -19,18 +19,18 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2E4];
-    u8 f2E4;
+    u8 team;
 } Vars;
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[8];
-    struct Moby *f28;
+    struct Moby *next_moby;
     u8 pad2C[0x80];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0xC];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0x32];
     vu0_q fF0;
 } Moby;
@@ -43,18 +43,18 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x154];
-    f32 f204;
+    f32 radius;
     u8 pad208[0x2465];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x882];
-    void *f2EF0;
+    void *moby;
     u8 pad2EF4[0x1C];
-    s32 f2F10;
-    s32 f2F14;
+    s32 player_index;
+    s32 team;
     u8 pad2F18[0x10];
-    Choice *f2F28;
+    Choice *net_player;
     u8 pad2F2C[0x2B4];
     Moby *f31E0;
 } Hero;
@@ -73,19 +73,19 @@ typedef struct {
     s32 f0[64];
     s32 f100;
     s32 f104;
-    s32 f108;
+    s32 count;
 } Spots;
 
 typedef struct {
     u8 pad0[0x658];
-    Nodes *f658;
+    Nodes *node_table;
     s32 f65C;
-    Spots *f660;
+    Spots *spawn_spots;
 } Record;
 
 typedef struct {
     u8 pad0[0x1A9];
-    u8 f1A9;
+    u8 game_mode;
     u8 pad1AA[5];
     u8 f1AF[1];
 } Setup;
@@ -101,7 +101,7 @@ typedef struct {
 } Hook;
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
     vu0_q f20;
 } Hit;
@@ -113,7 +113,7 @@ extern Moby *moby_array;
 extern Moby *D_00221414;
 extern Place *level_cuboids;
 extern s32 D_00222010[2];
-extern Hit D_00239760;
+extern Hit coll_hit_point;
 extern s16 mine_lists[10][64];
 extern Hero *hero_list[10];
 extern Record match_stats;
@@ -220,21 +220,21 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
     case 0:
     case 1:
     case 2:
-        if (hero->f2F14 == 0) {
-            nodes = match_stats.f658->f0;
-        } else if (hero->f2F14 == 1) {
-            nodes = match_stats.f658->fC;
-        } else if (hero->f2F14 == 2) {
-            nodes = match_stats.f658->f168;
-        } else if (hero->f2F14 == 3) {
-            nodes = match_stats.f658->f174;
+        if (hero->team == 0) {
+            nodes = match_stats.node_table->f0;
+        } else if (hero->team == 1) {
+            nodes = match_stats.node_table->fC;
+        } else if (hero->team == 2) {
+            nodes = match_stats.node_table->f168;
+        } else if (hero->team == 3) {
+            nodes = match_stats.node_table->f174;
         }
-        others = match_stats.f658->f18;
-        if (mode == 0 && hero->f266D) {
+        others = match_stats.node_table->f18;
+        if (mode == 0 && hero->is_local) {
             Moby *moby;
 
-            for (moby = D_00221414; moby; moby = moby->f28) {
-                if (moby->fBC == 0x2075 && moby->fAC->f2E4 == hero->f2F14) {
+            for (moby = D_00221414; moby; moby = moby->next_moby) {
+                if (moby->class_id == 0x2075 && moby->pvars->team == hero->team) {
                     count++;
                     if (rand_below(count) == 0) {
                         found = moby;
@@ -242,23 +242,23 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                 }
             }
         }
-        if (mode == 0 && !first_spawn && hero->f266D && !hero->f31E0 && count == 0) {
+        if (mode == 0 && !first_spawn && hero->is_local && !hero->f31E0 && count == 0) {
             mode = 3;
-            nodes = match_stats.f660->f0;
+            nodes = match_stats.spawn_spots->f0;
         }
         break;
     case 3:
-        nodes = match_stats.f660->f0;
+        nodes = match_stats.spawn_spots->f0;
         break;
     default:
-        nodes = match_stats.f658->f0;
-        others = match_stats.f658->f18;
+        nodes = match_stats.node_table->f0;
+        others = match_stats.node_table->f18;
         break;
     }
     if (mode == 3) {
         if (first_spawn) {
             point = func_00545778(hero, nodes, 64);
-        } else if (match_stats.f660->f104) {
+        } else if (match_stats.spawn_spots->f104) {
             s32 left;
 
             left = rand_below(64);
@@ -282,7 +282,7 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                     for (i = 0; i < 64; i++) {
                         if (nodes[i] != -1) {
                             vu0_q place = level_cuboids[nodes[i]].rows[3];
-                            f32 d = distance(hero_list[j]->fA0, place);
+                            f32 d = distance(hero_list[j]->position, place);
 
                             if (d >= 40.0f) {
                                 f32 past = d - 40.0f;
@@ -298,7 +298,7 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                 }
             }
             for (j = 0; j < 10; j++) {
-                if (j != hero->f2F10) {
+                if (j != hero->player_index) {
                     s32 k;
 
                     for (k = 1; k <= mine_lists[j][0]; k++) {
@@ -307,7 +307,7 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                         if (mine) {
                             for (i = 0; i < 64; i++) {
                                 if (nodes[i] != -1) {
-                                    if (distance(mine->f10, level_cuboids[nodes[i]].rows[3]) < 4.0f) {
+                                    if (distance(mine->position, level_cuboids[nodes[i]].rows[3]) < 4.0f) {
                                         score[i] += -1000.0f;
                                     }
                                 }
@@ -316,22 +316,22 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                     }
                 }
             }
-            if (match_setup->f1A9 == 1) {
+            if (match_setup->game_mode == 1) {
                 for (i = 0; i < 64; i++) {
                     if (nodes[i] != -1) {
                         s32 node;
 
                         for (node = 0; node < 3; node++) {
-                            if (hero->f2F14 != 0 && nodes[i] == match_stats.f658->f0[node]) {
+                            if (hero->team != 0 && nodes[i] == match_stats.node_table->f0[node]) {
                                 score[i] = 0.0f;
                             }
-                            if (hero->f2F14 != 1 && nodes[i] == match_stats.f658->fC[node]) {
+                            if (hero->team != 1 && nodes[i] == match_stats.node_table->fC[node]) {
                                 score[i] = 0.0f;
                             }
-                            if (hero->f2F14 != 2 && nodes[i] == match_stats.f658->f168[node]) {
+                            if (hero->team != 2 && nodes[i] == match_stats.node_table->f168[node]) {
                                 score[i] = 0.0f;
                             }
-                            if (hero->f2F14 != 3 && nodes[i] == match_stats.f658->f174[node]) {
+                            if (hero->team != 3 && nodes[i] == match_stats.node_table->f174[node]) {
                                 score[i] = 0.0f;
                             }
                         }
@@ -348,11 +348,11 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                     best_node[i] = -1;
                 }
                 for (i = 0; i < 64; i++) {
-                    for (j = 0; j < match_stats.f660->f108; j++) {
+                    for (j = 0; j < match_stats.spawn_spots->count; j++) {
                         if (nodes[i] != -1 && score[i] > best_score[j]) {
                             s32 k;
 
-                            for (k = match_stats.f660->f108 - 1; k >= j + 1; k--) {
+                            for (k = match_stats.spawn_spots->count - 1; k >= j + 1; k--) {
                                 best_score[k] = best_score[k - 1];
                                 best_node[k] = best_node[k - 1];
                             }
@@ -362,18 +362,18 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                         }
                     }
                 }
-                choice = rand_below(match_stats.f660->f108);
+                choice = rand_below(match_stats.spawn_spots->count);
 
-                for (i = 0; i < match_stats.f660->f108; i++) {
+                for (i = 0; i < match_stats.spawn_spots->count; i++) {
                 }
                 point = best_node[choice];
             }
         }
     } else if (mode == 0) {
-        if (hero->f266D) {
+        if (hero->is_local) {
             if (hero->f31E0) {
-                *position = hero->f31E0->f10;
-                move(position, vector_from_angles(D_00222010, 2.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
+                *position = hero->f31E0->position;
+                move(position, vector_from_angles(D_00222010, 2.0f, hero->player_index * 6.2831855f * 0.125f, 0.0f));
                 *position = vu0_add_z(*position, vu0_const_x(0x3FC00000));
                 *angles = hero->f31E0->fF0;
                 hero->f31E0 = 0;
@@ -387,7 +387,7 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                 vu0_q zw = vu0_pair_const_q(0, 0);
                 vu0_q way = vu0_join(xy, zw);
 
-                *position = found->f10;
+                *position = found->position;
                 set_heading(turn, rand_range(0.0f, 6.282185f));
                 euler_basis(m, turn);
                 way = vu0_turn4_row(way, m[0], m[1], m[2], vu0_unit_r(), acc);
@@ -398,46 +398,46 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
                 return;
             }
         }
-        point = nodes[match_setup->f1AF[hero->f2F14]];
+        point = nodes[match_setup->f1AF[hero->team]];
     } else if (mode == 1) {
-        if (hero->f266D && hero->f31E0) {
-            *position = hero->f31E0->f10;
+        if (hero->is_local && hero->f31E0) {
+            *position = hero->f31E0->position;
             *angles = hero->f31E0->fF0;
             hero->f31E0 = 0;
             return;
         }
-        point = nodes[match_setup->f1AF[hero->f2F14]];
+        point = nodes[match_setup->f1AF[hero->team]];
     } else if (mode == 2) {
         if (first_spawn) {
             Hook *hook = class_vtable_get(0x266E, 0, 0x18);
 
             if (hook && hook->fC) {
-                Moby *moby = hook->fC(hero->f2F14);
+                Moby *moby = hook->fC(hero->team);
 
                 if (moby) {
-                    *position = moby->f10;
-                    move(position, vector_from_angles(D_00222010, 2.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
+                    *position = moby->position;
+                    move(position, vector_from_angles(D_00222010, 2.0f, hero->player_index * 6.2831855f * 0.125f, 0.0f));
                     *position = vu0_add_z(*position, vu0_const_x(0x3FC00000));
                     *angles = moby->fF0;
-                    ((f32 *)angles)[2] = math_atan2(vec_x(*position) - vec_x(moby->f10), vec_y(*position) - vec_y(moby->f10));
+                    ((f32 *)angles)[2] = math_atan2(vec_x(*position) - vec_x(moby->position), vec_y(*position) - vec_y(moby->position));
                     return;
                 }
             }
         }
         point = nodes[rand_below(3)];
-    } else if (hero->f2F28) {
-        if (hero->f2F28->fAC8 != -1) {
-            if (hero->f2F14 == match_stats.f658->f80[hero->f2F28->fAC8]) {
-                point = nodes[hero->f2F28->fAC8];
+    } else if (hero->net_player) {
+        if (hero->net_player->fAC8 != -1) {
+            if (hero->team == match_stats.node_table->f80[hero->net_player->fAC8]) {
+                point = nodes[hero->net_player->fAC8];
             }
-        } else if (hero->f2F28->fACC != -1) {
-            if (hero->f2F14 == match_stats.f658->fA0[hero->f2F28->fACC]) {
-                point = others[hero->f2F28->fACC];
+        } else if (hero->net_player->fACC != -1) {
+            if (hero->team == match_stats.node_table->fA0[hero->net_player->fACC]) {
+                point = others[hero->net_player->fACC];
             }
         }
     }
     if (point == -1) {
-        nodes = match_stats.f660->f0;
+        nodes = match_stats.spawn_spots->f0;
         for (i = 0; i < 64; i++) {
             if (nodes[i] != -1) {
                 s32 k;
@@ -447,7 +447,7 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
 
                 for (k = 0, other = hero_list[0]; k < 10; other = hero_list[++k]) {
                     if (other && other != hero) {
-                        f32 d = length2(vu0_sub_xyz(other->fA0, at));
+                        f32 d = length2(vu0_sub_xyz(other->position, at));
 
                         if (farthest < d) {
                             farthest = d;
@@ -469,15 +469,15 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
     }
     *position = level_cuboids[point].rows[3];
     if (mode == 3) {
-        move(position, vector_from_angles(D_00222010, hero->f204 * 4.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
-        up = times(&level_cuboids[point].rows[2], hero->f204 * 1.05f);
+        move(position, vector_from_angles(D_00222010, hero->radius * 4.0f, hero->player_index * 6.2831855f * 0.125f, 0.0f));
+        up = times(&level_cuboids[point].rows[2], hero->radius * 1.05f);
         *position = vu0_add_xyz(*position, up);
         hero_find_free_spawn_spot(point, position, hero);
         *position = vu0_sub_xyz(*position, up);
     } else {
-        step = vector_from_angles(D_00222010, hero->f204 * 4.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f);
+        step = vector_from_angles(D_00222010, hero->radius * 4.0f, hero->player_index * 6.2831855f * 0.125f, 0.0f);
         *position = vu0_add_xyz(*position, step);
-        up = times(&level_cuboids[point].rows[2], hero->f204 * 1.05f);
+        up = times(&level_cuboids[point].rows[2], hero->radius * 1.05f);
         *position = vu0_add_xyz(*position, up);
         hero_find_free_spawn_spot(point, position, hero);
         *position = vu0_sub_xyz(*position, up);
@@ -487,10 +487,10 @@ void hero_get_spawn_point(Hero *hero, vu0_q *position, vu0_q *angles, s32 first_
     to.q = *position;
     move(&from.q, vu0_scale_xyz(level_cuboids[point].rows[2], vu0_const_x(0x40000000)));
     move(&to.q, vu0_scale_xyz(level_cuboids[point].rows[2], vu0_const_x(0xC1F00000)));
-    if (coll_test_line(&from.q, &to.q, 0x1022, hero->f2EF0, 0)) {
-        *position = D_00239760.f0;
-        step = vu0_resize_at(&D_00239760.f20, D_00220E50);
+    if (coll_test_line(&from.q, &to.q, 0x1022, hero->moby, 0)) {
+        *position = coll_hit_point.position;
+        step = vu0_resize_at(&coll_hit_point.f20, D_00220E50);
         *position = vu0_add_xyz(*position, step);
     }
-    *angles = level_cuboids[point].f70;
+    *angles = level_cuboids[point].angles;
 }

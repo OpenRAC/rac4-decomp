@@ -4,7 +4,7 @@
 #include "names/game.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q bounding_sphere;
     vu0_q position;
     u8 pad20[0x50];
     f32 scale;

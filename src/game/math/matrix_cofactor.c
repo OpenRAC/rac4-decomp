@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/game.h"
-typedef struct Type1 { f32 f0; f32 f4; f32 f8; f32 fC; f32 f10; f32 f14; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; } Type1;
+typedef struct Matrix3x4 { f32 f0; f32 f4; f32 f8; f32 fC; f32 f10; f32 f14; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; } Matrix3x4;
 /* Writes the cofactors of the 3x3 part of matrix to out, with zero in the fourth column. */
-void matrix_cofactor(Type1 *out, Type1 *matrix) {
+void matrix_cofactor(Matrix3x4 *out, Matrix3x4 *matrix) {
     out->f0 = (f32) ((matrix->f28 * matrix->f14) - (matrix->f18 * matrix->f24));
     out->f4 = (f32) ((matrix->f8 * matrix->f24) - (matrix->f28 * matrix->f4));
     out->f8 = (f32) ((matrix->f18 * matrix->f4) - (matrix->f8 * matrix->f14));

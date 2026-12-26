@@ -12,7 +12,7 @@ typedef struct {
     TowerIndices *indices;
 } TowerSlots;
 
-extern TowerSlots D_0036D600;
+extern TowerSlots match_player_stats;
 extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
 
 typedef struct {
@@ -28,7 +28,7 @@ typedef struct {
 extern s8 *match_rules;
 extern u8 *moby_array_start;
 
-static ActionHook *D_L41_00220F44 = 0;
+static ActionHook *team_base_accept_hook = 0;
 
 /* Check the selected group for each active slot. Missing entries and
  * inactive objects do not veto the action. */
@@ -39,19 +39,19 @@ s32 func_L41_003E3060(TowerObject *object)
     s32 count;
     s32 i;
 
-    if (D_0036D600.indices == 0) {
+    if (match_player_stats.indices == 0) {
         return 1;
     }
-    if (D_L41_00220F44 == 0) {
-        D_L41_00220F44 = class_vtable_get(0x1C2F, 0, 8);
+    if (team_base_accept_hook == 0) {
+        team_base_accept_hook = class_vtable_get(0x1C2F, 0, 8);
     }
-    if (D_L41_00220F44 && D_L41_00220F44->accept) {
+    if (team_base_accept_hook && team_base_accept_hook->accept) {
         count = match_rules[0x36];
         if (count <= 0) {
             count = 1;
         }
         for (i = 0; i < count; i++) {
-            TowerSlots *base = &D_0036D600;
+            TowerSlots *base = &match_player_stats;
             s32 index = -1;
             u8 *entry;
 
@@ -86,7 +86,7 @@ s32 func_L41_003E3060(TowerObject *object)
             if (entry[0x20] == 0xFD) {
                 continue;
             }
-            if (entry && !D_L41_00220F44->accept(entry)) {
+            if (entry && !team_base_accept_hook->accept(entry)) {
                 accepted = 0;
                 break;
             }

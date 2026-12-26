@@ -37,20 +37,20 @@ s32 ber_node_table_grow(MenuNodePool *pool, u32 new_capacity) {
     if (old_nodes != new_nodes && moved) {
         end = &old_nodes[pool->count];
         for (i = 0; i < pool->count; i++) {
-            q = new_nodes[i].f18;
+            q = new_nodes[i].parent;
             if (q >= (u32)old_nodes && q <= (u32)end) {
                 q = (u32)&new_nodes[(MenuNode *)q - old_nodes];
-                new_nodes[i].f18 = q;
+                new_nodes[i].parent = q;
             }
-            q = new_nodes[i].f1C;
+            q = new_nodes[i].next_sibling;
             if (q >= (u32)old_nodes && q <= (u32)end) {
                 q = (u32)&new_nodes[(MenuNode *)q - old_nodes];
-                new_nodes[i].f1C = q;
+                new_nodes[i].next_sibling = q;
             }
-            q = new_nodes[i].f20;
+            q = new_nodes[i].first_child;
             if (q >= (u32)old_nodes && q <= (u32)end) {
                 q = (u32)&new_nodes[(MenuNode *)q - old_nodes];
-                new_nodes[i].f20 = q;
+                new_nodes[i].first_child = q;
             }
         }
     }

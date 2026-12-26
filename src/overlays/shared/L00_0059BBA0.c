@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 
 typedef struct {
     s32 f0;
@@ -6,15 +7,15 @@ typedef struct {
     void (*f8)(void *);
     s32 fc;
     s32 f10;
-} Type2;
+} CameraModeEntry;
 
-extern Type2 D_004EEE00[];
+extern CameraModeEntry camera_mode_table[];
 
-/* Calls the handler in D_004EEE00's entry for the halfword at offset 0x8C of arg0, if set. */
+/* Calls the handler in `camera_mode_table`'s entry for the halfword at offset 0x8C of arg0, if set. */
 void func_L00_0059BBA0(void *arg0) {
     void (*temp)(void *);
 
-    temp = D_004EEE00[*(s16 *)((u8 *)arg0 + 0x8C)].f8;
+    temp = camera_mode_table[*(s16 *)((u8 *)arg0 + 0x8C)].f8;
     if (temp != NULL) {
         temp(arg0);
     }

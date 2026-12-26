@@ -3,24 +3,24 @@
 #include "names/levels.h"
 /* Ported from rac3-decomp's func_L39_004C8568 (src/levels/39_multiplayer_menu/L39_004C8568.c, GPL-3.0), the same code in both games. */
 
-typedef struct M_004C8568 { char pad[0x1C]; s32 (*fn)(void *, s32, u8 *); } M_004C8568;
-typedef struct T_004C8568 { char pad[0x54]; M_004C8568 *m; } T_004C8568;
+typedef struct SslEncryptionMethod { char pad[0x1C]; s32 (*fn)(void *, s32, u8 *); } SslEncryptionMethod;
+typedef struct T_004C8568 { char pad[0x54]; SslEncryptionMethod *m; } T_004C8568;
 typedef struct EvpPkey { s32 type; s32 f4; char pad[4]; s32 fC; } EvpPkey;
-typedef struct SslConn_004C8568 {
+typedef struct SslConnection {
     char pad0[8]; T_004C8568 *meth;
     char pad1[0x24]; s32 state;
     char pad2[8]; struct { s32 f0; u8 *data; } *buf;
     s32 f40; s32 f44;
     char pad3[0xC]; char *s3;
     char pad4[0x2C]; struct { s32 f0; struct { s32 f0; EvpPkey *key; } *p; } *cert;
-} SslConn_004C8568;
+} SslConnection;
 extern s32 rsa_private_encrypt(s32, u8 *, u8 *, s32 *, s32);
 extern s32 dsa_method_sign(s32, u8 *, s32, u8 *, s32 *, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_00505F80(SslConn_004C8568 *, s32);
+extern s32 ssl3_do_write(SslConnection *, s32);
 /* Builds the CertificateVerify message by signing the handshake digests with the client's RSA or
    DSA private key, then writes it. Returns -1 on failure. */
-s32 ssl3_send_cert_verify(SslConn_004C8568 *ssl) {
+s32 ssl3_send_cert_verify(SslConnection *ssl) {
     u8 digests[0x30];
     s32 signature_len;
     u8 *body;
@@ -62,7 +62,7 @@ s32 ssl3_send_cert_verify(SslConn_004C8568 *ssl) {
         ssl->f40 = (s32)body_len + 4;
         ssl->f44 = 0;
     }
-    return func_L00_00505F80(ssl, 0x16);
+    return ssl3_do_write(ssl, 0x16);
 err:
     return -1;
 }

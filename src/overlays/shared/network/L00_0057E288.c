@@ -16,7 +16,7 @@ typedef struct {
     Moby *target;
     s16 f9C;
     s16 f9E;
-} Vars;
+} ShotNetVars;
 
 typedef struct {
     Moby *held;
@@ -65,7 +65,7 @@ typedef struct {
 } Event;
 
 extern Player *hero_by_player[];
-extern Moby *func_0041AC68(u32, u32);
+extern Moby *mine_find_by_id(u32, u32);
 extern Handle *guber_find_by_id(s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 
@@ -83,7 +83,7 @@ void func_L00_0057E288(Event *event)
     u32 player = event->id >> 16;
     u32 index = event->id & 0xFFFF;
     Moby *moby;
-    Vars *vars;
+    ShotNetVars *vars;
     Moby *target;
     Handle *handle;
     Player *hero;
@@ -109,7 +109,7 @@ void func_L00_0057E288(Event *event)
         }
         return;
     }
-    moby = func_0041AC68(player, index);
+    moby = mine_find_by_id(player, index);
     if (moby == 0) {
         return;
     }

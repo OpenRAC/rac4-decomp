@@ -4,28 +4,28 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern void func_00129CE0(void *, s32);
-extern void func_00126BE0(s32);
+extern void sif_write_back_dcache(void *, s32);
+extern void wait_sema(s32);
 extern s32 fs_initialized[];
-extern s32 func_00126BC0(s32);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } F;
-extern F *fs_get_iob(s32);
-extern void func_0012B010(void);
-extern s32 func_00126BB0(s32);
+extern s32 signal_sema(s32);
+typedef struct { s32 handle; s32 flags; s32 x8; s32 xC; } OpenFile;
+extern OpenFile *fs_get_iob(s32);
+extern void fs_call_sema_signal(void);
+extern s32 delete_sema(s32);
 extern s32 sif_call_rpc_retry();
-extern F fs_iob_table[];
+extern OpenFile fs_iob_table[];
 extern u8 fs_rpc_client[];
 
 typedef struct {
-    s32 x0;
-    void *x4;
-    s32 x8;
-    s32 xC;
-    void *x10;
-    s32 x14;
+    s32 semaphore;
+    void *result_address;
+    s32 result_size;
+    s32 handle;
+    void *buffer;
+    s32 size;
     s32 x18;
-    s32 x1C;
-} P;
+    s32 file_index;
+} ReadRequest;
 
 typedef struct {
     s32 count;
@@ -34,22 +34,22 @@ typedef struct {
     s32 wait;
     u32 attr;
     void *option;
-} Q;
+} SemaphoreParams;
 
-extern s32 func_00126BA0(Q *);
+extern s32 create_sema(SemaphoreParams *);
 extern s32 fs_call_sema_wait(s32);
-extern P fs_rpc_send_buffer;
-extern s32 D_001646A0[];
-extern s32 D_00164734[];
+extern ReadRequest fs_rpc_send_buffer;
+extern s32 fs_pending_reply_slots[];
+extern s32 fs_reply_slot_semaphore[];
 extern s32 fs_rpc_receive_buffer[];
-extern char D_00193108[];
+extern char str_sce_stdio_read_sema[];
 
 /* Reads size bytes from an IOP file into buf, writing back the buffer's cache first. With the
    no-wait flag (0x8000) it returns 0 at once, otherwise it waits and returns the result;
    negative on error. */
 s32 sceRead(s32 fd, void *buf, s32 size) {
-    F *iob;
-    Q sema_param;
+    OpenFile *iob;
+    SemaphoreParams sema_param;
     s32 reply;
     s32 sema;
     s32 ok;
@@ -58,29 +58,29 @@ s32 sceRead(s32 fd, void *buf, s32 size) {
     s32 i;
     s32 t;
     s32 *slot;
-    P *request = &fs_rpc_send_buffer;
+    ReadRequest *request = &fs_rpc_send_buffer;
 
     iob = fs_get_iob(fd);
     fs_call_sema_wait(2);
-    if (fs_initialized[0] == 0 || iob == 0 || (flags = iob->x4) == 0) {
-        func_0012B010();
+    if (fs_initialized[0] == 0 || iob == 0 || (flags = iob->flags) == 0) {
+        fs_call_sema_signal();
         return -9;
     }
-    request->xC = iob->x0;
-    request->x1C = iob - fs_iob_table;
+    request->handle = iob->handle;
+    request->file_index = iob - fs_iob_table;
     sema_param.max = 1;
-    sema_param.option = D_00193108;
-    request->x10 = buf;
-    request->x14 = size;
+    sema_param.option = str_sce_stdio_read_sema;
+    request->buffer = buf;
+    request->size = size;
     sema_param.init = 0;
-    sema = func_00126BA0(&sema_param);
-    request->x4 = &reply;
-    request->x8 = 4;
-    request->x0 = sema;
+    sema = create_sema(&sema_param);
+    request->result_address = &reply;
+    request->result_size = 4;
+    request->semaphore = sema;
     if (flags & 0x8000) {
-        func_00126BE0(D_00164734[0]);
+        wait_sema(fs_reply_slot_semaphore[0]);
 
-        slot = D_001646A0;
+        slot = fs_pending_reply_slots;
 
         do {
 
@@ -90,40 +90,40 @@ s32 sceRead(s32 fd, void *buf, s32 size) {
             } while (0);
         } while (0);
         for (; i < 0x20; i++) {
-            if (D_001646A0[i] == -1) {
-                slot = &D_001646A0[i];
-                t = request->x0;
+            if (fs_pending_reply_slots[i] == -1) {
+                slot = &fs_pending_reply_slots[i];
+                t = request->semaphore;
                 *slot = t;
-                request->x0 = -t;
+                request->semaphore = -t;
                 break;
             }
         }
-        func_00126BC0(D_00164734[0]);
+        signal_sema(fs_reply_slot_semaphore[0]);
     } else {
 
         slot = fs_rpc_receive_buffer;
         no_wait = 0;
     }
     if (!(flags & 0x20000000)) {
-        func_00129CE0(buf, size);
+        sif_write_back_dcache(buf, size);
     }
-    func_00129CE0(request, 0x20);
+    sif_write_back_dcache(request, 0x20);
     if (sif_call_rpc_retry(fs_rpc_client, 2, 0, &fs_rpc_send_buffer, 0x20, fs_rpc_receive_buffer, 4, 0, 0, no_wait) < 0) {
-        func_00126BB0(sema);
-        func_0012B010();
+        delete_sema(sema);
+        fs_call_sema_signal();
         return -11;
     }
     ok = *(s32 *)((u32)fs_rpc_receive_buffer | 0x20000000);
-    func_0012B010();
+    fs_call_sema_signal();
     if (ok == 0) {
-        func_00126BB0(sema);
+        delete_sema(sema);
         return -11;
     }
     if (no_wait) {
-        func_00126BB0(sema);
+        delete_sema(sema);
         return 0;
     }
-    func_00126BE0(sema);
-    func_00126BB0(sema);
+    wait_sema(sema);
+    delete_sema(sema);
     return reply;
 }

@@ -12,18 +12,18 @@ typedef struct {
 
 typedef struct {
     u8 pad000[0x250];
-    vu0_q f250;
+    vu0_q velocity;
     u8 pad260[0x2E0 - 0x260];
     u8 f2E0;
     u8 pad2E1[7];
-    f32 f2E8;
-    f32 f2EC;
+    f32 health;
+    f32 max_health;
     s32 f2F0;
 } Body;
 
 typedef struct {
     u8 pad000[0x54];
-    s32 f54;
+    s32 max_health;
     u8 pad058[0x76 - 0x58];
     s16 f76;
     u8 pad078[0x2E0 - 0x78];
@@ -33,7 +33,7 @@ typedef struct {
     u8 pad2F1[2];
     u8 f2F3;
     s32 legs;
-    f32 f2F8;
+    f32 body_yaw;
     f32 f2FC;
     f32 f300;
     f32 f304;
@@ -69,11 +69,11 @@ typedef struct Moby {
 } Moby;
 
 extern void moby_set_state(void *, s32, s32);
-extern void func_L01_004E7800(Moby *, Vars *);
-extern void func_L01_004E7980(Moby *, s32);
-extern void func_L01_004E7A20(Moby *, s32);
-extern void func_L01_004E7A90(Moby *);
-extern void func_L01_004EB408(Moby *);
+extern void ridden_vehicle_orient(Moby *, Vars *);
+extern void ridden_vehicle_set_collision(Moby *, s32);
+extern void ridden_vehicle_release_attached(Moby *, s32);
+extern void walker_spawn_shell(Moby *);
+extern void walker_reset_weapons(Moby *);
 extern s32 walker_legs_create(Moby *);
 
 /* Builds a three-row rotation basis from three angles about x, y and z. */
@@ -128,12 +128,12 @@ void walker_reset(Moby *moby) {
     moby_set_state(moby, 2, -1);
     moby->flags &= ~2;
     euler_basis(moby, moby->angle);
-    qzero_f4(&vehicle->f250);
+    qzero_f4(&vehicle->velocity);
     vehicle->f2F0 = 0;
     vehicle->f2E0 = 0;
-    vehicle->f2E8 = vehicle->f2EC = vars->f54;
+    vehicle->health = vehicle->max_health = vars->max_health;
     vars->f300 = 0.0f;
-    vars->f2F8 = moby->angle[2];
+    vars->body_yaw = moby->angle[2];
     vars->f2FC = 0.0f;
     vars->f304 = 0.0f;
     vars->f308 = 0.0f;
@@ -143,7 +143,7 @@ void walker_reset(Moby *moby) {
 
     vars->f352 = -1;
     size = 0x40;
-    func_L01_004EB408(moby);
+    walker_reset_weapons(moby);
     vars->f2F3 = size;
     vars->f33C = size;
     vars->f344 = 0;
@@ -159,11 +159,11 @@ void walker_reset(Moby *moby) {
     }
     vars->f76 = 0;
     if (vars->has_legs) {
-        func_L01_004E7A20(moby, 0);
+        ridden_vehicle_release_attached(moby, 0);
         vars->legs = walker_legs_create(moby);
     } else if (vars->shell == 0) {
-        func_L01_004E7A90(moby);
+        walker_spawn_shell(moby);
     }
-    func_L01_004E7800(moby, vars);
-    func_L01_004E7980(moby, 1);
+    ridden_vehicle_orient(moby, vars);
+    ridden_vehicle_set_collision(moby, 1);
 }

@@ -2,8 +2,34 @@
 #ifndef NAMES_PAL_LEVEL_06_H
 #define NAMES_PAL_LEVEL_06_H
 
+#define is_multiplayer D_0021E714
+#define local_play_mode D_0021E718
+#define cup_list_saved_selection_l06 D_0021F2A4
+#define cup_list_keep_selection_l06 D_0021F2A8
+#define cup_list_restore_saved_pending_l06 D_0021F2A9
+#define cup_list_restore_default_pending_l06 D_0021F2AA
+#define cup_list_force_saved_pending_l06 D_0021F2AB
 #define throw_gravity_l01 D_002213C0
+#define moby_array D_002214F4
 #define current_score_objective D_L06_002220D8
+#define quad_corners D_00222490
+#define quad_colors D_00222494
+#define zero_vector D_002224D0
+#define zero_vector_l06 D_L06_002224D0
+#define moby_group_last_index_l06 D_L06_002226E0
+#define cup_list_gui_l06 D_00222B20
+#define level_cuboids D_00222EA0
+#define scripted_scene_l06 D_0023C080
+#define damage_queue D_002424C0
+#define texture_registers_l06 D_L06_00266460
+#define level_splines D_0026F740
+#define moby_group_lists_l06 D_L06_00288AA0
+#define cup_list_screens_l06 D_0032FD58
+#define cup_list_entries_l06 D_0032FFB0
+#define hero_list D_00362AB8
+#define hero_list_l06 D_L06_00362AB8
 #define announcer_comment_lines D_0039CD18
+#define ring_target_ring_settings D_003A4EC8
+#define quad_texcoord_sets D_003A52A0
 
 #endif

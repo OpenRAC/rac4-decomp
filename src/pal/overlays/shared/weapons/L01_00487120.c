@@ -2,10 +2,10 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 
-extern f32 func_00454208(f32, f32);
-extern u8 *func_0046C1F0(s32 arg0, s32 arg1);
+extern f32 math_atan2_pal(f32, f32);
+extern u8 *moby_spawn_pal(s32 arg0, s32 arg1);
 extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern void *func_00476690(void *);
+extern void *moby_get_damage_vars(void *);
 extern void func_L01_00487090(void *);
 
 /* Spawns projectile object 0x1D26 (probably) for an owner: copies the position and velocity,
@@ -20,7 +20,7 @@ void *func_L01_00487120(void *owner, vu0_q *velocity, vu0_q *position, s32 arg3,
     f32 f70;
     u8 b30;
 
-    shot = func_0046C1F0(0x1D26, 0x40);
+    shot = moby_spawn_pal(0x1D26, 0x40);
     if (shot != 0) {
         b30 = *(u8 *)((u8 *)owner + 0x30);
         *(void **)(shot + 0xB8) = owner;
@@ -35,12 +35,12 @@ void *func_L01_00487120(void *owner, vu0_q *velocity, vu0_q *position, s32 arg3,
         f20 = 2.0f;
         *(vu0_q *)(shot + 0x10) = *position;
         *(vu0_q *)(vars + 0x30) = *velocity;
-        *(f32 *)(shot + 0xF8) = func_00454208(vec_x(*velocity), vec_y(*velocity));
+        *(f32 *)(shot + 0xF8) = math_atan2_pal(vec_x(*velocity), vec_y(*velocity));
         *(vu0_q *)vars = *(vu0_q *)(shot + 0x10);
         *(u8 *)(shot + 0x20) = 3;
         *(s32 *)(vars + 0x18) = 0x11;
         if (*(void **)(shot + 0xB8) != 0) {
-            p = func_00476690(*(void **)(shot + 0xB8));
+            p = moby_get_damage_vars(*(void **)(shot + 0xB8));
             if (p != 0)
                 f20 = (f32)*(u8 *)((u8 *)p + 0xA);
         }

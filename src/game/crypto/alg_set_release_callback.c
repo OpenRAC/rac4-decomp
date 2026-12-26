@@ -9,11 +9,11 @@ struct MenuBlockTransform {
     void (*release)(MenuBlockTransform *transform);
 };
 
-extern void func_004094E0(MenuBlockTransform *transform);
+extern void rsa_public_key_free(MenuBlockTransform *transform);
 
-/* Sets the object's release callback to func_004094E0 and returns 0. */
+/* Sets the object's release callback to `rsa_public_key_free` and returns 0. */
 s32 alg_set_release_callback(MenuBlockTransform *object)
 {
-    object->release = func_004094E0;
+    object->release = rsa_public_key_free;
     return 0;
 }

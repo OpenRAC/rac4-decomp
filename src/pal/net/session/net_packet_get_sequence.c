@@ -3,16 +3,16 @@
 #include "common.h"
 #include "names/pal/net.h"
 
-typedef struct Type1 {
-    s32 f0;
-    struct Type1 *f4;
-    u8 f8[4];
-} Type1;
+typedef struct PendingPacket {
+    s32 used;
+    struct PendingPacket *next;
+    u8 pkt[4];
+} PendingPacket;
 
 typedef struct {
     s32 f0;
     u8 pad4[0x2C];
-    Type1 *f30;
+    PendingPacket *f30;
     u8 pad34[0x32];
     u16 f66;
     u16 f68;
@@ -31,7 +31,7 @@ s32 net_connection_check_duplicate(Type2 *p, u8 *data, s32 *found) {
     u16 flags;
     u16 nodeFlags;
     u16 seq;
-    Type1 *node;
+    PendingPacket *node;
     s32 ret = 2;
     *found = 0;
     if (p == 0)
@@ -58,11 +58,11 @@ s32 net_connection_check_duplicate(Type2 *p, u8 *data, s32 *found) {
         node = 0;
         if ((u32)p + 0x24 != 0)
             node = p->f30;
-        for (; node != 0; node = node->f4) {
+        for (; node != 0; node = node->next) {
             u8 *buf;
-            if (node->f0 == 0)
+            if (node->used == 0)
                 continue;
-            buf = node->f8;
+            buf = node->pkt;
             ((u8 *)&nodeFlags)[0] = buf[0];
             ((u8 *)&nodeFlags)[1] = buf[1];
             nodeFlags &= 0xF800;

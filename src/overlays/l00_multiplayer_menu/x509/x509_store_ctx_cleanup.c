@@ -65,12 +65,12 @@ typedef struct {
     s32 f10;
     s32 f14;
     s32 f18;
-    MenuEntryArray *f1C;
+    MenuEntryArray *chain;
     s32 f20;
     s32 f24;
     s32 f28;
     PalRegisteredEntries entries;
-} PalRegisteredRecord;
+} X509StoreContext;
 
 extern MenuEntryArray *x509_store_ctx_ex_data_methods[];
 extern u32 x509_store_ctx_ex_data_count[];
@@ -78,32 +78,32 @@ extern s32 func_L00_0051AF08(s32 index, MenuEntryArray **table, s64 key, s32 a, 
 extern void *libc_memset(void *, s32, u32);
 extern void func_L00_0051B248(MenuEntryArray *table, void *record, MenuEntryArray **entries);
 extern void crypto_free_ex_data(MenuEntryArray *table, void *record, MenuEntryArray **entries);
-extern void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release);
+extern void sk_pop_free(MenuEntryArray *array, MenuEntryRelease release);
 extern void X509_free(void *entry);
 
 s32 func_L00_0052DFE0(s64 key, s32 a, s32 b, s32 c, s32 d);
 
-void func_L00_0052E108(PalRegisteredRecord *record, void *first, s32 second, s32 third);
+void func_L00_0052E108(X509StoreContext *record, void *first, s32 second, s32 third);
 
 /* Releases the context's built certificate chain and its extra data. */
-void X509_STORE_CTX_cleanup(PalRegisteredRecord *ctx)
+void X509_STORE_CTX_cleanup(X509StoreContext *ctx)
 {
-    if (ctx->f1C != NULL) {
-        func_L00_00508310(ctx->f1C, X509_free);
-        ctx->f1C = NULL;
+    if (ctx->chain != NULL) {
+        sk_pop_free(ctx->chain, X509_free);
+        ctx->chain = NULL;
     }
     crypto_free_ex_data(x509_store_ctx_ex_data_methods[0], ctx, &ctx->entries.value);
     libc_memset(&ctx->entries, 0, sizeof(ctx->entries));
 }
 
-void func_L00_0052E188(PalRegisteredRecord *record);
+void func_L00_0052E188(X509StoreContext *record);
 
-void func_L00_0052E228(PalRegisteredRecord *record, s32 value);
+void func_L00_0052E228(X509StoreContext *record, s32 value);
 
-s32 func_L00_0052E230(const PalRegisteredRecord *record);
+s32 func_L00_0052E230(const X509StoreContext *record);
 
-void func_L00_0052E238(PalRegisteredRecord *record, s32 value);
+void func_L00_0052E238(X509StoreContext *record, s32 value);
 
-s32 func_L00_0052E240(const PalRegisteredRecord *record);
+s32 func_L00_0052E240(const X509StoreContext *record);
 
-s32 func_L00_0052E248(const PalRegisteredRecord *record);
+s32 func_L00_0052E248(const X509StoreContext *record);

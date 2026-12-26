@@ -19,9 +19,9 @@ typedef struct {
     s32 *times;
 } Node;
 extern s32 *dme_runtime;
-extern Node *func_01EC98E8(u32);
+extern Node *net_object_get(u32);
 extern void *libc_memcpy(void *, const void *, u32);
-extern void func_01EC9BA0(s32, s32, u32);
+extern void net_object_call_owner_handler(s32, s32, u32);
 
 /* The dispatcher supplies complete field payloads. Validate each field before using its layout. */
 s32 net_handle_object_update(s32 conn, s32 b, u32 sender, Header *header) {
@@ -41,7 +41,7 @@ s32 net_handle_object_update(s32 conn, s32 b, u32 sender, Header *header) {
     p = (u8 *)(header + 1);
     if (!object_class)
         return -1;
-    object = func_01EC98E8(header->id);
+    object = net_object_get(header->id);
     if (!object) {
         while (i < header->count) {
             field_index = *p++;
@@ -76,7 +76,7 @@ s32 net_handle_object_update(s32 conn, s32 b, u32 sender, Header *header) {
             p += field->size * field->count;
             length += field->size * field->count;
             object->times[field_index] = dme_runtime[4];
-            func_01EC9BA0(object->handle, header->id, field_index);
+            net_object_call_owner_handler(object->handle, header->id, field_index);
         }
     }
     return length;

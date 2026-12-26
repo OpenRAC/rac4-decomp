@@ -3,7 +3,7 @@
 #include "names/core.h"
 #include "names/levels.h"
 
-extern s32 func_0011A2DC(s32, s32, s32);
+extern s32 libc_memcmp(s32, s32, s32);
 extern void libc_memset(void *, s32, s32);
 extern void func_004FAD28(void *);
 extern s32 func_005267D0(s32, s32, void *, s32, s32);
@@ -37,7 +37,7 @@ s32 RSA_verify_ASN1_OCTET_STRING(s32 arg0, s32 data, s32 data_length, s32 signat
             cursor[0] = decrypted;
             octet_string = d2i_ASN1_OCTET_STRING(0, cursor, length);
             if (octet_string != NULL) {
-                if (octet_string[0] != data_length || func_0011A2DC(data, octet_string[2], data_length) != 0) {
+                if (octet_string[0] != data_length || libc_memcmp(data, octet_string[2], data_length) != 0) {
                     ERR_put_error(4, 0x81, 0x67, 0, 0);
                 } else {
                     result = 1;

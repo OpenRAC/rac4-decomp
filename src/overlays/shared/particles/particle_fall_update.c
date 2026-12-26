@@ -13,9 +13,9 @@ typedef union Grav {
 
 extern s32 current_level;
 extern s32 particle_wind[2];
-extern f32 D_002225A0;
+extern f32 particle_fall_min_floor_height;
 extern void particle_free(void *);
-extern f32 func_L00_005F0328(vu0_q);
+extern f32 height_map_lookup(vu0_q);
 
 static inline s32 outside(vu0_q p, f32 floor) {
     return vec_z(p) < floor || vec_x(p) < 0.0f || vec_y(p) < 0.0f || vec_x(p) > 1024.0f || vec_y(p) > 1024.0f;
@@ -58,8 +58,8 @@ body:
         vu0_q spot = *(vu0_q *)(particle + 0x20);
 
         if ((u8)changed(x, at_x, y, spot)) {
-            ground_z = func_L00_005F0328(spot);
-            floor_z = ground_z > D_002225A0 ? ground_z : D_002225A0;
+            ground_z = height_map_lookup(spot);
+            floor_z = ground_z > particle_fall_min_floor_height ? ground_z : particle_fall_min_floor_height;
             if ((u8)below(*(f32 *)(particle + 0x28), floor_z)) {
             remove:
                 particle_free(particle);

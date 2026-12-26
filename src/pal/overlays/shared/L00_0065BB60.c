@@ -1,5 +1,6 @@
 #include "common.h"
-extern void func_004D0ED8(void);
+#include "names/pal/game.h"
+extern void cheat_menu_change_value(void);
 void func_L00_0065BB60(void) {
-    func_004D0ED8();
+    cheat_menu_change_value();
 }

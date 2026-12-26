@@ -18,22 +18,22 @@ typedef struct WidgetVt {
     void (*getRect)(void *, Rect *, Rect *, s32);
 } WidgetVt;
 
-typedef struct Widget {
+typedef struct PopupElement {
     u8 pad0[8];
     WidgetVt *vt;
     u8 padC[8];
     f32 f14;
     f32 f18;
-} Widget;
+} PopupElement;
 
-typedef struct Dialog73A2A0 {
+typedef struct PopupMenu {
     u8 pad0[0x240];
-    s32 f240;
+    s32 gui_id_base;
     u8 pad244[0x24];
-    s32 f268;
-} Dialog73A2A0;
+    s32 row_count;
+} PopupMenu;
 
-extern Widget *gui_element_find_level(s32);
+extern PopupElement *gui_element_find_level(s32);
 extern s32 gui_element_set_visible(s32, s32);
 
 /* Sets a rectangle to origin 0,0 and size 1 by 1 and clears its two extra words. */
@@ -47,32 +47,32 @@ static __inline__ void init_rect(Rect *r) {
 }
 
 /* Centres the popup menu and shows as many of its six rows as it has items. */
-void popup_menu_layout(Dialog73A2A0 *menu) {
+void popup_menu_layout(PopupMenu *menu) {
     s32 a0[6] = { 7, 6, 5, 4, 3, 2 };
     s32 a1[6] = { 0xE, 0xD, 0xC, 0xB, 0xA, 9 };
     s32 a2[6] = { 0x14, 0x13, 0x12, 0x11, 0x10, 0xF };
     s32 a3[6] = { 0x20, 0x1F, 0x1E, 0x1D, 0x1C, 0x1B };
-    s32 row_count = menu->f268;
+    s32 row_count = menu->row_count;
 
     if (row_count > 6) {
         row_count = 6;
     }
 
     if (row_count > 0) {
-        Widget *w2[6];
-        Widget *w1[6];
-        Widget *w3[6];
-        Widget *bot[4];
-        Widget *top[3];
-        Widget *ws7 = 0;
-        Widget *wt1 = 0;
-        Widget *ws1;
-        Widget *ws2;
-        Widget *ws3;
-        Widget *ws4;
-        Widget *ws5;
-        Widget *ws6;
-        Widget *ws0 = 0;
+        PopupElement *w2[6];
+        PopupElement *w1[6];
+        PopupElement *w3[6];
+        PopupElement *bot[4];
+        PopupElement *top[3];
+        PopupElement *ws7 = 0;
+        PopupElement *wt1 = 0;
+        PopupElement *ws1;
+        PopupElement *ws2;
+        PopupElement *ws3;
+        PopupElement *ws4;
+        PopupElement *ws5;
+        PopupElement *ws6;
+        PopupElement *ws0 = 0;
         Rect r0;
         Rect r1;
         Rect r2;
@@ -87,29 +87,29 @@ void popup_menu_layout(Dialog73A2A0 *menu) {
         f32 dy;
 
         { s32 i; for (i = 0; i < 6; i++) {
-            w2[i] = gui_element_find_level(menu->f240 | a2[i]);
-            w1[i] = gui_element_find_level(menu->f240 | a1[i]);
-            w3[i] = gui_element_find_level(menu->f240 | a3[i]);
+            w2[i] = gui_element_find_level(menu->gui_id_base | a2[i]);
+            w1[i] = gui_element_find_level(menu->gui_id_base | a1[i]);
+            w3[i] = gui_element_find_level(menu->gui_id_base | a3[i]);
         } }
 
-        bot[0] = gui_element_find_level(menu->f240 | 0x1A);
-        bot[1] = gui_element_find_level(menu->f240 | 0x19);
-        bot[2] = gui_element_find_level(menu->f240 | 0x18);
-        bot[3] = gui_element_find_level(menu->f240 | 0x17);
+        bot[0] = gui_element_find_level(menu->gui_id_base | 0x1A);
+        bot[1] = gui_element_find_level(menu->gui_id_base | 0x19);
+        bot[2] = gui_element_find_level(menu->gui_id_base | 0x18);
+        bot[3] = gui_element_find_level(menu->gui_id_base | 0x17);
 
-        top[0] = gui_element_find_level(menu->f240 | 0x23);
-        top[1] = gui_element_find_level(menu->f240 | 0x22);
-        top[2] = gui_element_find_level(menu->f240 | 0x21);
+        top[0] = gui_element_find_level(menu->gui_id_base | 0x23);
+        top[1] = gui_element_find_level(menu->gui_id_base | 0x22);
+        top[2] = gui_element_find_level(menu->gui_id_base | 0x21);
 
-        ws7 = gui_element_find_level(menu->f240 | 0x15);
-        wt1 = gui_element_find_level(menu->f240 | 0x8);
-        ws1 = gui_element_find_level(menu->f240 | 0x7);
-        ws2 = gui_element_find_level(menu->f240 | 0x6);
-        ws3 = gui_element_find_level(menu->f240 | 0x5);
-        ws4 = gui_element_find_level(menu->f240 | 0x4);
-        ws5 = gui_element_find_level(menu->f240 | 0x3);
-        ws6 = gui_element_find_level(menu->f240 | 0x2);
-        ws0 = gui_element_find_level(menu->f240 | 0x1);
+        ws7 = gui_element_find_level(menu->gui_id_base | 0x15);
+        wt1 = gui_element_find_level(menu->gui_id_base | 0x8);
+        ws1 = gui_element_find_level(menu->gui_id_base | 0x7);
+        ws2 = gui_element_find_level(menu->gui_id_base | 0x6);
+        ws3 = gui_element_find_level(menu->gui_id_base | 0x5);
+        ws4 = gui_element_find_level(menu->gui_id_base | 0x4);
+        ws5 = gui_element_find_level(menu->gui_id_base | 0x3);
+        ws6 = gui_element_find_level(menu->gui_id_base | 0x2);
+        ws0 = gui_element_find_level(menu->gui_id_base | 0x1);
 
         init_rect(&r0);
         init_rect(&r1);
@@ -159,16 +159,16 @@ void popup_menu_layout(Dialog73A2A0 *menu) {
             bot[i]->f18 -= dy;
         } }
 
-        gui_element_set_visible(menu->f240 | 1, 0);
+        gui_element_set_visible(menu->gui_id_base | 1, 0);
 
         { s32 i; for (i = 0; i < 6; i++) {
             w1[i]->f18 += dy;
             w2[i]->f18 += dy;
             w3[i]->f18 += dy;
-            gui_element_set_visible(menu->f240 | a0[i], i == row_count - 1);
-            gui_element_set_visible(menu->f240 | a1[i], i < row_count);
-            gui_element_set_visible(menu->f240 | a2[i], 0);
-            gui_element_set_visible(menu->f240 | a3[i], i < row_count);
+            gui_element_set_visible(menu->gui_id_base | a0[i], i == row_count - 1);
+            gui_element_set_visible(menu->gui_id_base | a1[i], i < row_count);
+            gui_element_set_visible(menu->gui_id_base | a2[i], 0);
+            gui_element_set_visible(menu->gui_id_base | a3[i], i < row_count);
         } }
     }
 }

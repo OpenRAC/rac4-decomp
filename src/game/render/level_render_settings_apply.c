@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/game_data.h"
 
@@ -14,7 +15,7 @@ typedef struct Point {
     f32 x, y;
 } Point;
 
-typedef struct Settings {
+typedef struct LevelRenderSettings {
     char pad0[0x1C];
     f32 f1C;
     char pad20[0x48];
@@ -24,26 +25,26 @@ typedef struct Settings {
     char padF8[8];
     s16 f100;
     s32 f104;
-    s32 f108;
+    s32 rain_color;
     f32 f10C, f110, f114, f118, f11C;
-} Settings;
+} LevelRenderSettings;
 
-typedef struct Scene {
+typedef struct RainState {
     char pad0[0x150];
     vu0_q f150;
     char pad160[0x3DA0];
-    vu0_q f3F00;
+    vu0_q color;
     f32 f3F10, f3F14, f3F18, f3F1C, f3F20, f3F24;
-} Scene;
+} RainState;
 
-extern Settings D_003DC050;
-Settings *level_render_settings = &D_003DC050;
-extern Texture D_00237D40[];
-extern Scene D_0026B0C0;
-extern Point D_00221F88[2];
+extern LevelRenderSettings level_render_settings_block;
+LevelRenderSettings *level_render_settings = &level_render_settings_block;
+extern Texture texture_cache_entries[];
+extern RainState rain_state;
+extern Point level_scroll_layer_texture_sizes[2];
 extern f32 D_00221F98[2];
 extern f32 D_00221FA0[2];
-extern Point D_00328E90[2][2];
+extern Point level_scroll_layer_random_offsets[2][2];
 extern Point D_00328EB0[4];
 extern vu0_q D_00221F50, D_00221F60;
 typedef struct Word {
@@ -57,13 +58,13 @@ typedef struct Float {
 extern Float D_00221FA8, D_00221FBC;
 extern Word D_00221FB4, D_00221FB8, D_00221FC0, D_00221FC4;
 extern Word D_00221FCC, D_00221FD0, D_00221FD4, D_00221FD8, D_00221FDC;
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 extern s32 rand_int(s32, s32);
 extern void camera_build_view_matrices(void);
-extern void func_0046FD40(void);
+extern void rain_init(void);
 
 static __inline__ f32 random_unit(void) {
-    return ((func_001633D0() >> 16) & 0x7FFF) * (1.0f / 32768.0f);
+    return ((random_next_int() >> 16) & 0x7FFF) * (1.0f / 32768.0f);
 }
 
 /* The four bytes of a color as floats, red in x. */
@@ -82,14 +83,14 @@ void level_render_settings_apply(void) {
 
     for (i = 0; i < 2; i++) {
         if (level_render_settings->textures[i] != 0) {
-            D_00221F88[i].x = 1 << D_00237D40[level_render_settings->textures[i]].log_width;
-            D_00221F88[i].y = 1 << D_00237D40[level_render_settings->textures[i]].log_height;
+            level_scroll_layer_texture_sizes[i].x = 1 << texture_cache_entries[level_render_settings->textures[i]].log_width;
+            level_scroll_layer_texture_sizes[i].y = 1 << texture_cache_entries[level_render_settings->textures[i]].log_height;
         } else {
-            D_00221F88[i].y = D_00221F88[i].x = 1.0f;
+            level_scroll_layer_texture_sizes[i].y = level_scroll_layer_texture_sizes[i].x = 1.0f;
         }
         for (k = 0; k < 2; k++) {
-            D_00328E90[i][k].x = random_unit();
-            D_00328E90[i][k].y = random_unit();
+            level_scroll_layer_random_offsets[i][k].x = random_unit();
+            level_scroll_layer_random_offsets[i][k].y = random_unit();
             r = random_unit();
             D_00221F98[i] = r;
             D_00221FA0[i] = r;
@@ -120,13 +121,13 @@ void level_render_settings_apply(void) {
     D_00221FD8.value = 0;
     D_00221FDC.value = 0;
     camera_build_view_matrices();
-    func_0046FD40();
-    D_0026B0C0.f3F18 = level_render_settings->f100;
-    D_0026B0C0.f150 = vu0_set_w(D_0026B0C0.f150, vu0_load_w(level_render_settings->f104));
-    D_0026B0C0.f3F00 = color_quad(level_render_settings->f108);
-    D_0026B0C0.f3F10 = level_render_settings->f10C;
-    D_0026B0C0.f3F14 = level_render_settings->f110;
-    D_0026B0C0.f3F1C = level_render_settings->f114;
-    D_0026B0C0.f3F20 = level_render_settings->f118;
-    D_0026B0C0.f3F24 = level_render_settings->f11C;
+    rain_init();
+    rain_state.f3F18 = level_render_settings->f100;
+    rain_state.f150 = vu0_set_w(rain_state.f150, vu0_load_w(level_render_settings->f104));
+    rain_state.color = color_quad(level_render_settings->rain_color);
+    rain_state.f3F10 = level_render_settings->f10C;
+    rain_state.f3F14 = level_render_settings->f110;
+    rain_state.f3F1C = level_render_settings->f114;
+    rain_state.f3F20 = level_render_settings->f118;
+    rain_state.f3F24 = level_render_settings->f11C;
 }

@@ -39,7 +39,7 @@ typedef struct {
 extern Hit collision_hit;
 extern vu0_q coll_hit_point[];
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern Record *func_00476690(void *);
+extern Record *moby_get_damage_vars(void *);
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
     vu0_q saved[2];
@@ -85,7 +85,7 @@ s32 hero_has_line_of_sight(SightOwner *owner, Moby *target) {
     }
     from = moby->position;
     to = target->position;
-    target_record = func_00476690(target);
+    target_record = moby_get_damage_vars(target);
     if (target_record != NULL) {
         vu0_q up = target->axes[2];
 

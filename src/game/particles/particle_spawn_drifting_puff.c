@@ -1,7 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     vu0_q velocity;
@@ -10,7 +12,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -23,10 +25,10 @@ typedef struct {
     Vars vars;
 } Particle;
 
-extern u8 *D_002709CC[];
-extern Particle *func_00490968(s32);
+extern u8 *drifting_puff_particle_textures[];
+extern Particle *particle_alloc(s32);
 extern s32 rand_below(s32);
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 
@@ -42,7 +44,7 @@ static __inline__ void set_polar(vu0_q *v, f32 angle, f32 length) {
 }
 /* Spawns a grey puff drifting level in a random direction. */
 Particle *particle_spawn_drifting_puff(vu0_q *position, s32 owner, s32 color, f32 size, f32 rise) {
-    Particle *p = func_00490968(0x2D);
+    Particle *p = particle_alloc(0x2D);
 
     if (p != 0) {
         Vars *vars;
@@ -55,8 +57,8 @@ Particle *particle_spawn_drifting_puff(vu0_q *position, s32 owner, s32 color, f3
         p->render = 0x48;
         p->blend = 1;
         vars = &p->vars;
-        p->texture = *D_002709CC[0];
-        p->angle = func_001633D0();
+        p->texture = *drifting_puff_particle_textures[0];
+        p->angle = random_next_int();
         p->life = 4;
         p->size = size * 210000.0f;
         angle = rand_angle();

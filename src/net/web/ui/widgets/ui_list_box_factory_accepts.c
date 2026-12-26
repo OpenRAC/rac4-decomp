@@ -2,9 +2,10 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern u8 D_0019E6D0[];
-extern u8 D_0019E6F0[];
+extern u8 str_generic_list_box_tag_module_cpp[];
+extern u8 str_generic_listbox[];
 extern s32 xml_node_type(s32);
 extern void assert_fail(const u8 *, s32);
 extern void *xml_node_name(s32);
@@ -14,7 +15,7 @@ extern s32 libc_strcmp(void *, const u8 *);
 s32 ui_list_box_factory_accepts(s32 arg0, s32 node)
 {
     if (xml_node_type(node) != 1) {
-        assert_fail(D_0019E6D0, 0x14);
+        assert_fail(str_generic_list_box_tag_module_cpp, 0x14);
     }
-    return libc_strcmp(xml_node_name(node), D_0019E6F0) == 0;
+    return libc_strcmp(xml_node_name(node), str_generic_listbox) == 0;
 }

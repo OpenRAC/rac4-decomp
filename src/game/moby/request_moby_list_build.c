@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-extern s32 func_0047C018(u32);
+extern s32 moby_get_command_request(u32);
 extern u32 moby_array;
 extern u32 moby_list_end;
 extern u32 request_mobys[];
@@ -27,7 +27,7 @@ void request_moby_list_build(void) {
                 built = 1;
                 break;
             }
-            if (func_0047C018(moby) != 0) {
+            if (moby_get_command_request(moby) != 0) {
                 *dest = moby;
                 dest++;
                 count++;

@@ -45,7 +45,7 @@ typedef struct HashTable {
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 
 typedef struct {

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 
@@ -14,7 +15,7 @@ typedef struct {
     u8 pad50[0xA0 - 0x50];
     vu0_q place;
     u8 padB0[0x266D - 0xB0];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x26E4 - 0x266E];
     s32 items;
     u8 pad26E8[0x2EF0 - 0x26E8];
@@ -34,13 +35,13 @@ typedef struct {
     s32 f48;
     u8 pad4C[2];
     u8 f4E;
-} Vars;
+} LobWeaponVars;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Vars *vars;
+    LobWeaponVars *vars;
     u8 padB0[8];
     Moby *owner;
     u8 padBC[0x100 - 0xBC];
@@ -67,34 +68,34 @@ typedef struct Body {
 
 typedef struct {
     u8 pad0[0x210];
-    u16 f210[8][9];
+    u16 shots_fired[8][9];
 } Counts;
 
-extern Counts D_0038EAC0;
-extern s32 D_0021E824;
-extern s32 D_00220630;
-f32 D_002218E4 = 12.0f;
-f32 D_002218E8 = 1e-05f;
+extern Counts match_state;
+extern s32 multiplayer_match_mode;
+extern s32 guber_uid_none;
+f32 weapon9_lob_max_range = 12.0f;
+f32 weapon9_lob_min_range = 1e-05f;
 f32 lob_gravity = 35.0f;
 f32 lob_throw_speed = 15.0f;
-extern vu0_q D_00242360;
+extern vu0_q collision_hit_point;
 extern vu0_q coll_normal;
-extern s32 D_0039C4A0[];
-extern u8 D_003A97F0[];
-extern s32 func_00546940(s32);
+extern s32 weapon9_lob_thrown_flags[];
+extern u8 weapon9_lob_fire_rumble[];
+extern s32 weapon_get_stat_column(s32);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern s32 func_0054A7E0(s32, s32);
+extern s32 weapon_get_omega_mod(s32, s32);
 extern s32 omega_mod_allows_weapon(s32, s32);
 extern void omega_mod_unlock(s32, s32, s32, s32);
 extern Body *guber_find_by_id(s32);
-extern void func_004E9498(Player *, vu0_q *, vu0_q *, Moby *, s32, f32, f32, f32, f32);
+extern void throw_solve_velocity(Player *, vu0_q *, vu0_q *, Moby *, s32, f32, f32, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_00472798(vu0_q *, f32, f32);
-extern void func_005165F8(Player *, s32);
-extern s32 func_00438D38(void *, void *);
+extern void vector_random_speed(vu0_q *, f32, f32);
+extern void hero_equip_item_mobys(Player *, s32);
+extern s32 rumble_start(void *, void *);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern s32 func_L01_00470630(Moby *, vu0_q *, vu0_q *, Player *);
+extern s32 weapon9_lob_shot_spawn(Moby *, vu0_q *, vu0_q *, Player *);
 
 /* The low halves of two quadwords as one vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -154,7 +155,7 @@ static __inline__ Moby *target_of(vu0_q point, s32 id) {
     Moby aim;
 
     aim.position = point;
-    if (id != D_00220630) {
+    if (id != guber_uid_none) {
         Moby *target = moby_of(id);
 
         if (target != 0) {
@@ -165,12 +166,12 @@ static __inline__ Moby *target_of(vu0_q point, s32 id) {
 }
 
 /* Fires a shot from the muzzle: counts it, takes the level of a remote player's weapon over, aims along the given direction or at the target, and starts from the wall when there is one at the muzzle. */
-void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
+void weapon9_lob_fire(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     vu0_q velocity, place, from, to, normal, way, start;
-    Vars *vars = moby->vars;
+    LobWeaponVars *vars = moby->vars;
 
-    D_0038EAC0.f210[player->index][func_00546940(9)]++;
-    if (player->f266D == 0) {
+    match_state.shots_fired[player->index][weapon_get_stat_column(9)]++;
+    if (player->is_local == 0) {
         f32 low;
 
         moby_joint_world_position(moby, 0, &muzzle);
@@ -178,10 +179,10 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
         if (below(vec_z(muzzle), low)) {
             muzzle = vu0_set_z(muzzle, vu0_float_x(low));
         }
-        if (D_0021E824 == 1) {
+        if (multiplayer_match_mode == 1) {
             u8 level = shot->level / 10;
 
-            if (level != 0 && func_0054A7E0(player->items, 9) != level && omega_mod_allows_weapon(9, level) != 0) {
+            if (level != 0 && weapon_get_omega_mod(player->items, 9) != level && omega_mod_allows_weapon(9, level) != 0) {
                 omega_mod_unlock(player->items, level, -1, 9);
             }
         }
@@ -193,7 +194,7 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     } else {
         Moby *target = target_of(VEC(shot->point), shot->id);
 
-        func_004E9498(player, &velocity, &place, target, 0, D_002218E8, D_002218E4, lob_throw_speed * 0.016666668f, lob_gravity * 0.00027777778f);
+        throw_solve_velocity(player, &velocity, &place, target, 0, weapon9_lob_min_range, weapon9_lob_max_range, lob_throw_speed * 0.016666668f, lob_gravity * 0.00027777778f);
     }
     way = velocity;
     if (vars->f4E != 0) {
@@ -201,16 +202,16 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
         ahead(&to, muzzle, player->front);
         if (coll_test_line(&from, &to, 0, vars->player->moby, 0) != 0) {
             normal = unit_of(coll_normal);
-            start = vu0_add_xyz(D_00242360, vu0_scale_xyz(normal, vu0_const_x(0x3DCCCCCD)));
-            func_00472798(&way, 0.0f, 0.2f);
+            start = vu0_add_xyz(collision_hit_point, vu0_scale_xyz(normal, vu0_const_x(0x3DCCCCCD)));
+            vector_random_speed(&way, 0.0f, 0.2f);
             way = vu0_add_xyz(way, vu0_add_xyz(normal, whole(player->up)));
             way = vu0_resize_copy(way, 0.16666667f);
         }
     }
-    D_0039C4A0[player->index] = 1;
-    func_005165F8(player, -1);
-    vars->rumble = func_00438D38(D_003A97F0, player->pad);
+    weapon9_lob_thrown_flags[player->index] = 1;
+    hero_equip_item_mobys(player, -1);
+    vars->rumble = rumble_start(weapon9_lob_fire_rumble, player->pad);
     moby_set_anim_flags(moby, 2, 2, 0, 0.0f);
     sound_play_moby(1, 0, moby);
-    vars->f48 = func_L01_00470630(moby->owner, &start, &way, vars->player);
+    vars->f48 = weapon9_lob_shot_spawn(moby->owner, &start, &way, vars->player);
 }

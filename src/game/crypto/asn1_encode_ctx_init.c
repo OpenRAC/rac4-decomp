@@ -3,12 +3,12 @@
 #include "names/game.h"
 
 typedef struct { s32 f0; char f4[0x18]; s32 sink; } Asn1EncodeCtx;
-extern void *func_00403308(void *, s32, u32);
+extern void *mem_set_checked(void *, s32, u32);
 s32 item_list_create(Asn1EncodeCtx *);
 /* Clears an encoder context after its first word, creates its item list and, if that works,
    stores the output sink. */
 void asn1_encode_ctx_init(Asn1EncodeCtx *ctx, s32 sink) {
-    func_00403308(ctx->f4, 0, 0x18);
+    mem_set_checked(ctx->f4, 0, 0x18);
     if (item_list_create(ctx) == 0) {
         ctx->sink = sink;
     }

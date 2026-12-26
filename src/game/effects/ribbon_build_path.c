@@ -1,7 +1,9 @@
 /* cflags: -G16 -mvu0-use-vf0-vf6 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     s32 steps;
@@ -17,7 +19,7 @@ typedef struct {
     vu0_q position;
     vu0_q handle;
     vu0_q f30;
-} PathPoint;
+} RibbonPathPoint;
 
 typedef struct {
     u8 pad0[0x410];
@@ -27,12 +29,12 @@ typedef struct {
 
 extern Style D_003D03C8;
 extern Style D_003D0428;
-Style *D_0021EC58[3] = {0, &D_003D03C8, &D_003D0428};
+Style *ribbon_style_table[3] = {0, &D_003D03C8, &D_003D0428};
 extern Tables *D_0022127C;
-extern f32 D_003D0130[65];
-extern f32 D_003D0238[65];
+extern f32 ribbon_quarter_cosines[65];
+extern f32 ribbon_quarter_sines[65];
 extern void copy_aligned(void *, const void *, u32);
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
     vu0_q saved[2];
@@ -51,7 +53,7 @@ static __inline__ s32 add_place(vu0_q **place, const vu0_q *point, s32 total) {
     return total + 1;
 }
 /* The number of steps between two points: the style's own, or one for so much way when it is negative, from 3 to 64. */
-static __inline__ s32 steps_of(Style *style, PathPoint *point) {
+static __inline__ s32 steps_of(Style *style, RibbonPathPoint *point) {
     s32 own = style->steps;
     s32 steps;
 
@@ -96,8 +98,8 @@ static __inline__ f32 sine(f32 *table, s16 angle) {
 
 /* Returns a random unit direction built from the sine and cosine tables. */
 static __inline__ vu0_q direction(f32 *sines, f32 *cosines) {
-    s8 a = func_001633D0() & 0x3F;
-    s8 b = func_001633D0() & 0x3F;
+    s8 a = random_next_int() & 0x3F;
+    s8 b = random_next_int() & 0x3F;
     f32 x = sine(sines, b) * sine(sines, a);
     f32 y = sine(cosines, b) * sine(sines, a);
 
@@ -110,12 +112,12 @@ static __inline__ void add_to(vu0_q *sum, vu0_q v) {
 }
 
 /* Returns the following point. */
-static __inline__ PathPoint *next_point(PathPoint *point) {
+static __inline__ RibbonPathPoint *next_point(RibbonPathPoint *point) {
     return point + 1;
 }
 
 /* Lays a smooth line through a row of points and shakes it as its style asks; returns the number of steps in it. */
-s32 ribbon_build_path(vu0_q *path, PathPoint *point, s32 count, Style *style) {
+s32 ribbon_build_path(vu0_q *path, RibbonPathPoint *point, s32 count, Style *style) {
     vu0_q handles[2];
     f32 *sines = D_0022127C->sines;
     f32 *cosines = D_0022127C->cosines;
@@ -123,8 +125,8 @@ s32 ribbon_build_path(vu0_q *path, PathPoint *point, s32 count, Style *style) {
     s32 total;
     s32 i, k;
 
-    copy_aligned(sines, D_003D0130, 0x104);
-    copy_aligned(cosines, D_003D0238, 0x104);
+    copy_aligned(sines, ribbon_quarter_cosines, 0x104);
+    copy_aligned(cosines, ribbon_quarter_sines, 0x104);
     total = 0;
     if (point->gap == 0) {
         *path = point->position;
@@ -143,7 +145,7 @@ s32 ribbon_build_path(vu0_q *path, PathPoint *point, s32 count, Style *style) {
         for (n = 1; n != -1; n--) { /* the disc has this empty loop */
         }
         if (point->style != 0) {
-            style = D_0021EC58[point->style];
+            style = ribbon_style_table[point->style];
         }
         steps = steps_of(style, point);
         if (i == 0) {

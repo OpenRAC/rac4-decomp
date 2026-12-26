@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -32,8 +33,8 @@ typedef struct {
     u8 hidden;
 } Info;
 
-extern s32 func_0047BC10(Moby *);
-extern Info *func_00476690(Moby *);
+extern s32 moby_get_target_flags(Moby *);
+extern Info *moby_get_damage_vars(Moby *);
 extern s32 func_00510CA8(Moby *);
 extern s32 nav_area_list_has_value(Moby *, s32);
 
@@ -66,13 +67,13 @@ s32 target_query_accepts(Moby *seeker, Query *query, Moby *target) {
     if (target == query->chosen && query->hold > 0) {
         return 1;
     }
-    if (!(query->flags & 0x1000) && !(func_0047BC10(target) & query->kinds)) {
+    if (!(query->flags & 0x1000) && !(moby_get_target_flags(target) & query->kinds)) {
         return 0;
     }
-    if ((query->flags & 0x1000) && (func_0047BC10(target) & 7)) {
+    if ((query->flags & 0x1000) && (moby_get_target_flags(target) & 7)) {
         return 0;
     }
-    info = func_00476690(target);
+    info = moby_get_damage_vars(target);
     if (info == 0 || info->hidden || info->health <= 0.0f) {
         return 0;
     }

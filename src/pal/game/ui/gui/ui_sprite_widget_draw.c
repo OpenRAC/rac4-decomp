@@ -23,17 +23,17 @@ typedef struct {
     Emitter *emitter;
 } Object;
 
-extern u8 D_00171E6B[];
+extern u8 widescreen_enabled[];
 extern s32 *hero_count_ptr;
 extern f32 ui_text_scale_x;
 extern f32 ui_text_scale_y;
-extern f32 D_00220B64;
-extern f32 D_00220B68;
+extern f32 gui_screen_offset_x;
+extern f32 gui_screen_offset_y;
 extern f32 ui_screen_width;
 extern f32 ui_screen_height;
 
-extern f32 func_004543B8(f32);
-extern void func_004EF280(void *, s32, s32, f32, f32, f32, u32, f32);
+extern f32 angle_wrap_floor(f32);
+extern void sprite_anim_apply_frame(void *, s32, s32, f32, f32, f32, u32, f32);
 
 static inline void draw(Emitter *emitter, f32 x, f32 y, u32 color,
                         f32 first, f32 second, f32 parameter, f32 time)
@@ -49,14 +49,14 @@ static inline void draw(Emitter *emitter, f32 x, f32 y, u32 color,
         return;
     if (fraction >= 0.001f && frame + 1 >= limit)
         return;
-    x = (x + D_00220B64) * ui_screen_width;
-    y = (y + D_00220B68) * ui_screen_height;
+    x = (x + gui_screen_offset_x) * ui_screen_width;
+    y = (y + gui_screen_offset_y) * ui_screen_height;
     first *= ui_text_scale_x;
     second *= ui_text_scale_y;
     ix = (s32)x;
     iy = (s32)y;
-    third = func_004543B8(parameter);
-    func_004EF280(emitter, ix, iy, first, second, third, color, time);
+    third = angle_wrap_floor(parameter);
+    sprite_anim_apply_frame(emitter, ix, iy, first, second, third, color, time);
 }
 /* Draws the current frame of a sprite widget inside rect, faded by alpha; nothing is drawn
    without a sprite or past its last frame. */
@@ -67,7 +67,7 @@ void ui_sprite_widget_draw(Object *obj, const f32 *rect, f32 alpha)
     if (obj->emitter == 0)
         return;
     scale = obj->scaleX;
-    if (D_00171E6B[0] && scale == 6.5f && *hero_count_ptr == 2)
+    if (widescreen_enabled[0] && scale == 6.5f && *hero_count_ptr == 2)
         scale = 10.136f;
     x = (rect[2] - rect[0]) * scale + rect[0];
     y = (rect[3] - rect[1]) * obj->scaleY + rect[1];

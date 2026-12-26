@@ -4,7 +4,7 @@
 #include "names/pal/core.h"
 #include "names/pal/levels.h"
 
-extern void *crypto_malloc(s32 size);
+extern void *crypto_malloc_ntsc(s32 size);
 extern void crypto_free(void *p);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 libc_strlen(const char *);
@@ -12,18 +12,18 @@ extern s32 libc_strncmp(const char *, const char *, s32);
 extern char *libc_strncpy(char *, const char *, s32);
 extern void *memcpy(void *, const void *, s32);
 
-typedef struct S {
+typedef struct CertDirList {
     s32 unk0;
     s32 count;
     char **names;
     s32 *values;
     s32 capacity;
-} S;
+} CertDirList;
 
 /* Appends each entry of a colon-separated directory list, with its type, to the lookup's arrays,
    growing them as needed. Returns 0 on an empty string or failed allocation. */
 s32 add_cert_dir(void *dir_data, s32 dirs, s32 type) {
-    S *self = dir_data;
+    CertDirList *self = dir_data;
     char *str = (char *)dirs;
     char *cur;
     char *tok;
@@ -57,8 +57,8 @@ s32 add_cert_dir(void *dir_data, s32 dirs, s32 type) {
         }
         if (self->capacity < self->count + 1) {
             self->capacity += 10;
-            names = crypto_malloc(self->capacity * 4);
-            values = crypto_malloc(self->capacity * 4);
+            names = crypto_malloc_ntsc(self->capacity * 4);
+            values = crypto_malloc_ntsc(self->capacity * 4);
             if (names == 0 || values == 0) {
                 ERR_put_error(0xB, 0xD5, 0x21, 0, 0);
                 return 0;
@@ -75,7 +75,7 @@ s32 add_cert_dir(void *dir_data, s32 dirs, s32 type) {
             self->values = values;
         }
         self->values[self->count] = type;
-        self->names[self->count] = crypto_malloc(name_length + 1);
+        self->names[self->count] = crypto_malloc_ntsc(name_length + 1);
         if (self->names[self->count] == 0) {
             return 0;
         }

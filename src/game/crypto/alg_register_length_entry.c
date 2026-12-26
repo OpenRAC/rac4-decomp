@@ -9,7 +9,7 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    void (*f0)(Connection *);
+    void (*release)(Connection *);
     char _p4[4];
     s32 (*f8)(Connection *, s32, s32, s32);
     s32 (*fC)(Connection *, s32, s32, s32);
@@ -22,7 +22,7 @@ typedef struct {
 struct Connection {
     char _p0[8];
     Connection *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -31,14 +31,14 @@ struct Connection {
 typedef struct {
     char _p0[0x14];
     char f14[0x14];
-    Connection *f28;
-    s32 f2C;
+    Connection *connection;
+    s32 flags;
 } Channel;
 
 extern char D_003CD058[];
 extern char D_003CD068[];
 extern s32 entry_list_append(void *, s32, void *);
-extern s32 func_003FE788(void *, void *, s32);
+extern s32 entry_list_find(void *, void *, s32);
 extern s32 crypto_pool_alloc(void *, void *, s32);
 extern s32 pool_alloc_copy(void *, s32 *, s32, s32);
 
@@ -52,11 +52,11 @@ s32 alg_register_length_entry(s32 method, Channel *context, s32 *source)
     s32 *record;
     s32 result;
 
-    result = func_003FE788(context, &found, (s32)D_003CD058);
+    result = entry_list_find(context, &found, (s32)D_003CD058);
     if (result == 0) {
         return result;
     }
-    if (func_003FE788(context, &slot, (s32)D_003CD068) != 0) {
+    if (entry_list_find(context, &slot, (s32)D_003CD068) != 0) {
         return 0x203;
     }
     result = crypto_pool_alloc(context, &record, 8);
@@ -69,6 +69,6 @@ s32 alg_register_length_entry(s32 method, Channel *context, s32 *source)
     if (result != 0) {
         return result;
     }
-    context->f2C &= ~4;
+    context->flags &= ~4;
     return entry_list_append(context, method, record);
 }

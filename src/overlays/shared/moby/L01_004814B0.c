@@ -13,20 +13,20 @@ typedef struct {
     u8 f64[4];
     f32 f68;
     u8 pad6C[8];
-    f32 f74;
+    f32 range;
     u8 pad78[4];
-    f32 f7C;
+    f32 speed;
     s32 f80;
     u8 pad84[8];
-    f32 f8C;
+    f32 start_height;
     s32 f90;
     s32 f94;
     u8 pad98[0xDC - 0x98];
-    s32 fDC;
+    s32 target_value;
     f32 fE0;
     s32 fE4;
     s32 fE8;
-    s32 fEC;
+    s32 child_moby;
 } Vars;
 
 typedef struct Moby {
@@ -46,10 +46,10 @@ typedef struct Moby {
 } Moby;
 
 extern Moby *moby_spawn(s32, s32);
-extern void func_L00_00620610(void);
+extern void menu_close_all_cancel_request(void);
 extern void moby_set_state(Moby *, s32, s32);
 extern void moby_update_bounds(Moby *);
-extern s32 func_L01_00489B18(Moby *);
+extern s32 moby_spawn_child_2087(Moby *);
 extern s32 moby_spawn_child_2479(Moby *);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -94,10 +94,10 @@ Moby *func_L01_004814B0(Moby *owner, s32 target, s32 child_kind, f32 speed, f32 
     vars->f2C = vars->f50;
     vars->f28 = vars->f64;
     moby->mode |= 0x10;
-    func_L00_00620610();
+    menu_close_all_cancel_request();
     vars->f68 = 16.0f;
-    vars->fDC = target;
-    vars->f7C = speed;
+    vars->target_value = target;
+    vars->speed = speed;
     vars->fE0 = 1.0f;
     vars->fE4 = 0;
     vars->f80 = -1;
@@ -108,15 +108,15 @@ Moby *func_L01_004814B0(Moby *owner, s32 target, s32 child_kind, f32 speed, f32 
     moby->position = vu0_add_xyz(moby->position, owner->position);
     *(vu0_q *)moby->angle = *(vu0_q *)owner->angle;
     euler_basis(moby, moby->angle);
-    vars->f8C = ((f32 *)&moby->position)[2];
-    vars->f74 = range;
+    vars->start_height = ((f32 *)&moby->position)[2];
+    vars->range = range;
 
     moby_set_state(moby, 0, -1);
     moby_update_bounds(moby);
     if (child_kind == 1) {
-        vars->fEC = func_L01_00489B18(moby);
+        vars->child_moby = moby_spawn_child_2087(moby);
     } else if (child_kind == 2) {
-        vars->fEC = moby_spawn_child_2479(moby);
+        vars->child_moby = moby_spawn_child_2479(moby);
     }
     return moby;
 }

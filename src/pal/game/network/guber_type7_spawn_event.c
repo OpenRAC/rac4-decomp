@@ -10,9 +10,9 @@ typedef struct Data {
 } Data;
 
 s32 guber_type7_channel = 0;
-extern s32 D_00220C30;
+extern s32 object_id_none;
 extern s32 guber_make_next_id(s32, s32);
-extern void *func_0053DCD0(s32, s32, s32, s32);
+extern void *guber_event_create(s32, s32, s32, s32);
 extern void guber_event_write(void *, void *, s32);
 
 /* Announces a new spawned type-7 guber: reserves a UID and queues event 0 carrying it, the moby
@@ -26,8 +26,8 @@ s32 guber_type7_spawn_event(s16 a0, s16 a1, void **a2, s32 *a3)
     s32 value;
 
     result = guber_make_next_id(6, -1);
-    context = func_0053DCD0(guber_type7_channel, 0, 0, 0xFA);
-    value = D_00220C30;
+    context = guber_event_create(guber_type7_channel, 0, 0, 0xFA);
+    value = object_id_none;
     if (a3 != 0) {
         value = *a3;
     }

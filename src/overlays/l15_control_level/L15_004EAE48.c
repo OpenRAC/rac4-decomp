@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -33,13 +34,13 @@ typedef struct {
 
 extern s32 current_view;
 extern s32 D_002202F8;
-extern vu0_q *D_00222490;
-extern Tables D_00222494;
+extern vu0_q *quad_corners;
+extern Tables quad_colors;
 extern s32 D_002224A0;
-extern vu0_q D_0022CCC0;
+extern vu0_q camera_eye_position;
 extern View D_0022CF50[];
-extern vu0_q D_003AAE60[];
-extern u8 D_003AAEA0[];
+extern vu0_q billboard_corner_offsets[];
+extern u8 billboard_texture_coords[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
@@ -71,8 +72,8 @@ static __inline__ void put_corner(s32 i, const vu0_q *m) {
     if (!m) {
         return;
     }
-    r[0] = vu0_turn4(D_003AAE60[i], m);
-    D_00222490[i] = r[0];
+    r[0] = vu0_turn4(billboard_corner_offsets[i], m);
+    quad_corners[i] = r[0];
 }
 
 /* The axes of a sprite that faces the camera, turned about the line of sight. */
@@ -81,7 +82,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     vu0_q view, side, up, quat, right, top;
     s32 i, acc;
 
-    view = vu0_sub_xyz(D_0022CCC0, *at);
+    view = vu0_sub_xyz(camera_eye_position, *at);
     vu0_normalize_slot(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
     side = vu0_cross_acc(view, D_0022CF50[current_view].rows[0], view, acc);
@@ -99,15 +100,15 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     for (i = 0; i < 4; i++) {
         put_corner(i, m);
     }
-    draw_buffers_submit_quad(&D_00222490, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* The four corners' colour. */
 static __inline__ void set_colors(s32 color) {
-    D_00222494.colors[0] = color;
-    D_00222494.colors[1] = color;
-    D_00222494.colors[2] = color;
-    D_00222494.colors[3] = color;
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
 }
 
 /* FAKEMATCH: the disc saves $s4 and $s5, which hold the word of the root of 2, with sq. The word is a 32-bit variable and GCC saves
@@ -138,10 +139,10 @@ void func_L15_004EAE48(Moby *moby) {
         set_colors(0xFF20F040);
         func_0044E100(&D_002224A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
     }
-    gs_set_texture(&D_00222490, 0x43);
-    gs_set_blend_mode(&D_00222490, 1, 1, 1);
+    gs_set_texture(&quad_corners, 0x43);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
     D_002202F8 |= 1;
-    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
     {
     s32 i;
     for (i = 0; i < 3; i++) {

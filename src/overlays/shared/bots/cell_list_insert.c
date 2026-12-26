@@ -2,13 +2,13 @@
 #include "names/levels.h"
 
 typedef struct CellList {
-    f32 f0[8];
-    f32 f20[8];
-    f32 f40[8];
-    f32 f60[8];
-    u16 f80[8];
-    u8 f90;
-    u8 f91;
+    f32 x[8];
+    f32 y[8];
+    f32 z[8];
+    f32 scores[8];
+    u16 cells[8];
+    u8 capacity;
+    u8 count;
 } CellList;
 
 s32 cell_list_contains(CellList *, u16);
@@ -27,33 +27,33 @@ s32 cell_list_insert(CellList *list, u16 cell, f32 score, f32 x, f32 y, f32 z) {
     if (cell_list_contains(list, cell) != 0) {
         return 1;
     }
-    for (i = list->f91 - 1; i >= 0; i--) {
-        if (list->f60[i] < score) {
+    for (i = list->count - 1; i >= 0; i--) {
+        if (list->scores[i] < score) {
             slot = i;
         }
     }
     if (slot != -1) {
-        m = (list->f90 - 1 < list->f91) ? list->f90 - 1 : list->f91;
+        m = (list->capacity - 1 < list->count) ? list->capacity - 1 : list->count;
         for (i = m; slot < i; i--) {
-            list->f0[i] = list->f0[i - 1];
-            list->f20[i] = list->f20[i - 1];
-            list->f40[i] = list->f40[i - 1];
-            list->f60[i] = list->f60[i - 1];
-            list->f80[i] = list->f80[i - 1];
+            list->x[i] = list->x[i - 1];
+            list->y[i] = list->y[i - 1];
+            list->z[i] = list->z[i - 1];
+            list->scores[i] = list->scores[i - 1];
+            list->cells[i] = list->cells[i - 1];
         }
-        list->f0[slot] = x;
-        list->f20[slot] = y;
-        list->f60[slot] = score;
-        list->f80[slot] = cell;
-        list->f91++;
-        list->f91 = (list->f91 > list->f90) ? list->f90 : list->f91;
-    } else if (list->f91 < list->f90) {
-        list->f0[list->f91] = x;
-        list->f20[list->f91] = y;
-        list->f40[list->f91] = z;
-        list->f60[list->f91] = score;
-        list->f80[list->f91] = cell;
-        list->f91++;
+        list->x[slot] = x;
+        list->y[slot] = y;
+        list->scores[slot] = score;
+        list->cells[slot] = cell;
+        list->count++;
+        list->count = (list->count > list->capacity) ? list->capacity : list->count;
+    } else if (list->count < list->capacity) {
+        list->x[list->count] = x;
+        list->y[list->count] = y;
+        list->z[list->count] = z;
+        list->scores[list->count] = score;
+        list->cells[list->count] = cell;
+        list->count++;
     }
     return 1;
 }

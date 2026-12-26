@@ -8,7 +8,7 @@ typedef struct {
     u64 *limbs;
 } LargeInteger;
 
-extern void func_00410468(s32 *);
+extern void bigint_init(s32 *);
 extern void bigint_free(LargeInteger *);
 extern s32 bigint_grow_discard(s32, LargeInteger *);
 extern s32 bigint_copy(LargeInteger *, LargeInteger *);
@@ -17,7 +17,7 @@ extern s32 bigint_add(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 bigint_sub(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 bigint_mul(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 bigint_divmod(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
-extern s32 func_004122D0(LargeInteger *, LargeInteger *, LargeInteger *, s32 *, s32 *, LargeInteger *, LargeInteger *);
+extern s32 bigint_ext_gcd_step(LargeInteger *, LargeInteger *, LargeInteger *, s32 *, s32 *, LargeInteger *, LargeInteger *);
 
 /* Compute the common divisor and coefficients using rotating remainders. */
 s32 bigint_ext_gcd(LargeInteger *first, LargeInteger *second, LargeInteger *x, LargeInteger *y, LargeInteger *gcd)
@@ -29,11 +29,11 @@ s32 bigint_ext_gcd(LargeInteger *first, LargeInteger *second, LargeInteger *x, L
 
     sign = 1;
     prevSign = 1;
-    func_00410468((s32 *)&r0);
-    func_00410468((s32 *)&r1);
-    func_00410468((s32 *)&prev);
-    func_00410468((s32 *)&product);
-    func_00410468((s32 *)&adjusted);
+    bigint_init((s32 *)&r0);
+    bigint_init((s32 *)&r1);
+    bigint_init((s32 *)&prev);
+    bigint_init((s32 *)&product);
+    bigint_init((s32 *)&adjusted);
     ordered = 0;
     do {
         if (bigint_compare(first, second) >= 0) {
@@ -87,19 +87,19 @@ s32 bigint_ext_gcd(LargeInteger *first, LargeInteger *second, LargeInteger *x, L
             break;
         }
         do {
-            error = func_004122D0(&product, &adjusted, y, &prevSign, &sign, &prev, x);
+            error = bigint_ext_gcd_step(&product, &adjusted, y, &prevSign, &sign, &prev, x);
             if (error) break;
             error = bigint_divmod(&r1, gcd, y, &r0);
             if (error) break;
             phase = 1;
             if (r0.limbs[r0.length - 1] == 0) break;
-            error = func_004122D0(&product, &adjusted, y, &prevSign, &sign, &prev, x);
+            error = bigint_ext_gcd_step(&product, &adjusted, y, &prevSign, &sign, &prev, x);
             if (error) break;
             error = bigint_divmod(gcd, &r0, y, &r1);
             if (error) break;
             phase = 2;
             if (r1.limbs[r1.length - 1] == 0) break;
-            error = func_004122D0(&product, &adjusted, y, &prevSign, &sign, &prev, x);
+            error = bigint_ext_gcd_step(&product, &adjusted, y, &prevSign, &sign, &prev, x);
             if (error) break;
             error = bigint_divmod(&r0, &r1, y, gcd);
             if (error) break;

@@ -3,16 +3,16 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct DmeSessionApi DmeSessionApi;
+struct DmeSessionApi {
     char _p0[0x1C];
-    s32 (*f1C)();
+    s32 (*leave)();
 };
 
 s32 dme_map_transport_error(s32);
 s32 dme_lock();
 s32 dme_unlock();
-extern Type1 *net_object_context;
+extern DmeSessionApi *net_object_context;
 
 /* Asks the session interface to leave the connection. Runs under the DME lock and returns the
    lock error if taking or releasing it fails. */
@@ -23,7 +23,7 @@ s32 dme_leave(s32 connection) {
 
     var_v0 = dme_map_transport_error(dme_lock());
     if (var_v0 == 0) {
-        temp_s0 = net_object_context->f1C(connection);
+        temp_s0 = net_object_context->leave(connection);
         temp_v0 = dme_map_transport_error(dme_unlock());
         var_v0 = (temp_v0 == 0) ? temp_s0 : temp_v0;
     }

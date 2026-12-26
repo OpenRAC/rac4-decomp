@@ -47,7 +47,7 @@ typedef struct {
         f32 f[4];
     } aim_angle;
     u8 pad05E0[0x5F4 - 0x5E0];
-    s16 f5F4;
+    s16 strafe_timer;
     u8 pad05F6[0x644 - 0x5F6];
     s16 anim_speed;
     u8 pad0646[0x7E8 - 0x646];
@@ -72,8 +72,8 @@ typedef struct {
     s32 state;
     u8 pad25D8[0x2658 - 0x25D8];
     u8 f2658;
-    u8 f2659;
-    u8 f265A;
+    u8 gravity_mode;
+    u8 is_firing;
     u8 pad265B[0x266D - 0x265B];
     u8 riding;
     u8 pad266E[0x2CE0 - 0x266E];
@@ -86,11 +86,11 @@ typedef struct {
     s32 pad;
 } Hero;
 
-extern s32 func_L00_006CE468(Hero *);
-extern void func_005168E0(Hero *);
+extern s32 hero_current_weapon_has_ammo(Hero *);
+extern void hero_cancel_weapon_action(Hero *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
-extern s32 func_0048F878(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 func_00515718(Hero *);
 extern void moby_fade_out_anim_layer(Moby *, AnimLayer *, s32);
 extern u8 D_0021DE3A[];
@@ -153,10 +153,10 @@ void hero_update_aim_frame(Hero *hero) {
     s32 i;
     f32 twist;
 
-    if (hero->f265A != 0 && hero->f2658 != 0 && func_L00_006CE468(hero) == 0) {
-        func_005168E0(hero);
+    if (hero->is_firing != 0 && hero->f2658 != 0 && hero_current_weapon_has_ammo(hero) == 0) {
+        hero_cancel_weapon_action(hero);
     }
-    if (hero->weapon_id == 2 && hero->f265A != 0 && D_0021DE3A[0] != 0) {
+    if (hero->weapon_id == 2 && hero->is_firing != 0 && D_0021DE3A[0] != 0) {
         hero->f1174 = 0.2617994f;
         hero->f1224 = 1.3089969f;
     }
@@ -174,7 +174,7 @@ void hero_update_aim_frame(Hero *hero) {
             (hero->layers[i]->frame == (f32)(hero->layers[i]->sequence->frames - 1) && hero->f2658 == 0)) {
             hero->layers_finished = 1;
             hero->layers[i]->f08 = 0;
-            hero->f265A = 0;
+            hero->is_firing = 0;
             hero->f2658 = 0;
             return;
         }
@@ -198,7 +198,7 @@ void hero_update_aim_frame(Hero *hero) {
         return;
     }
     twist = 0.0f;
-    if ((hero->f5F4 == 0 && (hero->view != 1 || func_0048F878(0x28, 2, 0, hero->pad) == 0 ||
+    if ((hero->strafe_timer == 0 && (hero->view != 1 || pad_pressed_within(0x28, 2, 0, hero->pad) == 0 ||
                              func_00515718(hero) == 1 || func_00515718(hero) == 0xF)) ||
         hero->movement_state == 0x10) {
         twist = angle_add(hero->f9C8, hero->f918);
@@ -233,7 +233,7 @@ void hero_update_aim_frame(Hero *hero) {
         set_forward_after(&hero->aim_forward, first);
         turn(&hero->aim_forward, &hero->aim_forward, hero->aim);
         hero->aim_angle.q = hero->angle;
-        if (hero->f2659 == 0) {
+        if (hero->gravity_mode == 0) {
             hero->aim_angle.f[2] = angle_add(hero->aim_angle.f[2], twist);
         }
     }

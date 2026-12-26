@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/level_00.h"
 
 extern u8 D_0030CBC0[];
-extern u8 D_004C9E88[];
+extern u8 gui_slot_type_handlers[];
 
 /* Dispatch based on array lookup and function pointer */
 void func_L00_00622920(s32 arg0) {
@@ -15,7 +16,7 @@ void func_L00_00622920(s32 arg0) {
     table_entry = D_0030CBC0 + offset;
     if (table_entry[0] != 0) {
         offset = *(s32 *)(table_entry + 0x4) * 0x10;
-        ptr2 = D_004C9E88 + offset;
+        ptr2 = gui_slot_type_handlers + offset;
         func_ptr = *(void (**)(s32))(ptr2 + 0x8);
         if (func_ptr != NULL) {
             func_ptr(arg0);

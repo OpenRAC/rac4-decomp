@@ -17,7 +17,7 @@ static inline void fill_random_block(u8 *buffer, s32 (*next_value)(void), MenuRe
 
 void dnas_prepare_rpc_nonce_menu(u8 *buffer)
 {
-    fill_random_block(buffer, func_L00_0050CF78, MENU_RECORD_BANK_FIRST);
+    fill_random_block(buffer, dnas_random_menu, MENU_RECORD_BANK_FIRST);
 }
 
 /* Fills the 16-byte buffer with random bytes and XORs each with a fixed 16-byte table. */

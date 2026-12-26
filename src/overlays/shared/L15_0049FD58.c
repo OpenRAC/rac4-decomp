@@ -5,14 +5,14 @@
 #include "names/levels.h"
 
 extern void func_L15_0049FE88(u8 *);
-extern void func_L15_0049FFA0(u8 *);
+extern void destructible_update(u8 *);
 extern u32 line_sound_create_empty(void);
-extern s32 func_L01_00627B78(u32, s32, s32, s32);
-extern s32 func_L01_00627AB8(u32, f32);
-extern s32 func_L01_00627B10(u32, OverlayAssetVector *, OverlayAssetVector *);
+extern s32 line_sound_set_source(u32, s32, s32, s32);
+extern s32 line_sound_set_radius(u32, f32);
+extern s32 line_sound_set_ends(u32, OverlayAssetVector *, OverlayAssetVector *);
 typedef struct Obj Obj;
 extern void moby_set_state(Obj *, u8, s32);
-extern void func_L15_004A01A0(u8 *);
+extern void sweeping_beam_aim(u8 *);
 
 /* Dispatch on the object's state byte: init, arm, or hand off to the sibling update. */
 void func_L15_0049FD58(u8 *obj)
@@ -31,7 +31,7 @@ void func_L15_0049FD58(u8 *obj)
         } while (0);
         return;
     }
-    func_L15_0049FFA0(obj);
+    destructible_update(obj);
     kind = obj[0x20];
     state = *(u8 **)(obj + 0xAC);
     if (kind == 1)
@@ -61,9 +61,9 @@ state_two:
         *(f32 *)(state + 0x1A4) = -7.0f;
         id = line_sound_create_empty();
         *(u32 *)(state + 0x1A8) = id;
-        func_L01_00627B78(id, 1, (s32)(u32)obj, -1);
-        func_L01_00627AB8(*(u32 *)(state + 0x1A8), 35.0f);
-        func_L01_00627B10(*(u32 *)(state + 0x1A8), (OverlayAssetVector *)(obj + 0x10),
+        line_sound_set_source(id, 1, (s32)(u32)obj, -1);
+        line_sound_set_radius(*(u32 *)(state + 0x1A8), 35.0f);
+        line_sound_set_ends(*(u32 *)(state + 0x1A8), (OverlayAssetVector *)(obj + 0x10),
                          (OverlayAssetVector *)(obj + 0x10));
         *(s32 *)(state + 0x19C) = 0;
     }
@@ -73,6 +73,6 @@ state_two:
 call:
         moby_set_state(target, mode, -1);
     } else {
-        func_L15_004A01A0(obj);
+        sweeping_beam_aim(obj);
     }
 }

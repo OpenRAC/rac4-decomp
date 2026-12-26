@@ -47,13 +47,13 @@ extern void *libc_memcpy(void *, const void *, unsigned int);
 extern s32 ssl_get_new_session(Ssl *, s32);
 extern s32 ssl_time_new(void);
 extern s32 ssl_time_format(s32, s32, u8 *, s32);
-extern s32 func_L00_00520E90(void);
-extern void func_L00_00520DC8(s32, u8 *, s32);
+extern s32 crypto_random_get_method(void);
+extern void crypto_random_bytes(s32, u8 *, s32);
 extern void func_L00_00520F68(s32);
 extern void *ssl_get_ciphers(Ssl *);
 extern s32 ssl_encode_cipher_list(Ssl *, void *, u8 *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_00505F80(Ssl *, s32);
+extern s32 ssl3_do_write(Ssl *, s32);
 
 /* Builds the ClientHello message (version, random, session id, cipher list, null compression) in
    the init buffer and writes it. */
@@ -84,7 +84,7 @@ s32 ssl3_client_hello(Ssl *ssl) {
         cursor[2] = cursor[6];
         cursor[3] = cursor[7];
         cursor += 4;
-        func_L00_00520DC8(func_L00_00520E90(), cursor, 0x1C);
+        crypto_random_bytes(crypto_random_get_method(), cursor, 0x1C);
         func_L00_00520F68(time_source);
 
         cursor = body;
@@ -129,7 +129,7 @@ s32 ssl3_client_hello(Ssl *ssl) {
         ssl->init_num = cursor - message;
         ssl->init_off = 0;
     }
-    return func_L00_00505F80(ssl, 0x16);
+    return ssl3_do_write(ssl, 0x16);
 err:
     return -1;
 }

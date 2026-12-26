@@ -2,33 +2,34 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 lo;
     s32 hi;
-    char *f8;
-    void (*fC)(char *, s32, char *, void *, void *);
-} R_10;
+    char *text;
+    void (*format)(char *, s32, char *, void *, void *);
+} StatusMessage;
 
 typedef struct {
     u8 pad0[0x28];
     s32 f28;
-    s32 f2C;
-    s32 f30;
-} Arg2;
+    s32 error_code;
+    s32 state;
+} StatusRecord;
 
 extern void libc_memset(void *, s32, s32);
 extern char *libc_strncpy(char *, char *, s32);
-extern R_10 *net_status_find_range(s32 key, R_10 *r);
+extern StatusMessage *net_status_find_range(s32 key, StatusMessage *r);
 
-extern R_10 *D_00165F80[];
-extern R_10 *D_00165F84[];
-extern R_10 *D_00165F88[];
+extern StatusMessage *net_status_error_table[];
+extern StatusMessage *net_status_detail_table[];
+extern StatusMessage *net_status_state_table[];
 
 /* Picks the error, detail or state message that fits the status record and writes it into buf,
    through the entry formatter when it has one. */
-void net_status_format(char *buf, s32 size, Arg2 *status, s32 *details) {
-    R_10 *entry;
+void net_status_format(char *buf, s32 size, StatusRecord *status, s32 *details) {
+    StatusMessage *entry;
     s32 detail_code;
 
     entry = 0;
@@ -55,21 +56,21 @@ void net_status_format(char *buf, s32 size, Arg2 *status, s32 *details) {
         }
         break;
     }
-    if (detail_code != 0 && status->f30 > 0 && status->f30 < 4) {
-        entry = net_status_find_range(detail_code, D_00165F84[0]);
+    if (detail_code != 0 && status->state > 0 && status->state < 4) {
+        entry = net_status_find_range(detail_code, net_status_detail_table[0]);
     }
-    if (status->f2C != 0) {
-        entry = net_status_find_range(status->f2C, D_00165F80[0]);
+    if (status->error_code != 0) {
+        entry = net_status_find_range(status->error_code, net_status_error_table[0]);
     }
     if (entry == 0) {
-        entry = net_status_find_range(status->f30, D_00165F88[0]);
+        entry = net_status_find_range(status->state, net_status_state_table[0]);
     }
     libc_memset(buf, 0, size);
     if (entry != 0) {
-        if (entry->fC != 0) {
-            entry->fC(buf, size, entry->f8, status, details);
+        if (entry->format != 0) {
+            entry->format(buf, size, entry->text, status, details);
         } else {
-            libc_strncpy(buf, entry->f8, size);
+            libc_strncpy(buf, entry->text, size);
         }
     }
 }

@@ -1,11 +1,12 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 /* OpenRAC/rac3-decomp references: func_L39_004F8148, func_L39_004F8690, func_L39_004F87A0, func_L39_004F8220, func_L39_004F82C0, func_L39_004F8360, func_L39_004F8420, func_L39_004F84E0. */
 #include "common.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef s32 (*PalMenuWordTransform)(s32, s32, s32, s32, s32 *);
 
-extern PalMenuWordTransform D_L00_004A9B60[];
+extern PalMenuWordTransform dnas_word_passes[];
 extern u32 dnas_normalize_code_mp(s32);
 extern s32 dnas_offset_not_listed_mp(s32, s32, s32 *);
 
@@ -18,7 +19,7 @@ s32 dnas_run_word_chain_mp(s32 cursor, s32 end, s32 base, s32 selection, s32 ski
     s32 i;
 
     for (i = 0; i < count; i++) {
-        D_L00_004A9B60[((s32)operations >> (i * 4)) & 0xF](cursor, end, base, skipCount, skipOffsets);
+        dnas_word_passes[((s32)operations >> (i * 4)) & 0xF](cursor, end, base, skipCount, skipOffsets);
     }
     return 0;
 }
@@ -60,7 +61,7 @@ s32 dnas_word_xor_rotr_unshuffle_mp(s32 cursor, s32 end, s32 base, s32 skipCount
     return 0;
 }
 
-s32 func_L00_00565F50(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+s32 dnas_word_pass_xor_first_key_mp(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
 {
     while (cursor < end) {
         if (dnas_offset_not_listed_mp(cursor - base, skipCount, skipOffsets) > 0) {
@@ -71,7 +72,7 @@ s32 func_L00_00565F50(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOff
     return 0;
 }
 
-s32 func_L00_00565FF0(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+s32 dnas_word_pass_xor_second_key_mp(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
 {
     while (cursor < end) {
         if (dnas_offset_not_listed_mp(cursor - base, skipCount, skipOffsets) > 0) {
@@ -82,7 +83,7 @@ s32 func_L00_00565FF0(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOff
     return 0;
 }
 
-s32 func_L00_00566090(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+s32 dnas_word_rotr13_mp(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
 {
     for (; cursor < end; cursor += sizeof(u32)) {
         if (dnas_offset_not_listed_mp(cursor - base, skipCount, skipOffsets) > 0) {
@@ -93,7 +94,7 @@ s32 func_L00_00566090(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOff
     return 0;
 }
 
-s32 func_L00_00566150(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+s32 dnas_word_rotr8_mp(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
 {
     for (; cursor < end; cursor += sizeof(u32)) {
         if (dnas_offset_not_listed_mp(cursor - base, skipCount, skipOffsets) > 0) {

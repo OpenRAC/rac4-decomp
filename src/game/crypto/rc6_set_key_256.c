@@ -1,6 +1,7 @@
 /* cflags: @ee296 @eeas -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     s32 rounds;
@@ -15,10 +16,10 @@ typedef struct {
     u32 size;
 } Key;
 
-extern u32 D_003CF648[];
+extern u32 rc6_initial_schedule[];
 
-extern void func_00403308(void *, s32, s32);
-extern void func_00403330(void *, const void *, s32);
+extern void mem_set_checked(void *, s32, s32);
+extern void mem_copy_checked(void *, const void *, s32);
 
 /* Turn a word left by 3 bits. */
 #define ROTL3(x) (((x) << 3) | ((x) >> 29))
@@ -59,8 +60,8 @@ s32 rc6_set_key_256(Context *context, const Key *key, s32 rounds) {
 
     context->rounds = rounds;
     schedule = context->key;
-    func_00403330(words, data, sizeof(words));
-    func_00403330(schedule, D_003CF648, (rounds * 2 + 4) * 4);
+    mem_copy_checked(words, data, sizeof(words));
+    mem_copy_checked(schedule, rc6_initial_schedule, (rounds * 2 + 4) * 4);
     a = b = 0;
     for (i = 0; i < 3; i++) {
         MIX(0, 0)
@@ -109,7 +110,7 @@ s32 rc6_set_key_256(Context *context, const Key *key, s32 rounds) {
         MIX(43, 3)
         TURN_WORDS()
     }
-    func_00403308(words, 0, sizeof(words));
+    mem_set_checked(words, 0, sizeof(words));
     a = b = 0;
     return 0;
 }

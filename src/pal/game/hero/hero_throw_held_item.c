@@ -14,7 +14,7 @@ typedef struct {
     s32 f64;
     u8 pad68[0x76 - 0x68];
     s16 f76;
-} ItemVars;
+} ThrownItemVars;
 
 typedef struct {
     u8 pad00[0x20];
@@ -22,9 +22,9 @@ typedef struct {
     u8 pad21[0x34 - 0x21];
     u16 flags;
     u8 pad36[0x6A - 0x36];
-    s16 f6A;
+    s16 state_frames;
     u8 pad6C[0xAC - 0x6C];
-    ItemVars *vars;
+    ThrownItemVars *vars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q basis[3];
     f32 angle[4];
@@ -34,34 +34,34 @@ typedef struct {
     u8 pad0000[0x1C4];
     f32 f1C4;
     u8 pad01C8[0x218 - 0x1C8];
-    f32 f218;
+    f32 wall_distance;
     u8 pad021C[4];
     f32 f220;
     u8 f224;
     u8 pad0225[0x370 - 0x225];
-    s32 f370;
+    s32 state_frames;
     u8 pad0374[0x1854 - 0x374];
     f32 yaw;
     f32 pitch;
     u8 pad185C[0x1AE0 - 0x185C];
-    s32 f1AE0;
+    s32 view_mode;
     u8 pad1AE4[0x2180 - 0x1AE4];
     u8 trail[0x170];
     Moby *item;
     u8 pad22F4[0x230A - 0x22F4];
     u8 thrown;
     u8 pad230B[0x25C4 - 0x230B];
-    f32 f25C4;
+    f32 time_scale;
     u8 pad25C8[4];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2CE0 - 0x25D0];
     f32 angle[4];
     u8 pad2CF0[0x2E50 - 0x2CF0];
-    s16 f2E50;
+    s16 dash_tap_window;
     u8 pad2E52[0x2ECE - 0x2E52];
-    u8 f2ECE;
+    u8 crouch_throwing;
     u8 pad2ECF[0x2EE8 - 0x2ECF];
-    s32 f2EE8;
+    s32 carried_moby;
     u8 pad2EEC[4];
     Moby *body;
 } Hero;
@@ -74,14 +74,14 @@ typedef struct {
     f32 value;
 } Rate;
 
-extern f32 func_00454328(f32, f32);
-extern void func_00474148(Moby *, s32, s32, f32);
-extern void func_00477680__pal(vu0_q *, f32 *);
+extern f32 angle_add_pal(f32, f32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void matrix_get_euler_angles_pal(vu0_q *, f32 *);
 extern void func_004799F8(Moby *, u8 *);
-extern void func_00479A20(u8 *, s32, s32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern void afterimage_add(u8 *, s32, s32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern s32 func_0051BF70(Hero *, Moby *);
-extern void func_00523DF0(Hero *, s32);
+extern void hero_restore_current_weapon(Hero *, s32);
 extern void hero_get_point_ahead(Hero *, vu0_q *, vu0_q *, f32);
 extern Rate seconds_per_frame;
 Setting throw_yaw_offset_degrees = { 7 };
@@ -135,27 +135,27 @@ static __inline__ void multiply(vu0_q *out, const vu0_q *m, const vu0_q *a) {
 void hero_throw_held_item(Hero *hero) {
     s32 is_aimed;
     Moby *item;
-    ItemVars *vars;
+    ThrownItemVars *vars;
     vu0_q *velocity;
 
     if (hero->thrown != 0) {
         return;
     }
-    hero->f2E50 = 0;
-    if (hero->f2EE8 != 0) {
-        func_00523DF0(hero, 0);
+    hero->dash_tap_window = 0;
+    if (hero->carried_moby != 0) {
+        hero_restore_current_weapon(hero, 0);
     }
-    if (hero->f1AE0 == 2) {
+    if (hero->view_mode == 2) {
         is_aimed = 1;
     } else {
         is_aimed = 0;
     }
-    if (hero->f25CC == 1 || hero->f25CC == 0x1D || hero->f2ECE != 0) {
-        is_aimed = hero->f370 >= 18;
+    if (hero->state == 1 || hero->state == 0x1D || hero->crouch_throwing != 0) {
+        is_aimed = hero->state_frames >= 18;
     }
     if (is_aimed) {
-        hero->yaw = func_00454328(hero->angle[2], throw_yaw_offset_degrees.value * 0.017453292f);
-        hero->pitch = func_00454328(-hero->angle[1], throw_pitch_offset_degrees.value * 0.017453292f);
+        hero->yaw = angle_add_pal(hero->angle[2], throw_yaw_offset_degrees.value * 0.017453292f);
+        hero->pitch = angle_add_pal(-hero->angle[1], throw_pitch_offset_degrees.value * 0.017453292f);
     }
     item = hero->item;
     if (func_0051BF70(hero, item) != 0) {
@@ -164,9 +164,9 @@ void hero_throw_held_item(Hero *hero) {
 
         hero->thrown = 1;
         item->state = 10;
-        item->f6A = 0;
+        item->state_frames = 0;
         vars = item->vars;
-        if (hero->f218 < 1.2f && hero->f220 > 0.6632251f && hero->f224 == 0) {
+        if (hero->wall_distance < 1.2f && hero->f220 > 0.6632251f && hero->f224 == 0) {
             vars->f76 = 1;
         }
         velocity = &vars->velocity;
@@ -174,7 +174,7 @@ void hero_throw_held_item(Hero *hero) {
         if (!is_aimed) {
             hero_get_point_ahead(hero, velocity, velocity, 1.0f);
         } else {
-            *velocity = func_004FF8C0(D_00222010, 1.0f, hero->yaw, hero->pitch);
+            *velocity = vector_from_angles_pal(D_00222010, 1.0f, hero->yaw, hero->pitch);
         }
         qzero_r(angle);
         euler_basis(spin, angle);
@@ -189,15 +189,15 @@ void hero_throw_held_item(Hero *hero) {
         } else {
             multiply(spin, spin, hero->body->basis);
         }
-        func_00477680__pal(spin, item->angle);
+        matrix_get_euler_angles_pal(spin, item->angle);
         item->flags &= 0xFEFF;
-        vars->fall = seconds_per_frame.value * 23.0f * hero->f25C4;
+        vars->fall = seconds_per_frame.value * 23.0f * hero->time_scale;
         vars->f64 = 0;
-        if (hero->f1C4 < seconds_per_frame.value * 20.0f * hero->f25C4) {
+        if (hero->f1C4 < seconds_per_frame.value * 20.0f * hero->time_scale) {
             func_004799F8(item, hero->trail);
-            func_00479A20(hero->trail, 0x30, 3, 0.0f);
-            func_00479A20(hero->trail, 0x17, 5, 0.0f);
+            afterimage_add(hero->trail, 0x30, 3, 0.0f);
+            afterimage_add(hero->trail, 0x17, 5, 0.0f);
         }
-        func_00474148(item, 6, 4, 0.0f);
+        moby_set_anim(item, 6, 4, 0.0f);
     }
 }

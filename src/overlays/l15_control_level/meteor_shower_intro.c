@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 
 typedef struct Player Player;
@@ -18,19 +19,19 @@ struct Player {
     u8 pad18[0xA0 - 0x18];
     vu0_q position;
     u8 padB0[0x2F10 - 0xB0];
-    s32 f2F10;
+    s32 player_index;
 };
 
-extern vu0_q D_0022CD80[2];
-extern Player *D_00362C38[];
+extern vu0_q view_cameras[2];
+extern Player *hero_list[];
 
-extern void func_L15_004A0E90(vu0_q);
-extern void func_L01_00520A98(s32, vu0_q, vu0_q *, s32, s32, s32);
-extern void func_L01_00520938(s32, vu0_q);
-extern void func_L01_005209A0(s32, vu0_q *);
+extern void meteor_shower_burst(vu0_q);
+extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
+extern void camera_scripted_set_position(s32, vu0_q);
+extern void camera_scripted_set_angles(s32, vu0_q *);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern s32 func_0047BDC0(f32, vu0_q, f32 *);
+extern s32 camera_test_sphere(f32, vu0_q, f32 *);
 
 /* One row of a matrix from three floats, with 0 in w. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -135,7 +136,7 @@ void meteor_shower_intro(void) {
     Player *player;
     s32 i, j;
 
-    for (i = 0, player = D_00362C38[0]; i < 10; i++, player = D_00362C38[i]) {
+    for (i = 0, player = hero_list[0]; i < 10; i++, player = hero_list[i]) {
         if (player != 0) {
             vu0_q look[1];
             f32 angle[4];
@@ -144,20 +145,20 @@ void meteor_shower_intro(void) {
 
             player->calls->f3C(player, 0x39, 1, 0, 1);
             player->calls->f3C(player, 0x71, 1, 0, 1);
-            func_L01_00520A98(player->f2F10, D_0022CD80[0], &D_0022CD80[1], 4, 0x78, 0);
-            func_L01_00520938(player->f2F10,
-                                vu0_add_xyz(D_0022CD80[0], pack(vu0_xy_const(0, 0), vu0_z_const(0xBFC00000))));
-            look[0] = D_0022CD80[1];
+            camera_scripted_start(player->player_index, view_cameras[0], &view_cameras[1], 4, 0x78, 0);
+            camera_scripted_set_position(player->player_index,
+                                vu0_add_xyz(view_cameras[0], pack(vu0_xy_const(0, 0), vu0_z_const(0xBFC00000))));
+            look[0] = view_cameras[1];
             set_angle(angle, 0.0f, 0.69813168f, 0.0f);
             vu0_store_unit(&m[3]);
             euler_basis(m, angle);
             look[0] = transform(look[0], m);
-            func_L01_005209A0(player->f2F10, look);
+            camera_scripted_set_angles(player->player_index, look);
             for (j = 0; j < 2; j++) {
-                for (target = spot_near(target, player); func_0047BDC0(100.0f, target, 0) == -1;
+                for (target = spot_near(target, player); camera_test_sphere(100.0f, target, 0) == -1;
                      target = spot_near(target, player)) {
                 }
-                func_L15_004A0E90(target);
+                meteor_shower_burst(target);
             }
         }
     }

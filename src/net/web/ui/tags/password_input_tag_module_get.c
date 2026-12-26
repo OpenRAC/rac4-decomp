@@ -3,17 +3,17 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-void **func_01EF3654(s32);
+void **ui_tag_module_alloc(s32);
 extern void **password_input_tag_module;
-extern s32 D_00170700[];
+extern s32 password_input_tag_module_vtable[];
 
 /* Returns the single password input tag module, creating it on first use. */
 void **password_input_tag_module_get(void) {
     void **module;
 
     if (password_input_tag_module == NULL) {
-        module = func_01EF3654(4);
-        *module = D_00170700;
+        module = ui_tag_module_alloc(4);
+        *module = password_input_tag_module_vtable;
         password_input_tag_module = module;
     }
     return password_input_tag_module;

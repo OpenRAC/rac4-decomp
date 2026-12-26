@@ -12,7 +12,7 @@ typedef struct {
 extern s32 joint_pool_entries;
 extern s32 joint_pool_base;
 extern s32 joint_pool_next;
-extern s32 D_0022145C;
+extern s32 joint_pool_free_count;
 extern s32 D_00221460;
 extern s32 joint_pool_entry_count;
 extern s32 D_00221468;
@@ -25,7 +25,7 @@ void joint_pool_compact(void)
     s32 slot;
     s32 last;
 
-    if (D_00221468 < 0x400 - joint_pool_entry_count && D_00221460 < D_0022145C) {
+    if (D_00221468 < 0x400 - joint_pool_entry_count && D_00221460 < joint_pool_free_count) {
         return;
     }
     last = D_0022146C;
@@ -55,7 +55,7 @@ void joint_pool_compact(void)
         }
     }
     joint_pool_next = joint_pool_base + slot * 64;
-    D_0022145C = 0x3094 - slot;
+    joint_pool_free_count = 0x3094 - slot;
     joint_pool_entry_count = last;
     D_0022146C = 0x7FFFFFFF;
     D_00221468 = 0;

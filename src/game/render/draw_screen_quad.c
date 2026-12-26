@@ -8,8 +8,8 @@
 typedef int Quad __attribute__((mode(TI)));
 extern u8 *display_list_cursor;
 extern s32 screen_info[];
-extern Quad D_0021FF10;
-extern Quad D_0021FFF0;
+extern Quad screen_quad_textured_gif_tag;
+extern Quad screen_quad_flat_gif_tag;
 u32 screen_draw_depth = 0;
 
 /* Queues a screen quad from four x, y pairs and four colors at the current screen depth. A
@@ -41,9 +41,9 @@ void draw_screen_quad(f32 *corners, u32 *colors, u64 tex0)
     *(u32 *)(display_list_cursor + 12) = n | 0x50000000;
     display_list_cursor += 16;
     if (n == 8) {
-        tag = &D_0021FF10;
+        tag = &screen_quad_textured_gif_tag;
     } else {
-        tag = &D_0021FFF0;
+        tag = &screen_quad_flat_gif_tag;
     }
     *(Quad *)display_list_cursor = *tag;
     p = display_list_cursor;

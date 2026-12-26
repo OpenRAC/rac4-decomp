@@ -17,9 +17,9 @@ typedef struct {
     u8 pad058[0x76 - 0x58];
     s16 f76;
     u8 pad078[0x224 - 0x78];
-    u8 f224;
+    u8 has_legs;
     u8 pad225[3];
-    s32 f228;
+    s32 legs;
     f32 heading;
     f32 f230;
     f32 f234;
@@ -38,13 +38,13 @@ typedef struct {
     vu0_q velocity;
     u8 pad2C0[0x10];
     Limb limbs[2];
-} Vars;
+} GunTurretPvars;
 
 typedef struct Moby {
     u8 pad00[0x34];
     u16 flags;
     u8 pad36[0xAC - 0x36];
-    Vars *vars;
+    GunTurretPvars *vars;
     u8 padB0[0x10];
     vu0_q basis[3];
     f32 angle[4];
@@ -52,11 +52,11 @@ typedef struct Moby {
 
 extern void moby_set_state(void *, s32, s32);
 extern s32 walker_legs_create(Moby *);
-extern void func_L01_004FB720(Moby *, Vars *);
-extern void func_L01_004FB8A0(Moby *, s32);
-extern void func_L01_004FB940(Moby *, s32);
-extern void func_L01_004FB978(Moby *);
-extern void func_L01_004FD750(Moby *);
+extern void turret_update_orientation(Moby *, GunTurretPvars *);
+extern void turret_set_collision(Moby *, s32);
+extern void turret_delete_walker(Moby *, s32);
+extern void turret_create_ground_base(Moby *);
+extern void gun_turret_clear_fire_state(Moby *);
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
@@ -97,7 +97,7 @@ static __inline__ void limbs_rest(Limb *limbs, s32 angle, s32 pad) {
 
 /* Sets an object up again: upright pose, limbs at rest, counters cleared, then its place on the ground. */
 void gun_turret_reset(Moby *moby) {
-    Vars *vars = moby->vars;
+    GunTurretPvars *vars = moby->vars;
     s32 angle;
     s32 pad;
     f32 f;
@@ -119,7 +119,7 @@ void gun_turret_reset(Moby *moby) {
     limbs_rest(vars->limbs, angle, pad);
 
     vars->sound_handle = -1;
-    func_L01_004FD750(moby);
+    gun_turret_clear_fire_state(moby);
     vars->f270 = -1;
     vars->shield_timer = 0;
     vars->shield_slot = 0;
@@ -127,12 +127,12 @@ void gun_turret_reset(Moby *moby) {
         vars->shield_hit_time[i] = 0;
     }
     vars->f76 = 0;
-    if (vars->f224) {
-        func_L01_004FB940(moby, 0);
-        vars->f228 = walker_legs_create(moby);
+    if (vars->has_legs) {
+        turret_delete_walker(moby, 0);
+        vars->legs = walker_legs_create(moby);
     } else if (vars->f274 == 0) {
-        func_L01_004FB978(moby);
+        turret_create_ground_base(moby);
     }
-    func_L01_004FB720(moby, vars);
-    func_L01_004FB8A0(moby, 1);
+    turret_update_orientation(moby, vars);
+    turret_set_collision(moby, 1);
 }

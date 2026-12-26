@@ -37,7 +37,7 @@ typedef struct {
     MobyClass *class_;
     u8 p28[0x30];
     Joint *joints;
-    u8 p5C[0x14];
+    u8 joint_modifiers[0x14];
     f32 scale;
     u8 p74[0x4C];
     vu0_q basis[3];

@@ -1,6 +1,7 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
 #include "menu_node_pool.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct MenuRuntime MenuRuntime;
@@ -16,14 +17,14 @@ struct MenuRuntime {
     MenuNode *active;
 };
 
-extern s32 func_L00_00554460(MenuNodePool *, u32 *);
+extern s32 ber_node_alloc(MenuNodePool *, u32 *);
 extern void ber_node_set(u8 *, u32, u32, const void *, u32, u32, u32);
 extern s32 ber_node_set_integer(MenuNode *, s64, u8 *);
 extern void ber_node_set_unused_bits(MenuNode *, s32);
 extern s32 ber_node_add_child(u8 *, u8 *);
 extern void ber_node_insert_after(MenuNode *, MenuNode *);
-extern u8 D_L00_004B09E0[];
-extern u8 D_L00_004B09E8[];
+extern u8 ber_boolean_true[];
+extern u8 ber_boolean_false[];
 
 /* Script instruction that builds the output tree on a new node, or the current one when bit 3 of
    op is set: it sets content from the host, an integer, a boolean, a tag or unused bits, then
@@ -40,7 +41,7 @@ s32 script_vm_op_build(MenuRuntime *ctx, s32 op, s32 a, s32 b, s32 c)
     z = (c & 0x80) ? *(ctx->regs + (c & 15)) : c;
 
     if (!(op & 8)) {
-        result = func_L00_00554460(&ctx->pool, &index);
+        result = ber_node_alloc(&ctx->pool, &index);
         if (result != 0) {
             return result;
         }
@@ -77,7 +78,7 @@ s32 script_vm_op_build(MenuRuntime *ctx, s32 op, s32 a, s32 b, s32 c)
         ber_node_set_integer(node, x, NULL);
         break;
     case 4:
-        ber_node_set((u8 *)node, 0, 1, x ? D_L00_004B09E0 : D_L00_004B09E8, 1, 0, 0);
+        ber_node_set((u8 *)node, 0, 1, x ? ber_boolean_true : ber_boolean_false, 1, 0, 0);
         return 0;
     case 8:
         node->type = (s32)x;

@@ -9,15 +9,15 @@ typedef struct {
     u32 color[4];
     f32 uv[8];
     u64 regs[4];
-} Quad;
+} ArcRibbonQuad;
 
 extern u8 D_00221370[4];
 extern vu0_q camera_position;
 
-extern u64 func_004495D8(s32, s32);
-extern void func_00429820(vu0_q *, s32);
-extern void func_004FC9F0(Quad *);
-extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void points_extrapolate_last(vu0_q *, s32);
+extern void quad_init_unit_square(ArcRibbonQuad *);
+extern void gfx_draw_textured_quad(void *, ArcRibbonQuad *, vu0_q *, s32);
 
 /* Turns and moves the vector v by a matrix. */
 static __inline__ void move(vu0_q *v, const vu0_q *m, s32 *acc) {
@@ -61,9 +61,9 @@ static __inline__ vu0_q between(const vu0_q *from, const vu0_q *to) {
 
 /* Draws a ribbon along a line of points that faces the camera: a wide band and a narrower one over it, with the picture
  * running along the line. */
-void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
-    Quad outer;
-    Quad inner;
+void electric_arc_ribbon_draw(void *moby, s32 opacity, vu0_q *points, s32 count) {
+    ArcRibbonQuad outer;
+    ArcRibbonQuad inner;
     vu0_q frame[4];
     vu0_q wide, narrow, xy;
     s32 i, acc;
@@ -81,14 +81,14 @@ void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
         for (n = 3; n != -1; n--) {
         }
     }
-    outer.regs[1] = func_004495D8(0x2B, 1);
+    outer.regs[1] = texture_cache_get_tex0(0x2B, 1);
     outer.regs[3] = ((u64)opacity << 32) | 0x68;
     outer.regs[2] = 0xFF9000000260;
     outer.regs[0] = 0;
     outer.color[1] = 0x7FFFFFFF;
     outer.color[0] = 0x7FFFFFFF;
     color = 0x80FF0000;
-    inner.regs[1] = func_004495D8(0x2B, 1);
+    inner.regs[1] = texture_cache_get_tex0(0x2B, 1);
     inner.regs[2] = 0xFF9000000260;
     inner.regs[0] = 0;
     inner.regs[3] = ((u64)(opacity / 3) << 32) | 0x68;
@@ -97,9 +97,9 @@ void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
     narrow = vu0_join(xy, vu0_pair_const_q(0x3E23D70A, 0x3F800000));
     outer.color[1] = color;
     inner.color[0] = color;
-    func_00429820(points, count);
-    func_004FC9F0(&outer);
-    func_004FC9F0(&inner);
+    points_extrapolate_last(points, count);
+    quad_init_unit_square(&outer);
+    quad_init_unit_square(&inner);
     outer.uv[0] = 0.0f;
     outer.uv[1] = 0.0f;
     outer.uv[2] = 0.0f;

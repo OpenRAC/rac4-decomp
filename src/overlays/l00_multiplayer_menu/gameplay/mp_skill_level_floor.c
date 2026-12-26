@@ -24,7 +24,7 @@ union Type4Region20 {
         u8 opaque21c[0xC];
     } words;
 };
-typedef struct Type4 {
+typedef struct OnlineSession {
     s32 f0;
     u8 opaque04[8];
     u32 fC;
@@ -46,14 +46,14 @@ typedef struct Type4 {
     u8 slotState[10];
     u8 slotNames[10][16];
     u8 slotTeams[10];
-} Type4;
+} OnlineSession;
 typedef char Type4RegionSizeCheck[(sizeof(union Type4Region20) == 0x208) ? 1 : -1];
-typedef char Type4ViewSizeCheck[(sizeof(Type4) == 0x8B0) ? 1 : -1];
-extern Type4 online_session_state;
+typedef char Type4ViewSizeCheck[(sizeof(OnlineSession) == 0x8B0) ? 1 : -1];
+extern OnlineSession online_session_state;
 
 typedef struct {
-    Type4 prefix;
-    u8 pad[0x15F0 - sizeof(Type4)];
+    OnlineSession prefix;
+    u8 pad[0x15F0 - sizeof(OnlineSession)];
     s16 thresholds[10];
 } ProfileThresholdView;
 

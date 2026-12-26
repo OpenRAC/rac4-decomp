@@ -1,18 +1,19 @@
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-/* Increments the counter that a gp-relative pointer table selects, then calls func_00157F98. */
-extern s32 func_00157F98(void);
-s32 *D_0021DCC8[2] = { 0, 0 };
-s32 D_0021DCE8 = 0;
+/* Increments the counter that a gp-relative pointer table selects, then calls `snd_dispatch_callbacks`. */
+extern s32 snd_dispatch_callbacks(void);
+s32 *snd_command_buffers[2] = { 0, 0 };
+s32 snd_command_buffer_index = 0;
 
-/* Adds one to the entry count of the current command buffer and then calls func_00157F98,
+/* Adds one to the entry count of the current command buffer and then calls `snd_dispatch_callbacks`,
    probably to send it. */
 void snd_commit_queued_command(void)
 {
 	s32 *count;
 
-	count = D_0021DCC8[D_0021DCE8];
+	count = snd_command_buffers[snd_command_buffer_index];
 	*count += 1;
-	func_00157F98();
+	snd_dispatch_callbacks();
 }

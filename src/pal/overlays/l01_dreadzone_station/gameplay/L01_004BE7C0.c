@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad00[0xC];
@@ -18,8 +20,8 @@ typedef struct {
     u8 pad04[0xC];
 } StationTableEntry;
 
-extern StationTableEntry D_L01_003AADF8[];
-extern s32 func_0045E0A0(s32 id);
+extern StationTableEntry talking_character_lines[];
+extern s32 message_is_pending(s32 id);
 
 s64 func_L01_004BE7C0(StationObject *object)
 {
@@ -27,10 +29,10 @@ s64 func_L01_004BE7C0(StationObject *object)
     s64 result;
     s32 active;
 
-    entry = &D_L01_003AADF8[object->state->tableIndex];
+    entry = &talking_character_lines[object->state->tableIndex];
     result = 0;
     if (entry->id.word != -1) {
-        active = func_0045E0A0(entry->id.halfwords[0]) != 0;
+        active = message_is_pending(entry->id.halfwords[0]) != 0;
         result = active;
     }
     return result;

@@ -5,11 +5,11 @@
 
 typedef struct {
     u64 h0, h1, h2, h3, h4;
-} SHA;
+} Sha1State;
 
 /* Runs the SHA-1 compression function over num bytes of 16-word blocks and adds each result to
    the hash state. */
-s32 sha1_block(SHA *ctx, u64 *block, s32 bytes_left) {
+s32 sha1_block(Sha1State *ctx, u64 *block, s32 bytes_left) {
     u64 A, B, C, D, E, T;
     u64 a, b, c, d, e;
     u64 X[16];

@@ -6,18 +6,18 @@
 typedef struct Conn Conn;
 struct Conn {
     char _p0[0x1A2];
-    u16 f1A2;
-    u16 f1A4;
+    u16 host_index;
+    u16 local_index;
     char _p1A6[0x1E];
     s32 f1C4;
     char _p1C8[0x40];
     void (*f208)(s32, u16, u16, u8 *, u8, u16, u16 *, u32, u8);
     void (*f20C)(s32, u16, u8 *, u8, u16, u8, u16);
     char _p210[0x8];
-    s32 f218;
+    s32 callback_context;
 };
 
-extern s32 func_01EA9800(u8 *arg0, u8 *arg1);
+extern s32 dme_read_u8(u8 *arg0, u8 *arg1);
 extern s32 dme_read_le16(u8 *arg0, u16 *arg1);
 extern s32 net_id_is_valid(u32 arg0);
 extern void *libc_memcpy(void *, const void *, u32);
@@ -41,7 +41,7 @@ s32 net_session_dispatch_game_message(Conn *session, u16 sender, u8 *message, u3
     source = 0xFFFF;
     payload_length = 0;
     ext = 0;
-    func_01EA9800(message + 2, &kind);
+    dme_read_u8(message + 2, &kind);
     type = kind;
     switch (type) {
     case 7:
@@ -55,14 +55,14 @@ s32 net_session_dispatch_game_message(Conn *session, u16 sender, u8 *message, u3
             source = v;
         }
         if (type == 8) {
-            source = session->f1A4;
+            source = session->local_index;
         }
         break;
     case 11:
     case 12:
     case 13:
     case 14:
-        func_01EA9800(message + 3, &payload_length);
+        dme_read_u8(message + 3, &payload_length);
         off = 4;
         if (payload_length & 0x80) {
             dme_read_le16(message + 4, &ext);
@@ -85,7 +85,7 @@ s32 net_session_dispatch_game_message(Conn *session, u16 sender, u8 *message, u3
             break;
         case 12:
             target_count = 1;
-            targets[0] = session->f1A4;
+            targets[0] = session->local_index;
             break;
         case 13:
         case 14:
@@ -106,7 +106,7 @@ s32 net_session_dispatch_game_message(Conn *session, u16 sender, u8 *message, u3
     case 4:
     case 5:
     case 6:
-        func_01EA9800(message + 3, &payload_length);
+        dme_read_u8(message + 3, &payload_length);
         off = 4;
         if (payload_length & 0x80) {
             dme_read_le16(message + 4, &ext);
@@ -118,17 +118,17 @@ s32 net_session_dispatch_game_message(Conn *session, u16 sender, u8 *message, u3
     default:
         return 4;
     }
-    if (session->f1A4 != session->f1A2) {
+    if (session->local_index != session->host_index) {
         if (session->f208 != NULL) {
-            session->f208(session->f218, source, id, payload, payload_length, ext, targets, target_count, type);
+            session->f208(session->callback_context, source, id, payload, payload_length, ext, targets, target_count, type);
         }
     } else if (session->f1C4 != 0) {
         if (session->f20C != NULL) {
-            session->f20C(session->f218, id, payload, payload_length, ext, type, sender);
+            session->f20C(session->callback_context, id, payload, payload_length, ext, type, sender);
         }
     } else {
         if (session->f208 != NULL) {
-            session->f208(session->f218, source, id, payload, payload_length, ext, targets, target_count, type);
+            session->f208(session->callback_context, source, id, payload, payload_length, ext, targets, target_count, type);
         }
     }
     return 0;

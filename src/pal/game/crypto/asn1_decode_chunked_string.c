@@ -28,8 +28,8 @@ typedef struct {
 struct Stream {
     StreamMethods *methods;
     u8 pad4[0xC];
-    s32 f10;
-    s32 f14;
+    s32 filled;
+    s32 position;
 };
 
 extern void asn1_path_pop_component(s32 *);
@@ -46,7 +46,7 @@ s32 asn1_decode_chunked_string(u32 *size, Codec *codec, void **contexts, s32 off
     if (stream == NULL) {
         return 0x808;
     }
-    available = stream->f10 - stream->f14;
+    available = stream->filled - stream->position;
     if ((codec->flags & 0x820) != 0x800 || contexts[codec->index] == NULL || codec->decode == NULL) {
         return 0x804;
     }
@@ -69,7 +69,7 @@ s32 asn1_decode_chunked_string(u32 *size, Codec *codec, void **contexts, s32 off
             }
             return result;
         }
-        stream->f14 += *size;
+        stream->position += *size;
         offset += *size;
         done += *size;
         result = stream->methods->next(stream, &offset, &available);

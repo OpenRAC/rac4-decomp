@@ -7,8 +7,8 @@
 
 extern u8 *light_volumes;
 
-void func_004723E0(void *moby);
-s32 func_L00_005E5F40(void *moby, void *volume);
+void moby_find_light_volume(void *moby);
+s32 moby_volume_light_blend(void *moby, void *volume);
 void moby_pack_render_fields(void *moby, u32 color, u64 first, u64 second, u64 third);
 
 static __inline__ vu0_q turn(vu0_q v, const vu0_q *m) {
@@ -37,11 +37,11 @@ void moby_update_volume_light(u8 *moby) {
         s32 index = moby[0x3B];
 
         if (index == 0) {
-            func_004723E0(moby);
+            moby_find_light_volume(moby);
         } else {
             u8 *volume = volumes + *(u16 *)(volumes + index * 2);
 
-            if (func_L00_005E5F40(moby, volume) == 0) {
+            if (moby_volume_light_blend(moby, volume) == 0) {
                 vu0_q point[1];
 
                 point[0] = clip_cube(turn(vu0_set_w(*(vu0_q *)(moby + 0x10), vu0_w_const(0x3F80)), (vu0_q *)volume));
@@ -49,7 +49,7 @@ void moby_update_volume_light(u8 *moby) {
                     moby_pack_render_fields(moby, *(u32 *)(volume + 0x40), volume[0x4A], volume[0x4A], 0);
                     moby[0x3B] = index;
                 } else {
-                    func_004723E0(moby);
+                    moby_find_light_volume(moby);
                 }
             }
         }

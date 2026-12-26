@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/level_41.h"
 #include "names/levels.h"
-/* Donor: src/overlays/shared/moby/L41_003DCB50.c at 968f5f84. */
+/* Donor: src/overlays/shared/moby/moby_set_mode.c at 968f5f84. */
 
 extern u8 team_colors[];
 

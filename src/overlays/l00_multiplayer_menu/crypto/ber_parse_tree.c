@@ -2,39 +2,39 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct MenuNode MenuNode;
-struct MenuNode {
-    u64 f0;
-    u8 *f8;
+typedef struct BerNode BerNode;
+struct BerNode {
+    u64 content_length;
+    u8 *content;
     char _pC[4];
-    s32 f10;
-    u8 f14;
-    u8 f15;
+    s32 tag;
+    u8 flags;
+    u8 header_size;
     char _p16[2];
-    MenuNode *f18;
-    MenuNode *f1C;
-    MenuNode *f20;
+    BerNode *parent;
+    BerNode *next_sibling;
+    BerNode *first_child;
     char _p24[4];
 };
 
 typedef struct {
     u32 count;
     u32 cap;
-    MenuNode *items;
-} Type3;
+    BerNode *items;
+} BerNodePool;
 
-extern s32 ber_node_alloc(Type3 *p, s32 *out);
-extern s32 ber_read_header_menu(MenuNode *node, u8 *data, u32 len);
+extern s32 ber_node_alloc(BerNodePool *p, s32 *out);
+extern s32 ber_read_header_menu(BerNode *node, u8 *data, u32 len);
 
 /* Parses BER encoded data into a tree of nodes in the node table, linking parents, siblings and
    children. Stores the bytes used and returns 0 or an error status. */
-s32 ber_parse_tree(Type3 *pool, u8 *input, s64 length, u64 *bytes_used) {
+s32 ber_parse_tree(BerNodePool *pool, u8 *input, s64 length, u64 *bytes_used) {
     u8 *p = input;
     u8 *end = p + (s32)length;
     u8 *limit = end;
-    MenuNode *previous = 0;
-    MenuNode *node;
-    MenuNode *parent;
+    BerNode *previous = 0;
+    BerNode *node;
+    BerNode *parent;
     s32 state = 1;
     s32 indefinite = 0;
     s32 is_child = 1;
@@ -55,52 +55,52 @@ s32 ber_parse_tree(Type3 *pool, u8 *input, s64 length, u64 *bytes_used) {
             if (state != 0) {
                 goto done;
             }
-            f2 = node->f14 & 2;
-            f20 = node->f14 & 0x20;
-            p += node->f15;
+            f2 = node->flags & 2;
+            f20 = node->flags & 0x20;
+            p += node->header_size;
             if (previous_index == -1) {
                 previous = 0;
             } else {
                 previous = &pool->items[previous_index];
             }
             if (is_child) {
-                node->f18 = previous;
+                node->parent = previous;
                 if (previous != 0) {
-                    previous->f20 = node;
+                    previous->first_child = node;
                     if (!indefinite) {
-                        end = previous->f8 + (u32)previous->f0;
-                        if (end < previous->f8) {
+                        end = previous->content + (u32)previous->content_length;
+                        if (end < previous->content) {
                             state = 3;
                     goto done;
                         }
                     }
-                    indefinite = previous->f14 & 2;
+                    indefinite = previous->flags & 2;
                 } else {
                     indefinite = 0;
                 }
-                node->f1C = 0;
+                node->next_sibling = 0;
             } else {
-                node->f18 = previous->f18;
-                node->f1C = 0;
-                previous->f1C = node;
+                node->parent = previous->parent;
+                node->next_sibling = 0;
+                previous->next_sibling = node;
             }
             previous = node;
             is_child = 0;
             previous_index = idx;
-            if (previous->f10 == 0 && previous->f0 == 0 && (previous->f14 & 0xC0) == 0) {
+            if (previous->tag == 0 && previous->content_length == 0 && (previous->flags & 0xC0) == 0) {
                 state = 2;
                 if (indefinite) {
-                    previous->f18->f0 = p - previous->f18->f8;
+                    previous->parent->content_length = p - previous->parent->content;
                     break;
                 }
                 state = 0xB;
                 goto done;
             }
-            if (f20 && (f2 || node->f0 != 0)) {
+            if (f20 && (f2 || node->content_length != 0)) {
                 indefinite = f2;
                 is_child = 1;
             } else {
-                p += (u32)node->f0;
+                p += (u32)node->content_length;
                 if (p < input) {
                     state = 3;
                     goto done;
@@ -117,7 +117,7 @@ s32 ber_parse_tree(Type3 *pool, u8 *input, s64 length, u64 *bytes_used) {
             }
             break;
         case 2:
-            parent = previous->f18;
+            parent = previous->parent;
             is_child = 0;
             previous_index += parent - previous;
             previous = parent;
@@ -128,14 +128,14 @@ s32 ber_parse_tree(Type3 *pool, u8 *input, s64 length, u64 *bytes_used) {
                 }
                 goto done;
             }
-            parent = parent->f18;
+            parent = parent->parent;
             if (parent != 0) {
-                indefinite = parent->f14 & 2;
+                indefinite = parent->flags & 2;
                 if (indefinite) {
                     end = limit;
                 } else {
-                    end = parent->f8 + (u32)parent->f0;
-                    if (end < parent->f8) {
+                    end = parent->content + (u32)parent->content_length;
+                    if (end < parent->content) {
                         state = 3;
                         goto done;
                     }

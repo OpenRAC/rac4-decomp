@@ -19,11 +19,11 @@ struct Type1 {
     Type2 *fDC;
 };
 
-extern Type3 *func_L00_004FF728(void);
+extern Type3 *ssl_cert_new_pal(void);
 extern void ssl_cert_free(Type3 *);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 extern s32 ssl_set_cert(Type3 *, Type4 *);
-extern s32 func_L00_00528B70(Type3 *, Type4 *);
+extern s32 ssl_set_pkey(Type3 *, Type4 *);
 
 /* Installs a certificate on the connection, first giving it its own certificate container if it
    shares the context's. Returns 1 on success. */
@@ -33,15 +33,15 @@ s32 ssl_use_certificate(Type1 *ssl, Type4 *x509)
     Type3 *replacement;
 
     if (x509 == NULL) {
-        func_L00_004F89C8(0x14, 0xC7, 0x23, NULL, 0);
+        ERR_put_error_pal(0x14, 0xC7, 0x23, NULL, 0);
         return 0;
     }
 
     current = ssl->f84;
     if (current == NULL || current == ssl->fDC->fA0) {
-        replacement = func_L00_004FF728();
+        replacement = ssl_cert_new_pal();
         if (replacement == NULL) {
-            func_L00_004F89C8(0x14, 0xC7, 0x21, NULL, 0);
+            ERR_put_error_pal(0x14, 0xC7, 0x21, NULL, 0);
             return 0;
         }
         if (ssl->f84 != NULL) {
@@ -62,15 +62,15 @@ s32 ssl_use_private_key(Type1 *ssl, Type4 *pkey)
     Type3 *replacement;
 
     if (pkey == NULL) {
-        func_L00_004F89C8(0x14, 0xCA, 0x23, NULL, 0);
+        ERR_put_error_pal(0x14, 0xCA, 0x23, NULL, 0);
         return 0;
     }
 
     current = ssl->f84;
     if (current == NULL || current == ssl->fDC->fA0) {
-        replacement = func_L00_004FF728();
+        replacement = ssl_cert_new_pal();
         if (replacement == NULL) {
-            func_L00_004F89C8(0x14, 0xCA, 0x21, NULL, 0);
+            ERR_put_error_pal(0x14, 0xCA, 0x21, NULL, 0);
             return 0;
         }
         if (ssl->f84 != NULL) {
@@ -80,5 +80,5 @@ s32 ssl_use_private_key(Type1 *ssl, Type4 *pkey)
         current = replacement;
     }
 
-    return func_L00_00528B70(current, pkey);
+    return ssl_set_pkey(current, pkey);
 }

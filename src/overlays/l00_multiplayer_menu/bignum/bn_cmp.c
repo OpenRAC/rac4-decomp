@@ -3,10 +3,10 @@
 #include "names/levels.h"
 
 typedef struct Type1 {
-    u64 *f0;
-    s32 f4;
+    u64 *limbs;
+    s32 top;
     s32 f8;
-    s32 fC;
+    s32 is_negative;
 } Type1;
 
 /* Signed comparison of two bignums, returning -1, 0 or 1. A null pointer compares as greater
@@ -27,29 +27,29 @@ s32 bn_cmp(Type1 *a, Type1 *b) {
             return 0;
         }
     }
-    if (a->fC != b->fC) {
-        if (a->fC) {
+    if (a->is_negative != b->is_negative) {
+        if (a->is_negative) {
             return -1;
         } else {
             return 1;
         }
     }
-    if (a->fC == 0) {
+    if (a->is_negative == 0) {
         greater_result = 1;
         less_result = -1;
     } else {
         greater_result = -1;
         less_result = 1;
     }
-    if (a->f4 > b->f4) {
+    if (a->top > b->top) {
         return greater_result;
     }
-    if (a->f4 < b->f4) {
+    if (a->top < b->top) {
         return less_result;
     }
-    for (i = a->f4 - 1; i >= 0; i--) {
-        t1 = a->f0[i];
-        t2 = b->f0[i];
+    for (i = a->top - 1; i >= 0; i--) {
+        t1 = a->limbs[i];
+        t2 = b->limbs[i];
         if (t1 > t2) {
             return greater_result;
         }

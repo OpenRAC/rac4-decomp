@@ -2,12 +2,12 @@
 #include "common.h"
 #include "names/game.h"
 
-s32 func_00500950(s32);
-s32 func_00510BB8();
+s32 gui_element_table_clear(s32);
+s32 gui_table_ref_construct();
 
 /* Constructs and clears an element table and returns it. */
 s32 gui_element_table_construct(s32 table) {
-    func_00510BB8();
-    func_00500950(table);
+    gui_table_ref_construct();
+    gui_element_table_clear(table);
     return table;
 }

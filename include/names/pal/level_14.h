@@ -2,7 +2,14 @@
 #ifndef NAMES_PAL_LEVEL_14_H
 #define NAMES_PAL_LEVEL_14_H
 
+#define texture_scroll_matrices D_00220030
 #define throw_gravity_l01 D_00221050
+#define trigger_path_search_entries D_L14_00222794
+#define trigger_search_group_max D_L14_002228E0
+#define spinning_shell_draw_callbacks D_00222B9C
+#define hit_records D_002424C0
+#define trigger_search_group_lists D_L14_00288C60
+#define hero_list_l14 D_L14_00362C78
 #define announcer_comment_lines D_0039DCA8
 
 #endif

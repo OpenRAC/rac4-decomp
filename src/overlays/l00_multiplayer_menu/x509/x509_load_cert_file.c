@@ -10,7 +10,7 @@ s32 bio_ctrl(s32, s32, s32, s32);
 void err_clear_error(void);
 s64 err_peek_error(void);
 s32 pem_read_bio_x509(s32, s32, s32);
-s32 func_L00_0052DF18(s32, s32);
+s32 d2i_X509_bio(s32, s32);
 void X509_free(s32);
 s32 X509_STORE_add_cert(s32, s32);
 
@@ -48,7 +48,7 @@ s32 x509_load_cert_file(u8 *lookup, s32 path, s32 type) {
         result = count;
         err_clear_error();
     } else if (type == 2) {
-        cert = func_L00_0052DF18(bio, 0);
+        cert = d2i_X509_bio(bio, 0);
         if (cert == 0) {
             ERR_put_error(0xB, 0xE0, 0x80D, 0, 0);
         } else {

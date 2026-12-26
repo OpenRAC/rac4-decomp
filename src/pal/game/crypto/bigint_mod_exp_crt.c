@@ -2,8 +2,8 @@
 #include "pal/resident_big_integer.h"
 #include "names/pal/game.h"
 
-extern s32 func_0040EA30__pal(ResidentBigInt *, ResidentBigInt *);
-extern void func_00403308(void *, s32, s32);
+extern s32 bn_swap_words(ResidentBigInt *, ResidentBigInt *);
+extern void mem_set_checked(void *, s32, s32);
 extern s32 bigint_mod(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
 extern s32 bigint_mod_exp(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *, ResidentBigInt *, s32);
 extern s32 lib_malloc(s32);
@@ -11,7 +11,7 @@ extern s32 bigint_sub(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
 extern s32 bigint_mul(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
 extern s32 bigint_add_in_place(ResidentBigInt *, ResidentBigInt *);
 extern s32 bigint_sub_with_signs(s32, s32, s32, s32, s32, s32 *);
-extern s32 func_00413B10__pal(s32);
+extern s32 cancel_check(s32);
 extern void lib_free(void *);
 
 /* Runs a modular exponentiation split over several primes: prepares a partial result per prime
@@ -25,13 +25,13 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
     s32 error;
     s32 i;
 
-    func_00410468(&work.capacity);
-    func_00410468(&product.capacity);
+    bigint_init(&work.capacity);
+    bigint_init(&product.capacity);
 
-    func_0040EA30__pal(primes, &primes[1]);
-    func_0040EA30__pal(exponents, &exponents[1]);
+    bn_swap_words(primes, &primes[1]);
+    bn_swap_words(exponents, &exponents[1]);
     do {
-        error = func_00413B10__pal(cancel);
+        error = cancel_check(cancel);
         if (error != 0) {
             break;
         }
@@ -40,7 +40,7 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
             error = 0x100;
             break;
         }
-        func_00403308(parts, 0, prime_count * 4);
+        mem_set_checked(parts, 0, prime_count * 4);
         for (i = 0; i < prime_count; i++) {
             if (i == 0) {
                 parts[0] = result;
@@ -50,7 +50,7 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
                     error = 0x100;
                     break;
                 }
-                func_00410468((s32 *)parts[i]);
+                bigint_init((s32 *)parts[i]);
             }
             error = bigint_mod(input, &primes[i], &work);
             if (error != 0) {
@@ -88,10 +88,10 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
                     if (error != 0) {
                         break;
                     }
-                    func_0040EA30__pal(&work, parts[i]);
+                    bn_swap_words(&work, parts[i]);
                 }
             } else {
-                func_0040EA30__pal(&work, parts[i]);
+                bn_swap_words(&work, parts[i]);
             }
             error = bigint_mul(parts[i], &coefficients[i - 1], &work);
             if (error != 0) {
@@ -114,7 +114,7 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
             if (error != 0) {
                 break;
             }
-            error = func_0040EA30__pal(&product, &work);
+            error = bn_swap_words(&product, &work);
             if (error != 0) {
                 break;
             }
@@ -131,7 +131,7 @@ s32 func_0040FC30__pal(ResidentBigInt *input, s32 prime_count, ResidentBigInt *p
     }
     bigint_free(&work);
     bigint_free(&product);
-    func_0040EA30__pal(primes, &primes[1]);
-    func_0040EA30__pal(exponents, &exponents[1]);
+    bn_swap_words(primes, &primes[1]);
+    bn_swap_words(exponents, &exponents[1]);
     return error;
 }

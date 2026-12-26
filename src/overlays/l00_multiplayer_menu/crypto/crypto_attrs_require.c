@@ -4,7 +4,7 @@
 
 typedef struct Record Record;
 typedef struct Container Container;
-extern s32 func_L00_005208E8(Container *container, u32 category, u32 key,
+extern s32 crypto_attrs_find(Container *container, u32 category, u32 key,
                              s32 *cursor, Record **output, u32 flags);
 
 /* Checks that every id in the zero-terminated list exists in the group. Returns 0 or the first
@@ -16,7 +16,7 @@ s32 crypto_attrs_require(Container *attrs, u32 group, const u32 *ids)
     s32 status;
 
     while (*ids != 0) {
-        status = func_L00_005208E8(attrs, group, *ids,
+        status = crypto_attrs_find(attrs, group, *ids,
                                    &cursor, &record, 4);
         if (status != 0)
             return status;

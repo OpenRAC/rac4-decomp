@@ -39,14 +39,14 @@ typedef union {
         u32 lo;
         u32 hi;
     } w;
-} DU;
+} DoubleBits;
 
 extern Bigint *libc_balloc(s32, s32);
 extern s32 libc_hi0bits(u32);
-extern s32 func_0011F780(u32 *);
+extern s32 libc_lo0bits(u32 *);
 
 Bigint *mprec_d2b(s32 arg0, u64 _d, s32 *e, s32 *bits) {
-    DU d;
+    DoubleBits d;
     Bigint *b;
     s32 de;
     s32 i;
@@ -64,7 +64,7 @@ Bigint *mprec_d2b(s32 arg0, u64 _d, s32 *e, s32 *bits) {
         z |= 0x100000;
     }
     if ((y = d.w.lo) != 0) {
-        if ((k = func_0011F780(&y)) != 0) {
+        if ((k = libc_lo0bits(&y)) != 0) {
             x[0] = y | z << (32 - k);
             z >>= k;
         } else {
@@ -72,7 +72,7 @@ Bigint *mprec_d2b(s32 arg0, u64 _d, s32 *e, s32 *bits) {
         }
         i = b->wds = (x[1] = z) ? 2 : 1;
     } else {
-        k = func_0011F780(&z);
+        k = libc_lo0bits(&z);
         x[0] = z;
         i = b->wds = 1;
         k += 32;

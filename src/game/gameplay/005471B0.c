@@ -13,15 +13,15 @@ typedef struct {
 typedef struct {
     u8 pad0[0x68];
     s32 f68;
-} Type2;
+} MatchStats;
 
 extern s32 rand_below(s32 a0);
-extern void func_00497000(s32 a0);
-extern u8 D_001723B0[];
+extern void team_scoreboard_set_target_forward(s32 a0);
+extern u8 local_is_host[];
 extern u8 *match_rules;
 extern u8 *moby_array;
 extern u8 *moby_list_end;
-extern Type2 match_stats[];
+extern MatchStats match_stats[];
 
 /* When the rules ask for it, counts the class 0x2075 mobys whose class handler reports 0 and
    reports the number; the host may also pick one of the flagged ones at random and reduce it. */
@@ -34,7 +34,7 @@ void func_005471B0(void) {
     if (match_rules[0x23] == 0) {
         return;
     }
-    if (D_001723B0[0] != 0) {
+    if (local_is_host[0] != 0) {
         u8 **sel;
         u8 *p;
         s32 n;
@@ -58,7 +58,7 @@ void func_005471B0(void) {
                     if (match_stats[0].f68 < 0) {
                         match_stats[0].f68 = 0;
                     }
-                    func_00497000(match_stats[0].f68);
+                    team_scoreboard_set_target_forward(match_stats[0].f68);
                 }
             }
         }
@@ -78,5 +78,5 @@ void func_005471B0(void) {
         }
     }
     match_stats[0].f68 = count;
-    func_00497000(count);
+    team_scoreboard_set_target_forward(count);
 }

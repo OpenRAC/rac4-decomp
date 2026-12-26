@@ -30,7 +30,7 @@ typedef struct {
 } Hero;
 
 extern f32 frame_time_scale;
-extern f32 D_0021DDEC;
+extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
@@ -50,7 +50,7 @@ void hero_update_float_height(Hero *hero) {
     if (hero->state_timer > 10 || hero->bob < 0.0f || hero->prev == 0x11 || hero->prev2 == 0x11 || hero->state == 0x99) {
         if (hero->state == 0x35) {
             {
-                f32 k = D_0021DDEC;
+                f32 k = hero_motion_rate_scale;
                 f32 sc;
                 f32 a = k * 0.03f;
                 f32 d = k * 0.3f;
@@ -61,7 +61,7 @@ void hero_update_float_height(Hero *hero) {
             hero->bob_velocity = 0.0f;
         } else {
             {
-                f32 a = D_0021DDEC * 0.005f;
+                f32 a = hero_motion_rate_scale * 0.005f;
                 f32 b = frame_time_scale * 0.045f;
                 f32 sc = hero->scale;
                 hero->bob_velocity -= a * sc * hero->bob + b * sc * hero->bob_velocity;
@@ -82,7 +82,7 @@ void hero_update_float_height(Hero *hero) {
     }
     if (hero->state != 0x7E && hero->state != 0x99) {
         {
-            f32 k = D_0021DDEC;
+            f32 k = hero_motion_rate_scale;
             f32 sc;
             f32 a = k * 0.027f;
             f32 d = k * 0.3f;

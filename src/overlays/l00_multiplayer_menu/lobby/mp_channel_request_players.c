@@ -4,6 +4,7 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 extern u64 timer_get_ticks(void);
 extern long func_0012FEB0(u64, long);
 extern long net_send_request_1_dc(void *, void *, int);
@@ -11,7 +12,7 @@ extern void net_set_last_result(long);
 extern long net_get_last_result(void);
 extern u16 default_message_header[];
 extern int mp_session;
-extern char D_0015D3D0[];
+extern char mp_channel_players_reply[];
 /* Requests the players of the current channel unless a request is already pending. Returns 0 and
    records a menu error if outside a channel or the send fails. */
 int mp_channel_request_players(int *channels)
@@ -29,7 +30,7 @@ int mp_channel_request_players(int *channels)
             *((u8 *)channels + 349) = result;
             local.x = x;
             channels[88] = func_0012FEB0(timer_get_ticks(), 147456);
-            net_set_last_result(net_send_request_1_dc(&local, D_0015D3D0, 0));
+            net_set_last_result(net_send_request_1_dc(&local, mp_channel_players_reply, 0));
             if (net_get_last_result()) {
                 error = 78;
                 goto fail;

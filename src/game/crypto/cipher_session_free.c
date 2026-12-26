@@ -8,20 +8,20 @@ typedef struct {
     char key_slot[0x34];
     void *block_buffer;
     s32 block_size;
-} Object;
+} CipherSession;
 
 extern void alg_cipher_slot_free(void *);
 extern void alg_key_slot_free(void *);
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 
 /* Releases both slots of a cipher session and wipes and frees its block buffer. */
-void cipher_session_free(Object *object)
+void cipher_session_free(CipherSession *object)
 {
     alg_cipher_slot_free(object->cipher_slot);
     alg_key_slot_free(object->key_slot);
     if (object->block_buffer != NULL) {
-        func_00403308(object->block_buffer, 0, object->block_size * 2);
+        mem_set_checked(object->block_buffer, 0, object->block_size * 2);
         lib_free(object->block_buffer);
     }
 }

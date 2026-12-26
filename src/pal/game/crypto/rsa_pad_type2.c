@@ -3,13 +3,13 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct S { s32 p0, p4, p8, pC, p10, p14, p18, p1C, p20, p24, p28, p2C; u8 *buf; u32 len; u32 tail; } S;
-extern void func_00403358(u8 *, u8 *, s32);
+typedef struct RsaPadder { s32 p0, p4, p8, pC, p10, p14, p18, p1C, p20, p24, p28, p2C; u8 *buf; u32 len; u32 tail; } RsaPadder;
+extern void mem_move_checked(u8 *, u8 *, s32);
 extern s32 rng_read(void *, u8 *, s32, s32);
 
 /* Applies PKCS#1 type 2 padding in place: 00 02, random non-zero bytes, 00, then the data.
    Returns 0x20D when the buffer is too short, or the random source's error. */
-s32 rsa_pad_type2(S *padder, void *random_source, s32 random_argument) {
+s32 rsa_pad_type2(RsaPadder *padder, void *random_source, s32 random_argument) {
     u32 block_size = padder->len;
     u32 data_length = padder->tail;
     u32 k;
@@ -21,7 +21,7 @@ s32 rsa_pad_type2(S *padder, void *random_source, s32 random_argument) {
         return 0x20D;
     }
     padding_length = block_size - data_length - 3;
-    func_00403358(padder->buf + padding_length + 3, padder->buf, data_length);
+    mem_move_checked(padder->buf + padding_length + 3, padder->buf, data_length);
     padder->buf[0] = 0;
     padder->buf[1] = 2;
     for (k = 2; k < padding_length + 2; k++) {

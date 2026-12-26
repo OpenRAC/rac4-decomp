@@ -1,6 +1,7 @@
 #include "pal/dialog_71d890.h"
 #include "pal/mask_state.h"
 #include "pal/profile_001721E0.h"
+#include "names/pal/resident_data.h"
 
 /* Returns 1 when a profile flag or a live slot name meets the dialog predicate. */
 s32 func_L00_0071DD50(void)
@@ -15,7 +16,7 @@ s32 func_L00_0071DD50(void)
 
     state = D_L00_0021E070;
     if (state != 0) {
-        profile = &D_001721E0;
+        profile = &online_session_state_pal;
         i = 0;
         flag = ((u8 *)profile)[0x251];
         names = state + 0x10E;

@@ -5,14 +5,14 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-typedef struct Object {
+typedef struct Moby {
     u8 pad0[0x20];
     vu0_q f20[4];
     u8 pad60[0xB0 - 0x60];
-    vu0_q fB0;
+    vu0_q rotation;
     u8 padC0[4];
     f32 fC4;
-} Object;
+} Moby;
 
 extern f32 math_atan2(f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
@@ -87,7 +87,7 @@ static __inline__ vu0_q stored(vu0_q v) {
 }
 
 /* Turns an object's matrix so that its up axis stands along the given one, then to the wanted heading, and gives the angles. */
-void moby_align_to_up(Object *moby, vu0_q *up, vu0_q *matrix, f32 a, f32 b, f32 c, vu0_q *angles) {
+void moby_align_to_up(Moby *moby, vu0_q *up, vu0_q *matrix, f32 a, f32 b, f32 c, vu0_q *angles) {
     vu0_q yaw[4];
     vu0_q roll[4];
     f32 angle[3];
@@ -148,6 +148,6 @@ void moby_align_to_up(Object *moby, vu0_q *up, vu0_q *matrix, f32 a, f32 b, f32 
     if (angles) {
         matrix_get_euler_angles(matrix, angles);
     } else {
-        matrix_get_euler_angles(matrix, &moby->fB0);
+        matrix_get_euler_angles(matrix, &moby->rotation);
     }
 }

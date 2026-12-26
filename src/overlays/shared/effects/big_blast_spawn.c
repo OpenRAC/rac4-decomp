@@ -16,10 +16,10 @@ typedef struct {
     s16 f2A;
     f32 f2C;
     f32 f30;
-    s16 f34;
+    s16 flash_frames;
     s16 f36;
     f32 f38;
-    f32 f3C;
+    f32 flash_rate;
     s32 f40;
     f32 f44;
     u8 pad48[8];
@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xF];
     u8 alpha;
     u8 pad31;
@@ -46,10 +46,10 @@ typedef struct {
 
 extern vu0_q cameras[];
 extern Moby *moby_spawn(s32, s32);
-extern vu0_q func_0047ACC0(vu0_q, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
 extern f32 rand_angle(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern void big_blast_burst_spawn(Moby *, vu0_q *, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -100,9 +100,9 @@ Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_le
 
         moby->alpha = 0xFF;
         moby->range = 0xFF;
-        moby->f20 = 0;
+        moby->state = 0;
         moby->position = as_point(position);
-        up = func_0047ACC0(moby->position, 1);
+        up = gravity_get_direction(moby->position, 1);
         vu0_normalize(&direction);
         look(moby->axes, direction, up);
         ((Row *)moby->axes)[0].w = 0.0f;
@@ -133,13 +133,13 @@ Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_le
         } else {
             pvars->f36 = 16;
             pvars->f38 = 0.0625f;
-            if (func_0047BDC0(as_point(moby->position), 128.0f, 0) == 1) {
-                pvars->f34 = flash != 0 ? 4 : 0;
-                pvars->f3C = 1.0f / (f32)pvars->f34;
+            if (camera_test_sphere(as_point(moby->position), 128.0f, 0) == 1) {
+                pvars->flash_frames = flash != 0 ? 4 : 0;
+                pvars->flash_rate = 1.0f / (f32)pvars->flash_frames;
                 pvars->f40 = 16;
                 pvars->f44 = 0.06666667f;
             } else {
-                pvars->f34 = 0;
+                pvars->flash_frames = 0;
                 pvars->f40 = 0;
             }
         }

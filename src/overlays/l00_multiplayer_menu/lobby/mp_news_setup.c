@@ -9,26 +9,26 @@ typedef struct {
     u8 *f0;
     s32 f4;
     s32 f8;
-} S_006DD4D0_Q;
+} PageQueue;
 typedef struct {
     char _p0[0x2F88];
     u8 b2F88;
     u8 b2F89;
     char _p2F8A[0x2F98 - 0x2F8A];
     s32 n;
-    S_006DD4D0_Q q0;
-    S_006DD4D0_Q q1;
+    PageQueue q0;
+    PageQueue q1;
     s32 f2FB4;
     s32 buf;
-} S_006DD4D0;
+} NewsList;
 s32 block_pool_create(s32, s32, s32, s32);
 /* Sets up the news record pool and the visible and incoming pointer pages on first use. */
 void mp_news_setup(s32 news, s32 base, s32 bytes, s32 capacity) {
-    S_006DD4D0 *s = (S_006DD4D0 *)news;
+    NewsList *s = (NewsList *)news;
     u32 cursor;
     s32 pool_bytes;
-    S_006DD4D0_Q *visible;
-    S_006DD4D0_Q *incoming;
+    PageQueue *visible;
+    PageQueue *incoming;
     if (s->b2F88 == 0) {
         cursor = base;
         s->b2F89 = 0;

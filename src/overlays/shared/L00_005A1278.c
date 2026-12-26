@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Tilt {
     vu0_q turn;
@@ -19,7 +20,7 @@ typedef struct Moby {
     vu0_q basis[3];
 } Moby;
 
-extern vu0_q func_0047ADF0(vu0_q, vu0_q, f32);
+extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 
 /* Steps a moby's turn, moves the moby by it, and spins its basis about the pivot point. The address
    of the basis is a number here: the disc loads two of its rows again behind the stores to the stack. */
@@ -31,7 +32,7 @@ void func_L00_005A1278(Moby *moby) {
     vu0_q step, before, after, x, y, z;
     s32 state, acc;
 
-    step = func_0047ADF0(moby->pos, vars->turn, vars->rate);
+    step = gravity_move_point(moby->pos, vars->turn, vars->rate);
     vars->turn = step;
     moby->pos = vu0_add_xyz(moby->pos, step);
     where = (u32)moby->basis;

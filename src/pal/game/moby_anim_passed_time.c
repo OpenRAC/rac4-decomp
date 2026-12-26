@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-extern f32 func_00484F68(u8 *);
+extern f32 moby_get_anim_time(u8 *);
 
 s32 moby_anim_passed_time(u8 *moby, f32 value) {
-    f32 cur = func_00484F68(moby);
+    f32 cur = moby_get_anim_time(moby);
     f32 len = *(f32 *)(moby + 0x48);
     s32 v = (s32)(value * 4096.0f + 0.5f);
     s32 lo = (s32)(cur * 4096.0f + 0.5f);

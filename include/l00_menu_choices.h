@@ -9,7 +9,7 @@ typedef struct {
     u8 pad24[0x64 - 0x24];
     void (*setColor)(PalMenuItem *, u32);
     u8 pad68[0xE8 - 0x68];
-    void (*fE8)(PalMenuItem *, s32);
+    void (*set_text)(PalMenuItem *, s32);
 } PalMenuChoiceMethods;
 
 static inline PalMenuChoiceMethods *palMenuChoiceMethods(PalMenuItem *item) {

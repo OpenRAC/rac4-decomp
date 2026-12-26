@@ -18,9 +18,9 @@ typedef struct {
 } Reader;
 
 extern u32 libc_strlen(const char *);
-extern void *func_0011A41C(u8 *, u8 *, s32);
+extern void *libc_memmove(u8 *, u8 *, s32);
 extern void libc_memcpy(u8 *, u8 *, s32);
-extern void *(*D_0016AC68[])(s32);
+extern void *(*xml_allocate_callback[])(s32);
 extern void (*xml_free_func[])(u8 *);
 extern s32 xml_parse(Reader *, u8 *, s32);
 
@@ -40,7 +40,7 @@ s32 func_01EE4AA0__pal(void *context, u8 *text, s32 length, s32 unused)
         if (reader->retain) {
             keep = reader->used - reader->consumed;
             if (reader->consumed) {
-                func_0011A41C(reader->buffer, reader->buffer + reader->consumed, keep);
+                libc_memmove(reader->buffer, reader->buffer + reader->consumed, keep);
                 reader->used -= reader->consumed;
                 adjustment = -reader->consumed;
                 reader->consumed = 0;
@@ -51,7 +51,7 @@ s32 func_01EE4AA0__pal(void *context, u8 *text, s32 length, s32 unused)
         }
         extra = length - (reader->capacity - reader->used);
         if (extra > 0) {
-            start = D_0016AC68[0](reader->capacity + extra);
+            start = xml_allocate_callback[0](reader->capacity + extra);
             if (!start)
                 return 1;
             adjustment += (s32)start - (s32)reader->buffer;
@@ -75,7 +75,7 @@ s32 func_01EE4AA0__pal(void *context, u8 *text, s32 length, s32 unused)
         }
     } else {
         s32 capacity = length < 256 ? 256 : length;
-        start = D_0016AC68[0](capacity);
+        start = xml_allocate_callback[0](capacity);
         if (!start)
             return 1;
         libc_memcpy(start, text, length);

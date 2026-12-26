@@ -8,7 +8,7 @@ typedef struct {
     u32 f10;
     u8 f14;
     u8 _p15[3];
-} Type1;
+} ScriptNode;
 typedef struct {
     u8 _p0[0x10];
     u8 *f10;
@@ -17,21 +17,21 @@ typedef struct {
     s32 fC8;
     s32 fCC;
     s32 fD0;
-} Type2;
+} ScriptVm;
 extern s32 ber_node_get_integer(void *, long *);
 
 /* Script instruction that reads the current node: op 0 stores its class bits, tag and flag bits
    in registers, op 1 reads its integer value (of a copy retagged as INTEGER when asked). Returns
    0 or 2. */
-s32 script_vm_op_node_value(Type2 *vm, s32 op, s32 operand1, s32 operand2, s32 operand3) {
-    Type1 *node;
-    Type1 node_copy;
-    Type1 *source;
+s32 script_vm_op_node_value(ScriptVm *vm, s32 op, s32 operand1, s32 operand2, s32 operand3) {
+    ScriptNode *node;
+    ScriptNode node_copy;
+    ScriptNode *source;
 
     if (vm->fD0 < 0) {
         return 2;
     }
-    node = (Type1 *)(vm->f10 + vm->fD0 * 0x28);
+    node = (ScriptNode *)(vm->f10 + vm->fD0 * 0x28);
     if (op == 0) {
         if (operand1 & 0x80) {
             *(vm->f48 + (operand1 & 0xF)) = node->f14 & 0xC0;

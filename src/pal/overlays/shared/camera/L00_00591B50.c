@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 
 typedef struct {
@@ -43,7 +44,7 @@ typedef struct {
 } Camera;
 
 extern Entry mp_players[];
-extern f32 func_00454170(f32);
+extern f32 fast_asin(f32);
 
 static __inline__ f32 dot_xyz(vu0_q a, vu0_q b) {
     vu0_q saved[1];
@@ -96,7 +97,7 @@ void func_L00_00591B50(Camera *camera) {
         length *= length_xyz(direction);
     }
     if (length != 0.0f) {
-        if (1.5707964f - func_00454170(dot_xyz(forward, direction) / length) >= 1.3962634f) {
+        if (1.5707964f - fast_asin(dot_xyz(forward, direction) / length) >= 1.3962634f) {
             entry->turning = 0;
             camera->mode = 4;
             return;

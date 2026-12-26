@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-s32 func_L00_004FF4A8();
+s32 SSL_clear();
 
-/* Calls func_L00_004FF4A8 with the argument and 0 and returns its result. */
+/* Resets the connection with `SSL_clear` and returns its result. */
 s32 func_L00_004FF488(s32 connection) {
-    return func_L00_004FF4A8(connection, 0);
+    return SSL_clear(connection, 0);
 }

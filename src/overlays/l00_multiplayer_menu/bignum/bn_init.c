@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 typedef struct {
     u64 *words;
@@ -88,7 +89,7 @@ extern u64 func_0012FEB0(u64, u64);
 /* Use the Euclidean algorithm to compute the coefficient modulo the given word. */
 u64 func_L00_00547270(u64 modulus);
 
-extern const s8 D_L00_004B0780[];
+extern const s8 bn_nibble_bit_lengths_l00[];
 
 /* Count the significant bits in a word using the nibble-width table. */
 s32 func_L00_00547370(u64 value);

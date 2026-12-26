@@ -1,8 +1,9 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-extern s32 D_001956D8[];
+extern s32 str_the_second_field_is_missing[];
 extern void mpeg_output_frame_picture(void *state, void *block, s32 index);
 extern void mpeg_output_field_pair(void *s, void *a1, void *a2, int n);
 extern s32 mpeg_error();
@@ -20,7 +21,7 @@ s32 mpeg_output_held_picture(u8 *mpeg)
         if (*(s32 *)(decoder + 0x8) != 0) {
             index = *(s32 *)(decoder + 0x128);
             if (*(s32 *)(decoder + 0x130) != 0) {
-                mpeg_error(decoder, (s32)D_001956D8, index);
+                mpeg_error(decoder, (s32)str_the_second_field_is_missing, index);
             } else if (*(s32 *)(decoder + 0x184) == 3) {
                 mpeg_output_frame_picture(decoder, *(void **)(decoder + 0x1CC), index - 1);
             } else {

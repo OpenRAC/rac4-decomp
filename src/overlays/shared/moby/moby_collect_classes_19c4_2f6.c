@@ -3,7 +3,7 @@
 #include "names/levels.h"
 typedef struct Moby { u8 pad0[0xBC]; s16 class_id; u8 pad1[0x100 - 0xBE]; } Moby;
 extern Moby *moby_array;
-extern Moby *D_00222470;
+extern Moby *moby_array_last;
 extern s32 swingshot_targets[];
 extern s32 grapple_targets[];
 extern s32 D_002447C0[];
@@ -30,7 +30,7 @@ void moby_collect_classes_19c4_2f6(void) {
     moby = moby_array;
     count_19c4 = 0;
     count_2f6 = 0;
-    for (; moby < D_00222470; moby++) {
+    for (; moby < moby_array_last; moby++) {
         if (moby->class_id == 0x19C4) {
             swingshot_targets[count_19c4++] = (s32)moby;
         } else if (moby->class_id == 0x2F6) {

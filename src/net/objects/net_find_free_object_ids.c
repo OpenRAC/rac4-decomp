@@ -3,18 +3,18 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { char _p0[0x8]; s32 f8; s32 fC; } Ent;
-typedef struct { char _p0[0x460]; s32 f460; } Grp;
+typedef struct { char _p0[0x8]; s32 first_object_id; s32 object_count; } Ent;
+typedef struct { char _p0[0x460]; s32 max_clients; } Grp;
 typedef struct {
     char _p0[0x100];
-    s32 f100;
+    s32 max_objects;
     char _p1[0x34];
     Grp *f138;
     char _p2[0x40];
-    s32 *f17C;
+    s32 *objects_by_id;
 } Ctx;
 
-extern Grp *func_01EC8EA8(Grp *, s32);
+extern Grp *net_client_record_get(Grp *, s32);
 extern Ctx *net_object_context;
 
 /* Returns the first id of `count` consecutive object ids that no client's range covers and no
@@ -25,30 +25,30 @@ s32 net_find_free_object_ids(u32 count) {
     s32 j;
     s32 is_free;
 
-    if (count >= (u32)net_object_context->f100) {
+    if (count >= (u32)net_object_context->max_objects) {
         return -1;
     }
     conn = net_object_context->f138;
     if (conn == NULL) {
         return -1;
     }
-    if (net_object_context->f100 == (s32)count) {
+    if (net_object_context->max_objects == (s32)count) {
         return -1;
     }
     i = 0;
     do {
         is_free = 1;
-        for (j = 0; j < conn->f460; j++) {
-            Ent *peer = func_01EC8EA8(conn, j);
-            if (peer != NULL && i >= peer->f8 && i < peer->f8 + peer->fC) {
+        for (j = 0; j < conn->max_clients; j++) {
+            Ent *peer = net_client_record_get(conn, j);
+            if (peer != NULL && i >= peer->first_object_id && i < peer->first_object_id + peer->object_count) {
                 is_free = 0;
                 break;
             }
         }
         if (is_free) {
-            if (net_object_context->f17C[i] == 0) {
+            if (net_object_context->objects_by_id[i] == 0) {
                 for (j = i + 1; j < i + (s32)count; j++) {
-                    if (net_object_context->f17C[j] != 0) {
+                    if (net_object_context->objects_by_id[j] != 0) {
                         is_free = 0;
                         break;
                     }
@@ -59,6 +59,6 @@ s32 net_find_free_object_ids(u32 count) {
             }
         }
         i++;
-    } while (i < net_object_context->f100 - count);
+    } while (i < net_object_context->max_objects - count);
     return -1;
 }

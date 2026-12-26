@@ -2,11 +2,54 @@
 #ifndef NAMES_PAL_LEVEL_04_H
 #define NAMES_PAL_LEVEL_04_H
 
+#define is_multiplayer D_0021E714
+#define local_play_mode D_0021E718
+#define current_challenge_id D_0021EAD8
+#define current_challenge_id_l04 D_L04_0021EAD8
+#define cup_list_saved_selection D_0021F2A4
+#define guber_uid_type_shift_l04 D_00220558
+#define guber_uid_type_mask_l04 D_00220560
 #define throw_gravity_l01 D_002211C0
+#define vehicle_rider_eject_height D_0022145C
+#define moby_array D_002214F4
 #define thruster_hip_joints D_00221B00
+#define thruster_hip_joints_l04 D_L04_00221B00
+#define thruster_leg_joints_full D_00221B08
 #define thruster_leg_joints D_L04_00221B08
+#define hover_vehicle_spring_points_ptr D_00221B18
+#define hover_vehicle_spring_travel D_00221B48
 #define hover_spring_rest D_00221B58
+#define hover_vehicle_wheel_spray_points_ptr D_L04_00221B68
+#define hover_vehicle_exhaust_points_ptr D_00221BA4
+#define hover_vehicle_muzzle_offsets_ptr D_L04_00221BA8
+#define hover_vehicle_splash_size D_L04_00221BB8
+#define hover_vehicle_main_gun_muzzle_ptr D_L04_00221BF0
+#define hover_vehicle_main_gun_muzzle D_L04_00221C00
+#define zero_vector D_00222650
+#define moby_array_short D_00222814
+#define moby_array_l04 D_L04_00222814
+#define cup_list_widgets D_00222CA0
 #define hover_spring_lengths D_002237C0
+#define view_cameras_short D_00230380
+#define collision_hit D_00239840
+#define coll_hit_point D_0023EF60
+#define coll_hit_normal D_0023EF80
+#define damage_queue D_0023EFC0
+#define hover_vehicle_nearby_mobys D_00244400
+#define texture_bank_gs_registers D_L04_002665A0
+#define group_dialogue_member_lists D_L04_00288BE0
+#define cup_list_menus D_0032FE98
+#define cup_list_entries D_003300F0
+#define hero_list D_00362BF8
+#define hero_list_l04 D_L04_00362BF8
+#define score_state_block D_L04_0038B5C0
+#define score_ready_row_points D_L04_0038BC0C
 #define announcer_comment_lines D_0039CEF8
+#define hover_vehicle_spring_points D_003A4680
+#define hover_vehicle_wheel_spray_points D_L04_003A4740
+#define hover_vehicle_wheel_spray_settings D_L04_003A4780
+#define hover_vehicle_exhaust_points D_003A4800
+#define hover_vehicle_tuning D_003A4830
+#define hover_vehicle_muzzle_offsets D_L04_003ABCF0
 
 #endif

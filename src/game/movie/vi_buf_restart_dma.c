@@ -1,14 +1,15 @@
 /* cflags: -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/game.h"
 
 typedef struct { u32 data; u32 tags; s32 block_count; s32 dma_start; s32 dma_count; s32 byte_count; s32 size; u32 madr; u32 tadr; u32 qwc; u32 chcr; u32 from_madr; u32 from_qwc; u32 from_chcr; u32 ipu_bp; u32 ipu_ctrl; s32 sema; s32 active; } ViBuf;
 
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BC0(s32);
-extern void func_004F0C58(s32);
+extern s32 wait_sema(s32);
+extern s32 signal_sema(s32);
+extern void dma_ipu_to_set_chcr(s32);
 extern void dma_ipu_from_set_chcr(s32);
-extern s32 func_004F0BA0();
+extern s32 vi_buf_get_block_index();
 
 /* Resume the saved DMA: back the input address up over the data the IPU had buffered but not
    decoded, then restore both channels and the IPU bit position. Returns 1. */
@@ -20,7 +21,7 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
     u32 qwc = vi_buf->qwc + buffered_qwords;
     u32 chcr = vi_buf->chcr | 0x100;
     u32 tadr = vi_buf->tadr;
-    func_00126BE0(vi_buf->sema);
+    wait_sema(vi_buf->sema);
     if (madr < vi_buf->data) {
         s32 tag;
         s32 m;
@@ -38,8 +39,8 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
             vi_buf->dma_count = vi_buf->dma_count + 1;
         }
     } else {
-        s32 a = func_004F0BA0(vi_buf, vi_buf->madr);
-        s32 b = func_004F0BA0(vi_buf, madr);
+        s32 a = vi_buf_get_block_index(vi_buf, vi_buf->madr);
+        s32 b = vi_buf_get_block_index(vi_buf, madr);
         if (a != b) {
             s32 tag;
             s32 m;
@@ -68,10 +69,10 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
     *(volatile u32 *)0x1000B430 = tadr;
     *(volatile u32 *)0x1000B420 = qwc;
     if (vi_buf->dma_count != 0) {
-        func_004F0C58(chcr);
+        dma_ipu_to_set_chcr(chcr);
     }
     *(volatile u32 *)0x10002010 = vi_buf->ipu_ctrl;
     vi_buf->active = 1;
-    func_00126BC0(vi_buf->sema);
+    signal_sema(vi_buf->sema);
     return 1;
 }

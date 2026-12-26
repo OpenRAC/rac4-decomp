@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_02.h"
 #include "names/resident_data.h"
 
 typedef struct { u8 pad0[0xFC]; s32 type; } ChoiceSub;
@@ -24,12 +25,12 @@ typedef struct {
     s32 index;
 } LocalObject;
 
-extern ChoiceEntry D_0022CE00[];
+extern ChoiceEntry view_cameras[];
 extern s32 game_state, D_0021E6E4;
 
 /* Updates the local action and resets the entry if its type requires it. */
 void func_L02_004DC448(LocalObject *obj) {
-    ChoiceEntry *entry = &D_0022CE00[obj->index];
+    ChoiceEntry *entry = &view_cameras[obj->index];
     ChoiceSub *sub = &entry->choice;
     if (sub->type == obj->oldType && game_state == 0 &&
         (D_0021E6E4 == 0 || D_0021E6E4 == -2)) {
@@ -38,8 +39,8 @@ void func_L02_004DC448(LocalObject *obj) {
     if (sub->type != 4 && sub->type != 0x51) {
         entry->flag = 0;
         obj->action = 2;
-        ((ChoiceEntry *)(obj->index * 0x470 + (u32)D_0022CE00))->upper = 0.045f;
-        D_0022CE00[obj->index].lower = 0.045f;
+        ((ChoiceEntry *)(obj->index * 0x470 + (u32)view_cameras))->upper = 0.045f;
+        view_cameras[obj->index].lower = 0.045f;
         return;
     }
     entry->action = 2;

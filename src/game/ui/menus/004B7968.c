@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x54C];
@@ -14,17 +15,17 @@ typedef struct {
 } HeroSettings;
 
 extern u8 D_0021EE18;
-extern s32 D_0021DDCC;
-extern u8 D_00171D38[];
+extern s32 first_player_pad;
+extern u8 game_settings[];
 extern s32 gui_context_current(void);
 extern void *local_hero_get(s32);
-extern void func_00497980(s32);
+extern void ui_play_sound(s32);
 extern void func_004B5CA0(s32);
 
 static inline SettingsSelection *settings_selection(s32 context)
 {
     if (D_0021EE18 != 0) {
-        return (SettingsSelection *)D_0021DDCC;
+        return (SettingsSelection *)first_player_pad;
     }
     return ((HeroSettings *)local_hero_get(context))->settings;
 }
@@ -43,7 +44,7 @@ void func_004B7968(void)
     profile = settings_selection(player);
 
     group = profile->group;
-    base = D_00171D38;
+    base = game_settings;
     item = profile->item;
     base += 0xB4;
     flag = base + (group * 4 + item);
@@ -51,6 +52,6 @@ void func_004B7968(void)
         *flag = 0;
     else
         *flag = 1;
-    func_00497980(16);
+    ui_play_sound(16);
     func_004B5CA0(player);
 }

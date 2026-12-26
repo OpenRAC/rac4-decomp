@@ -20,14 +20,14 @@ typedef struct {
     s32 count;
 } Count;
 
-extern u8 D_00308B60[];
+extern u8 map_state[];
 extern State map_views[];
 extern Record map_marks[64];
 extern Count *hero_count_ptr;
 extern void fill_words(void *, s32, u32);
 extern void *image_unpacker_get(s32);
-extern s32 func_004A2D90(void *, s32, s32);
-extern void *func_004964C8(void);
+extern s32 image_unpacker_set_buffers(void *, s32, s32);
+extern void *hud_image_buffer_get_upper(void);
 
 /* Initializes the map system: clears the view and mark records, deselects every player and
    clears the map image buffer. */
@@ -36,7 +36,7 @@ void map_init(void)
     Record *mark;
     s32 i;
 
-    fill_words(D_00308B60, 0, 0x20);
+    fill_words(map_state, 0, 0x20);
     fill_words(map_views, 0, 0x5C0);
     mark = map_marks;
     do {
@@ -47,6 +47,6 @@ void map_init(void)
     for (i = 0; i < hero_count_ptr->count; i++) {
         map_views[i].selected = -1;
     }
-    func_004A2D90(image_unpacker_get(0), 0, 0);
-    fill_words(func_004964C8(), 0, 0x20);
+    image_unpacker_set_buffers(image_unpacker_get(0), 0, 0);
+    fill_words(hud_image_buffer_get_upper(), 0, 0x20);
 }

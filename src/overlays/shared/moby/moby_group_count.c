@@ -5,7 +5,7 @@
 /* Count the entries of list group whose object passes the excluded_state filter and the need_health test through func_L00_005EAC30. */
 extern void *func_L00_005EAC30(void *);
 extern s32 moby_array_short;
-extern u16 *D_28BFE0[];
+extern u16 *moby_group_lists_short[];
 
 /* Counts the members of a moby group whose state is not negative and differs from
    `excluded_state` (-1 for none), optionally only those with health left or no health block. */
@@ -20,7 +20,7 @@ s32 moby_group_count(s32 group, s32 excluded_state, s32 need_health) {
         return 0;
     }
     count = 0;
-    members = D_28BFE0[group];
+    members = moby_group_lists_short[group];
     if (members == NULL) {
         return 0;
     }

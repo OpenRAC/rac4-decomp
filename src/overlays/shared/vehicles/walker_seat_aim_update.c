@@ -7,15 +7,15 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-typedef struct Type1 {
+typedef struct GameSettings {
     u8 pad0[0xA8];
-    u8 fA8[0x10];
-} Type1;
-extern Type1 D_00171D38;
+    u8 camera_modes[0x10];
+} GameSettings;
+extern GameSettings game_settings;
 extern s32 camera_invert_pitch[][10];
 extern s32 camera_invert_yaw[][10];
 
-extern void func_00476158(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+extern void math_velocity_approach_accel(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 extern f32 angle_add(f32, f32);
 extern void speed_clamp_to_braking_distance(f32 *, f32, f32);
 
@@ -61,7 +61,7 @@ u8 *walker_seat_aim_update(void *moby, u8 *vars, u8 *hero, f32 *yaw, f32 *yaw_ve
             pitch_input += *(f32 *)(pad + 0x10C);
         }
         player_index = *(s32 *)(hero + 0x2F10);
-        k = D_00171D38.fA8[player_index];
+        k = game_settings.camera_modes[player_index];
         yaw_input = MAX(MIN(yaw_input, 1.0f), -1.0f);
         pitch_input = MAX(MIN(pitch_input, 1.0f), -1.0f);
         if (camera_invert_pitch[k][player_index] != 0) {
@@ -75,7 +75,7 @@ u8 *walker_seat_aim_update(void *moby, u8 *vars, u8 *hero, f32 *yaw, f32 *yaw_ve
     if (target_velocity == 0.0f && __builtin_fabsf(*yaw_velocity) < b) {
         *yaw_velocity = 0.0f;
     } else {
-        func_00476158(yaw_velocity, target_velocity, a, b, c);
+        math_velocity_approach_accel(yaw_velocity, target_velocity, a, b, c);
     }
     *yaw = angle_add(*yaw, *yaw_velocity);
     target_velocity = pitch_input * k22;
@@ -87,7 +87,7 @@ u8 *walker_seat_aim_update(void *moby, u8 *vars, u8 *hero, f32 *yaw, f32 *yaw_ve
     if (target_velocity == 0.0f && __builtin_fabsf(*pitch_velocity) < k21) {
         *pitch_velocity = 0.0f;
     } else {
-        func_00476158(pitch_velocity, target_velocity, k25, k21, k22);
+        math_velocity_approach_accel(pitch_velocity, target_velocity, k25, k21, k22);
     }
     r = angle_add(*pitch, *pitch_velocity);
     *pitch = MAX(k24, MIN(k23, r));

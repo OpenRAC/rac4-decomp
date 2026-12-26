@@ -1,15 +1,16 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-extern void func_004F2680();
+extern void transition_sounds_stop_all();
 extern s32 timer_tick(void *);
-extern u8 D_328990[];
+extern u8 loading_text_screen_short[];
 
-// Run func_004F2680 once and set the flag at +0x50, then return whether the masked result is nonzero.
+// Run `transition_sounds_stop_all` once and set the flag at +0x50, then return whether the masked result is nonzero.
 s32 func_004F56A8(s32 arg0) {
-    u8 *p = D_328990;
+    u8 *p = loading_text_screen_short;
     if (p[0x50] == 0) {
-        func_004F2680();
+        transition_sounds_stop_all();
         p[0x50] = 1;
     }
     return (timer_tick(p + 0x4C) & arg0) != 0;

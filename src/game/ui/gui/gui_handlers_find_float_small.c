@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-char D_00222116 = 0;
+char gui_handlers_float_small_deleted_key = 0;
 
 /* Looks up the handler registered for a type id in a 3-slot hashed table of one-float setters.
    Returns 0 at an empty slot or when none matches; slots holding the deleted marker are skipped. */
@@ -15,7 +16,7 @@ void *gui_handlers_find_float_small(void *table, u32 type_id)
     table = (u8 *)table + 12;
     i = 0;
     size = 3;
-    deleted = &D_00222116;
+    deleted = &gui_handlers_float_small_deleted_key;
     step = 0;
     for (; i < 3; i++) {
         u32 offset = ((step + type_id % size) % size) << 3;

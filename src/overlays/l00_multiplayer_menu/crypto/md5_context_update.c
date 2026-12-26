@@ -10,7 +10,7 @@ typedef struct {
     u8 buf[64];
     s32 buffered;
 } Md5Ctx;
-typedef struct { u8 b[64]; } __attribute__((packed)) Type2;
+typedef struct { u8 b[64]; } __attribute__((packed)) Md5Block;
 extern void md5_transform();
 extern void *libc_memcpy(void *, const void *, unsigned int);
 /* Adds len bytes to an MD5 context: tracks the bit count, buffers partial input and transforms
@@ -45,7 +45,7 @@ void md5_context_update(Md5Ctx *ctx, u8 *data, u64 len) {
     }
     while (len >= 64) {
         len -= 64;
-        *(Type2 *)pending = *(Type2 *)data;
+        *(Md5Block *)pending = *(Md5Block *)data;
         md5_transform(ctx, pending);
         data += 64;
     }
@@ -58,5 +58,5 @@ typedef struct {
     u32 count[2];
     u8 buf[64];
     s32 len;
-} Type3;
-extern void md5_transform(Type3 *, u8 *);
+} Md5Context;
+extern void md5_transform(Md5Context *, u8 *);

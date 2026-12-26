@@ -1,10 +1,11 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/menu_connection.h"
+#include "names/pal/core.h"
 #include "names/pal/levels.h"
 
-extern s32 *func_0011A1A0(void);
-extern void func_L00_004F89C8(s32 group, s32 code, s32 reason, const char *file, s32 line);
-extern s32 func_L00_00500020(PalMenuConnection *connection, void *buffer, s32 count);
+extern s32 *libc_errno_ptr(void);
+extern void ERR_put_error_pal(s32 group, s32 code, s32 reason, const char *file, s32 line);
+extern s32 ssl_read_pal(PalMenuConnection *connection, void *buffer, s32 count);
 
 static inline s32 transferStream(PalMenuConnection *connection, void *buffer, s32 count, s32 writing)
 {
@@ -12,7 +13,7 @@ static inline s32 transferStream(PalMenuConnection *connection, void *buffer, s3
     s32 errorCode = writing ? 0x79 : 0x78;
     s32 (*probe)(PalMenuConnection *);
 
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     if ((SSL_state(connection) & 0x3000) == 0) {
         goto blocked;
     }
@@ -21,7 +22,7 @@ static inline s32 transferStream(PalMenuConnection *connection, void *buffer, s3
     }
     probe = connection->f20;
     if (probe == NULL) {
-        func_L00_004F89C8(0x14, errorCode, 0x44D, NULL, 0);
+        ERR_put_error_pal(0x14, errorCode, 0x44D, NULL, 0);
         return -1;
     }
     result = probe(connection);
@@ -29,13 +30,13 @@ static inline s32 transferStream(PalMenuConnection *connection, void *buffer, s3
         return result;
     }
     if (result == 0) {
-        func_L00_004F89C8(0x14, errorCode, 0xE5, NULL, 0);
+        ERR_put_error_pal(0x14, errorCode, 0xE5, NULL, 0);
         return -1;
     }
     if (writing) {
         return SSL_write(connection, buffer, count);
     }
-    return func_L00_00500020(connection, buffer, count);
+    return ssl_read_pal(connection, buffer, count);
 blocked:
     ssl_undefined_function(connection);
     return -1;
@@ -48,21 +49,21 @@ s32 ssl23_read(PalMenuConnection *connection, void *buffer, s32 count)
     return transferStream(connection, buffer, count, 0);
 }
 
-s32 func_L00_004FC040(PalMenuConnection *connection, void *buffer, s32 count)
+s32 ssl23_write(PalMenuConnection *connection, void *buffer, s32 count)
 {
     return transferStream(connection, buffer, count, 1);
 }
 
-extern s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode);
-extern s32 func_L00_004FFFC0(PalMenuConnection *connection);
+extern s32 SSL_clear(PalMenuConnection *connection, s32 mode);
+extern s32 SSL_connect_pal(PalMenuConnection *connection);
 
 /* Makes the connection a client: sets the connect handshake function and initial state, clears
    shutdown flags and resets the cipher contexts. */
 void ssl_set_connect_state(PalMenuConnection *connection)
 {
     connection->f30 = 0x5000;
-    connection->f20 = func_L00_004FFFC0;
+    connection->f20 = SSL_connect_pal;
     connection->f24 = 0;
     connection->f2C = 0;
-    func_L00_004FF9A8(connection, 0);
+    SSL_clear(connection, 0);
 }

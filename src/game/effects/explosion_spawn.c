@@ -8,19 +8,19 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    f32 f0, f4, f8, fC;
-    s16 h10, h12, h14, h16, h18, h1A, h1C, h1E;
-    s32 w20, w24, w28, w2C;
-    s16 h30, h32, pad34, h36;
-    s32 w38;
-    s16 h3C, h3E;
-    s32 w40, w44, w48, w4C, w50, w54, w58, w5C, w60, w64;
-    f32 f68, f6C;
-    void *w70;
-    s32 w74;
+    f32 refraction_start_size, refraction_end_size, glow_fade_step, scale;
+    s16 frames_left, total_frames, flash_frames, show_first_ring, show_refraction, show_screen_flash, show_dome, show_glow;
+    s32 first_puff_count, second_puff_count, third_puff_count, smoke_puff_count;
+    s16 spark_count, streak_count, pad34, h36;
+    s32 parent;
+    s16 show_second_ring, h3E;
+    s32 first_flame_color, second_flame_color, first_puff_color, first_halo_color, second_puff_color, third_puff_color, smoke_color, dome_color, ring_color, damage_flags;
+    f32 damage_radius, damage;
+    void *owner;
+    s32 ignored_moby;
     u8 pad78[8];
-    vu0_q f80, f90;
-} Vars;
+    vu0_q first_ring_direction, second_ring_direction;
+} ExplosionVars;
 
 typedef struct {
     u8 pad00[0x10];
@@ -31,11 +31,11 @@ typedef struct {
     u8 pad31;
     u16 h32;
     u8 pad34[0x78];
-    Vars *vars;
+    ExplosionVars *vars;
     u8 padB0[0x10];
     vu0_q m[3];
     u8 padF0[8];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
 typedef struct {
@@ -48,16 +48,16 @@ extern s32 current_view;
 extern s32 D_00221288;
 extern Camera cameras[];
 extern Camera D_0022A010[];
-extern vu0_q D_00239780[];
+extern vu0_q coll_hit_normal[];
 extern Moby *moby_spawn(s32, s32);
 extern f32 rand_angle(void);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_00478568(Moby *, s32, vu0_q *, vu0_q *);
-extern s32 func_00452D98(void *, vu0_q *, f32, f32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern void platform_get_point_delta(Moby *, s32, vu0_q *, vu0_q *);
+extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern void camera_shake_in_range(s32, f32, vu0_q, s32, f32, f32);
-extern f32 func_00453958(f32);
-extern s32 func_004420A0(vu0_q *, s32, s32, f32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern f32 fast_asin(f32);
+extern s32 coll_sphere_push(vu0_q *, s32, s32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern void explosion_spawn_effects(Moby *, vu0_q *, vu0_q *, f32);
 
 /* A vector scaled to length 1. */
@@ -99,9 +99,9 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 }
 
 /* Makes a color opaque that has no alpha. */
-static __inline__ void make_opaque(Vars *vars) {
-    if ((vars->w60 & 0xFF000000) == 0) {
-        vars->w60 |= 0x80000000;
+static __inline__ void make_opaque(ExplosionVars *vars) {
+    if ((vars->ring_color & 0xFF000000) == 0) {
+        vars->ring_color |= 0x80000000;
     }
 }
 
@@ -119,7 +119,7 @@ Moby *explosion_spawn(vu0_q pos, f32 scale, f32 light, s32 shake, s32 count0, s3
                     s32 flags, s32 platform, s32 color0, s32 color1, s32 color2, s32 color3, s32 color4, s32 color5,
                     s32 color6, s32 color7, s32 color8, s16 variant, void *owner, s32 source, vu0_q drift) {
     Moby *moby;
-    Vars *vars;
+    ExplosionVars *vars;
     vu0_q up, front, above;
     s32 visible;
 
@@ -131,87 +131,87 @@ Moby *explosion_spawn(vu0_q pos, f32 scale, f32 light, s32 shake, s32 count0, s3
         moby->pos = pos;
         vars = moby->vars;
         moby->pos = vu0_set_w_one(moby->pos);
-        set_float(&moby->fF8, rand_angle());
+        set_float(&moby->yaw, rand_angle());
         front = vu0_sub_xyz(cameras[current_view].pos, moby->pos);
         front = unit_of(front);
-        above = func_0047ACC0(moby->pos, 1);
+        above = gravity_get_direction(moby->pos, 1);
         up = above;
         look(moby->m, front, above);
-        vars->w20 = count0;
-        vars->w24 = count1;
-        vars->w28 = count2;
-        vars->w2C = count3;
-        vars->h32 = count4;
-        vars->h1C = dome;
-        vars->fC = scale;
-        vars->h30 = count5;
-        vars->w70 = owner_of(&owner, moby);
-        vars->w74 = source;
-        vars->h12 = vars->h10 = 60;
-        vars->f0 = scale * 2.0f;
-        vars->f4 = scale * 4.0f;
-        vars->w38 = platform;
-        vars->h1A = flash;
-        vars->h1E = beam;
-        vars->h18 = ring;
-        vars->h16 = burst;
-        vars->h3C = sparks;
+        vars->first_puff_count = count0;
+        vars->second_puff_count = count1;
+        vars->third_puff_count = count2;
+        vars->smoke_puff_count = count3;
+        vars->streak_count = count4;
+        vars->show_dome = dome;
+        vars->scale = scale;
+        vars->spark_count = count5;
+        vars->owner = owner_of(&owner, moby);
+        vars->ignored_moby = source;
+        vars->total_frames = vars->frames_left = 60;
+        vars->refraction_start_size = scale * 2.0f;
+        vars->refraction_end_size = scale * 4.0f;
+        vars->parent = platform;
+        vars->show_screen_flash = flash;
+        vars->show_glow = beam;
+        vars->show_refraction = ring;
+        vars->show_first_ring = burst;
+        vars->show_second_ring = sparks;
         vars->h3E = 8;
-        vars->w40 = color0;
-        vars->w44 = color1;
-        vars->w48 = color2;
-        vars->w4C = color3;
-        vars->w50 = color4;
-        vars->w54 = color5;
-        vars->w58 = color6;
-        vars->w5C = color7;
-        vars->w60 = color8;
-        vars->f6C = damage;
-        vars->f68 = radius;
-        vars->w64 = flags;
+        vars->first_flame_color = color0;
+        vars->second_flame_color = color1;
+        vars->first_puff_color = color2;
+        vars->first_halo_color = color3;
+        vars->second_puff_color = color4;
+        vars->third_puff_color = color5;
+        vars->smoke_color = color6;
+        vars->dome_color = color7;
+        vars->ring_color = color8;
+        vars->damage = damage;
+        vars->damage_radius = radius;
+        vars->damage_flags = flags;
         vars->h36 = variant;
         if (platform != 0) {
-            func_00478568(moby, platform, &moby->pos, &drift);
+            platform_get_point_delta(moby, platform, &moby->pos, &drift);
         }
-        visible = func_00452D98(&D_00221288, &moby->pos, 128.0f, scale * 3.0f);
+        visible = effect_sphere_is_visible(&D_00221288, &moby->pos, 128.0f, scale * 3.0f);
         if (visible != -1) {
-            vars->h14 = 10;
-            vars->f8 = 0.1f;
+            vars->flash_frames = 10;
+            vars->glow_fade_step = 0.1f;
             if (shake != 0) {
                 camera_shake_in_range(0x28, 0.075f, moby->pos, 0, 40.0f, 48.0f);
             }
             if (visible == 0) {
-                vars->h1A = 0;
+                vars->show_screen_flash = 0;
             }
-            if (vars->h18 != 0) {
+            if (vars->show_refraction != 0) {
                 vu0_q away = vu0_sub_xyz(moby->pos, cameras[current_view].pos);
                 f32 angle;
 
                 away = unit_of(away);
-                angle = 1.5707964f - func_00453958(dot(away, D_0022A010[current_view].pos));
+                angle = 1.5707964f - fast_asin(dot(away, D_0022A010[current_view].pos));
 
-                vars->h18 = 0;
+                vars->show_refraction = 0;
                 if (angle < 0.4537856f) {
-                    vars->h18 = 1;
+                    vars->show_refraction = 1;
                 }
             }
         } else {
-            vars->h14 = 0;
-            vars->h18 = 0;
+            vars->flash_frames = 0;
+            vars->show_refraction = 0;
         }
-        if (vars->h16 != 0) {
+        if (vars->show_first_ring != 0) {
             f32 one = 1.0f;
 
-            if (func_004420A0(&moby->pos, 0x1004, 0, one)) {
-                vars->f80 = D_00239780[0];
-                vars->f80 = unit_of(vars->f80);
+            if (coll_sphere_push(&moby->pos, 0x1004, 0, one)) {
+                vars->first_ring_direction = coll_hit_normal[0];
+                vars->first_ring_direction = unit_of(vars->first_ring_direction);
             } else {
-                func_00472798(&vars->f80, one, 1.0f);
+                vector_random_speed(&vars->first_ring_direction, one, 1.0f);
             }
             make_opaque(vars);
         }
-        if (vars->h3C != 0) {
-            func_00472798(&vars->f90, 1.0f, 1.0f);
+        if (vars->show_second_ring != 0) {
+            vector_random_speed(&vars->second_ring_direction, 1.0f, 1.0f);
             make_opaque(vars);
         }
         explosion_spawn_effects(moby, &up, &drift, light);

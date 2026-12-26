@@ -5,7 +5,7 @@
 
 extern s32 D_0021EE2C;
 extern s32 overlay_camera_focus[2];
-extern s32 D_002212D0[2];
+extern s32 gravity_center_position[2];
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -22,7 +22,7 @@ f32 func_0047AEB0(vu0_q point) {
     if (D_0021EE2C == 0) {
         result = distance(point, *(vu0_q *)overlay_camera_focus);
     } else {
-        result = 100.0f - distance(point, *(vu0_q *)D_002212D0);
+        result = 100.0f - distance(point, *(vu0_q *)gravity_center_position);
     }
     return result;
 }

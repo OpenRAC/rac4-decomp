@@ -13,7 +13,7 @@ typedef struct {
 } AmbientVars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -31,14 +31,14 @@ typedef struct {
     vu0_q f10;
 } Sway;
 
-extern vu0_q camera_position;
-extern s32 D_00222590[2];
+extern vu0_q camera_position_l00_menu;
+extern s32 particle_ambient_drift_velocity[2];
 extern Sway camera_basis;
 extern s32 ambient_particle_count;
 extern s32 game_frame_count;
 extern s32 timer_tick_short(s16 *);
 extern f32 math_sin(f32);
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern void particle_free(Particle *);
 
 /* The sum of two vectors. */
@@ -70,7 +70,7 @@ void particle_update_ambient_drift(Particle *p) {
     s32 color;
     f32 height;
 
-    if (shouldFade(p, vars, &camera_position)) {
+    if (shouldFade(p, vars, &camera_position_l00_menu)) {
         alpha = vars->max_alpha - 1;
         vars->max_alpha = alpha;
         if (alpha <= 0) {
@@ -91,8 +91,8 @@ void particle_update_ambient_drift(Particle *p) {
         p->angle -= 2;
     }
     vecAdd(&p->position, &p->position, &vars->velocity);
-    vecAdd(&p->position, &p->position, (vu0_q *)D_00222590);
-    func_004EDD90(&p->position, &p->position, 0);
+    vecAdd(&p->position, &p->position, (vu0_q *)particle_ambient_drift_velocity);
+    platform_carry_point(&p->position, &p->position, 0);
     if (vars->timed == 0) {
         height = math_sin((f32)(game_frame_count & (p->life - 1)) / (f32)p->life * 6.2831855f);
         addScaled(&p->position, &p->position, &camera_basis, height * 0.016666668f);

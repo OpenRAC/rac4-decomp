@@ -3,7 +3,7 @@
 #include "names/levels.h"
 extern void func_L00_005BCAE0(void *, s32, s32);
 extern u8 *moby_array;
-extern u8 *D_00222470;
+extern u8 *moby_array_last;
 extern s16 D_00240000[];
 extern u8 *moby_occlusion_pairs;
 s32 moby_occlusion_pair_count = 0;
@@ -20,11 +20,11 @@ void moby_assign_occlusion_bits(void) {
     u8 *pair;
     if (moby_occlusion_pair_count == 0) {
         moby = moby_array;
-        if (moby != D_00222470) {
+        if (moby != moby_array_last) {
             do {
                 *(u16 *)(moby + 0x2E) = 0x7F80;
                 moby += 0x100;
-            } while (moby != D_00222470);
+            } while (moby != moby_array_last);
         }
     }
     table = D_00240000;

@@ -2,16 +2,16 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct { s32 cap; s32 n; u64 *d; } S;
+typedef struct { s32 cap; s32 n; u64 *d; } BigInt;
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void *lib_malloc(s32);
-extern s32 bigint_bit_length(S *);
+extern s32 bigint_bit_length(BigInt *);
 extern s32 bigint_window_size(s32);
-extern s32 func_00410338(S *, s32, s32, s32 *, s32 *);
+extern s32 bigint_next_window(BigInt *, s32, s32, s32 *, s32 *);
 
 /* Splits the bit length of a number into windows: allocates a table of (size, value) pairs and fills it. */
-s32 bigint_exp_window_plan(S *a, s32 *width, s32 **table, s32 *count, s32 *maxOut)
+s32 bigint_exp_window_plan(BigInt *a, s32 *width, s32 **table, s32 *count, s32 *maxOut)
 {
     s32 bits;
     s32 i;
@@ -39,11 +39,11 @@ s32 bigint_exp_window_plan(S *a, s32 *width, s32 **table, s32 *count, s32 *maxOu
             r = 0x100;
             break;
         }
-        func_00403308(p, 0, *count << 2);
+        mem_set_checked(p, 0, *count << 2);
         i = 0;
         bits -= 2;
         do {
-            r = func_00410338(a, bits, *width, &len, &val);
+            r = bigint_next_window(a, bits, *width, &len, &val);
             if (r != 0) {
                 break;
             }

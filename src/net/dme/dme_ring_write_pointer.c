@@ -19,7 +19,7 @@ s32 dme_ring_write_pointer(NetTransferQueue *ring, s32 *out) {
         return status;
     }
     if (free_bytes != 0) {
-        *out = ring->f10 + ring->f4;
+        *out = ring->f10 + ring->write_index;
     } else {
         return 0xC8;
     }

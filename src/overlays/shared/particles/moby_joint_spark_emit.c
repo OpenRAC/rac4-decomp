@@ -17,15 +17,15 @@ typedef struct {
 
 extern vu0_q D_00220E30[];
 OriginPointer joint_spark_axis = { D_00220E30 };
-extern u8 *D_00298A0C[];
+extern u8 *joint_spark_particle_textures[];
 
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *func_L01_00463428(vu0_q, vu0_q, s32, f32, f32);
-extern u8 *func_00494FC8(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
+extern u8 *debris_piece_spawn(vu0_q, vu0_q, s32, f32, f32);
+extern u8 *particle_spawn_size_color_blend(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -50,19 +50,19 @@ void moby_joint_spark_emit(Moby *moby) {
     vu0_q position, velocity, direction;
 
     moby_joint_world_position(moby, 1, &position);
-    func_00472798(&velocity, 0.125f, 0.25f);
+    vector_random_speed(&velocity, 0.125f, 0.25f);
     direction = unit_of(vu0_add_xyz(velocity, turned(moby->basis, joint_spark_axis.f0)));
     velocity = vu0_scale_xyz(direction, vu0_float_x(rand_range(3.5f, 6.5f) * 0.016666668f));
     if (rand_below(5) == 0) {
-        func_L01_00463428(position, velocity, 0x50, 30.0f, 1.0f);
+        debris_piece_spawn(position, velocity, 0x50, 30.0f, 1.0f);
     } else {
         s32 life = rand_int(0x21, 0x2F);
         f32 size = 21000.0f;
-        u8 *particle = func_00494FC8(&position, &velocity, life, rand_int(-1, 2), 0x7F666666, 0x7F666666, size, size, 30.0f, 0);
+        u8 *particle = particle_spawn_size_color_blend(&position, &velocity, life, rand_int(-1, 2), 0x7F666666, 0x7F666666, size, size, 30.0f, 0);
 
         if (particle != 0) {
             particle[9] = 0x12;
-            particle[2] = D_00298A0C[0][rand_int(1, 3)];
+            particle[2] = joint_spark_particle_textures[0][rand_int(1, 3)];
             particle[3] = 0x44;
         }
     }

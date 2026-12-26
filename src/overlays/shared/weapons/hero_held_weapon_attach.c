@@ -13,47 +13,47 @@ typedef struct Moby Moby;
 
 typedef struct {
     u8 pad0[0x33C];
-    Moby *f33C;
-} Vars;
+    Moby *second_part;
+} HeldWeaponVars;
 
 struct Moby {
     u8 pad0[0xC];
-    f32 fC;
+    f32 bounding_radius;
     vu0_q pos;
-    u8 f20;
+    u8 state;
     u8 pad21[0x10];
     u8 drawn;
     u8 pad32[2];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x1E];
-    u8 f54;
+    u8 anim_id;
     u8 pad55[0x57];
-    Vars *fAC;
+    HeldWeaponVars *pvars;
     u8 padB0[0xC];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[2];
     vu0_q basis[3];
 };
 
 typedef struct {
     u8 pad0[0x20];
-    vu0_q f20[3];
+    vu0_q basis[3];
     u8 pad50[0x10];
     vu0_q f60[3];
     u8 pad90[0x10];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x50];
     vu0_q f100;
     u8 pad110[0x1A00];
-    Matrix f1B10;
-    Matrix f1B50;
-    Matrix f1B90;
-    Matrix f1BD0;
+    Matrix view_weapon_matrix;
+    Matrix view_second_weapon_matrix;
+    Matrix hand_weapon_matrix;
+    Matrix hand_second_weapon_matrix;
     u8 pad1C10[0x6E0];
     Moby *weapon_moby;
     Moby *second_weapon_moby;
     u8 pad22F8[0x12];
-    u8 f230A;
+    u8 weapon_busy;
     u8 pad230B[0xD];
     s32 weapon_id;
     u8 pad231C[0x2B0];
@@ -80,7 +80,7 @@ static inline void copy_rows(vu0_q *to, const vu0_q *from) {
 /* Makes a moby drawn: sets the byte at +0x31 and clears bit 0 of its flags. */
 static inline void hide(Moby *moby) {
     moby->drawn = 1;
-    moby->f34 &= 0xFFFE;
+    moby->mode_flags &= 0xFFFE;
 }
 
 /* x, but not under low. */
@@ -126,13 +126,13 @@ void hero_held_weapon_attach(Player *player, s32 view) {
         s32 two_parts = 2;
 
         if (player->carried_moby != NULL) {
-            Matrix *hand = view ? &player->f1B10 : &player->f1B90;
+            Matrix *hand = view ? &player->view_weapon_matrix : &player->hand_weapon_matrix;
 
             copy_rows(player->carried_moby->basis, hand->rows);
             player->carried_moby->pos = hand->pos;
         }
-        if (weapon->fBC == 0x23FA) {
-            if (player->f230A == 0) {
+        if (weapon->class_id == 0x23FA) {
+            if (player->weapon_busy == 0) {
                 if (view) {
                     hero_held_moby_set_drawn(player, weapon);
                     return;
@@ -140,16 +140,16 @@ void hero_held_weapon_attach(Player *player, s32 view) {
                 hide(weapon);
                 return;
             }
-        } else if (player->f230A == 0) {
-            Matrix *hand = view ? &player->f1B10 : &player->f1B90;
+        } else if (player->weapon_busy == 0) {
+            Matrix *hand = view ? &player->view_weapon_matrix : &player->hand_weapon_matrix;
 
             copy_rows(weapon->basis, hand->rows);
             weapon->pos = hand->pos;
             if (player->weapon_id == two_parts) {
-                hand = view ? &player->f1B10 : &player->f1B90;
+                hand = view ? &player->view_weapon_matrix : &player->hand_weapon_matrix;
                 copy_rows(player->weapon_moby->basis, hand->rows);
                 player->weapon_moby->pos = hand->pos;
-                hand = view ? &player->f1B50 : &player->f1BD0;
+                hand = view ? &player->view_second_weapon_matrix : &player->hand_second_weapon_matrix;
                 copy_rows(player->second_weapon_moby->basis, hand->rows);
                 player->second_weapon_moby->pos = hand->pos;
             }
@@ -172,14 +172,14 @@ void hero_held_weapon_attach(Player *player, s32 view) {
                 s32 acc;
 
                 multiply(turn, rows, player->f60);
-                multiply(turn, player->f20, turn);
+                multiply(turn, player->basis, turn);
                 for (i = 0; i < 2; i++) {
                     Moby *part = weapon;
     
                     if (i == 1) {
-                        if (weapon->fBC == 0x2106) {
-                            if (weapon->fAC != NULL) {
-                                part = weapon->fAC->f33C;
+                        if (weapon->class_id == 0x2106) {
+                            if (weapon->pvars != NULL) {
+                                part = weapon->pvars->second_part;
                             }
                         } else {
                             part = player->second_weapon_moby;
@@ -187,24 +187,24 @@ void hero_held_weapon_attach(Player *player, s32 view) {
                     }
                     if (part != NULL) {
                         multiply(part->basis, turn, part->basis);
-                        part->pos = vu0_add_xyz(vu0_turn(vu0_sub_xyz(part->pos, player->fA0), turn), player->fA0);
+                        part->pos = vu0_add_xyz(vu0_turn(vu0_sub_xyz(part->pos, player->position), turn), player->position);
                         if (*(f32 *)&player->f100 < 0.1f) {
-                            part->f34 |= 0x41;
+                            part->mode_flags |= 0x41;
                         }
                     }
                 }
             }
         }
         func_L00_005E4298(weapon);
-        if (player->own_moby->f54 == 0x35 || player->own_moby->f54 == 0x36) {
-            weapon->fC += 1800.0f;
+        if (player->own_moby->anim_id == 0x35 || player->own_moby->anim_id == 0x36) {
+            weapon->bounding_radius += 1800.0f;
         }
-        if (weapon->fBC == 0x2106 && (player->f2E34 == 0 || view)) {
+        if (weapon->class_id == 0x2106 && (player->f2E34 == 0 || view)) {
             if (player->state != 0x91 && player->state != 0x13 && player->state != 0x14) {
                 hide(weapon);
             }
-            if (player->weapon_id == 0xF && player->weapon_moby->f20 == 1) {
-                moby_attach_to_joint(player->weapon_moby, player->weapon_moby->fAC->f33C, 1, 0);
+            if (player->weapon_id == 0xF && player->weapon_moby->state == 1) {
+                moby_attach_to_joint(player->weapon_moby, player->weapon_moby->pvars->second_part, 1, 0);
             }
         }
     }

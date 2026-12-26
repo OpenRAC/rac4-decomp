@@ -1,11 +1,12 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern void func_00473078(vu0_q *, f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern void particle_spawn_tailed_streak(vu0_q *, vu0_q *, s32, f32, u32, f32, f32, f32);
 
 /* How far a vector goes along a direction. */
@@ -43,19 +44,19 @@ void effect_spawn_spark_burst(u8 *moby, vu0_q position, vu0_q velocity, s32 coun
         size = 0.0072000003f;
     for (i = 0; i < count; i++) {
         if (speed == 0.0f) {
-            f32 x = func_00472EB8(-0.1f, 0.1f);
-            f32 y = func_00472EB8(-0.1f, 0.1f);
-            f32 z = func_00472EB8(-0.1f, 0.1f);
+            f32 x = rand_range_pal(-0.1f, 0.1f);
+            f32 y = rand_range_pal(-0.1f, 0.1f);
+            f32 z = rand_range_pal(-0.1f, 0.1f);
 
             offset = vu0_mul_xyz(velocity, vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(z)));
         } else {
-            func_00473078(&offset, 0.0f, speed);
+            vector_random_speed_pal(&offset, 0.0f, speed);
         }
         drift = vu0_add_xyz(velocity, offset);
-        func_00473078(&place, 0.0f, spread);
+        vector_random_speed_pal(&place, 0.0f, spread);
         if (normal)
             place = dampen(place, *normal);
         add_to(&place, &position);
-        particle_spawn_tailed_streak(&place, &drift, func_00472E70(low, high), size, color, 0.0f, 2.0f, 0.98800004f);
+        particle_spawn_tailed_streak(&place, &drift, rand_int_pal(low, high), size, color, 0.0f, 2.0f, 0.98800004f);
     }
 }

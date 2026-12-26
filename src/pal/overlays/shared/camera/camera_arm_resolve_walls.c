@@ -31,15 +31,15 @@ typedef struct {
     vu0_q arm;
     u8 pad190[0x210 - 0x190];
     Sweep sweep;
-} Follow;
+} CameraFollowData;
 
 typedef struct {
     u8 pad0[0x30];
-    vu0_q pos;
+    vu0_q position;
     u8 pad40[0x70 - 0x40];
-    Follow *follow;
+    CameraFollowData *follow_data;
     u8 pad74[0x94 - 0x74];
-    s32 player;
+    s32 player_index;
 } Camera;
 
 typedef struct {
@@ -47,13 +47,13 @@ typedef struct {
     vu0_q right;
     u8 pad40[0xC4 - 0x40];
     s32 fC4;
-} View;
+} PlayerCameraBasis;
 
 /* What a player sees through. */
 typedef struct {
     Camera *camera;
     u8 pad4[0xC];
-    View view;
+    PlayerCameraBasis view;
     u8 padE0[0x470 - 0xE0];
 } Eye;
 
@@ -61,8 +61,8 @@ extern Eye D_L00_0022CBD0[];
 extern vu0_q coll_hit_point[];
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_004426C8(vu0_q *, f32, s32, s32);
-extern s32 func_004452D0(vu0_q *, f32, s32);
+extern s32 coll_sphere_push(vu0_q *, f32, s32, s32);
+extern s32 coll_sphere_secondary_pieces(vu0_q *, f32, s32);
 extern s32 point_push_out_of_sphere(vu0_q *, f32);
 extern s32 camera_arm_set_end(Camera *, vu0_q *, s32, s32);
 
@@ -101,29 +101,29 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* Pulls the end of a camera's arm out of the walls: up to three steps, each away from what it touches. */
 s32 camera_arm_resolve_walls(Camera *camera) {
-    Follow *follow = camera->follow;
+    CameraFollowData *follow = camera->follow_data;
     Point *point = &follow->point;
     vu0_q *arm = &follow->arm;
     u8 *sweep = (u8 *)&follow->sweep;
-    s32 player = camera->player;
-    View *view = &D_L00_0022CBD0[player].view;
+    s32 player = camera->player_index;
+    PlayerCameraBasis *view = &D_L00_0022CBD0[player].view;
     s32 inside = 0;
     s32 moved = 0;
     s32 ignore;
     vu0_q pos;
     vu0_q way;
     f32 reach;
-    Follow *seen;
+    CameraFollowData *seen;
     s32 i;
     s32 result;
 
     pos = vu0_add_xyz(point->target, *arm);
     *(s16 *)(sweep + 0x38) = 2;
     ignore = *(s32 *)(sweep + 0x48);
-    seen = D_L00_0022CBD0[player].camera->follow;
+    seen = D_L00_0022CBD0[player].camera->follow_data;
     reach = seen->sweep.depth * seen->sweep.wide * (seen->sweep.stretch - 1.0f) + 0.35f;
-    if ((u8)is_farther(camera->pos, pos, reach)) {
-        if (coll_test_line(&camera->pos, &pos, ignore, 0, 0)) {
+    if ((u8)is_farther(camera->position, pos, reach)) {
+        if (coll_test_line(&camera->position, &pos, ignore, 0, 0)) {
             vu0_q step;
 
             pos = coll_hit_point[0];
@@ -138,12 +138,12 @@ s32 camera_arm_resolve_walls(Camera *camera) {
             inside = 1;
         }
         hit = 0;
-        if (func_004426C8(&pos, reach, ignore, view->fC4)) {
+        if (coll_sphere_push(&pos, reach, ignore, view->fC4)) {
             set_place(&pos, &coll_hit_point[1]);
             hit = 1;
             moved = 1;
         }
-        if (func_004452D0(&pos, reach, 0)) {
+        if (coll_sphere_secondary_pieces(&pos, reach, 0)) {
             set_place(&pos, &coll_hit_point[1]);
             hit = 1;
             moved = 1;

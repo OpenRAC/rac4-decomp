@@ -23,7 +23,7 @@ typedef struct State {
     List list;
     s32 which;
 } State;
-extern State D_30B9D8[];
+extern State challenge_menus_short[];
 extern s32 current_challenge_index;
 extern s32 gui_context_current(void);
 static inline s32 count(List *l)
@@ -43,7 +43,7 @@ static inline Item *item(List *l, s32 index)
 /* Return the index of the first list entry whose data kind is not 1 and whose id matches `current_challenge_index`, or -1. */
 s32 challenge_menu_find_current_row(void)
 {
-    State *menu = (State *)((u32)D_30B9D8 + (u32)gui_context_current() * 0xB30);
+    State *menu = (State *)((u32)challenge_menus_short + (u32)gui_context_current() * 0xB30);
     s32 challenge_id = current_challenge_index;
     s32 row = -1;
     s32 i = 0;

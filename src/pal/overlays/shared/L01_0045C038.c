@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q row[4];
@@ -12,8 +13,8 @@ typedef struct {
     f32 f0;
     f32 f4;
     f32 f8;
-    f32 fC;
-} Entry;
+    f32 shot_speed;
+} TurretAttackWeights;
 
 typedef struct {
     u8 pad0[0x5F0];
@@ -25,13 +26,13 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Entry turret_attack_weights[];
+extern TurretAttackWeights turret_attack_weights[];
 extern s32 D_002239D0[2];
 
 extern s32 func_L01_0045B5F8(u32);
-extern s32 func_L01_0045A430(Moby *);
+extern s32 bot_target_is_in_vehicle(Moby *);
 extern void moby_joint_world_matrix(u8 *, s32, vu0_q *);
-extern f32 func_L01_0064EEA8(f32);
+extern f32 difficulty_scale_value_ntsc(f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
@@ -69,8 +70,8 @@ void func_L01_0045C038__pal(Moby *moby, s32 kind, vu0_q target, vu0_q *position,
     }
     *position = frame.row[3];
     *velocity = vu0_sub_xyz(target, frame.row[3]);
-    if (func_L01_0045A430(moby)) {
-        *velocity = vu0_resize_at(velocity, func_L01_0064EEA8(turret_attack_weights[kind].fC * 0.020000001f));
+    if (bot_target_is_in_vehicle(moby)) {
+        *velocity = vu0_resize_at(velocity, difficulty_scale_value_ntsc(turret_attack_weights[kind].shot_speed * 0.020000001f));
     } else {
         dir = vu0_neg_xyz(frame.row[1]);
         yaw = math_atan2(vec_x(dir), vec_y(dir));
@@ -85,6 +86,6 @@ void func_L01_0045C038__pal(Moby *moby, s32 kind, vu0_q target, vu0_q *position,
         tilt = -pitch_limit > tilt ? -pitch_limit : tilt;
         turn = angle_add(yaw, turn);
         tilt = angle_add(pitch, tilt);
-        *velocity = vector_from_angles(D_002239D0, func_L01_0064EEA8(turret_attack_weights[kind].fC * 0.020000001f), turn, tilt);
+        *velocity = vector_from_angles(D_002239D0, difficulty_scale_value_ntsc(turret_attack_weights[kind].shot_speed * 0.020000001f), turn, tilt);
     }
 }

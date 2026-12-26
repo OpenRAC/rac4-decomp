@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 /* The parts of a moby read here: its place, the object it belongs to and its axes. */
 typedef struct Moby {
@@ -44,17 +45,17 @@ typedef struct {
     f32 impact[4];
 } Vars;
 
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_set_state(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern f32 func_L01_004F3028(vu0_q, s32 *, f32);
-extern s32 func_L01_004F3128(Vars *, s32, s32 *);
-extern void func_L01_004F32D0(Moby *, Vars *, vu0_q *);
-extern void func_L01_004F5B18(Moby *, Vars *, s32, s32);
-extern void func_L01_004F6448(Moby *, Vars *, s32);
+extern f32 walker_ground_height(vu0_q, s32 *, f32);
+extern s32 walker_foot_above_deep_surface(Vars *, s32, s32 *);
+extern void walker_clip_foot_target(Moby *, Vars *, vu0_q *);
+extern void walker_foot_land_effects(Moby *, Vars *, s32, s32);
+extern void walker_spawn_skid_dust(Moby *, Vars *, s32);
 
 /* The smaller of two numbers. */
 static __inline__ f32 least(f32 a, f32 b) {
@@ -89,7 +90,7 @@ static __inline__ s32 up_to(f32 a, f32 b) {
 }
 
 /* Moves the four feet of a walking vehicle: each one hangs under the body and follows it, and lands where the ground is. */
-void func_L01_004F4CB0(Moby *moby, Vars *vars) {
+void walker_update_airborne_feet(Moby *moby, Vars *vars) {
     vu0_q reach;
     vu0_q drift;
     vu0_q way;
@@ -108,7 +109,7 @@ void func_L01_004F4CB0(Moby *moby, Vars *vars) {
     f32 ground;
     vu0_q *velocity = vars->ops->velocity(moby->owner);
 
-    func_00453568(&vars->soundTimer);
+    timer_tick_byte(&vars->soundTimer);
     if (vars->fallFrames < 3) {
         vars->fallFrames++;
         if (vars->fallFrames == 3) {
@@ -153,11 +154,11 @@ void func_L01_004F4CB0(Moby *moby, Vars *vars) {
         }
         if (vu0_lane_z(*velocity) < 0.0f) {
             wanted = way;
-            func_L01_004F32D0(moby, vars, &wanted);
+            walker_clip_foot_target(moby, vars, &wanted);
             way = vu0_set_xy(way, wanted);
         }
         vars->landed[i] = 0;
-        if (func_L01_004F3128(vars, i, 0) == 0) {
+        if (walker_foot_above_deep_surface(vars, i, 0) == 0) {
             vars->ground[i] = -1;
         }
         step = vu0_sub_xyz(way, *(vars->feet + i));
@@ -167,7 +168,7 @@ void func_L01_004F4CB0(Moby *moby, Vars *vars) {
         reach = vu0_max_z(reach, vu0_float_x(-high));
         reach = vu0_min_z(reach, vu0_float_x(high));
         *(vars->feet + i) = vu0_add_xyz(*(vars->feet + i), reach);
-        ground = func_L01_004F3028(*(vars->feet + i), &kind, drop + 1.5f);
+        ground = walker_ground_height(*(vars->feet + i), &kind, drop + 1.5f);
         vars->depths[i] = ground;
         if ((u8)below(vec_z(*(vars->feet + i)), ground + 0.001f)) {
             *(vars->feet + i) = vu0_set_z(*(vars->feet + i), vu0_float_x(ground));
@@ -175,20 +176,20 @@ void func_L01_004F4CB0(Moby *moby, Vars *vars) {
                 vars->landed[i] = 1;
                 vars->ground[i] = kind;
                 vars->impact[i] = -vu0_lane_z(*velocity);
-                func_L01_004F5B18(moby, vars, i, kind);
-                func_L01_004F5B18(moby, vars, i, kind);
+                walker_foot_land_effects(moby, vars, i, kind);
+                walker_foot_land_effects(moby, vars, i, kind);
                 if (vars->soundTimer == 0) {
                     sound_play_moby(1, 0, moby);
                     vars->soundTimer = 10;
                 }
             }
         } else if (kind == 14 && (u8)up_to(vec_z(*(vars->feet + i)), ground + 0.2f)) {
-            func_L01_004F6448(moby, vars, i);
-        } else if (func_L01_004F3128(vars, i, &kind)) {
+            walker_spawn_skid_dust(moby, vars, i);
+        } else if (walker_foot_above_deep_surface(vars, i, &kind)) {
             vars->ground[i] = kind;
-            if (func_L01_004F3128(vars, i, 0) == 0) {
-                func_L01_004F5B18(moby, vars, i, kind);
-                func_L01_004F5B18(moby, vars, i, kind);
+            if (walker_foot_above_deep_surface(vars, i, 0) == 0) {
+                walker_foot_land_effects(moby, vars, i, kind);
+                walker_foot_land_effects(moby, vars, i, kind);
             }
         }
     }

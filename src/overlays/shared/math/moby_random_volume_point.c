@@ -16,8 +16,8 @@ typedef struct {
     Vec position;
 } Moby;
 
-extern s32 func_0046C590(void *, void *);
-extern void func_00472798(vu0_q *, f32, f32);
+extern s32 moby_collect_volumes(void *, void *);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -94,10 +94,10 @@ vu0_q moby_random_volume_point(Moby *moby, s32 mask) {
     if (moby == 0) {
         return result;
     }
-    count = func_0046C590(moby, (void *)0x70000000);
+    count = moby_collect_volumes(moby, (void *)0x70000000);
     points = (vu0_q *)0x70000000;
     if ((u32)(count - 1) >= 64 || mask == 0 || !(mask & (0xFFFFFFFFu << (32 - count) >> (32 - count)))) {
-        func_00472798(&result, 0.0f, moby->position.w * 0.0009765625f);
+        vector_random_speed(&result, 0.0f, moby->position.w * 0.0009765625f);
         result = vu0_add_xyz(result, vu0_scale_xyz(*(vu0_q *)&moby->position, vu0_const_x(0x3A800000)));
         return result;
     }
@@ -137,20 +137,20 @@ vu0_q moby_random_volume_point(Moby *moby, s32 mask) {
     b = &points[k * 2 + 1];
     last = vu0_lane_w(*b);
     if (last == 0.0f) {
-        func_00472798(&result, 0.0f, first);
+        vector_random_speed(&result, 0.0f, first);
         result = vu0_add_xyz(result, *a);
     } else {
         near = weights[k].near;
         far = weights[k].far;
         part = rand_range(0.0f, weights[k].total);
         if (part < near) {
-            func_00472798(&result, 0.0f, first);
+            vector_random_speed(&result, 0.0f, first);
             if (dot(vu0_sub_xyz(*b, *a), result) > 0.0f) {
                 result = vu0_scale_xyz(result, vu0_const_x(0xBF800000));
             }
             result = vu0_add_xyz(result, *a);
         } else if (part - near < far) {
-            func_00472798(&result, 0.0f, last);
+            vector_random_speed(&result, 0.0f, last);
             if (dot(vu0_sub_xyz(*b, *a), result) < 0.0f) {
                 result = vu0_scale_xyz(result, vu0_const_x(0xBF800000));
             }

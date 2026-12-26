@@ -1,6 +1,7 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004C3498 (src/levels/39_multiplayer_menu/L39_004C3428.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 /* OpenSSL ssl_cert_free (ssl_cert.c) */
@@ -10,24 +11,24 @@ typedef struct {
 } K_004C3498;
 typedef struct {
     char _p0[0x20];
-    void *f20;
-    void *f24;
-    void *f28;
-    void *f2C;
-    void *f30;
+    void *first_rsa_key;
+    void *second_rsa_key;
+    void *third_rsa_key;
+    void *first_dh_key;
+    void *second_dh_key;
     char _p34[0x40 - 0x34];
     K_004C3498 pkeys[5];
     void *extra_certs;
     s32 references;
 } S_004C3498;
 
-extern char D_004AC9C0[];
-extern s32 func_L00_004FAAF0(void *, s32, s32, char *, s32);
+extern char str_ssl_cert_c[];
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void rsa_free(void *);
 extern void dh_free(void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void ssl_dispatch_key_free(void *);
-extern void func_L00_00508310(void *, void (*)(void *));
+extern void sk_pop_free(void *, void (*)(void *));
 extern void crypto_free(void *);
 
 /* Drops a reference to the certificate container; when none is left, frees its temporary keys,
@@ -36,24 +37,24 @@ void ssl_cert_free(void *cert) {
     S_004C3498 *c = cert;
     s32 i;
 
-    i = func_L00_004FAAF0(&c->references, -1, 0xD, D_004AC9C0, 0x4F);
+    i = crypto_add_lock(&c->references, -1, 0xD, str_ssl_cert_c, 0x4F);
     if (i > 0) {
         return;
     }
-    if (c->f20 != 0) {
-        rsa_free(c->f20);
+    if (c->first_rsa_key != 0) {
+        rsa_free(c->first_rsa_key);
     }
-    if (c->f24 != 0) {
-        rsa_free(c->f24);
+    if (c->second_rsa_key != 0) {
+        rsa_free(c->second_rsa_key);
     }
-    if (c->f28 != 0) {
-        rsa_free(c->f28);
+    if (c->third_rsa_key != 0) {
+        rsa_free(c->third_rsa_key);
     }
-    if (c->f2C != 0) {
-        dh_free(c->f2C);
+    if (c->first_dh_key != 0) {
+        dh_free(c->first_dh_key);
     }
-    if (c->f30 != 0) {
-        dh_free(c->f30);
+    if (c->second_dh_key != 0) {
+        dh_free(c->second_dh_key);
     }
     for (i = 0; i < 5; i++) {
         if (c->pkeys[i].x509 != 0) {
@@ -64,7 +65,7 @@ void ssl_cert_free(void *cert) {
         }
     }
     if (c->extra_certs != 0) {
-        func_L00_00508310(c->extra_certs, ssl_dispatch_cert_free);
+        sk_pop_free(c->extra_certs, ssl_dispatch_cert_free);
     }
     crypto_free(c);
 }

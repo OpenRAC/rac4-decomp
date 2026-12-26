@@ -11,9 +11,9 @@ typedef struct AtexitBlock {
 
 typedef struct ExitContext {
     u8 pad0[0x3C];
-    void (*f3C)(struct ExitContext *);
+    void (*cleanup_hook)(struct ExitContext *);
     u8 pad40[0x148 - 0x40];
-    AtexitBlock *f148;
+    AtexitBlock *atexit_blocks;
 } ExitContext;
 
 extern ExitContext *loader_reent;
@@ -24,13 +24,13 @@ void loader_libc_exit(s32 status) {
     AtexitBlock *block;
     s32 n;
 
-    for (block = loader_reent->f148; block; block = block->next) {
+    for (block = loader_reent->atexit_blocks; block; block = block->next) {
         for (n = block->count; --n >= 0;) {
             (*block->funcs[n])();
         }
     }
-    if (loader_reent->f3C) {
-        (*loader_reent->f3C)(loader_reent);
+    if (loader_reent->cleanup_hook) {
+        (*loader_reent->cleanup_hook)(loader_reent);
     }
     loader_kernel_exit(status);
 }

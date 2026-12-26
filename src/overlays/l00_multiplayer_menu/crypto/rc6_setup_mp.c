@@ -18,9 +18,9 @@ typedef struct {
 
 typedef s32 (*Setup)(Rc6Context *, const Key *, s32);
 extern s32 rc6_encrypt_block(Rc6Context *, u32 *, const u32 *);
-extern s32 func_003FE3B0(Rc6Context *, u32 *, const u32 *);
-extern s32 func_00400D40(Rc6Context *, const Key *, s32);
-extern s32 func_00400F78(Rc6Context *, const Key *, s32);
+extern s32 rc6_call_encrypt(Rc6Context *, u32 *, const u32 *);
+extern s32 rc6_set_key(Rc6Context *, const Key *, s32);
+extern s32 rc6_set_key_128(Rc6Context *, const Key *, s32);
 extern s32 rc6_set_key_192(Rc6Context *, const Key *, s32);
 extern s32 rc6_set_key_256(Rc6Context *, const Key *, s32);
 
@@ -29,20 +29,20 @@ extern s32 rc6_set_key_256(Rc6Context *, const Key *, s32);
    192 or 256 bits. */
 s32 rc6_setup_mp(Rc6Context *ctx, const Key *key, const s32 *rounds)
 {
-    Setup setup = func_00400D40;
+    Setup setup = rc6_set_key;
     s32 bits = key->size * 8;
     s32 count = *rounds;
 
     ctx->rounds = count;
     if (count == 20) {
         ctx->encrypt = rc6_encrypt_block;
-        ctx->decrypt = func_003FE3B0;
+        ctx->decrypt = rc6_call_encrypt;
     } else {
         return 9;
     }
     switch (bits) {
     case 128:
-        setup = func_00400F78;
+        setup = rc6_set_key_128;
         break;
     case 192:
         setup = rc6_set_key_192;

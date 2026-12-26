@@ -6,29 +6,29 @@
 
 typedef struct {
     u8 pad0[0x24];
-    int f24;
+    int server;
     u8 pad28[0x40 - 0x28];
-} Type1;
+} RpcClient;
 extern int cdvd_debug_level;
 extern volatile int cdvd_disk_ready_semaphore;
-extern int D_00166000;
-extern int D_00166010;
-extern char D_001949E0[];
-extern char D_00194A00[];
-extern char D_00194A18[];
-extern Type1 D_001AD810;
-extern int D_001AD850;
-extern int D_00167A40[];
+extern int cdvd_old_disk_ready_used;
+extern int cdvd_disk_ready_bind_state;
+extern char str_libcdvd_bind_err_cd_disk_ready[];
+extern char str_disk_ready_ended[];
+extern char str_new_disk_ready_call[];
+extern RpcClient cdvd_disk_ready_rpc_client;
+extern int cdvd_disk_ready_mode;
+extern int cd_disk_ready_reply[];
 extern int kprintf();
-extern int func_00126BC0();
-extern int func_00126BF0();
-extern int func_00129D90();
-extern void func_00129CE0();
+extern int signal_sema();
+extern int poll_sema();
+extern int sif_rpc_init();
+extern void sif_write_back_dcache();
 extern int cd_create_semaphores();
 extern int sce_cd_disk_ready();
 extern int disable_interrupts();
 extern int enable_interrupts();
-extern s32 func_0012A538(void *, s32, s32);
+extern s32 sif_rpc_bind(void *, s32, s32);
 extern s32 sce_sif_call_rpc();
 
 /* Disk-ready check through RPC server 0x8000059C; if that server does not bind after several
@@ -41,32 +41,32 @@ int cd_disk_ready_with_fallback(int mode)
     int k;
 
     if (cdvd_debug_level > 0) {
-        kprintf(D_00194A18);
+        kprintf(str_new_disk_ready_call);
     }
     cd_create_semaphores();
-    if (cdvd_disk_ready_semaphore != func_00126BF0(cdvd_disk_ready_semaphore)) {
+    if (cdvd_disk_ready_semaphore != poll_sema(cdvd_disk_ready_semaphore)) {
         return mode != 8 ? 6 : -1;
     }
-    func_00129D90(0);
+    sif_rpc_init(0);
     bind_tries = 0;
-    if (D_00166010 < 0) {
+    if (cdvd_disk_ready_bind_state < 0) {
         for (;;) {
     L1:
-        if (func_0012A538(&D_001AD810, 0x8000059C, 0) < 0) {
+        if (sif_rpc_bind(&cdvd_disk_ready_rpc_client, 0x8000059C, 0) < 0) {
             if (cdvd_debug_level > 0) {
-                kprintf(D_001949E0);
+                kprintf(str_libcdvd_bind_err_cd_disk_ready);
             }
             delay = 0x100000;
             while (delay--) {
             }
             goto L1;
         }
-        if (D_001AD810.f24 != 0) {
-            D_00166010 = 0;
+        if (cdvd_disk_ready_rpc_client.server != 0) {
+            cdvd_disk_ready_bind_state = 0;
             break;
         }
         if (bind_tries > 16) {
-            func_00126BC0(cdvd_disk_ready_semaphore);
+            signal_sema(cdvd_disk_ready_semaphore);
             return sce_cd_disk_ready(mode);
         }
         k = bind_tries + 1;
@@ -77,20 +77,20 @@ int cd_disk_ready_with_fallback(int mode)
         }
     }
     result = disable_interrupts();
-    D_00166000 = 0;
+    cdvd_old_disk_ready_used = 0;
     if (result) {
         enable_interrupts();
     }
-    D_001AD850 = mode;
-    func_00129CE0(&D_001AD850, 4);
-    if (sce_sif_call_rpc(&D_001AD810, 0, 0, &D_001AD850, 4, D_00167A40, 4, 0, 0) < 0) {
-        func_00126BC0(cdvd_disk_ready_semaphore);
+    cdvd_disk_ready_mode = mode;
+    sif_write_back_dcache(&cdvd_disk_ready_mode, 4);
+    if (sce_sif_call_rpc(&cdvd_disk_ready_rpc_client, 0, 0, &cdvd_disk_ready_mode, 4, cd_disk_ready_reply, 4, 0, 0) < 0) {
+        signal_sema(cdvd_disk_ready_semaphore);
         return mode != 8 ? 6 : -1;
     }
     if (cdvd_debug_level > 0) {
-        kprintf(D_00194A00);
+        kprintf(str_disk_ready_ended);
     }
-    result = *(int *)((u32)D_00167A40 | 0x20000000);
-    func_00126BC0(cdvd_disk_ready_semaphore);
+    result = *(int *)((u32)cd_disk_ready_reply | 0x20000000);
+    signal_sema(cdvd_disk_ready_semaphore);
     return result;
 }

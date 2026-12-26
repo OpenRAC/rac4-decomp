@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 /* The caller only matches when the clock reader is compiled in the same file. */
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/net.h"
 #include "names/pal/resident_data.h"
 typedef struct {
@@ -9,16 +10,16 @@ typedef struct {
 extern u8 net_date_time_cached;
 extern Time net_date_time_cache;
 extern s32 net_clock_ms(void *);
-extern s32 func_0012BF10(const char *, s32, void *, s32, void *, s32);
+extern s32 fs_devctl(const char *, s32, void *, s32, void *, s32);
 extern void func_00155A98__pal(void *);
-extern char D_00196648[];
+extern char str_cdrom0[];
 
 /* Reads the console's real-time clock, converts its BCD fields into the cached date and time and
    notes the network clock time of the reading. Returns 0 or 0x640. */
 s32 net_rtc_read(void) {
     u8 buf[8];
 
-    if (func_0012BF10(D_00196648, 0x430C, 0, 0, buf, 8) < 0) {
+    if (fs_devctl(str_cdrom0, 0x430C, 0, 0, buf, 8) < 0) {
         return 0x640;
     }
     func_00155A98__pal(buf);

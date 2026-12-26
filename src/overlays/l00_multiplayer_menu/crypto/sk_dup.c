@@ -22,7 +22,7 @@ typedef struct PointerStack {
 } PointerStack;
 
 extern PointerStack *sk_new(s32);
-extern void *func_L00_004FAD00(void *, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
 extern void *libc_memcpy(void *, void *, s32);
 
 /* Returns a copy of a pointer stack with the same entries, capacity, sorted flag and compare
@@ -33,7 +33,7 @@ PointerStack *sk_dup(PointerStack *stack) {
 
     copy = sk_new(stack->compare);
     if (copy != 0) {
-        items = func_L00_004FAD00(copy->items, stack->capacity * 4, 0);
+        items = crypto_realloc(copy->items, stack->capacity * 4, 0);
         if (items != 0) {
             copy->items = items;
             copy->count = stack->count;

@@ -1,7 +1,9 @@
 /* cflags: @ee296 @eeas -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 #include "dnas.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef s32 (*Reader)(void *, s32);
@@ -33,12 +35,12 @@ typedef struct {
     u8 f109[0x43];
     u32 f14C;
     u8 pad150[4];
-} Entry;
+} DnasFileState;
 
 typedef struct {
     u8 pad0[0xFC];
     u32 fFC;
-    Entry f100[10];
+    DnasFileState f100[10];
     u8 padE48[0x40];
     u8 pending[0x10000]; /* the bytes to give out */
     u32 pending_pos;     /* the next one */
@@ -57,27 +59,27 @@ typedef struct {
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver_mp(s32, s32, s32, u32);
-extern s32 func_0011A2DC(const void *, const void *, u32);
-extern s32 func_003F4520(u8 *);
+extern s32 libc_memcmp(const void *, const void *, u32);
+extern s32 dnas_derive_device_key(u8 *);
 extern void dnas_sha1_update(u8 *, s32, u8 *, s32, s32);
 extern s32 func_003F8070(void *, u32, void *, void *);
-extern s32 func_00403AC8(u8 *, s32);
+extern s32 dnas_read_protected_file(u8 *, s32);
 extern s32 dnas_random_mp(void);
 extern s32 func_L00_0055BFB8(void *, void *, s32 *);
 extern s32 func_L00_0055C050(s32);
 extern s32 func_L00_0055C280(void *, void *, s32 *);
 extern s32 func_L00_0055C318(s32);
-extern s32 func_L00_0055CC48(void *, u32, void *, void *);
+extern s32 dnas_encrypt_buffer_mp(void *, u32, void *, void *);
 extern s32 dnas_decrypt_buffer_mp(void *, u32, void *, void *);
-extern State D_004774A8;
-extern u8 D_004B0F18[];
-extern u8 D_004B0F30[];
-extern u8 D_004B0F48[];
-extern u8 D_004B0F60[];
-extern u8 D_004B0F78[];
-extern u8 D_004B0F90[];
-extern u8 D_004B0FA8[];
-extern u8 D_004B0FC0[];
+extern State dnas_file_state;
+extern u8 dnas_header_key_block_label[];
+extern u8 dnas_header_length_block_label[];
+extern u8 dnas_header_size_block_label[];
+extern u8 dnas_header_data_block_label[];
+extern u8 dnas_file_entry_label[];
+extern u8 dnas_file_request_block_label[];
+extern u8 dnas_file_reply_block_label[];
+extern u8 dnas_file_data_block_label[];
 
 /* Overwrite size bytes at p with random ones. */
 static __inline__ void fill_random(u8 *p, u32 size) {
@@ -140,17 +142,17 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
     u8 *label;
     u8 *dst;
     u8 *head;
-    State *state = &D_004774A8;
+    State *state = &dnas_file_state;
     s32 (*decrypt)(void *, u32, void *, void *) = dnas_decrypt_buffer_mp;
     s32 (*verify)(void *, u32, void *, void *) = func_003F8070;
-    Entry *entry;
+    DnasFileState *entry;
 
     left = size;
     dst = out;
     while (left != 0) {
         entry = &state->f100[0];
         DNAS_BEGIN(func_L00_00561548, 0, func_L00_0055C9C0);
-        source = D_004B0F78;
+        source = dnas_file_entry_label;
         copy_bytes(entry->f109, source, 0x10);
         DNAS_END(func_L00_00561548, 0, func_L00_0055C9C0);
         if (entry->header_read == 0) {
@@ -184,15 +186,15 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
             }
             DNAS_END(func_L00_00561548, 1, func_L00_0055C9C0);
             DNAS_BEGIN(func_L00_00561548, 2, func_L00_0055C9C0);
-            result = func_003F4520(key);
+            result = dnas_derive_device_key(key);
             if (result != 0) {
                 goto error;
             }
             copy_bytes(plain, pair, 0x20);
             label = plain + 0x20;
-            source = D_004B0F90;
+            source = dnas_file_request_block_label;
             copy_bytes(label, source, 0x10);
-            result = func_L00_0055CC48(key, 0x80, plain, p);
+            result = dnas_encrypt_buffer_mp(key, 0x80, plain, p);
             if (result != 0) {
                 goto error;
             }
@@ -230,7 +232,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 goto error;
             }
             fill_random((u8 *)&first_size, 4);
-            if (func_0011A2DC(label, D_004B0F18, 0x10) != 0) {
+            if (libc_memcmp(label, dnas_header_key_block_label, 0x10) != 0) {
                 result = -10201;
                 goto error;
             }
@@ -251,7 +253,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 goto error;
             }
             clear_bytes(file_key, 0x20);
-            if (func_0011A2DC(plain + 0xA, D_004B0F30, 0x10) != 0) {
+            if (libc_memcmp(plain + 0xA, dnas_header_length_block_label, 0x10) != 0) {
                 result = -10201;
                 goto error;
             }
@@ -266,7 +268,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
             if (result != 0) {
                 goto error;
             }
-            if (func_0011A2DC(plain + 4, D_004B0F60, 0x10) != 0) {
+            if (libc_memcmp(plain + 4, dnas_header_data_block_label, 0x10) != 0) {
                 result = -10201;
                 goto error;
             }
@@ -282,7 +284,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 goto error;
             }
             fill_random((u8 *)&second_size, 4);
-            if (func_0011A2DC(plain + 0xB, D_004B0F48, 0x10) != 0) {
+            if (libc_memcmp(plain + 0xB, dnas_header_size_block_label, 0x10) != 0) {
                 result = -10201;
                 goto error;
             }
@@ -317,7 +319,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
             fill_random((u8 *)&key_size, 4);
             fill_random(saved, 0x80);
             label = plain + 0x20;
-            if (func_0011A2DC(label, D_004B0FA8, 0x10) != 0) {
+            if (libc_memcmp(label, dnas_file_reply_block_label, 0x10) != 0) {
                 result = -10201;
                 goto error;
             }
@@ -362,7 +364,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
         } else {
             DNAS_BEGIN(func_L00_00561548, 9, func_L00_0055C9C0);
             if (left < entry->bytes_left) {
-                result = func_00403AC8(dst, left);
+                result = dnas_read_protected_file(dst, left);
                 if (left != result) {
                     goto error;
                 }
@@ -370,7 +372,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 entry->bytes_left -= result;
                 left = 0;
             } else {
-                result = func_00403AC8(dst, entry->bytes_left);
+                result = dnas_read_protected_file(dst, entry->bytes_left);
                 if (entry->bytes_left != result) {
                     goto error;
                 }
@@ -385,12 +387,12 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 if (result != 0) {
                     goto error;
                 }
-                if (func_0011A2DC(plain + 0x14, D_004B0FC0, 0x10) != 0) {
+                if (libc_memcmp(plain + 0x14, dnas_file_data_block_label, 0x10) != 0) {
                     result = -10201;
                     goto error;
                 }
                 dnas_sha1_update(state->f10F00, state->f10F40, entry->f8D, entry->fA4, 4);
-                if (func_0011A2DC(entry->f8D, plain, 0x14) != 0) {
+                if (libc_memcmp(entry->f8D, plain, 0x14) != 0) {
                     result = -10202;
                     goto error;
                 }

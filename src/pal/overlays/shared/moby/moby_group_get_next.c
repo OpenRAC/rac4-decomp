@@ -8,7 +8,7 @@ extern s32 D_L01_00222E60;
 extern s16 *group_iterator;
 extern s16 *D_L01_0028C0E0[];
 extern u8 *D_L01_00222E14;
-extern u16 D_L01_00222EE4;
+extern u16 group_iterator_index;
 
 /* Returns the next member of a moby's group after it that passes the dead or alive filter,
    resuming the walk or finding the moby in its group first. Returns 0 with the moby in `out`, or
@@ -33,7 +33,7 @@ s32 moby_group_get_next(u8 **out, u8 *moby, s32 include_dead, s32 dead_only) {
             p = group_iterator;
             group_iterator = p + 1;
             idx = p[1] & 0x7FFF;
-            D_L01_00222EE4 = idx;
+            group_iterator_index = idx;
             group_iterator_moby = D_L01_00222E14 + (idx << 8);
             if (p[1] < 0) {
                 goto fail;
@@ -46,7 +46,7 @@ s32 moby_group_get_next(u8 **out, u8 *moby, s32 include_dead, s32 dead_only) {
         p = group_iterator;
         group_iterator = p + 1;
         idx = p[1] & 0x7FFF;
-        D_L01_00222EE4 = idx;
+        group_iterator_index = idx;
         group_iterator_moby = D_L01_00222E14 + (idx << 8);
         *out = group_iterator_moby;
         dead = (s8)group_iterator_moby[32] < 0;

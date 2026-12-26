@@ -2,38 +2,40 @@
 #include "vu0.h"
 #include "pal/l41_descriptor_state.h"
 #include "names/pal/game.h"
+#include "names/pal/level_41.h"
+#include "names/pal/levels.h"
 
-L41DescriptorObject *D_L41_00221A10 = NULL;
+L41DescriptorObject *hill_moby_l41 = NULL;
 
 /* Returns 144 when the active hill moby has a valid cuboid index, otherwise 0. */
 s64 func_L41_004469F8(void)
 {
     s32 result;
 
-    if (D_L41_00221A10 == NULL)
+    if (hill_moby_l41 == NULL)
         return 0;
     result = 144;
-    if (D_L41_00221A10->state->status80 < 0)
+    if (hill_moby_l41->state->status80 < 0)
         return 0;
     return result;
 }
 
 /* Returns the value at pvars+0x68 of the active hill moby (its current color), or 0 when there
    is none. */
-s32 func_L41_00446900(void)
+s32 hill_get_color(void)
 {
-    if (D_L41_00221A10 == NULL)
+    if (hill_moby_l41 == NULL)
         return 0;
-    return D_L41_00221A10->state->value68;
+    return hill_moby_l41->state->value68;
 }
 
 /* Only the address of the first byte of this effect context is used. */
-extern u8 D_L41_002226A8[1];
-extern s32 func_004535C0(void *context, const f32 *position, f32 radius, f32 value);
+extern u8 draw_camera_l41[1];
+extern s32 effect_sphere_is_visible(void *context, const f32 *position, f32 radius, f32 value);
 
 s32 func_L41_00446748(void)
 {
-    L41DescriptorObject *object = D_L41_00221A10;
+    L41DescriptorObject *object = hill_moby_l41;
     L41DescriptorState *state;
 
     if (object == NULL)
@@ -42,7 +44,7 @@ s32 func_L41_00446748(void)
     if (state->status80 < 0)
         return 0;
 
-    return func_004535C0(D_L41_002226A8, object->position, 40.0f, state->value78) != -1;
+    return effect_sphere_is_visible(draw_camera_l41, object->position, 40.0f, state->value78) != -1;
 }
 
 typedef struct { vu0_q rows[4]; } Matrix;
@@ -56,7 +58,7 @@ extern s32 lerp_int(s32 first, s32 last, f32 fraction);
 /* Fade the descriptor output over the eight units beyond its inner radius. */
 s32 func_L41_00446920(void)
 {
-    L41DescriptorObject *object = D_L41_00221A10;
+    L41DescriptorObject *object = hill_moby_l41;
     L41DescriptorState *state;
     vu0_q scratch[2], ones, delta, sum;
     f32 distance, fraction;

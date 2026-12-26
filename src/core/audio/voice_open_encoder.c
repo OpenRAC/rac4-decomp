@@ -4,14 +4,14 @@
 #include "names/resident_data.h"
 
 extern s32 libc_printf(const char *fmt, ...);
-extern s32 func_001480B0(s32 arg0);
+extern s32 voice_check_license_expiry(s32 arg0);
 extern s32 voice_create_analysis(void *arg0, s32 arg1);
-extern s32 func_0014EDE0(u8 **arg0);
+extern s32 voice_close_encoder(u8 **arg0);
 extern s32 *(*voice_alloc[])(s32, s32);
 extern u16 voice_instance_count[];
 extern s32 voice_vu_mode[];
-extern char D_001A2350[];
-extern char D_001A2380[];
+extern char str_evaluation_period_has_expired_exiting[];
+extern char str_clock_incorrectly_set_please_adjust_to[];
 
 /* Allocates a 0x38-byte encoder handle, its VU buffers and analysis state and counts it; returns
    0 or an error code. */
@@ -25,13 +25,13 @@ s32 voice_open_encoder(u8 **out) {
         return 0x181A;
     }
     *out = 0;
-    temp = func_001480B0(0);
+    temp = voice_check_license_expiry(0);
     if (temp == 1) {
-        libc_printf(D_001A2350);
+        libc_printf(str_evaluation_period_has_expired_exiting);
         return 0x1965;
     }
     if (temp == -1) {
-        libc_printf(D_001A2380);
+        libc_printf(str_clock_incorrectly_set_please_adjust_to);
         return 0x1965;
     }
     encoder = (u8 *)voice_alloc[0](1, 0x38);
@@ -62,7 +62,7 @@ s32 voice_open_encoder(u8 **out) {
         voice_instance_count[0] += 1;
         return 0;
     }
-    func_0014EDE0(out);
+    voice_close_encoder(out);
 block_14:
     return 0x1770;
 }

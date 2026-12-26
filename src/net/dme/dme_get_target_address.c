@@ -2,15 +2,15 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u32 a; u32 b; } Type1;
-extern void func_01EA8B78(Type1 *);
+typedef struct { u32 a; u32 b; } NetAddress;
+extern void rt_address_clear(NetAddress *);
 /* Returns the special send address of a connection, or a cleared address when connection is
    null. */
-Type1 dme_get_target_address(u8 *connection) {
-    Type1 address;
-    func_01EA8B78(&address);
+NetAddress dme_get_target_address(u8 *connection) {
+    NetAddress address;
+    rt_address_clear(&address);
     if (connection != NULL) {
-        address = *(Type1 *)(connection + 0x410);
+        address = *(NetAddress *)(connection + 0x410);
     }
     return address;
 }

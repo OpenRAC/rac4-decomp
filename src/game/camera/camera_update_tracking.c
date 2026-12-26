@@ -24,25 +24,25 @@ typedef struct {
 } Hero;
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
+    f32 smoothed_x;
+    f32 smoothed_y;
+    f32 smoothed_height;
     f32 fC;
     f32 f10[4];
-    vu0_q f20;
+    vu0_q down;
     vu0_q f30;
     vu0_q f40;
     vu0_q f50;
-    vu0_q f60;
-    vu0_q f70;
-    vu0_q f80;
-    vu0_q f90;
-    f32 fA0;
-    f32 fA4;
-    f32 fA8;
-    f32 fAC[5];
+    vu0_q last_hero_position;
+    vu0_q movement;
+    vu0_q across_direction;
+    vu0_q along_movement;
+    f32 movement_distance;
+    f32 across_distance;
+    f32 along_distance;
+    f32 value_history[5];
     u8 padC0[0x30];
-} Track;
+} CameraTracking;
 
 typedef struct {
     u8 pad0[0x86];
@@ -53,15 +53,15 @@ typedef struct {
     u8 pad0[0x50];
     Mode *mode;
     u8 pad54[0xC];
-    Track track;
+    CameraTracking track;
     Hero hero;
     u8 pad260[0x210];
 } Camera;
 
 extern Camera cameras[];
-f32 D_0021EA54 = 0.2f;
-f32 D_0021EA58 = 0.015f;
-f32 D_0021EA60 = 0.011f;
+f32 camera_tracking_damping = 0.2f;
+f32 camera_tracking_stiffness = 0.015f;
+f32 camera_tracking_slow_spring_rate = 0.011f;
 extern vu0_q camera_spring_vector(vu0_q, vu0_q, vu0_q *, f32, f32, f32);
 extern f32 camera_spring_value(f32 *, f32, f32, f32, f32, f32);
 
@@ -109,7 +109,7 @@ static __inline__ vu0_q nudge(vu0_q v, vu0_q by) {
 void camera_update_tracking(s32 player, s32 reset) {
     Camera *camera = &cameras[player];
     Hero *hero = &camera->hero;
-    Track *track = &camera->track;
+    CameraTracking *track = &camera->track;
     vu0_q down = vu0_resize_copy(hero->f80, -1.0f);
     vu0_q last;
     s32 i;
@@ -117,48 +117,48 @@ void camera_update_tracking(s32 player, s32 reset) {
     track->f40 = track->f30;
     track->f30 = down;
     if (reset != 0) {
-        track->f20 = down;
+        track->down = down;
         track->f50 = 0;
     } else {
         f32 stiffness, damping;
 
-        if (dot(track->f20, down) < -0.98f) {
+        if (dot(track->down, down) < -0.98f) {
             down = nudge(down, vu0_const_x(0x3E4CCCCD));
         }
-        stiffness = D_0021EA58;
-        damping = D_0021EA54;
+        stiffness = camera_tracking_stiffness;
+        damping = camera_tracking_damping;
         if (camera->mode->f86 == 0x20) {
-            stiffness = damping = D_0021EA60;
+            stiffness = damping = camera_tracking_slow_spring_rate;
         }
-        track->f20 = camera_spring_vector(track->f20, down, &track->f50, stiffness, damping, 0.0f);
-        vu0_normalize(&track->f20);
+        track->down = camera_spring_vector(track->down, down, &track->f50, stiffness, damping, 0.0f);
+        vu0_normalize(&track->down);
     }
-    last = track->f60;
-    track->f70 = vu0_sub_xyz(hero->position.q, last);
-    vu0_store_x_star(&track->fA0, length_quad(track->f70));
-    track->fA8 = dot(track->f70, down);
-    track->f90 = vu0_resize_at(&down, track->fA8);
-    track->f80 = vu0_sub_xyz(track->f70, track->f90);
-    track->fA4 = length_of(track->f80);
-    track->f80 = scaled(track->f80, 1.0f / track->fA4);
-    track->f60 = hero->position.q;
+    last = track->last_hero_position;
+    track->movement = vu0_sub_xyz(hero->position.q, last);
+    vu0_store_x_star(&track->movement_distance, length_quad(track->movement));
+    track->along_distance = dot(track->movement, down);
+    track->along_movement = vu0_resize_at(&down, track->along_distance);
+    track->across_direction = vu0_sub_xyz(track->movement, track->along_movement);
+    track->across_distance = length_of(track->across_direction);
+    track->across_direction = scaled(track->across_direction, 1.0f / track->across_distance);
+    track->last_hero_position = hero->position.q;
     if (hero->fFC != 0x50 || hero->f100 == 0x11) {
         vu0_q position = hero->position.q;
         f32 x = vec_x(position);
         f32 y = vec_y(position);
 
-        f32 z = camera_spring_value(track->f10, track->f8, vec_z(position), 0.0075f, 0.175f, 0.0f);
+        f32 z = camera_spring_value(track->f10, track->smoothed_height, vec_z(position), 0.0075f, 0.175f, 0.0f);
 
-        track->f0 = x;
-        track->f4 = y;
-        track->f8 = z;
+        track->smoothed_x = x;
+        track->smoothed_y = y;
+        track->smoothed_height = z;
         track->fC = hero->position.f.z;
     } else {
-        track->f0 = vu0_lane_x(hero->position.q);
-        track->f4 = vu0_lane_y(hero->position.q);
+        track->smoothed_x = vu0_lane_x(hero->position.q);
+        track->smoothed_y = vu0_lane_y(hero->position.q);
     }
     for (i = 0; i < 4; i++) {
-        track->fAC[i] = track->fAC[i + 1];
+        track->value_history[i] = track->value_history[i + 1];
     }
-    track->fAC[i] = hero->f58;
+    track->value_history[i] = hero->f58;
 }

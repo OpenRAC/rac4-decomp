@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern s32 func_L00_00696108(void *a0, s32 a1, s32 a2, s32 a3);
 extern s32 D_00223120;
-extern char D_00247C80[];
+extern char hero_trails[];
 
 typedef struct {
     u128 a;
@@ -22,7 +23,7 @@ typedef struct {
    +0x2F10, and counts up to 8 entries. */
 void hero_trail_push(char *hero)
 {
-    HeroTrail *trail = (HeroTrail *)(*(s32 *)(hero + 0x2F10) * 0x110 + D_00247C80);
+    HeroTrail *trail = (HeroTrail *)(*(s32 *)(hero + 0x2F10) * 0x110 + hero_trails);
     Entry *entries = trail->e;
     s32 slot;
 

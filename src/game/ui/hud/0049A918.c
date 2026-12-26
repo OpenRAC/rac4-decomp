@@ -1,9 +1,10 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
-s32 func_004B5550();
+s32 mission_banner_close();
 
-/* Calls func_004B5550 and does nothing else. */
+/* Calls `mission_banner_close` and does nothing else. */
 void func_0049A918(void) {
-    func_004B5550();
+    mission_banner_close();
 }

@@ -3,16 +3,16 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct N {
+typedef struct BigNumberStorage {
     s32 w[3];
-} N;
+} BigNumberStorage;
 
 typedef struct RsaPublicKey {
     s32 block_size;
     void *block_buffer;
     s32 f8;
-    N modulus;
-    N exponent;
+    BigNumberStorage modulus;
+    BigNumberStorage exponent;
 } RsaPublicKey;
 
 typedef struct In {
@@ -22,9 +22,9 @@ typedef struct In {
     s32 elen;
 } In;
 
-extern void func_00410468(void *);
+extern void bigint_init(void *);
 extern void bigint_free(void *);
-extern s32 func_0040F138(u8 *, s32, void *);
+extern s32 bigint_from_bytes(u8 *, s32, void *);
 extern s32 bigint_set_word(s32, void *);
 extern s32 bigint_compare(void *, void *);
 extern s32 bigint_bit_length(void *);
@@ -34,17 +34,17 @@ extern s32 crypto_error_normalise(s32);
 /* Loads the RSA modulus and public exponent as big numbers, rejects an exponent not above 1 and
    allocates a block buffer of the modulus size. Returns 0 or a translated error. */
 s32 rsa_public_init(RsaPublicKey *key, In *source) {
-    N one;
+    BigNumberStorage one;
     s32 result;
 
-    func_00410468(&key->modulus);
-    func_00410468(&key->exponent);
-    func_00410468(&one);
+    bigint_init(&key->modulus);
+    bigint_init(&key->exponent);
+    bigint_init(&one);
     key->block_buffer = 0;
     do {
-        if ((result = func_0040F138(source->n, source->nlen, &key->modulus)) != 0)
+        if ((result = bigint_from_bytes(source->n, source->nlen, &key->modulus)) != 0)
             break;
-        if ((result = func_0040F138(source->e, source->elen, &key->exponent)) != 0)
+        if ((result = bigint_from_bytes(source->e, source->elen, &key->exponent)) != 0)
             break;
         if ((result = bigint_set_word(1, &one)) != 0)
             break;

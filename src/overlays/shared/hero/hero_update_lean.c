@@ -2,24 +2,25 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x60];
     vu0_q f60[4];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x23C];
     s32 f2EC;
     u8 pad2F0[8];
     s16 f2F8;
     u8 pad2FA[0x636];
     f32 f930;
-    f32 f934;
+    f32 waist_pitch;
     u8 pad938[0x3C];
-    f32 f974;
-    f32 f978;
+    f32 waist_stiffness;
+    f32 waist_damping;
     u8 pad97C[0x114];
     f32 fA90;
-    f32 fA94;
+    f32 neck_pitch;
     u8 padA98[0x36C];
     f32 fE04;
     u8 padE08[0x3C];
@@ -31,14 +32,14 @@ typedef struct {
     f32 fEF4;
     f32 fEF8;
     u8 padEFC[0x16C8];
-    f32 f25C4;
+    f32 time_scale;
     u8 pad25C8[4];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x88];
     u8 f2658;
-    u8 f2659;
+    u8 gravity_mode;
     u8 pad265A[6];
-    u8 f2660;
+    u8 weapon_lowered;
     u8 pad2661[0x10];
     u8 f2671;
 } Hero;
@@ -47,7 +48,7 @@ typedef struct {
     f32 rate;
 } Rate;
 
-extern Rate D_0021DDEC;
+extern Rate hero_motion_rate_scale;
 #define RATE D_0021DDEC.rate
 
 /* Returns the smaller of two values. */
@@ -72,17 +73,17 @@ static __inline__ vu0_q transform(vu0_q v, const vu0_q *m) {
 static __inline__ void set_rates(Hero *hero, f32 slow, f32 fast) {
     f32 rate = RATE;
 
-    hero->f974 = rate * slow * hero->f25C4;
-    hero->f978 = rate * fast * hero->f25C4;
+    hero->waist_stiffness = rate * slow * hero->time_scale;
+    hero->waist_damping = rate * fast * hero->time_scale;
 }
 
 /* Sets the spring rates of the parts that sway and tilts two of them by -13 degrees. */
 static __inline__ void sway(Hero *hero, f32 slow, f32 fast) {
-    f32 first = RATE * slow * hero->f25C4;
+    f32 first = RATE * slow * hero->time_scale;
     f32 second;
 
     hero->fEF4 = first;
-    second = RATE * fast * hero->f25C4;
+    second = RATE * fast * hero->time_scale;
     hero->fEF8 = second;
     hero->fE48 = second;
     hero->fE44 = first;
@@ -110,9 +111,9 @@ void hero_update_lean(Hero *hero) {
         lean = vu0_to_quad(transform(vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0xBF800000, 0)), hero->f60));
         set_rates(hero, 0.013f, 0.3f);
         limit = 0.36651915f;
-        if (hero->f25CC == 0x6F) {
+        if (hero->state == 0x6F) {
             limit = 0.08726646f;
-        } else if (hero->f25CC == 0x70 || hero->f25CC == 4) {
+        } else if (hero->state == 0x70 || hero->state == 4) {
             limit = 0.19198622f;
         }
         if (hero->f2671 != 0) {
@@ -122,12 +123,12 @@ void hero_update_lean(Hero *hero) {
             limit = least(limit, 0.15707964f);
         }
         low = -limit;
-        if (hero->f2660 == 0) {
+        if (hero->weapon_lowered == 0) {
             x = vec_x(lean) * 0.6981317f;
             x = least(x, limit);
             x = most(x, low);
-            hero->f934 = x;
-            hero->fA94 = -x * 0.5f;
+            hero->waist_pitch = x;
+            hero->neck_pitch = -x * 0.5f;
             if (hero->f2671 != 0) {
                 hero->fE04 = -x;
                 hero->fEB4 = -x;
@@ -144,10 +145,10 @@ void hero_update_lean(Hero *hero) {
         hero->f930 = y;
         hero->fA90 = -y * part;
     }
-    if (hero->f2659 == 1) {
+    if (hero->gravity_mode == 1) {
         s32 near = 0;
 
-        if (length(vu0_sub_xyz(hero->fA0, vu0_pack(vu0_pair_const(0x43A50000, 0x43750000), vu0_pair_const(0x430A0000, 0)))) < 35.0f) {
+        if (length(vu0_sub_xyz(hero->position, vu0_pack(vu0_pair_const(0x43A50000, 0x43750000), vu0_pair_const(0x430A0000, 0)))) < 35.0f) {
             near = 1;
         }
         if (hero->f2671 != 0 && near) {

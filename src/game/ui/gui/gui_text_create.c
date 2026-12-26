@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern s32 func_004A09E8();
+extern s32 gui_page_add_text();
 extern s32 gui_element_set_text(s32, s32);
 extern s32 gui_element_set_color(s32, s32);
 extern s32 gui_element_set_size(s32, f32, f32);
@@ -11,7 +11,7 @@ extern s32 gui_element_set_position(s32, f32, f32);
 /* Adds a text element under the key to the current page and sets its string, color, size and
    position. Returns 1 only when every step succeeds. */
 s32 gui_text_create(s32 key, s32 text, s32 color, f32 x, f32 y, f32 width, f32 height) {
-    s32 added = func_004A09E8(key);
+    s32 added = gui_page_add_text(key);
     s32 ok = gui_element_set_text(key, text) != 0;
     s32 step_ok;
     if (!added) ok = 0;

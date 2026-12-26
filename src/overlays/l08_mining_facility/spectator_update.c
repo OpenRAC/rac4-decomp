@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_08.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -32,11 +33,11 @@ typedef struct {
     vu0_q matrix[3];
 } Moby;
 
-f32 D_002220C0 = 2.0f;
-f32 D_002220C4 = 3.0f;
-f32 D_002220C8 = 4.0f;
-s32 D_002220CC = 0x258;
-f32 D_002220D0 = 0.06981317f;
+f32 spectator_wave_start_level = 2.0f;
+f32 spectator_return_idle_level = 3.0f;
+f32 spectator_cheer_start_level = 4.0f;
+s32 spectator_wave_period_frames = 0x258;
+f32 spectator_wave_angle_window = 0.06981317f;
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count[];
 extern Hero *local_hero_get(s32);
@@ -88,9 +89,9 @@ void spectator_update(Moby *moby) {
                 moby_set_anim(moby, rand_below(2), 0.0f, 10);
             }
         }
-        if (D_002220C8 < threshold && rand_below(60) == 0) {
+        if (spectator_cheer_start_level < threshold && rand_below(60) == 0) {
             moby_set_state(moby, 2, -1);
-        } else if (threshold < D_002220C0 && rand_below(60) == 0) {
+        } else if (threshold < spectator_wave_start_level && rand_below(60) == 0) {
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -99,16 +100,16 @@ void spectator_update(Moby *moby) {
             if (moby->sequence != rand_below(2) + 2) {
                 moby_set_anim(moby, rand_below(2) + 2, 0.0f, 10);
             }
-        } else if (threshold < D_002220C4 && rand_below(60) == 0) {
+        } else if (threshold < spectator_return_idle_level && rand_below(60) == 0) {
             moby_set_state(moby, 1, -1);
         }
         break;
     case 3:
-        wave_angle = (f32)(game_frame_count[0] % D_002220CC) * -6.2831855f / (f32)D_002220CC + 3.1415927f;
+        wave_angle = (f32)(game_frame_count[0] % spectator_wave_period_frames) * -6.2831855f / (f32)spectator_wave_period_frames + 3.1415927f;
         centre = vu0_pack(vu0_pair_const(0x43FA0000, 0x44160000), vu0_pair_const(0x43FA0000, 0x3F800000));
         heading = math_atan2(vec_x(moby->position) - vec_x(centre), vec_y(moby->position) - vec_y(centre));
-        if (angle_distance(heading, wave_angle) < D_002220D0
-            || angle_distance(heading, angle_add(wave_angle, 3.1415927f)) < D_002220D0) {
+        if (angle_distance(heading, wave_angle) < spectator_wave_angle_window
+            || angle_distance(heading, angle_add(wave_angle, 3.1415927f)) < spectator_wave_angle_window) {
             if (moby->sequence != 4) {
                 moby_set_anim(moby, 4, 0.0f, 10);
             }
@@ -117,7 +118,7 @@ void spectator_update(Moby *moby) {
                 moby_set_anim(moby, rand_below(2), 0.0f, 10);
             }
         }
-        if (D_002220C4 < threshold && rand_below(60) == 0) {
+        if (spectator_return_idle_level < threshold && rand_below(60) == 0) {
             moby_set_state(moby, 1, -1);
         }
         break;

@@ -2,16 +2,17 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void libc_assert_fail(char *file, s32 line, char *expr);
 extern void rt_rc4_crypt(u8 *arg0, u8 *arg1, u32 arg2);
-extern void *func_01EAEA48(void *, const void *, s32);
-extern void *func_01EB1C60(void *, const void *, s32);
+extern void *rt_sha1_update(void *, const void *, s32);
+extern void *rt_md5_update(void *, const void *, s32);
 extern s32 ssl_finished_hash(s32, s32, void *, s32);
 extern s32 ssl_record_mac(void *, s32, u8 *, u8, u8 *, u32);
-extern char D_00199DF8[];
-extern char D_00199E60[];
-extern char D_00199E68[];
+extern char str_client_msg_c[];
+extern char ssl_client_assert_false_text[];
+extern char str_rt_u1_byte_p_msg_p[];
 
 /* Writes the finished handshake record with its handshake digest and MAC, encrypts it and
    returns its length. */
@@ -35,7 +36,7 @@ s32 ssl_write_finished(u8 *link, u8 *buffer) {
         n = 0x14;
         break;
     default:
-        libc_assert_fail(D_00199DF8, 0x1F1, D_00199E60);
+        libc_assert_fail(str_client_msg_c, 0x1F1, ssl_client_assert_false_text);
         n = 0x10;
         break;
     }
@@ -54,15 +55,15 @@ s32 ssl_write_finished(u8 *link, u8 *buffer) {
     *p++ = body;
     p += ssl_finished_hash((s32)link, 1, p, 0x24);
     total = p - start;
-    func_01EB1C60(link + 0x1B0, start, total);
-    func_01EAEA48(link + 0x150, start, total);
+    rt_md5_update(link + 0x1B0, start, total);
+    rt_sha1_update(link + 0x150, start, total);
     body += 4;
     p += ssl_record_mac(link, 1, p, *hdr, start, body);
     body += n;
     rt_rc4_crypt(link + 0x210, start, body);
     ret = p - hdr;
     if (((p - start) & 0xFF) != body) {
-        libc_assert_fail(D_00199DF8, 0x226, D_00199E68);
+        libc_assert_fail(str_client_msg_c, 0x226, str_rt_u1_byte_p_msg_p);
     }
     return ret;
 }

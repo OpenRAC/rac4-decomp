@@ -5,9 +5,9 @@
 #include "names/resident_data.h"
 
 extern char *exec_args_area;
-extern int D_00165578[];
-extern void func_0012D8A8(int a, int b);
-extern void *func_0012D868(void *dst, void *src, int n);
+extern int exit_syscall_patch_entry[];
+extern void kernel_syscall_116_5(int a, int b);
+extern void *kernel_syscall_90_3(void *dst, void *src, int n);
 extern int libc_strlen();
 
 /* Packs a program name and up to 15 argument strings into the kernel argument area as a pointer
@@ -23,20 +23,20 @@ char *copy_exec_args_to_kernel(char *name, int argc, char **argv)
     slot = exec_args_area;
     cursor = slot + 0x40;
     strings = cursor;
-    func_0012D8A8(D_00165578[0], D_00165578[1]);
+    kernel_syscall_116_5(exit_syscall_patch_entry[0], exit_syscall_patch_entry[1]);
     if (argc >= 16) {
         argc = 15;
     }
-    func_0012D868(slot, &cursor, 4);
+    kernel_syscall_90_3(slot, &cursor, 4);
     slot += 4;
     len = libc_strlen(name) + 1;
-    func_0012D868(cursor, name, len);
+    kernel_syscall_90_3(cursor, name, len);
     cursor += len;
     for (i = 0; i < argc; i++) {
-        func_0012D868(slot, &cursor, 4);
+        kernel_syscall_90_3(slot, &cursor, 4);
         slot += 4;
         len = libc_strlen(argv[i]) + 1;
-        func_0012D868(cursor, argv[i], len);
+        kernel_syscall_90_3(cursor, argv[i], len);
         cursor += len;
     }
     return strings;

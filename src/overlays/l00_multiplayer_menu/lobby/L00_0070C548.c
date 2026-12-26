@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -16,7 +17,7 @@ typedef struct {
     s32 f174[9];
 } MenuOptionValues;
 
-extern MenuOption D_L00_004B7210[];
+extern MenuOption mp_game_setting_table_l00[];
 extern s32 mp_game_settings_extract_bits(s32, s32);
 
 /* Sends the current value of a menu option to its handler, if the option has one. */
@@ -24,7 +25,7 @@ s32 func_L00_0070C548(s32 index, const MenuOptionValues *values)
 {
     const s32 *field = NULL;
     s32 result;
-    switch (D_L00_004B7210[index].kind) {
+    switch (mp_game_setting_table_l00[index].kind) {
     case 2:
         field = &values->f20[0];
         break;

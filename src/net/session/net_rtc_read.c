@@ -1,12 +1,13 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 func_0012BF10();
-extern void func_00155A98();
+extern s32 fs_devctl();
+extern void scf_convert_to_local_time();
 extern s32 net_clock_ms(void *arg0);
-extern s32 D_001965C8[];
+extern s32 str_cdrom0[];
 extern s32 net_date_time_cache[];
 
 /* Reads the console's real-time clock, converts its BCD fields into the cached date and time and
@@ -14,10 +15,10 @@ extern s32 net_date_time_cache[];
 s32 net_rtc_read(void) {
     u8 buf[8];
 
-    if (func_0012BF10(D_001965C8, 0x430C, 0, 0, buf, 8) < 0) {
+    if (fs_devctl(str_cdrom0, 0x430C, 0, 0, buf, 8) < 0) {
         return 0x640;
     }
-    func_00155A98(buf);
+    scf_convert_to_local_time(buf);
     net_date_time_cache[0] = 0;
     net_date_time_cache[1] = (buf[1] >> 4) * 10 + (buf[1] & 0xF);
     net_date_time_cache[2] = (buf[2] >> 4) * 10 + (buf[2] & 0xF);

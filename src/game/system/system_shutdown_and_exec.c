@@ -15,31 +15,31 @@ typedef struct Stat {
 
 extern s32 is_online_game;
 extern u8 network_enabled[];
-extern u8 D_0021EF00[];
+extern u8 str_libnet[];
 
-void func_004494E8(s32, s32);
-void func_001638E8(void);
-void func_004E4C50(s32);
-void func_001634A8(s32);
+void screen_fade_to_black(s32, s32);
+void disc_read_cancel(void);
+void audio_stop_all(s32);
+void disc_read_wait(s32);
 void ez_net_ctl_get_status(Stat *, u8 *, s32);
 void ez_net_ctl_down_interface(void);
-void func_0015A050(void);
-void func_00127A08(s32);
+void net_run_wait_update_callback(void);
+void kernel_delay_thread(s32);
 void net_control_shutdown(s32);
 void net_config_shutdown(void);
-void func_00131A08(s32, s32);
+void graphics_wait_paths_idle(s32, s32);
 void sceGsSyncVCallback(s32);
-void func_00127600(s32);
-void func_0013B810(s32, s32);
-void func_0013B088(s32);
+void disable_intc_safe(s32);
+void pad_port_close(s32, s32);
+void mtap_port_close(s32);
 void pad_end(void);
-void func_0013AFF8(void);
+void mtap_clear_buffer(void);
 void mc_sync(s32, s32, s32);
-s32 func_0013A0F0(void);
-void func_00159F78(void);
-s32 func_001376B0(s32);
-void func_0045F460(u8 *);
-void func_00155BF0(void);
+s32 mc_exit(void);
+void dev9_shutdown(void);
+s32 cd_init(s32);
+void iop_module_unload_by_name(u8 *);
+void ring_rpc_shutdown(void);
 void sceSifExitCmd(void);
 s32 sce_gs_sync_v(s32);
 void load_exec_ps2(s32, s32, s32);
@@ -52,11 +52,11 @@ void system_shutdown_and_exec(s32 path, s32 argc, s32 argv) {
     s32 n;
     s32 i;
 
-    func_004494E8(5, 0);
-    func_001638E8();
-    func_004E4C50(1);
-    func_001638E8();
-    func_001634A8(1);
+    screen_fade_to_black(5, 0);
+    disc_read_cancel();
+    audio_stop_all(1);
+    disc_read_cancel();
+    disc_read_wait(1);
     if (is_online_game == 1 && network_enabled[0] != 0) {
         ez_net_ctl_get_status(&status, buf, 0x40);
         n = 5000;
@@ -64,9 +64,9 @@ void system_shutdown_and_exec(s32 path, s32 argc, s32 argv) {
             ez_net_ctl_down_interface();
         }
         do {
-            func_0015A050();
+            net_run_wait_update_callback();
             ez_net_ctl_get_status(&status, buf, 0x40);
-            func_00127A08(0x1F4);
+            kernel_delay_thread(0x1F4);
             if (status.x30 == 5 || status.x30 == 0) {
                 break;
             }
@@ -74,25 +74,25 @@ void system_shutdown_and_exec(s32 path, s32 argc, s32 argv) {
         net_control_shutdown(0);
         net_config_shutdown();
     }
-    func_00131A08(0, 0);
+    graphics_wait_paths_idle(0, 0);
     sceGsSyncVCallback(0);
-    func_00127600(2);
+    disable_intc_safe(2);
     for (i = 0; i < 8; i++) {
-        func_0013B810(i >= 4, i % 4);
+        pad_port_close(i >= 4, i % 4);
     }
-    func_0013B088(0);
-    func_0013B088(1);
+    mtap_port_close(0);
+    mtap_port_close(1);
     pad_end();
-    func_0013AFF8();
+    mtap_clear_buffer();
     mc_sync(0, 0, 0);
-    func_0013A0F0();
+    mc_exit();
     if (is_online_game == 1) {
-        func_00159F78();
+        dev9_shutdown();
     }
-    func_001376B0(5);
+    cd_init(5);
     if (is_online_game == 1) {
-        func_0045F460(D_0021EF00);
-        func_00155BF0();
+        iop_module_unload_by_name(str_libnet);
+        ring_rpc_shutdown();
     }
     sceSifExitCmd();
     n = 0x78;

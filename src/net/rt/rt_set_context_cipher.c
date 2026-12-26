@@ -6,7 +6,7 @@
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern s32 dme_find_key_node(s32);
 extern s32 dme_heap_alloc(s32 *out, s64 id);
-extern void func_01EAE2C0(s32, s32);
+extern void rt_stream_cipher_init(s32, s32);
 extern s32 rt_key_bytes_empty(s32 arg0);
 
 /* Stores value `value` and the 64-byte key `key` on the node of id arg0 and initializes its two
@@ -32,7 +32,7 @@ s32 rt_set_context_cipher(s32 id, s32 value, s32 key) {
     }
     *(s32 *)(node + 0x18) = value;
     libc_memcpy((u8 *)*(s32 *)(node + 0x2C), (u8 *)key, 0x40);
-    func_01EAE2C0(*(s32 *)(node + 0x24), key);
-    func_01EAE2C0(*(s32 *)(node + 0x28), key);
+    rt_stream_cipher_init(*(s32 *)(node + 0x24), key);
+    rt_stream_cipher_init(*(s32 *)(node + 0x28), key);
     return 0;
 }

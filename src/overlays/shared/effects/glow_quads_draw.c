@@ -14,7 +14,7 @@ typedef struct {
 extern Square quad_corners;
 extern vu0_q camera_basis[];
 extern u8 strip_texcoord_sets[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
@@ -65,7 +65,7 @@ void glow_quads_draw(s32 count, vu0_q *points, s32 *colors, f32 size, f32 back) 
         }
         face(&points[i], m, size, back);
         for (j = 0; j < 4; j++) {
-            put(quad_corners.corners, j, D_003AC880[j], m);
+            put(quad_corners.corners, j, unit_square_corners[j], m);
         }
         draw_buffers_submit_quad(&quad_corners, 1);
     }

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "object_record_lookup.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -11,7 +12,7 @@ typedef struct {
 
 typedef struct {
     u8 pad[0xAC];
-    Type1 *fAC;
+    Type1 *pvars;
 } Type2;
 
 typedef struct {
@@ -22,11 +23,11 @@ typedef struct {
     void (*callback)(void);
 } Hook2;
 
-Type2 *D_00220B70 = 0;
-u8 D_00220BB4 = 0;
+Type2 *weather_controller_moby = 0;
+u8 weather_splash_hook_alternate = 0;
 extern s32 current_level;
 
-/* Looks up object class 0x2620 and calls its callback with the record at D_00220B70->fAC; in mode 11 it also toggles D_00220BB4 and, when it becomes 1, calls the callback of class 0x26EE. */
+/* Looks up object class 0x2620 and calls its callback with the record at `weather_controller_moby`->fAC; in mode 11 it also toggles `weather_splash_hook_alternate` and, when it becomes 1, calls the callback of class 0x26EE. */
 void func_L01_003CEBA0(s32 arg0, f32 x, f32 y)
 {
     Hook *hook;
@@ -38,17 +39,17 @@ void func_L01_003CEBA0(s32 arg0, f32 x, f32 y)
     if (hook == NULL) {
         return;
     }
-    obj = D_00220B70;
+    obj = weather_controller_moby;
     if (obj == NULL) {
         return;
     }
-    inner = obj->fAC;
+    inner = obj->pvars;
     hook->callback((f32)inner->fA, x, y, inner->f9, arg0, inner);
     if (current_level != 0xB) {
         return;
     }
-    D_00220BB4 ^= 1;
-    if (D_00220BB4 == 0) {
+    weather_splash_hook_alternate ^= 1;
+    if (weather_splash_hook_alternate == 0) {
         return;
     }
     hook2 = class_vtable_get(0x26EE, 0, 4);

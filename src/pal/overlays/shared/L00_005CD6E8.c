@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/pal/game.h"
 
-extern void func_00490418(void);
+extern void input_pads_init(void);
 
-// Runs func_00490418 and returns 1.
+// Runs `input_pads_init` and returns 1.
 s32 func_L00_005CD6E8(void) {
-    func_00490418();
+    input_pads_init();
     return 1;
 }

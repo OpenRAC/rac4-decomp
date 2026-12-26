@@ -3,31 +3,31 @@
 #include "names/net.h"
 
 extern void *dme_find_key_node(s32 id);
-extern void func_01EAE360(s32 arg0, s32 arg1, s32 arg2);
-extern void func_01EAE4F0(s32 arg0, s32 arg1, s32 arg2);
+extern void rt_seeded_rc4_init(s32 arg0, s32 arg1, s32 arg2);
+extern void rt_stream_cipher_decrypt(s32 arg0, s32 arg1, s32 arg2);
 extern u32 rt_transform_blocks(s32 a, s32 b, u8 *src, u8 *dst, u32 len);
 extern s32 rt_key_bytes_empty(s32 arg0);
 extern void *rt_find_key_entry(void *l, u32 key);
 extern void rt_sha1(const void *a,s32 b,void *c,s32 d);
 extern void rt_add_block(u8 *arg0, u8 *arg1);
-extern void func_01EB4A28(void *arg0, void *arg1);
+extern void rt_get_shared_key_blocks(void *arg0, void *arg1);
 
-typedef struct Type1 {
+typedef struct RtDecodeKeys {
     u8 pad0[0x18];
-    s32 f18;
+    s32 entry_decrypt_cipher;
     s32 f1C;
-    s32 f20;
+    s32 node_exponent;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
-} Type1;
+    s32 node_decrypt_cipher;
+    s32 node_key;
+} RtDecodeKeys;
 
 /* Decrypts size bytes at data in place with the key kind named by the top three bits of the
    header arg2, for node arg0 and address arg1, and checks the digest. Returns 0, -1 when no key
    fits or -2 on a digest mismatch. */
-s32 rt_decode_packet(s32 id, Type1 *address, u32 header, u8 *data, s32 size)
+s32 rt_decode_packet(s32 id, RtDecodeKeys *address, u32 header, u8 *data, s32 size)
 {
-    Type1 *node;
+    RtDecodeKeys *node;
     s32 status;
     s32 ret;
     s32 digest;
@@ -45,25 +45,25 @@ s32 rt_decode_packet(s32 id, Type1 *address, u32 header, u8 *data, s32 size)
     if (node != NULL) {
         switch (header & 0xE0000000) {
         case 0xE0000000:
-            rt_transform_blocks(node->f1C, node->f20, data, data, size);
+            rt_transform_blocks(node->f1C, node->node_exponent, data, data, size);
             break;
         case 0x80000000:
-            func_01EB4A28(buf0, buf1);
+            rt_get_shared_key_blocks(buf0, buf1);
             rt_transform_blocks((s32)buf0, (s32)buf1, data, data, size);
             break;
         case 0x60000000:
-            address = (Type1 *)rt_find_key_entry(node, (u32)address);
+            address = (RtDecodeKeys *)rt_find_key_entry(node, (u32)address);
             if (address != NULL && rt_key_bytes_empty(address->f1C) == 0) {
-                func_01EAE360(address->f18, address->f1C, header);
-                func_01EAE4F0(address->f18, (s32)data, size);
+                rt_seeded_rc4_init(address->entry_decrypt_cipher, address->f1C, header);
+                rt_stream_cipher_decrypt(address->entry_decrypt_cipher, (s32)data, size);
             } else {
                 status = -1;
             }
             break;
         case 0x20000000:
-            if (rt_key_bytes_empty(node->f2C) == 0) {
-                func_01EAE360(node->f28, node->f2C, header);
-                func_01EAE4F0(node->f28, (s32)data, size);
+            if (rt_key_bytes_empty(node->node_key) == 0) {
+                rt_seeded_rc4_init(node->node_decrypt_cipher, node->node_key, header);
+                rt_stream_cipher_decrypt(node->node_decrypt_cipher, (s32)data, size);
             } else {
                 status = -1;
             }
@@ -83,7 +83,7 @@ s32 rt_decode_packet(s32 id, Type1 *address, u32 header, u8 *data, s32 size)
                 a1 = header & 0xE0000000;
                 if (a1 == 0xE0000000 || a1 == 0x80000000) {
                     if (a1 == 0x80000000) {
-                        func_01EB4A28(buf2, buf3);
+                        rt_get_shared_key_blocks(buf2, buf3);
                         rt_add_block(data, buf2);
                     } else {
                         rt_add_block(data, (u8 *)node->f1C);

@@ -12,7 +12,7 @@ typedef struct {
     void *buffer;
 } Asn1EncodeCtx;
 
-extern void func_00403308(void *, s32, u32);
+extern void mem_set_checked(void *, s32, u32);
 extern void lib_free(void *);
 extern void item_list_destroy(Asn1EncodeCtx *);
 
@@ -23,7 +23,7 @@ void asn1_encode_ctx_free(Asn1EncodeCtx *ctx)
     u32 i;
 
     if (ctx->buffer != NULL) {
-        func_00403308(ctx->buffer, 0, ctx->size);
+        mem_set_checked(ctx->buffer, 0, ctx->size);
         lib_free(ctx->buffer);
     }
     for (i = 0; i < ctx->depth; i++) {

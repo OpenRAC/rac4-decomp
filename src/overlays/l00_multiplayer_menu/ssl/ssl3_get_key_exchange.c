@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
@@ -76,17 +77,17 @@ extern long ssl3_get_message(void *, s32, s32, s32, long, s32 *);
 extern void rsa_free(void *);
 extern void dh_free(void *);
 extern void *ssl_cert_new(void);
-extern void *func_L00_005262A8(void);
+extern void *rsa_new(void);
 extern s32 rsa_set_param(void *, s32, void *, s32);
 extern void *ssl_dispatch_public_key(void *);
-extern void *func_L00_00519010(void);
+extern void *dh_new(void);
 extern s32 dh_set_param(void *, s32, void *, s32);
 extern s32 ssl_key_size(s32 *);
-extern s32 func_L00_00519490(void *, void *);
+extern s32 evp_digest_init(void *, void *);
 extern void evp_digest_update(void *, void *, s32);
 extern void evp_digest_final(void *, void *, s32 *);
 extern s32 rsa_public_decrypt(s32, u8 *, u8 *, void *, s32);
-extern s32 func_0011A2DC(void *, void *, s32);
+extern s32 libc_memcmp(void *, void *, s32);
 extern s32 evp_verify_final(void *, u8 *, s32, void *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void ssl3_send_alert(void *, s32, s32);
@@ -143,7 +144,7 @@ s32 ssl3_get_key_exchange(Ssl *ssl) {
     algo_strength = ssl->s3->new_cipher->algo_strength;
 
     if (algorithms & 0x1) {
-        tmp_rsa = func_L00_005262A8();
+        tmp_rsa = rsa_new();
         if (tmp_rsa == 0) {
             ERR_put_error(0x14, 0x8D, 0x21, 0, 0);
             goto err;
@@ -193,7 +194,7 @@ s32 ssl3_get_key_exchange(Ssl *ssl) {
         }
         tmp_rsa = 0;
     } else if (algorithms & 0x10) {
-        tmp_dh = func_L00_00519010();
+        tmp_dh = dh_new();
         if (tmp_dh == 0) {
             ERR_put_error(0x14, 0x8D, 0x805, 0, 0);
             goto err;
@@ -276,7 +277,7 @@ s32 ssl3_get_key_exchange(Ssl *ssl) {
             j = 0;
             digest_cursor = digest;
             for (digests_left = 2; digests_left > 0; digests_left--) {
-                if (!func_L00_00519490(ssl->md_ctx, digests_left == 2 ? ssl->ctx->md5 : ssl->ctx->sha1)) {
+                if (!evp_digest_init(ssl->md_ctx, digests_left == 2 ? ssl->ctx->md5 : ssl->ctx->sha1)) {
                     alert = 0x50;
                     goto f_err;
                 }
@@ -293,13 +294,13 @@ s32 ssl3_get_key_exchange(Ssl *ssl) {
                 ERR_put_error(0x14, 0x8D, 0x76, 0, 0);
                 goto f_err;
             }
-            if (j != i || func_0011A2DC(cursor, digest, i) != 0) {
+            if (j != i || libc_memcmp(cursor, digest, i) != 0) {
                 alert = 0x33;
                 ERR_put_error(0x14, 0x8D, 0x7B, 0, 0);
                 goto f_err;
             }
         } else if (public_key->type == 0x74) {
-            if (!func_L00_00519490(ssl->md_ctx, ssl->ctx->dss1)) {
+            if (!evp_digest_init(ssl->md_ctx, ssl->ctx->dss1)) {
                 ERR_put_error(0x14, 0x8D, 0x806, 0, 0);
                 alert = 0x50;
                 goto f_err;

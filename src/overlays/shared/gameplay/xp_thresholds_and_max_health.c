@@ -1,15 +1,16 @@
 #include "common.h"
 #include "names/level_00.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
-    s16 f0;
-    s16 f2;
-} Type1;
+    s16 xp_step;
+    s16 health_step;
+} XpLevel;
 
 extern s32 func_L00_005C88C0(s32);
-extern Type1 xp_level_table[];
-extern s32 D_171B40[];
+extern XpLevel xp_level_table[];
+extern s32 player_progress_short[];
 
 /* Walks the experience table up to the player's total and gives the last threshold passed, the
    next one, and a second total that starts at 9 and grows with each level (the caller uses it as
@@ -30,8 +31,8 @@ void xp_thresholds_and_max_health(s32 player, s32 *passed_xp, s32 *next_xp, s32 
 
     for (i = 0; i < level_count; i++) {
         if (i < 0x28) {
-            *next_xp += xp_level_table[i].f0;
-            *max_health += xp_level_table[i].f2;
+            *next_xp += xp_level_table[i].xp_step;
+            *max_health += xp_level_table[i].health_step;
         } else {
             if (i < 0x5A) {
                 s32 d1 = i - 0x28;
@@ -49,7 +50,7 @@ void xp_thresholds_and_max_health(s32 player, s32 *passed_xp, s32 *next_xp, s32 
             *max_health += 1;
         }
 
-        if (D_171B40[2] < *next_xp) {
+        if (player_progress_short[2] < *next_xp) {
             return;
         }
         *passed_xp = *next_xp;

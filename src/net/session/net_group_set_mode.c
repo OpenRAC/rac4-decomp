@@ -5,7 +5,7 @@
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
 extern u16 net_make_message_header(s32 arg0, s32 arg1);
-extern void func_01EB9880(void *, s32 *, u16 *);
+extern void net_session_find_joined_peer(void *, s32 *, u16 *);
 extern s32 net_session_send_to_peers(void *, s32, s32, u16, IovList *);
 
 /* Host only (local state 9): stores mode 0 or 1 in group arg1 and tells all peers. Returns 0, 2
@@ -29,7 +29,7 @@ s32 net_group_set_mode(u8 *session, s32 group_index, u32 mode) {
     if (*(u8 **)(session + 0x188) == NULL) {
         return 3;
     }
-    func_01EB9880(session, &local_state, &local_index);
+    net_session_find_joined_peer(session, &local_state, &local_index);
     if (local_state != 9) {
         return 0xD4ED;
     }

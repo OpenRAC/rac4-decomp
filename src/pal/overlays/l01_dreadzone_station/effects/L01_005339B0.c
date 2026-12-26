@@ -6,6 +6,7 @@
 #include "pal/l01_callback_head.h"
 #include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
 typedef struct Type1 Type1;
@@ -18,20 +19,20 @@ typedef struct {
 
 extern Arena scripted_scene;
 extern s32 D_00222C20, D_00223AD0, game_frame_count;
-extern f32 D_00222B60;
+extern f32 view_flash_intensity;
 extern vu0_q moby_get_random_surface_point(Type1 *, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern void func_0044F390(void *, Type1 *, vu0_q, s32, f32, s32, s32);
-extern s32 func_00454480(s32 from, s32 to, f32 blend);
-extern void func_L01_00533748(Type1 *);
+extern void moby_emit_burn_effects(void *, Type1 *, vu0_q, s32, f32, s32, s32);
+extern s32 color_mix_pal(s32 from, s32 to, f32 blend);
+extern void moby_scatter_points_fill(Type1 *);
 extern void func_L01_00532B68(Type1 *);
-extern void func_L01_00532F18(Type1 *);
-extern void func_L01_00532CC0(Type1 *);
-extern void func_L01_00533808(void *);
-extern void func_L01_00533040(void *);
+extern void owner_sparks_update(Type1 *);
+extern void moby_rising_marks_update(Type1 *);
+extern void sparkle_points_update(void *);
+extern void owner_sparks_draw(void *);
 
 /* Glow of the second object, fading out from age 84 on. One line in the listing:
  * the division gets no padding nops, which a line of its own would add. */
@@ -54,7 +55,7 @@ void func_L01_005339B0(void)
             vu0_q position = moby_get_random_surface_point(second, -1);
             f32 speed = rand_range(2.0f, 5.0f);
             f32 angle = rand_angle();
-            vu0_q direction = func_004FF8C0(&D_00223AD0, speed, angle, rand_angle());
+            vu0_q direction = vector_from_angles_pal(&D_00223AD0, speed, angle, rand_angle());
             if (scripted_scene.state == 22)
                 func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFF204020);
             if (scripted_scene.state == 23)
@@ -65,31 +66,31 @@ void func_L01_005339B0(void)
                 func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFFFFFFFF);
         }
         if (scripted_scene.age == 67) {
-            func_L01_00533748(second);
-            D_00222B60 = 0.6f;
+            moby_scatter_points_fill(second);
+            view_flash_intensity = 0.6f;
         }
-        if (D_00222B60 > 0.0f) {
-            D_00222B60 -= 0.03f;
-            if (D_00222B60 < 0.0f)
-                D_00222B60 = 0.0f;
+        if (view_flash_intensity > 0.0f) {
+            view_flash_intensity -= 0.03f;
+            if (view_flash_intensity < 0.0f)
+                view_flash_intensity = 0.0f;
         }
         if (!(game_frame_count & 7))
             func_L01_00532B68(second);
         if (scripted_scene.state == 22) {
-            func_0044F390(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFF204020, 1);
-            func_0044F390(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFF204020, 1);
+            moby_emit_burn_effects(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFF204020, 1);
+            moby_emit_burn_effects(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFF204020, 1);
         }
         if (scripted_scene.state == 23) {
-            func_0044F390(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFFFF8040, 1);
-            func_0044F390(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFFFF8040, 1);
+            moby_emit_burn_effects(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFFFF8040, 1);
+            moby_emit_burn_effects(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFFFF8040, 1);
         }
         if (scripted_scene.state == 24) {
-            func_0044F390(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFF20AAFF, 1);
-            func_0044F390(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFF20AAFF, 1);
+            moby_emit_burn_effects(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFF20AAFF, 1);
+            moby_emit_burn_effects(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFF20AAFF, 1);
         }
         if (scripted_scene.state == 25) {
-            func_0044F390(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFFFFFFFF, 1);
-            func_0044F390(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFFFFFFFF, 1);
+            moby_emit_burn_effects(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFFFFFFFF, 1);
+            moby_emit_burn_effects(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFFFFFFFF, 1);
         }
     }
     if (scripted_scene.age >= 84) {
@@ -107,8 +108,8 @@ void func_L01_005339B0(void)
         }
     }
     if (scripted_scene.age >= 68)
-        callback_list_append(&draw_callbacks, func_L01_00533808, second);
-    func_L01_00532F18(second);
-    func_L01_00532CC0(second);
-    callback_list_append(&draw_callbacks, func_L01_00533040, second);
+        callback_list_append(&draw_callbacks, sparkle_points_update, second);
+    owner_sparks_update(second);
+    moby_rising_marks_update(second);
+    callback_list_append(&draw_callbacks, owner_sparks_draw, second);
 }

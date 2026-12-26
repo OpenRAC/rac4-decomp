@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 /* The parts of a moby read here: its place and the object it belongs to. */
@@ -39,9 +40,9 @@ extern f32 angle_sub(f32, f32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
-extern void func_00492D80(vu0_q *, vu0_q *, s32, s32);
+extern void particle_spawn_gray_speck(vu0_q *, vu0_q *, s32, s32);
 extern s32 particle_spawn_spinning_puff(vu0_q *, vu0_q *, s32, f32, f32);
-extern vu0_q func_L00_005EC250(f32, f32);
+extern vu0_q vector_random_in_range_xyz(f32, f32);
 
 /* One frame of a second. */
 #define FRAME (1.0f / 60.0f)
@@ -81,7 +82,7 @@ static __inline__ vu0_q ahead(const vu0_q *from, const vu0_q *way) {
 }
 
 /* Throws dust up behind a wheel that slides: two streaks beside its track, and now and then a loose puff. */
-void func_L01_004F6448(Moby *moby, Vars *vars, s32 wheel) {
+void walker_spawn_skid_dust(Moby *moby, Vars *vars, s32 wheel) {
     f32 sc[2];
     vu0_q speed, pos, start, drift, side;
     vu0_q *velocity;
@@ -116,7 +117,7 @@ void func_L01_004F6448(Moby *moby, Vars *vars, s32 wheel) {
         }
     }
     if (every(puff)) {
-        vu0_q jitter = func_L00_005EC250(-0.15f, 0.15f);
+        vu0_q jitter = vector_random_in_range_xyz(-0.15f, 0.15f);
 
         start = vu0_add_xyz(vu0_add_xyz(*(vars->wheels + wheel), jitter), vu0_scale_xyz(*velocity, vu0_const_x(0x41000000)));
         raise_to(&start, height + 0.1f);
@@ -128,6 +129,6 @@ void func_L01_004F6448(Moby *moby, Vars *vars, s32 wheel) {
         x += vec_x(*velocity) * 0.75f;
         y += vec_y(*velocity) * 0.75f;
         drift = vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(rand_range(3.0f * FRAME, 6.5f * FRAME)));
-        func_00492D80(&start, &drift, 3, rand_int(0x5A, 0x78));
+        particle_spawn_gray_speck(&start, &drift, 3, rand_int(0x5A, 0x78));
     }
 }

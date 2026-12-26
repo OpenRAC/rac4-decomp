@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,17 +12,17 @@ typedef struct {
     f32 yaw;
 } Moby;
 
-extern vu0_q *D_00223730;
-extern vu0_q *D_00223734;
-extern vu0_q D_0022CE00[];
-extern vu0_q D_00399AD0[];
-extern vu0_q D_00399B50[];
-extern vu0_q D_00399CD0[];
-extern vu0_q D_00399E50[];
-extern u8 D_00222590[4];
+extern vu0_q *lightning_ring_core_vertices;
+extern vu0_q *lightning_ring_glow_vertices;
+extern vu0_q view_cameras[];
+extern vu0_q lightning_ring_points[];
+extern vu0_q lightning_ring_core_colors[];
+extern vu0_q lightning_ring_glow_colors[];
+extern vu0_q lightning_ring_uvs[];
+extern u8 quad_corners[4];
 
 extern f32 angle_add(f32, f32);
-extern vu0_q func_00477B90(f32);
+extern vu0_q vector_random_in_box(f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_arrays_submit(void *, s32, const void *, const void *, const void *, s32, s32);
@@ -71,37 +72,37 @@ void moby_lightning_ring_draw(Moby *moby, s32 count, f32 radius, f32 turn) {
     from = vu0_add_xyz(centre, from);
     for (side = 0; side < 6; side++) {
         s32 i, j, k;
-        vu0_q *points = D_00399AD0;
+        vu0_q *points = lightning_ring_points;
 
         corner_at(&to, centre, angle = angle_add(angle, 1.0471976f), radius);
         step = vu0_scale_xyz(vu0_sub_xyz(to, from), vu0_float_x(part));
         points[0] = from;
         for (i = 1; i < count; i++) {
-            place_point(&D_00399AD0[i], i, count - 1, &to, &step);
+            place_point(&lightning_ring_points[i], i, count - 1, &to, &step);
         }
         for (j = 1; j < count - 1; j++) {
-            vu0_q bend = func_00477B90(0.11f);
+            vu0_q bend = vector_random_in_box(0.11f);
 
-            D_00399AD0[j] = vu0_add_xyz(D_00399AD0[j], bend);
+            lightning_ring_points[j] = vu0_add_xyz(lightning_ring_points[j], bend);
         }
         for (k = 0; k < count; k++) {
             if (k != 0 || total == 0) {
-                vu0_q across = side_of(vu0_sub_xyz(D_0022CE00[0], D_00399AD0[k]), step);
+                vu0_q across = side_of(vu0_sub_xyz(view_cameras[0], lightning_ring_points[k]), step);
 
                 across = vu0_resize_at(&across, 0.02f);
-                D_00223730[total] = vu0_add_xyz(D_00399AD0[k], across);
-                D_00223730[total + 1] = vu0_sub_xyz(D_00399AD0[k], across);
+                lightning_ring_core_vertices[total] = vu0_add_xyz(lightning_ring_points[k], across);
+                lightning_ring_core_vertices[total + 1] = vu0_sub_xyz(lightning_ring_points[k], across);
                 across = vu0_scale_lit(across, 8.0f);
-                D_00223734[total] = vu0_add_xyz(D_00399AD0[k], across);
-                D_00223734[total + 1] = vu0_sub_xyz(D_00399AD0[k], across);
+                lightning_ring_glow_vertices[total] = vu0_add_xyz(lightning_ring_points[k], across);
+                lightning_ring_glow_vertices[total + 1] = vu0_sub_xyz(lightning_ring_points[k], across);
                 total += 2;
             }
         }
         from = to;
     }
-    gs_set_blend_mode(D_00222590, 0, 1, 1);
-    gs_set_texture(D_00222590, 0x2B);
-    draw_arrays_submit(D_00222590, total, D_00223730, D_00399B50, D_00399E50, 1, 1);
-    gs_set_texture(D_00222590, 0x2B);
-    draw_arrays_submit(D_00222590, total, D_00223734, D_00399CD0, D_00399E50, 1, 1);
+    gs_set_blend_mode(quad_corners, 0, 1, 1);
+    gs_set_texture(quad_corners, 0x2B);
+    draw_arrays_submit(quad_corners, total, lightning_ring_core_vertices, lightning_ring_core_colors, lightning_ring_uvs, 1, 1);
+    gs_set_texture(quad_corners, 0x2B);
+    draw_arrays_submit(quad_corners, total, lightning_ring_glow_vertices, lightning_ring_glow_colors, lightning_ring_uvs, 1, 1);
 }

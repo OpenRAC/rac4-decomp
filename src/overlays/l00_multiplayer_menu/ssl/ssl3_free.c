@@ -6,39 +6,39 @@
 
 typedef struct {
     u8 pad0[0x94];
-    void *f94;
+    void *read_buffer;
     u8 pad98[0x14];
-    void *fAC;
+    void *write_buffer;
     u8 padB0[0x18];
     void *fC8;
     u8 padCC[0x2C];
     void *fF8;
     void *fFC;
-} Type1;
-typedef struct { u8 pad0[0x54]; Type1 *f54; } T_004C2588;
-extern void func_L00_0051A7B8(void *);
+} Ssl3State;
+typedef struct { u8 pad0[0x54]; Ssl3State *f54; } SslConnection;
+extern void evp_md_ctx_free(void *);
 extern void crypto_free(void *);
-extern void func_L00_004FE578(void *);
+extern void ssl3_cleanup_handshake(void *);
 extern void libc_memset(void *, s32, s32);
 /* Frees the handshake digest contexts, buffers and handshake data held by the connection's SSLv3
    state, then frees the state itself. */
-void ssl3_free(T_004C2588 *ssl) {
+void ssl3_free(SslConnection *ssl) {
     if (ssl->f54->fF8 != 0) {
-        func_L00_0051A7B8(ssl->f54->fF8);
+        evp_md_ctx_free(ssl->f54->fF8);
     }
     if (ssl->f54->fFC != 0) {
-        func_L00_0051A7B8(ssl->f54->fFC);
+        evp_md_ctx_free(ssl->f54->fFC);
     }
-    if (ssl->f54->f94 != 0) {
-        crypto_free(ssl->f54->f94);
+    if (ssl->f54->read_buffer != 0) {
+        crypto_free(ssl->f54->read_buffer);
     }
-    if (ssl->f54->fAC != 0) {
-        crypto_free(ssl->f54->fAC);
+    if (ssl->f54->write_buffer != 0) {
+        crypto_free(ssl->f54->write_buffer);
     }
     if (ssl->f54->fC8 != 0) {
         crypto_free(ssl->f54->fC8);
     }
-    func_L00_004FE578(ssl);
+    ssl3_cleanup_handshake(ssl);
     libc_memset(ssl->f54, 0, 0x198);
     crypto_free(ssl->f54);
     ssl->f54 = 0;

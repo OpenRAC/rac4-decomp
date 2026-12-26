@@ -4,52 +4,52 @@
 
 extern s32 mp_session;
 
-typedef struct Vt {
+typedef struct ButtonWidgetVtable {
     u8 p0[0x24];
-    void (*f24)(void *, s32, s32);
-} Vt;
+    void (*set_state4)(void *, s32, s32);
+} ButtonWidgetVtable;
 
-typedef struct Ctl {
+typedef struct ButtonWidget {
     u8 p0[0x58];
-    Vt *f58;
-} Ctl;
+    ButtonWidgetVtable *vt;
+} ButtonWidget;
 
-typedef struct Ent {
+typedef struct ListedPlayer {
     u8 p0[0x1C];
-    s32 f1C;
-} Ent;
+    s32 account_id;
+} ListedPlayer;
 
-typedef struct List {
+typedef struct PlayerListPage {
     s32 f0;
-    s32 f4;
-    Ent **f8;
-} List;
+    s32 count;
+    ListedPlayer **entries;
+} PlayerListPage;
 
-typedef struct St {
-    u8 f0;
+typedef struct PlayerListPages {
+    u8 enabled;
     u8 p1[3];
-    s32 f4;
-    u8 f8;
+    s32 front_index;
+    u8 pending;
     u8 p9[7];
-    s32 f10;
+    s32 revision;
     u8 p14[0x1C];
-    List f30[1];
-} St;
+    PlayerListPage pages[1];
+} PlayerListPages;
 
-typedef struct G {
+typedef struct IgnoreButtonsSession {
     u8 p0[0x34];
-    s32 *f34;
+    s32 *account;
     u8 p38[0x14];
-    St *f4C;
-} G;
+    PlayerListPages *ignore_list;
+} IgnoreButtonsSession;
 
-typedef struct Obj {
+typedef struct PlayerDetailsButtons {
     u8 p0[0xF8];
-    Ctl *fF8;
-    Ctl *fFC;
+    ButtonWidget *fF8;
+    ButtonWidget *fFC;
     u8 p100[4];
-    Ctl *add_ignore_button;
-    Ctl *remove_ignore_button;
+    ButtonWidget *add_ignore_button;
+    ButtonWidget *remove_ignore_button;
     u8 p10C[0x154];
     s32 account_id;
     u8 p264[0x1B];
@@ -58,53 +58,53 @@ typedef struct Obj {
     u8 is_ignored;
     u8 p285[3];
     s32 ignore_revision;
-} Obj;
+} PlayerDetailsButtons;
 
 typedef struct Ready {
     u8 active;
 } Ready;
 
-static __inline__ List *current_list(St *st) {
-    List *list = 0;
+static __inline__ PlayerListPage *current_list(PlayerListPages *st) {
+    PlayerListPage *list = 0;
 
-    if (st->f0 != 0 && st->f4 >= 0) {
-        list = &st->f30[st->f4];
+    if (st->enabled != 0 && st->front_index >= 0) {
+        list = &st->pages[st->front_index];
     }
     return list;
 }
 
 /* When the ignore list revision changes, looks up whether the shown account is ignored and sets
    the ignore, buddy and related buttons to match. */
-void mp_player_details_refresh_ignore_buttons(Obj *screen) {
-    G *g = (G *)mp_session;
-    St *ignores = g->f4C;
+void mp_player_details_refresh_ignore_buttons(PlayerDetailsButtons *screen) {
+    IgnoreButtonsSession *g = (IgnoreButtonsSession *)mp_session;
+    PlayerListPages *ignores = g->ignore_list;
     s32 i;
-    List *list;
+    PlayerListPage *list;
     Ready ready;
     u8 found;
-    Ctl *ctl;
+    ButtonWidget *ctl;
 
     ready.active = 0;
-    if (ignores->f10 != screen->ignore_revision) {
-        screen->ignore_revision = ignores->f10;
+    if (ignores->revision != screen->ignore_revision) {
+        screen->ignore_revision = ignores->revision;
         list = current_list(ignores);
         if (list != 0) {
-            if (ignores->f8 == 0) {
+            if (ignores->pending == 0) {
                 ready.active = 1;
             }
         }
-        if (!ready.active || *g->f34 == screen->account_id) {
+        if (!ready.active || *g->account == screen->account_id) {
             ctl = screen->add_ignore_button;
-            ctl->f58->f24(ctl, 3, 0);
+            ctl->vt->set_state4(ctl, 3, 0);
             ctl = screen->remove_ignore_button;
-            ctl->f58->f24(ctl, 0, 0);
+            ctl->vt->set_state4(ctl, 0, 0);
             return;
         }
         found = 0;
         list = current_list(ignores);
         if (list != 0) {
-            for (i = 0; i < list->f4; i++) {
-                if (list->f8[i]->f1C == screen->account_id) {
+            for (i = 0; i < list->count; i++) {
+                if (list->entries[i]->account_id == screen->account_id) {
                     found = 1;
                     break;
                 }
@@ -113,20 +113,20 @@ void mp_player_details_refresh_ignore_buttons(Obj *screen) {
         screen->is_ignored = found;
         if (screen->is_ignored != 0) {
             ctl = screen->add_ignore_button;
-            ctl->f58->f24(ctl, 0, 0);
+            ctl->vt->set_state4(ctl, 0, 0);
             ctl = screen->remove_ignore_button;
-            ctl->f58->f24(ctl, 4, 0);
+            ctl->vt->set_state4(ctl, 4, 0);
             ctl = screen->fF8;
-            ctl->f58->f24(ctl, 3, 0);
+            ctl->vt->set_state4(ctl, 3, 0);
         } else {
             ctl = screen->add_ignore_button;
-            ctl->f58->f24(ctl, screen->is_buddy != 0 ? 3 : 4, 0);
+            ctl->vt->set_state4(ctl, screen->is_buddy != 0 ? 3 : 4, 0);
             ctl = screen->remove_ignore_button;
-            ctl->f58->f24(ctl, 0, 0);
+            ctl->vt->set_state4(ctl, 0, 0);
         }
         if (screen->is_buddy == 0) {
             ctl = screen->fFC;
-            ctl->f58->f24(ctl, screen->is_ignored != 0 ? 3 : 4, 0);
+            ctl->vt->set_state4(ctl, screen->is_ignored != 0 ? 3 : 4, 0);
         }
     }
 }

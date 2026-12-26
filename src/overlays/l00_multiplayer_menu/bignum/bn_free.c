@@ -4,7 +4,7 @@
 
 typedef struct Bignum Bignum;
 struct Bignum {
-    s32 words;
+    s32 d;
     char _p4[0xC];
     s32 flags;
 };
@@ -15,8 +15,8 @@ s32 func_004FAD28(void *);
    was allocated. Also sets flag 0x8000. */
 void bn_free(Bignum *bn) {
     if (bn == NULL) return;
-    if (bn->words != 0 && !(bn->flags & 2)) {
-        func_004FAD28((void *)bn->words);
+    if (bn->d != 0 && !(bn->flags & 2)) {
+        func_004FAD28((void *)bn->d);
     }
     bn->flags |= 0x8000;
     if (bn->flags & 1) func_004FAD28(bn);

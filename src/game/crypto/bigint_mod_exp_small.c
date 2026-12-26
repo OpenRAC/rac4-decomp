@@ -12,7 +12,7 @@ typedef struct {
 extern s32 bigint_set_word(u64, LargeInteger *);
 extern s32 bigint_copy(LargeInteger *, LargeInteger *);
 extern s32 bigint_mul_mod(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
-extern void func_00410468(s32 *);
+extern void bigint_init(s32 *);
 extern void bigint_free(LargeInteger *);
 extern s32 bigint_mul(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 bigint_divmod(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
@@ -44,8 +44,8 @@ s32 bigint_mod_square_mul(LargeInteger *base, LargeInteger *modulus, LargeIntege
     LargeInteger quotient;
     s32 error;
 
-    func_00410468((s32 *)&square);
-    func_00410468((s32 *)&quotient);
+    bigint_init((s32 *)&square);
+    bigint_init((s32 *)&quotient);
     do {
         error = bigint_mul(base, base, &square);
         if (error != 0) {

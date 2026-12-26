@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-extern u8 *func_00490968(s32);
-extern u8 func_001633D0(void);
-extern u8 *D_270928[];
+extern u8 *particle_alloc(s32);
+extern u8 random_next_int(void);
+extern u8 *smoke_puff_particle_textures[];
 
 typedef int Q128 __attribute__((mode(TI)));
 
@@ -14,7 +16,7 @@ u8 *particle_spawn_smoke_puff(Q128 *position, Q128 *velocity, s32 color, s32 end
     u8 *vars;
     u8 c;
 
-    particle = func_00490968(4);
+    particle = particle_alloc(4);
     if (particle != 0) {
         *(Q128 *)(particle + 0x10) = *position;
         particle[9] = 0xA4;
@@ -25,9 +27,9 @@ u8 *particle_spawn_smoke_puff(Q128 *position, Q128 *velocity, s32 color, s32 end
             particle[3] = 0x44;
         }
         particle[1] = 0;
-        c = *D_270928[0];
+        c = *smoke_puff_particle_textures[0];
         particle[2] = c;
-        particle[8] = func_001633D0();
+        particle[8] = random_next_int();
         vars = particle + 0x20;
         *(s32 *)(particle + 0xC) = 0;
         *(Q128 *)(particle + 0x10) = *position;

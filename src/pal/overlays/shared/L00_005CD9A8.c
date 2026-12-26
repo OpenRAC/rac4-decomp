@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/level_00.h"
 
 typedef void (*Callback)(void);
 typedef s32 (*ResultCallback)(void);
@@ -8,7 +9,7 @@ typedef struct {
     Callback callbacks[3];
 } Entry;
 
-extern Entry D_L00_004C9088[];
+extern Entry iop_module_callbacks[];
 s32 D_L00_0021E880 = 24;
 
 /* Find the first matching callback in the selected column. */
@@ -19,7 +20,7 @@ static inline Callback find_callback(u32 key, s32 lane)
     s32 i = 0;
 
     for (i = 0; !result && i < D_L00_0021E880; i++) {
-        entry = &D_L00_004C9088[i];
+        entry = &iop_module_callbacks[i];
         if (entry->key == key)
             result = entry->callbacks[lane];
     }

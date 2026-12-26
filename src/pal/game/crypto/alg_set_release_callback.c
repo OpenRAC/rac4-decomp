@@ -9,11 +9,11 @@ typedef struct {
     void (*f8)(struct RecordStorage *);
 } Methods;
 
-extern void func_004094E0__pal(struct RecordStorage *);
+extern void rsa_public_key_free(struct RecordStorage *);
 
-/* Sets the object's release callback to func_004094E0__pal and returns 0. */
+/* Sets the object's release callback to `rsa_public_key_free` and returns 0. */
 s32 alg_set_release_callback(Methods *methods)
 {
-    methods->f8 = func_004094E0__pal;
+    methods->f8 = rsa_public_key_free;
     return 0;
 }

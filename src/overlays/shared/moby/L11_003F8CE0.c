@@ -1,11 +1,12 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/level_11.h"
 #include "names/levels.h"
 
 extern s32 func_L01_00513E78();
 extern s32 moby_pool_release(void *object);
 s32 D_00220E50 = 0;
-s32 D_00220E54 = 0;
+s32 scroll_glow_pool_color = 0;
 s32 D_00220E58 = 0;
 char D_00220E60[8] = {0};
 char D_00220E68[8] = {0};
@@ -23,12 +24,12 @@ void func_L11_003F8CE0(void *moby) {
         *(char **)(vars + 0x10) = D_00220E68;
         *(s32 *)(vars + 0xC) = 0;
         *(s32 *)(vars + 4) = D_00220E50;
-        *(s32 *)(vars + 0x18) = D_00220E54;
+        *(s32 *)(vars + 0x18) = scroll_glow_pool_color;
         v = D_00220E58;
         *(char **)(vars + 8) = D_00220E70;
         *(s32 *)(vars + 0x1C) = v;
         *(s32 *)vars = 0;
-        *(s32 *)(vars + 0x20) = D_00220E54;
+        *(s32 *)(vars + 0x20) = scroll_glow_pool_color;
         moby_pool_release(moby);
     }
     func_L01_00513E78(moby);

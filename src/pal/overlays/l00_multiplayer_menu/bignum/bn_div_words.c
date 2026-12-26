@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-extern s32 func_L00_00547370(u64);
+extern s32 BN_num_bits_word(u64);
 
 /* Divides the 128-bit value high:low by a 64-bit divisor and returns the quotient; returns all
    ones for a zero divisor and 0 when the quotient would overflow. */
@@ -23,7 +23,7 @@ u64 bn_div_words(u64 high, u64 low, u64 divisor)
     if (divisor == 0) {
         return (u64)-1;
     }
-    shift = func_L00_00547370(divisor);
+    shift = BN_num_bits_word(divisor);
     if (shift != 64 && (1UL << shift) < high) {
         return 0;
     }

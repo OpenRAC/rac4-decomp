@@ -7,7 +7,7 @@ typedef struct Type2 {
 
 typedef struct Type1 {
     u8 pad0[0xAC];
-    Type2 *fAC;
+    Type2 *vars;
 } Type1;
 
 typedef struct Type3 {
@@ -21,7 +21,7 @@ typedef struct Type3 {
 void func_L02_00489D50(void *a0, Type3 *a1)
 {
     if (a1->f40 != 0) {
-        Type2 *p = a1->f40->fAC;
+        Type2 *p = a1->f40->vars;
         p->f30 += 1.0f;
         a1->f5C = p->f30;
     } else {

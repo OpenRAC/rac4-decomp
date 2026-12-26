@@ -2,17 +2,17 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 D_00167F2C_[];
-extern s32 D_00167F30_[];
-extern s32 D_00167F34_[];
-extern s32 D_00167F38_[];
-extern s32 D_00167F3C_[];
+extern s32 net_session_api_view[];
+extern s32 dme_stream_api_view[];
+extern s32 rt_socket_api_view[];
+extern s32 net_object_context_view[];
+extern s32 net_transport_api_view[];
 extern s32 D_00167F40_[];
-extern s32 D_00167F44_[];
-extern s32 D_00167F48_[];
-extern s32 D_00167F4C_[];
-extern s32 D_00167F50_[];
-extern s32 D_001681A0_[];
+extern s32 media_codec_type2_api_view[];
+extern s32 media_codec_type3_api_view[];
+extern s32 media_codec_type4_api_view[];
+extern s32 net_video_codec_api_view[];
+extern s32 net_callbacks_view[];
 #define D_00167F2C (D_00167F2C_[0])
 #define D_00167F30 (D_00167F30_[0])
 #define D_00167F34 (D_00167F34_[0])
@@ -28,14 +28,14 @@ extern s32 D_001681A0_[];
 /* Clears the registered interface pointers. */
 void dme_clear_interfaces(void) {
     net_session_api = 0;
-    D_00167F30 = 0;
+    dme_stream_api = 0;
     rt_socket_api = 0;
     net_object_context = 0;
     net_transport_api = 0;
     D_00167F40 = 0;
     net_callbacks = 0;
-    D_00167F44 = 0;
-    D_00167F48 = 0;
-    D_00167F4C = 0;
+    media_codec_type2_api = 0;
+    media_codec_type3_api = 0;
+    media_codec_type4_api = 0;
     net_video_codec_api = 0;
 }

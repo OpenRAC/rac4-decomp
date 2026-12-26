@@ -9,18 +9,18 @@ typedef struct {
     s32 color[4];
     f32 uv[8];
     u64 f70;
-    u64 f78;
+    u64 tex0;
     u64 f80;
-    u64 f88;
-} Quad;
+    u64 alpha_register;
+} ArcRibbonQuad;
 
 extern s32 D_00221270;
 extern vu0_q camera_position[];
 
-extern u64 func_00448F98(s32, s32);
-extern void func_004295B8(vu0_q *, s32);
-extern void func_004FB980(Quad *);
-extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void points_extrapolate_last(vu0_q *, s32);
+extern void quad_init_unit_square(ArcRibbonQuad *);
+extern void gfx_draw_textured_quad(void *, ArcRibbonQuad *, vu0_q *, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit(vu0_q v) {
@@ -64,8 +64,8 @@ static __inline__ void corners(vu0_q *a, vu0_q *b, const vu0_q *edge) {
 
 /* Draws an electric arc through a list of points as two ribbons that face the camera: a narrow bright core and a wide
  * glow with a scrolling texture. The two empty loops are the constructors of the pieces' corners. */
-void func_004295E0(s32 unused, s32 alpha, vu0_q *points, s32 count) {
-    Quad core, glow;
+void electric_arc_ribbon_draw(s32 unused, s32 alpha, vu0_q *points, s32 count) {
+    ArcRibbonQuad core, glow;
     vu0_q m[4];
     vu0_q low, high;
     vu0_q none;
@@ -77,24 +77,24 @@ void func_004295E0(s32 unused, s32 alpha, vu0_q *points, s32 count) {
     }
     for (n = 3; n != -1; n--) {
     }
-    core.f78 = func_00448F98(0x2B, 1);
+    core.tex0 = texture_cache_get_tex0(0x2B, 1);
     core.f80 = 0x0000FF9000000260L;
     core.f70 = 0;
-    core.f88 = ((u64)alpha << 32) | 0x68;
+    core.alpha_register = ((u64)alpha << 32) | 0x68;
     core.color[1] = 0x7FFFFFFF;
     core.color[0] = 0x7FFFFFFF;
-    glow.f78 = func_00448F98(0x2B, 1);
+    glow.tex0 = texture_cache_get_tex0(0x2B, 1);
     glow.f70 = 0;
     glow.f80 = 0x0000FF9000000260L;
-    glow.f88 = ((u64)(alpha / 3) << 32) | 0x68;
+    glow.alpha_register = ((u64)(alpha / 3) << 32) | 0x68;
     none = vu0_pair_const_q(0, 0);
     low = vu0_join(none, vu0_pair_const_q(0x3D23D70A, 0x3F800000));
     high = vu0_join(none, vu0_pair_const_q(0x3E23D70A, 0x3F800000));
     core.color[1] = red;
     glow.color[0] = red;
-    func_004295B8(points, count);
-    func_004FB980(&core);
-    func_004FB980(&glow);
+    points_extrapolate_last(points, count);
+    quad_init_unit_square(&core);
+    quad_init_unit_square(&glow);
     core.uv[0] = 0.0f;
     core.uv[1] = 0.0f;
     core.uv[2] = 0.0f;

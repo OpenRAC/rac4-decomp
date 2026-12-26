@@ -4,7 +4,7 @@
 
 typedef s32 (*Write)(void *, s32 *, s32);
 /* Mantissa format "0.%d", reached from both normalization paths. */
-extern const char D_00805A90[];
+extern const char loader_kprintf_digits_format[];
 extern s32 loader_kprintf_ftoi(s64);
 extern s32 loader_kprintf_bounded(Write, void *, s32 *, const char *, ...);
 
@@ -34,7 +34,7 @@ s32 loader_kprintf_print_double(Write write, void *ctx, s32 *remaining, f64 valu
         }
     }
     digits = loader_kprintf_ftoi((u64)(value * 1000000.0));
-    length += loader_kprintf_bounded(write, ctx, remaining, D_00805A90, digits);
+    length += loader_kprintf_bounded(write, ctx, remaining, loader_kprintf_digits_format, digits);
     if (exp >= 0)
         length += loader_kprintf_bounded(write, ctx, remaining, "e+%d", exp);
     else

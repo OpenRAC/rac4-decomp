@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern s32 func_004F0C58();
+extern s32 dma_ipu_to_set_chcr();
 extern void dma_set_source_tag();
 typedef struct { s32 data; s32 tags; s32 block_count; s32 dma_start; s32 dma_count; s32 byte_count; u8 p18[0x2C]; s32 active; u8 p48[8]; s32 time_stamps; s32 time_stamp_max; s32 time_stamp_count; s32 time_stamp_write; } ViBuf;
 /* Empties the video input ring and its time stamp queue, rebuilds the circular DMA tag list and
@@ -37,6 +37,6 @@ s32 vi_buf_reset(ViBuf *vi_buf) {
     *(volatile u32 *)0x1000B420 = 0;
     *(volatile u32 *)0x1000B410 = vi_buf->data & 0xFFFFFFF;
     *(volatile u32 *)0x1000B430 = vi_buf->tags & 0xFFFFFFF;
-    func_004F0C58(5);
+    dma_ipu_to_set_chcr(5);
     return 1;
 }

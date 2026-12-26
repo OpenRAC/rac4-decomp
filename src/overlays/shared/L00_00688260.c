@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00598118();                             /* extern */
+void exhaust_flames_set_enabled();                             /* extern */
 
-/* Calls func_L00_00598118 with 1. */
+/* Calls `exhaust_flames_set_enabled` with 1. */
 void func_L00_00688260(void) {
-    func_L00_00598118(1);
+    exhaust_flames_set_enabled(1);
 }

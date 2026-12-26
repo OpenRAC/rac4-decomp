@@ -13,17 +13,17 @@ typedef struct {
     u8 session_id[0x20];
     u8 pad68[0x24];
     s32 not_resumable;
-} SESS_004C6BA0;
+} SslSession;
 
 typedef struct {
     u8 pad0[0x64];
     u8 client_random[0x20];
-} S3_004C6BA0;
+} Ssl3State;
 
 typedef struct {
     s32 length;
     u8 *data;
-} BUF_004C6BA0;
+} MessageBuffer;
 
 typedef struct {
     s32 version;
@@ -32,29 +32,29 @@ typedef struct {
     u8 pad2C[0x4];
     s32 state;
     u8 pad34[0x8];
-    BUF_004C6BA0 *init_buf;
+    MessageBuffer *init_buf;
     s32 init_num;
     s32 init_off;
     u8 pad48[0xC];
-    S3_004C6BA0 *s3;
+    Ssl3State *s3;
     u8 pad58[0x58];
-    SESS_004C6BA0 *session;
+    SslSession *session;
     u8 padB4[0x58];
     s32 client_version;
-} SSL_004C6BA0;
+} SslConnection;
 
 extern void *libc_memcpy(void *, const void *, unsigned int);
 
-extern s32 ssl_get_new_session(SSL_004C6BA0 *, s32);
+extern s32 ssl_get_new_session(SslConnection *, s32);
 
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-typedef struct { u8 b[32]; } V32_004C6E08;
+typedef struct { u8 b[32]; } RandomBytes;
 typedef struct {
     char _p0[0x38];
     s32 (*f38)(void *);
     s32 (*f3C)(void *, void *);
-} T8_004C6E08;
+} SslMethod;
 typedef struct {
     char _p0[0x44];
     s32 f44;
@@ -63,7 +63,7 @@ typedef struct {
 } TB0_004C6E08;
 typedef struct {
     char _p0[0x44];
-    V32_004C6E08 f44;
+    RandomBytes f44;
     char _p64[0x15C - 0x64];
     s32 f15C;
 } T54_004C6E08;
@@ -71,13 +71,13 @@ typedef struct { s32 f0; u8 *f4; } T3C_004C6E08;
 typedef struct {
     s32 f0;
     char _p4[4];
-    T8_004C6E08 *f8;
+    SslMethod *f8;
     char _pC[0x3C - 0xC];
     T3C_004C6E08 *f3C;
     char _p40[0x54 - 0x40];
     T54_004C6E08 *f54;
     char _p58[4];
-    s32 f5C;
+    s32 is_session_reused;
     char _p60[0xB0 - 0x60];
     s32 fB0;
     char _pB4[0x100 - 0xB4];
@@ -110,7 +110,7 @@ s32 ssl3_get_server_hello(S_004C6E08 *ssl) {
         goto fail;
     }
     cursor += 2;
-    ssl->f54->f44 = *(V32_004C6E08 *)cursor;
+    ssl->f54->f44 = *(RandomBytes *)cursor;
     cursor += 0x20;
     session_id_len = *cursor++;
     if (session_id_len > 0x20) {
@@ -118,10 +118,10 @@ s32 ssl3_get_server_hello(S_004C6E08 *ssl) {
         ERR_put_error(20, 0x92, 0x451, 0, 0);
         goto fail;
     }
-    if (session_id_len != 0 && session_id_len == ((TB0_004C6E08 *)ssl->fB0)->f44 && func_0011A2DC(cursor, ((TB0_004C6E08 *)ssl->fB0)->f48, session_id_len) == 0) {
-        ssl->f5C = 1;
+    if (session_id_len != 0 && session_id_len == ((TB0_004C6E08 *)ssl->fB0)->f44 && libc_memcmp(cursor, ((TB0_004C6E08 *)ssl->fB0)->f48, session_id_len) == 0) {
+        ssl->is_session_reused = 1;
     } else {
-        ssl->f5C = 0;
+        ssl->is_session_reused = 0;
         if (((TB0_004C6E08 *)ssl->fB0)->f44 != 0) {
             if (ssl_get_new_session((void *)ssl, 0) == 0) {
                 alert = 0x50;
@@ -144,7 +144,7 @@ s32 ssl3_get_server_hello(S_004C6E08 *ssl) {
         ERR_put_error(20, 0x92, 0x105, 0, 0);
         goto fail;
     }
-    if (ssl->f5C != 0 && ((TB0_004C6E08 *)ssl->fB0)->fAC != cipher && (ssl->f100 & 8) == 0) {
+    if (ssl->is_session_reused != 0 && ((TB0_004C6E08 *)ssl->fB0)->fAC != cipher && (ssl->f100 & 8) == 0) {
         alert = 0x2F;
         ERR_put_error(20, 0x92, 0xC5, 0, 0);
         goto fail;

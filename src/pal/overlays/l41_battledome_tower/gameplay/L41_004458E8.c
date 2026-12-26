@@ -1,17 +1,19 @@
 #include "common.h"
 #include "pal/profile_001721E0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 extern s32 D_L41_0036D604[];
-extern s32 func_00527668(void *);
+extern s32 hero_net_is_responsive(void *);
 
 /* Reports whether the profile clock and the object's mode still allow an update. */
 s32 func_L41_004458E8(u8 *arg0)
 {
     s32 result = 1;
 
-    if (D_001721E0.f258 == 0 && D_001721E0.f1C >= 2) {
-        s32 mark = (s32)D_001721E0.region20.words.f218;
-        s32 other = *(s32 *)((u8 *)&D_001721E0 + 0x7F4);
+    if (online_session_state_pal.f258 == 0 && online_session_state_pal.f1C >= 2) {
+        s32 mark = (s32)online_session_state_pal.region20.words.f218;
+        s32 other = *(s32 *)((u8 *)&online_session_state_pal + 0x7F4);
 
         if (other < mark - 0xBB8) {
             s32 clock = D_L41_0036D604[0];
@@ -34,7 +36,7 @@ s32 func_L41_004458E8(u8 *arg0)
         }
         if (flag == 0)
             result = 0;
-        if (func_00527668(arg0) == 0)
+        if (hero_net_is_responsive(arg0) == 0)
             result = 0;
     }
     return result;

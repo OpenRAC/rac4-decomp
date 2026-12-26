@@ -1,6 +1,7 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_004F7968. */
 #include "common.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -13,7 +14,7 @@ typedef struct {
     PalTransformIndex index[0];
 } PalTransformTable;
 
-extern PalTransformTable D_L00_00565790 __attribute__((section(".sdata")));
+extern PalTransformTable dnas_block_info_table_mp __attribute__((section(".sdata")));
 
 /* Looks up the record for key in a table of {key, offset} pairs and returns its two words and
    the address of the data after them; all three are 0 when key is 0 or not found. */
@@ -26,7 +27,7 @@ void dnas_block_info_mp(u32 key, s32 *origin, s32 *count, s32 *payload)
     s32 *record = NULL;
     PalTransformTable *index;
     if (key > zero) {
-        table = &D_L00_00565790;
+        table = &dnas_block_info_table_mp;
         if (table == NULL) {
             table = NULL;
         }

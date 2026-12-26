@@ -6,7 +6,7 @@
 #include "names/resident_data.h"
 typedef struct {
     void *p0, *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8, *p9;
-} Ptr10;
+} OptionWidgetArray;
 typedef struct {
     u8 pad0[0x20];
     void (*m20)(void *, s32, s32);
@@ -86,8 +86,8 @@ typedef struct {
     u8 pad244[0x1C];
     u8 game_name[0x40];
     u8 f2A0;
-    s32 f2A4[1];
-} Arg0;
+    s32 settings_block[1];
+} CreateGameMenuOpen;
 
 typedef struct {
     u8 pad0[0x38];
@@ -96,38 +96,38 @@ typedef struct {
     u8 f19C[1];
 } Profile;
 
-extern Pair2 D_00220F40;
-extern void func_L00_0071BE28(void*, s32, u32);
-extern void func_L00_0071B3C8(void*);
+extern Pair2 create_game_menu_prompt_labels;
+extern void mp_screen_setup_frame(void*, s32, u32);
+extern void mp_screen_start_widgets(void*);
 extern s32 gui_element_set_text_level(s32, s32);
 extern void mp_screen_set_selection(void*, s32, s32);
 extern void gui_element_set_visible(s32, s32);
 extern void create_game_menu_set_mode_options(void*);
 extern void create_game_menu_apply_map(void*);
-extern void func_L00_0072D140(void*);
-extern void func_L00_0072EF78(void *, s32 *);
+extern void create_game_menu_update_option_state(void*);
+extern void create_game_menu_load_settings(void *, s32 *);
 extern Profile online_session_state;
 extern u8 *mp_session;
 extern u8 D_00220A60;
-extern s8 D_00220A20;
-extern s8 D_00220A21;
+extern s8 mp_message_deferred_dispatch_enabled;
+extern s8 mp_message_prompt_dispatch_enabled;
 extern void *libc_strcpy(void *, void *);
 extern s32 libc_sprintf(void *, const char *, ...);
 extern const char *text_get(s32);
-extern void *func_L00_0070A138(void *);
-extern void *func_L00_0070A0C8(void *);
+extern void *mp_unread_message_label_set(void *);
+extern void *mp_unread_message_icon_set(void *);
 
 /* Open the page: put its controls into their first states, fill in the name, and select the first line. */
-void create_game_menu_open(Arg0 *menu) {
+void create_game_menu_open(CreateGameMenuOpen *menu) {
     Pair2 label_table;
     s32 i;
     u32 u;
     Obj **widgets;
 
-    func_L00_0071BE28(menu, 0x2D, 0xFFFFFFFFU);
-    func_L00_0071B3C8(menu);
+    mp_screen_setup_frame(menu, 0x2D, 0xFFFFFFFFU);
+    mp_screen_start_widgets(menu);
 
-    label_table = D_00220F40;
+    label_table = create_game_menu_prompt_labels;
     for (u = 0; u < 2; u++) {
         gui_element_set_text_level(menu->gui_id_base | label_table.items[u].a, label_table.items[u].b);
     }
@@ -189,7 +189,7 @@ void create_game_menu_open(Arg0 *menu) {
     menu->f134->vtable->m20(menu->f134, 0, 0);
     menu->fC8->vtable->m20(menu->fC8, 0, 0);
 
-    menu->f138->vtable->m12C(menu->f138, 0xA, (Ptr10){
+    menu->f138->vtable->m12C(menu->f138, 0xA, (OptionWidgetArray){
         menu->fB8, menu->fBC, menu->fC0, menu->fC4, menu->fCC,
         menu->fD0, menu->fD4, menu->fD8, menu->fDC, menu->fE0
     });
@@ -204,7 +204,7 @@ void create_game_menu_open(Arg0 *menu) {
         while (name_end > menu->game_name && *name_end == ' ') {
             *name_end-- = 0;
         }
-        func_L00_0072EF78(menu, menu->f2A4);
+        create_game_menu_load_settings(menu, menu->settings_block);
         menu->fC4->vtable->m20(menu->fC4, 3, 0);
     } else {
         s32 player_number;
@@ -224,15 +224,15 @@ void create_game_menu_open(Arg0 *menu) {
 
     create_game_menu_set_mode_options(menu);
     create_game_menu_apply_map(menu);
-    func_L00_0072D140(menu);
+    create_game_menu_update_option_state(menu);
 
     gui_element_set_visible(menu->gui_id_base | 0x40, 0);
     gui_element_set_visible(menu->gui_id_base | 0x36, 0);
     if (menu->fA0 == 0x12) {
         menu->fA0 = 0x1B;
     }
-    D_00220A20 = 1;
-    D_00220A21 = 1;
-    func_L00_0070A138(menu->fB4);
-    func_L00_0070A0C8(menu->fB0);
+    mp_message_deferred_dispatch_enabled = 1;
+    mp_message_prompt_dispatch_enabled = 1;
+    mp_unread_message_label_set(menu->fB4);
+    mp_unread_message_icon_set(menu->fB0);
 }

@@ -1,14 +1,16 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x20];
     s32 (*f20)(s32, f32 *);
     u8 pad24[0x40 - 0x24];
-    vu0_q *(*f40)(s32);
-} Driver;
+    vu0_q *(*get_velocity)(s32);
+} VehicleOps;
 
 typedef union {
     vu0_q q;
@@ -19,7 +21,7 @@ typedef struct {
     u8 pad000[0x34];
     f32 f34;
     u8 pad038[0x4C - 0x38];
-    Driver *vehicle_ops;
+    VehicleOps *vehicle_ops;
     u8 pad050[0x68 - 0x50];
     f32 f68[4];
     u8 pad078[0x1E0 - 0x78];
@@ -40,15 +42,15 @@ typedef struct Moby {
     vu0_q position;
     u8 state;
     u8 pad21[0xB8 - 0x21];
-    s32 fB8;
+    s32 parent;
     u8 padBC[0xC0 - 0xBC];
     vu0_q basis[3];
     f32 angle[4];
 } Moby;
 
-extern f32 func_00454328(f32, f32);
-extern vu0_q D_00222610;
-vu0_q *D_00222620 = &D_00222610;
+extern f32 angle_add_pal(f32, f32);
+extern vu0_q walker_tilt_center;
+vu0_q *walker_tilt_center_ptr = &walker_tilt_center;
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -125,7 +127,7 @@ void walker_tilt_update(Moby *moby, Vehicle *vars) {
     vu0_q force[4];
     vu0_q torque[1];
     vu0_q *velocity;
-    Driver *ops;
+    VehicleOps *ops;
     f32 speed;
     s32 i, n;
     vu0_q sum, clear;
@@ -133,7 +135,7 @@ void walker_tilt_update(Moby *moby, Vehicle *vars) {
     for (n = 3; n != -1; n--)
         ;
     ops = vars->vehicle_ops;
-    velocity = ops->f40(moby->fB8);
+    velocity = ops->get_velocity(moby->parent);
     if (moby->state == 3) {
         speed = __builtin_fabsf(((f32 *)velocity)[2]) / vars->f34;
         speed = min_f(speed, 1.0f);
@@ -186,23 +188,23 @@ void walker_tilt_update(Moby *moby, Vehicle *vars) {
     vars->pitch_velocity -= moby->angle[0] * 0.022f;
     vars->roll_velocity -= moby->angle[1] * 0.022f;
     for (i = 0; i < 4; i++) {
-        vu0_q arm = vu0_sub_xyz(*(vu0_q *)&vars->f1E0[i], *D_00222620);
+        vu0_q arm = vu0_sub_xyz(*(vu0_q *)&vars->f1E0[i], *walker_tilt_center_ptr);
 
         torque[0] = vu0_cross_xyz(force[i], arm, force[i]);
-        vars->pitch_velocity = func_00454328(vars->pitch_velocity, ((f32 *)torque)[0]);
-        vars->roll_velocity = func_00454328(vars->roll_velocity, ((f32 *)torque)[1]);
-        vars->f3F8 = func_00454328(vars->f3F8, ((f32 *)torque)[2]);
+        vars->pitch_velocity = angle_add_pal(vars->pitch_velocity, ((f32 *)torque)[0]);
+        vars->roll_velocity = angle_add_pal(vars->roll_velocity, ((f32 *)torque)[1]);
+        vars->f3F8 = angle_add_pal(vars->f3F8, ((f32 *)torque)[2]);
     }
     {
         vu0_q kick[1];
 
-        if (ops->f20(moby->fB8, (f32 *)kick)) {
-            vars->pitch_velocity = func_00454328(vars->pitch_velocity, ((f32 *)kick)[0]);
-            vars->roll_velocity = func_00454328(vars->roll_velocity, ((f32 *)kick)[1]);
+        if (ops->f20(moby->parent, (f32 *)kick)) {
+            vars->pitch_velocity = angle_add_pal(vars->pitch_velocity, ((f32 *)kick)[0]);
+            vars->roll_velocity = angle_add_pal(vars->roll_velocity, ((f32 *)kick)[1]);
         }
     }
-    moby->angle[0] = func_00454328(moby->angle[0], vars->pitch_velocity);
-    moby->angle[1] = func_00454328(moby->angle[1], vars->roll_velocity);
+    moby->angle[0] = angle_add_pal(moby->angle[0], vars->pitch_velocity);
+    moby->angle[1] = angle_add_pal(moby->angle[1], vars->roll_velocity);
     moby->angle[0] = clamp(moby->angle[0], 0.5235988f, -0.5235988f);
     moby->angle[1] = clamp(moby->angle[1], 0.5235988f, -0.5235988f);
     euler_basis(moby, moby->angle);

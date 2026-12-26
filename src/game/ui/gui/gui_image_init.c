@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct Object {
     u32 unknown0[2];
@@ -20,7 +21,7 @@ typedef struct Object {
     u8 unknown57;
     void *resource;
 } Object;
-extern u8 D_003D3698[];
+extern u8 gui_image_vtable[];
 extern void *gui_element_init(void *storage);
 extern void ui_image_widget_set_texture(Object *object, s32 selected);
 extern void ui_image_widget_set_colors(Object *object, u32 firstColor, u32 secondColor,
@@ -31,7 +32,7 @@ Object *gui_image_init(void *storage)
 {
     Object *object = storage;
     gui_element_init(storage);
-    object->vtable = D_003D3698;
+    object->vtable = gui_image_vtable;
     object->first = 0;
     object->resource = 0;
     object->color1 = 0x80808080u;

@@ -4,14 +4,14 @@
 
 typedef struct {
     u8 pad0[0x828];
-    s32 f828;
-    s32 f82C;
+    s32 refill_needed;
+    s32 last_command;
     u8 pad830[0x848 - 0x830];
-    s32 f848;
-    s32 f84C;
+    s32 next_bits;
+    s32 bits_valid;
 } MpegDecoder;
 
-extern void func_0013EFD8();
+extern void mpeg_bits_wait_ipu();
 extern long mpeg_ipu_wait_result();
 
 static __inline__ void send(MpegDecoder *p, u32 cmd)
@@ -20,11 +20,11 @@ static __inline__ void send(MpegDecoder *p, u32 cmd)
 
     *(volatile u32 *)0x10002000 = cmd;
     m = cmd & 0xF0000000;
-    p->f82C = m;
+    p->last_command = m;
     if (m == 0x20000000 || m == 0x30000000 || m == 0x40000000) {
-        p->f828 = 0;
+        p->refill_needed = 0;
     } else {
-        p->f828 = 1;
+        p->refill_needed = 1;
     }
 }
 
@@ -33,14 +33,14 @@ u32 mpeg_get_bits(MpegDecoder *decoder, s32 count)
 {
     u32 bits;
 
-    func_0013EFD8(decoder);
-    if (decoder->f828 != 0 || decoder->f84C < count) {
+    mpeg_bits_wait_ipu(decoder);
+    if (decoder->refill_needed != 0 || decoder->bits_valid < count) {
         send(decoder, 0x40000000);
-        decoder->f848 = mpeg_ipu_wait_result(decoder);
+        decoder->next_bits = mpeg_ipu_wait_result(decoder);
     }
-    bits = (u32)decoder->f848 >> (0x20 - count);
-    decoder->f84C = 0x20;
+    bits = (u32)decoder->next_bits >> (0x20 - count);
+    decoder->bits_valid = 0x20;
     send(decoder, count | 0x40000000);
-    decoder->f848 = mpeg_ipu_wait_result(decoder);
+    decoder->next_bits = mpeg_ipu_wait_result(decoder);
     return bits;
 }

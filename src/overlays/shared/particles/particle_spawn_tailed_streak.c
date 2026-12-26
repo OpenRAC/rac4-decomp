@@ -1,11 +1,12 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
 
-extern u8 *func_00490968(s32);
+extern u8 *particle_alloc(s32);
 extern u8 *D_00298AD4[];
 extern s32 game_state;
 
@@ -16,7 +17,7 @@ u8 *particle_spawn_tailed_streak(vu0_q *position, vu0_q *velocity, s32 life, s32
     vu0_q p;
     s32 rgb;
 
-    particle = func_00490968(0x5F);
+    particle = particle_alloc(0x5F);
     if (particle == 0) {
         return 0;
     }

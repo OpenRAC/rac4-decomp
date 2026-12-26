@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_11.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -28,14 +29,14 @@ typedef struct {
     f32 f60;
     u8 pad64[0x1F0 - 0x64];
     u8 trail[0x50];
-} Vars;
+} MeteorVars;
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 state;
     u8 pad21[0xAC - 0x21];
-    Vars *vars;
+    MeteorVars *vars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q basis[3];
     f32 angle[4];
@@ -48,20 +49,20 @@ typedef struct {
 
 typedef struct {
     s32 f0[4];
-    u32 f10;
+    u32 color;
     s32 f14;
-} Style;
+} TrailDef;
 
 extern s32 game_frame_count;
-extern vu0_q *D_00222510;
-extern DrawContext D_00222514;
+extern vu0_q *quad_corners;
+extern DrawContext quad_colors;
 extern s32 D_00222528;
 extern View D_0022CC80[];
 extern Axes D_0022CF10[];
 extern s32 current_view;
-extern Style D_L11_0039C928;
-extern vu0_q D_003A4D30[];
-extern u8 D_003A4D70[];
+extern TrailDef meteor_trail_style;
+extern vu0_q billboard_corner_offsets[];
+extern u8 quad_texcoord_sets[];
 
 extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 color_mix(s32, s32, f32);
@@ -69,7 +70,7 @@ extern void gs_set_texture(void *, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern void draw_buffers_submit_quad(void *, s32);
-extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
+extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 extern s32 lerp_int(s32, s32, f32);
 extern void trail_draw(void *, void *);
 
@@ -164,7 +165,7 @@ static __inline__ void draw(const vu0_q *at) {
 
     place(at, m);
     for (i = 0; i < 4; i++) {
-        put_corner(&D_00222510[i], D_003A4D30[i], m, &acc);
+        put_corner(&quad_corners[i], billboard_corner_offsets[i], m, &acc);
     }
 }
 
@@ -175,7 +176,7 @@ static __inline__ vu0_q behind(const vu0_q *at, const vu0_q *basis) {
 
 /* Draws a falling meteor: its model, a glow that faces the camera, the flame behind it, and its trail. */
 void meteor_draw(Moby *moby) {
-    Vars *vars = moby->vars;
+    MeteorVars *vars = moby->vars;
     vu0_q m[4];
 
     if (moby->state == 1 || moby->state == 2 || moby->state == 4 || moby->state == 5) {
@@ -205,14 +206,14 @@ void meteor_draw(Moby *moby) {
             }
         }
         color = color_mix(0, 0x80102080, fade);
-        gs_set_texture(&D_00222510, 0x3B);
-        gs_set_blend_mode(&D_00222510, 2, 1, 1);
-        D_00222514.colors[0] = color;
-        D_00222514.colors[1] = color;
-        D_00222514.colors[2] = color;
-        D_00222514.colors[3] = color;
-        copy_aligned(D_00222514.texcoords, entry(D_003A4D70, 3), 0x20);
-        context = &D_00222510;
+        gs_set_texture(&quad_corners, 0x3B);
+        gs_set_blend_mode(&quad_corners, 2, 1, 1);
+        quad_colors.colors[0] = color;
+        quad_colors.colors[1] = color;
+        quad_colors.colors[2] = color;
+        quad_colors.colors[3] = color;
+        copy_aligned(quad_colors.texcoords, entry(quad_texcoord_sets, 3), 0x20);
+        context = &quad_corners;
         draw(&vars->target);
         draw_buffers_submit_quad(context, 1);
         {
@@ -221,19 +222,19 @@ void meteor_draw(Moby *moby) {
             copy_basis(m, vars->basis);
             m[3] = behind(&vars->target, vars->basis);
             color = color_mix(0, 0xFF103080, fade * fade);
-            func_L00_005B7820(&D_00222528, m, 0x1F, color, 4, 0, age);
+            tube_draw(&D_00222528, m, 0x1F, color, 4, 0, age);
         }
     }
     if (moby->state != 1) {
         s32 alpha;
 
-        D_L11_0039C928.f10 &= 0xFFFFFF;
+        meteor_trail_style.color &= 0xFFFFFF;
         if (moby->state == 1 || moby->state == 5) {
             alpha = lerp_int(0, 0xFF, vars->f60);
         } else {
             alpha = moby->state == 6 ? 0 : 0xFF;
         }
-        D_L11_0039C928.f10 |= alpha << 24;
+        meteor_trail_style.color |= alpha << 24;
         trail_draw(&D_00222528, vars->trail);
     }
 }

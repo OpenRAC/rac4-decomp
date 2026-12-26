@@ -38,13 +38,13 @@ s32 mp_lobby_destination_kind = 0;
 s32 mp_lobby_destination_channel = 0xffffffff;
 s32 mp_lobby_destination_game = 0xffffffff;
 u8 mp_lobby_destination_locked = 0;
-extern s32 D_00220A54;
-extern s32 D_00220A58;
+extern s32 mp_clan_challenge_accepted_game_id;
+extern s32 mp_clan_challenge_accepted_world_id;
 extern Session *mp_session;
 extern char mp_lobby_destination_password;
 extern PlayerSlot mp_lobby_slots[];
 extern char *libc_strcpy(char *, const char *);
-extern void func_L00_0070E398(s32);
+extern void mp_lobby_kick_player(s32);
 extern void mp_lobby_send_game_destination(s32, s32, s32, s32, const char *);
 
 static __inline__ u8 is_member(s32 id) {
@@ -91,8 +91,8 @@ s32 mp_lobby_set_game_destination(s32 channel_id, s32 game_id, s32 locked, const
         if (id == -1) {
             continue;
         }
-        if (channel_id == D_00220A58 && game_id == D_00220A54 && mp_session->room != NULL && !is_member(id)) {
-            func_L00_0070E398(id);
+        if (channel_id == mp_clan_challenge_accepted_world_id && game_id == mp_clan_challenge_accepted_game_id && mp_session->room != NULL && !is_member(id)) {
+            mp_lobby_kick_player(id);
         }
         mp_lobby_send_game_destination(id, channel_id, game_id, locked, password);
     }

@@ -6,17 +6,17 @@
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C4270). */
 typedef struct {
     char _p0[0x38];
-    void *(*f38)(u8 *);
-    s32 (*f3C)(void *, void *);
+    void *(*get_cipher_by_bytes)(u8 *);
+    s32 (*put_cipher_by_bytes)(void *, void *);
 } Type2;
 typedef struct {
     char _p0[8];
-    Type2 *f8;
+    Type2 *method;
 } Type3;
 extern void ERR_put_error(s32, s32, s32, void *, s32);
 extern void *sk_new(void *);
 extern void sk_zero(void *);
-extern s32 func_L00_005081E0(void *, void *);
+extern s32 sk_push(void *, void *);
 extern void sk_free(void *);
 
 /* Decodes a wire-format cipher list into a stack of ciphers, reusing the caller's stack if
@@ -26,7 +26,7 @@ void *ssl_decode_cipher_list(Type3 *ssl, u8 *data, s32 len, void **list) {
     void *stack;
     void *cipher;
 
-    entry_size = ssl->f8->f3C(0, 0);
+    entry_size = ssl->method->put_cipher_by_bytes(0, 0);
     if (len % entry_size != 0) {
         ERR_put_error(0x14, 0xA2, 0x97, 0, 0);
         return 0;
@@ -38,9 +38,9 @@ void *ssl_decode_cipher_list(Type3 *ssl, u8 *data, s32 len, void **list) {
         sk_zero(stack);
     }
     for (offset = 0; offset < len; offset += entry_size) {
-        cipher = ssl->f8->f38(data);
+        cipher = ssl->method->get_cipher_by_bytes(data);
         data += entry_size;
-        if (cipher != 0 && func_L00_005081E0(stack, cipher) == 0) {
+        if (cipher != 0 && sk_push(stack, cipher) == 0) {
             ERR_put_error(0x14, 0xA2, 0x21, 0, 0);
             if (list != 0 && *list != 0) {
                 goto fail;

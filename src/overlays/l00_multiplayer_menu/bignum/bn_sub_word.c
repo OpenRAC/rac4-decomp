@@ -4,10 +4,10 @@
 
 typedef union {
     unsigned long v;
-} Type2;
+} BnWord;
 
 typedef struct {
-    Type2 *words;
+    BnWord *words;
     int word_count;
     int capacity;
     int negative;

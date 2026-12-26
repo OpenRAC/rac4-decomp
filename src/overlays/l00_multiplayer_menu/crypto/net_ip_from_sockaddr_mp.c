@@ -9,9 +9,9 @@ struct SockAddr {
     s32 ip;
 };
 
-s32 func_L00_005664A8(s32);
+s32 byte_swap_u32(s32);
 
 /* Byte-swaps the IP at offset 4 of a socket address into the first argument. */
 void net_ip_from_sockaddr_mp(s32 *ip, SockAddr *address) {
-    *ip = func_L00_005664A8(address->ip);
+    *ip = byte_swap_u32(address->ip);
 }

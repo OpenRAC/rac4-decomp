@@ -5,18 +5,18 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 source;
+    s32 destination;
+    s32 size;
     s32 fC;
 } Type2;
 
 extern s32 libc_strlen(u8 *);
 extern char *libc_strncpy(char *, char *, s32);
-extern s32 func_00126F40();
-extern s32 func_00126F60(Type2 *, s32);
+extern s32 sif_dma_status();
+extern s32 sif_set_dma(Type2 *, s32);
 extern s32 sce_sif_alloc_sys_memory(s32 a0, s32 a1, s32 a2);
-extern s32 func_0012C330(s32 arg0);
+extern s32 sif_free_sys_memory(s32 arg0);
 extern s32 func_0012CBE0(s32 a0, s32 a1, char *a2, u32 *a3);
 extern u8 embedded_iop_module[];
 extern u8 embedded_iop_module_end[];
@@ -60,18 +60,18 @@ s32 net_load_embedded_iop_module(char *first_arg, char *second_arg, u32 *module_
     iop_address = sce_sif_alloc_sys_memory(0, module_size, 0);
     if (iop_address != 0) {
         s32 id;
-        dma.f0 = (s32)embedded_iop_module;
-        dma.f4 = iop_address;
-        dma.f8 = module_size;
+        dma.source = (s32)embedded_iop_module;
+        dma.destination = iop_address;
+        dma.size = module_size;
         dma.fC = 0;
-        id = func_00126F60(&dma, 1);
+        id = sif_set_dma(&dma, 1);
         if (id != 0) {
-            while (func_00126F40(id) >= 0) {
+            while (sif_dma_status(id) >= 0) {
             }
             func_0012CBE0(iop_address, args_size, buf, &status);
             *module_result = status >> 8;
         }
-        func_0012C330(iop_address);
+        sif_free_sys_memory(iop_address);
     }
     return 0;
 }

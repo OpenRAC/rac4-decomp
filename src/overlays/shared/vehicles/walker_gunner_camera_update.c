@@ -30,12 +30,12 @@ typedef struct {
     f32 v[3];
 } Angles;
 
-extern vu0_q D_003AB880[3];
-extern vu0_q D_003AB8B0[3];
-vu0_q *walker_gunner_camera_offsets = D_003AB880;
-vu0_q *walker_gunner_camera_backs = D_003AB8B0;
+extern vu0_q walker_gunner_view_offsets[3];
+extern vu0_q walker_gunner_camera_back_vectors[3];
+vu0_q *walker_gunner_camera_offsets = walker_gunner_view_offsets;
+vu0_q *walker_gunner_camera_backs = walker_gunner_camera_back_vectors;
 f32 walker_gunner_camera_pitches[3] = {0.2617994f, 0.17453292f, 0.08726646f};
-f32 D_002224A0[3] = {0.20943952f, 0.034906585f, 0.17453292f};
+f32 walker_gunner_camera_pitch_offsets[3] = {0.20943952f, 0.034906585f, 0.17453292f};
 
 extern s32 func_L00_006A9E60(void);
 extern f32 lerp_float(f32, f32, f32);
@@ -95,7 +95,7 @@ void walker_gunner_camera_update(Moby *moby, Vars *vars) {
     if (vars->look_pitch < 0.0f) {
         blend = vars->look_pitch / -0.52359879f;
         if (func_L00_006A9E60()) {
-            pitch_offset = lerp_float(D_002224A0[1], D_002224A0[0], blend);
+            pitch_offset = lerp_float(walker_gunner_camera_pitch_offsets[1], walker_gunner_camera_pitch_offsets[0], blend);
         } else {
             pitch_offset = lerp_float(walker_gunner_camera_pitches[1], walker_gunner_camera_pitches[0], blend);
         }
@@ -104,7 +104,7 @@ void walker_gunner_camera_update(Moby *moby, Vars *vars) {
     } else {
         blend = vars->look_pitch / 0.52359879f;
         if (func_L00_006A9E60()) {
-            pitch_offset = lerp_float(D_002224A0[1], D_002224A0[2], blend);
+            pitch_offset = lerp_float(walker_gunner_camera_pitch_offsets[1], walker_gunner_camera_pitch_offsets[2], blend);
         } else {
             pitch_offset = lerp_float(walker_gunner_camera_pitches[1], walker_gunner_camera_pitches[2], blend);
         }

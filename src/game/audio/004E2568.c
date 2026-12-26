@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game_data.h"
 typedef struct { u16 f0; s16 f2, f4, f6; s32 f8, fc; u32 f10; s32 f14, f18; char pad[0x24]; u8 f40; char tail[0xf]; } Entry;
-extern Entry D_003232C0[];
+extern Entry game_sound_voices[];
 /* Initialize the twelve records. */
 void func_004E2568(void) {
-    Entry *p = D_003232C0;
+    Entry *p = game_sound_voices;
     Entry *end = p + 12;
     do {
         p->f40 = 0;

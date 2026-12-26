@@ -2,8 +2,25 @@
 #ifndef NAMES_PAL_LEVEL_08_H
 #define NAMES_PAL_LEVEL_08_H
 
+#define is_multiplayer D_0021E714
 #define throw_gravity_l01 D_002210E0
 #define moby_list D_002214F4
+#define spectator_wave_start_level D_L08_00222170
+#define spectator_return_idle_level D_00222174
+#define spectator_cheer_start_level D_00222178
+#define spectator_wave_period_frames D_0022217C
+#define spectator_wave_angle_window D_00222180
+#define zero_vector D_00222550
+#define zero_vector_l08 D_L08_00222550
+#define moby_group_max D_00222760__pal
+#define moby_group_max_l08 D_L08_00222760
+#define hit_records D_002424C0
+#define moby_group_lists D_00288AA0
+#define moby_group_lists_l08 D_L08_00288AA0
+#define level_splines D_00294140
+#define rocket_drop_spark_particle_textures D_0029559C
+#define hero_list D_00362AB8
 #define announcer_comment_lines D_0039C498
+#define burst_trail_effect_defaults D_003A6320
 
 #endif

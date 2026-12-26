@@ -17,8 +17,8 @@ extern s32 game_state;
 
 #define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
 extern u8 *match_rules;
-typedef struct { u8 pad[0xA8]; u8 fA8[0x10]; } Type1;
-extern Type1 D_00171D38;
+typedef struct { u8 pad[0xA8]; u8 camera_modes[0x10]; } GameSettings;
+extern GameSettings game_settings;
 typedef s32 (*Fn1)(u8 *);
 
 /* Per-frame update of the hero's equipment: sets its flags, creates, places and updates the item
@@ -44,13 +44,13 @@ void hero_update_equipment(u8 *hero) {
     }
     hero_spawn_equipment_mobys(hero);
     if (F(hero, s32, 0x2318) != 1) {
-        if (D_00171D38.fA8[F(hero, s32, 0x2F10)]) {
+        if (game_settings.camera_modes[F(hero, s32, 0x2F10)]) {
             F(hero, s32, 0x2300) |= 8;
         } else if (F(hero, s32, 0x2300) & 8) {
             F(hero, s32, 0x2300) &= ~8;
         }
         if (is_multiplayer == 1) {
-            if (!D_00171D38.fA8[F(hero, s32, 0x2F10)]) {
+            if (!game_settings.camera_modes[F(hero, s32, 0x2F10)]) {
                 F(hero, s32, 0x2300) |= 0x20;
             } else if (F(hero, s32, 0x2300) & 0x20) {
                 F(hero, s32, 0x2300) &= ~0x20;
@@ -71,7 +71,7 @@ void hero_update_equipment(u8 *hero) {
             }
         }
         if (is_multiplayer == 1 && F(match_rules, s8, 0x12) && F(hero, s32, 0x2EE8) && !F(hero, s32, 0x2EF4)) {
-            if (!D_00171D38.fA8[F(hero, s32, 0x2F10)]) {
+            if (!game_settings.camera_modes[F(hero, s32, 0x2F10)]) {
                 if (F(F(hero, u8 *, 0x2F00), s32, 0x1A4) & 2) {
                     func_L00_006CBC48(hero, 0);
                 }

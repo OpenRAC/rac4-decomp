@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -17,7 +18,7 @@ typedef struct {
 } DebrisVars;
 
 typedef struct {
-    u8 f0, blend, texture, render;
+    u8 type, blend, texture, render;
     u32 color;
     u8 angle, kind;
     s16 life;
@@ -27,14 +28,14 @@ typedef struct {
 } Particle;
 
 extern vu0_q D_L00_0022CAC0;
-extern u8 *D_L00_00276874[];
-extern void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
-extern u32 func_00454480(u32, u32, f32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00472E40(s32);
+extern u8 *debris_particle_textures[];
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
+extern u32 color_mix_pal(u32, u32, f32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 rand_below_pal(s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(void *);
@@ -80,9 +81,9 @@ void particle_update_debris_grey(Particle *particle) {
     f32 heading, angle, offset_x, offset_y;
     s32 life, spin;
 
-    func_004EEDC8__pal(&particle->position, &particle->position, 0);
+    platform_carry_point(&particle->position, &particle->position, 0);
     if (vars->state == 0) {
-        particle->color = func_00454480(0x7F232323, 0x7F373737, (f32)particle->life * vars->inverse_duration);
+        particle->color = color_mix_pal(0x7F232323, 0x7F373737, (f32)particle->life * vars->inverse_duration);
     } else if (vars->state == 1) {
         if (below(vars->floor_z, vec_z(particle->position))) {
             velocity_q = *(vu0_q *)&vars->velocity_x;
@@ -90,25 +91,25 @@ void particle_update_debris_grey(Particle *particle) {
             velocity_q = vu0_sub_z(velocity_q, vu0_float_x(vec_w(velocity_q)));
             *(vu0_q *)&vars->velocity_x = velocity_q;
         } else if (vars->puff) {
-            heading = func_00454208(vec_x(particle->position) - vec_x(D_L00_0022CAC0), vec_y(particle->position) - vec_y(D_L00_0022CAC0));
-            func_00472F10(1.0f, 2.0f);
+            heading = math_atan2_pal(vec_x(particle->position) - vec_x(D_L00_0022CAC0), vec_y(particle->position) - vec_y(D_L00_0022CAC0));
+            rand_range_signed_pal(1.0f, 2.0f);
             position = particle->position;
-            offset_x = func_00472F10(0.0f, 0.15f);
-            offset_y = func_00472F10(0.0f, 0.15f);
+            offset_x = rand_range_signed_pal(0.0f, 0.15f);
+            offset_y = rand_range_signed_pal(0.0f, 0.15f);
             offset(&position, offset_x, offset_y);
-            angle = func_00454328(heading, func_00472F10(0.0f, -6.2831855f));
+            angle = angle_add_pal(heading, rand_range_signed_pal(0.0f, -6.2831855f));
             flat_velocity(&velocity, angle, scratch);
-            life = frames(func_00472E70(10, 30));
-            spin = func_00472E70(-2, -4);
+            life = frames(rand_int_pal(10, 30));
+            spin = rand_int_pal(-2, -4);
             puff = func_L00_0061AB40(&position, &velocity, life, 0x202020, spin, 127, 0, 0, 189000.0f, 84000.0f, 0.0f);
             if (puff) {
-                puff[2] = D_L00_00276874[0][0];
-                puff[3] = func_00472E40(6) ? 72 : 68;
+                puff[2] = debris_particle_textures[0][0];
+                puff[3] = rand_below_pal(6) ? 72 : 68;
             }
             vars->puff = 0;
         }
     } else if (vars->state == 2) {
-        particle->color = func_00454480(0x232323, 0x7F232323, (f32)particle->life * vars->inverse_duration);
+        particle->color = color_mix_pal(0x232323, 0x7F232323, (f32)particle->life * vars->inverse_duration);
     }
     if (timer_tick_short(&particle->life) && vars->state == 0) {
         vars->state = 1;

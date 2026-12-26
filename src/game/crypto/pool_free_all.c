@@ -4,37 +4,37 @@
 #include "names/game.h"
 
 typedef struct {
-    void *f0;
-    s32 f4;
-    void (*f8)(void *);
+    void *block;
+    s32 size;
+    void (*release)(void *);
 } Entry;
 
 typedef struct {
-    s32 f0;
+    s32 count;
     s32 f4;
-    Entry *f8;
-} Type1;
+    Entry *entries;
+} CryptoPool;
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 
 // Releases every live entry of the table (through its own callback when it has one, else by
 // clearing and freeing the block) and empties the table.
-void pool_free_all(Type1 *pool) {
-    s32 remaining = pool->f0;
+void pool_free_all(CryptoPool *pool) {
+    s32 remaining = pool->count;
     s32 t;
-    Entry *entry = pool->f8;
+    Entry *entry = pool->entries;
 
     for (; t = remaining, remaining--, t != 0; entry++) {
-        if (entry->f0 != 0) {
-            if (entry->f8 != 0) {
-                entry->f8(entry->f0);
+        if (entry->block != 0) {
+            if (entry->release != 0) {
+                entry->release(entry->block);
             } else {
-                func_00403308(entry->f0, 0, entry->f4);
-                lib_free(entry->f0);
+                mem_set_checked(entry->block, 0, entry->size);
+                lib_free(entry->block);
             }
-            entry->f0 = 0;
+            entry->block = 0;
         }
     }
-    pool->f0 = 0;
+    pool->count = 0;
 }

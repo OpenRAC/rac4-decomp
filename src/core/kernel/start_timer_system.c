@@ -5,9 +5,9 @@
 
 extern s32 disable_interrupts(void);
 extern s32 enable_interrupts(void);
-extern void func_0012DC10(int);
-extern s32 func_0012E320(void);
-extern void func_0012DE28(s32);
+extern void set_timer2_mode(int);
+extern s32 get_timer_system_time(void);
+extern void schedule_timer_interrupt(s32);
 
 /* Starts timer 2 and schedules the next timer interrupt. Returns 1 if it was already counting,
    else 0. */
@@ -21,8 +21,8 @@ s32 start_timer_system(void) {
         }
         return 1;
     }
-    func_0012DC10((int)((mode & 0xFFFFF3FF) | 0x80));
-    func_0012DE28(func_0012E320());
+    set_timer2_mode((int)((mode & 0xFFFFF3FF) | 0x80));
+    schedule_timer_interrupt(get_timer_system_time());
     if (interrupts_were_on != 0) {
         enable_interrupts();
     }

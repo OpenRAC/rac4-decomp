@@ -19,14 +19,14 @@ typedef struct {
 
 extern s32 bn_ucmp(Type2 *, Type2 *);
 extern Type2 *bn_copy(Type2 *, Type2 *);
-extern s32 func_L00_00538508(Type2 *, unsigned long);
+extern s32 BN_set_word(Type2 *, unsigned long);
 extern s32 bn_num_bits(Type2 *);
 extern void *bn_lshift(Type2 *, Type2 *, s32);
 extern void bn_init(Type2 *);
 extern Type2 *bn_expand(Type2 *, s32);
 extern s32 bn_usub(Type2 *, Type2 *, Type2 *);
 extern unsigned long bn_div_words(unsigned long, unsigned long, unsigned long);
-extern unsigned long func_L00_00539898(unsigned long *, unsigned long *, s32, unsigned long);
+extern unsigned long bn_mul_words(unsigned long *, unsigned long *, s32, unsigned long);
 extern s32 bn_sub(Type2 *, Type2 *, Type2 *);
 extern s32 BN_add(Type2 *, Type2 *, Type2 *);
 extern void bn_fix_top(Type2 *);
@@ -48,7 +48,7 @@ s32 BN_div(Type2 *dv, Type2 *rm, Type2 *num, Type2 *divisor, Type3 *ctx) {
         if (rm != 0) {
             if (bn_copy(rm, num) == 0) return 0;
         }
-        if (dv != 0) func_L00_00538508(dv, 0);
+        if (dv != 0) BN_set_word(dv, 0);
         return 1;
     }
 
@@ -166,7 +166,7 @@ s32 BN_div(Type2 *dv, Type2 *rm, Type2 *num, Type2 *divisor, Type3 *ctx) {
                 q--;
             }
         }
-        l0 = func_L00_00539898(tmp->d, sdiv->d, div_n, q);
+        l0 = bn_mul_words(tmp->d, sdiv->d, div_n, q);
         tmp->d[div_n] = l0;
         for (j = div_n + 1; j > 0; j--)
             if (tmp->d[j - 1]) break;

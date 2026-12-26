@@ -39,14 +39,14 @@ typedef union {
         u32 lo;
         u32 hi;
     } w;
-} DU;
+} DoubleBits;
 
 extern u64 mprec_b2d(Bigint *, s32 *);
 extern u64 func_00131138(u64, u64);
 
 u64 mprec_ratio(Bigint *a, Bigint *b) {
-    DU da;
-    DU db;
+    DoubleBits da;
+    DoubleBits db;
     s32 k;
     s32 ka;
     s32 kb;

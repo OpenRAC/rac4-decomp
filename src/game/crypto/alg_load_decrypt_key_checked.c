@@ -9,7 +9,7 @@ s32 alg_load_decrypt_key_checked(Request *context, PalRecordObject *key_object, 
     if (result != 0) {
         return result;
     }
-    result = func_003FF868(key_object);
+    result = crypto_obj_validate_resident(key_object);
     if (result != 0) {
         return result;
     }

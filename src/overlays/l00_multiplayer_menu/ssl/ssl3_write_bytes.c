@@ -6,7 +6,7 @@
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C91C0). */
 typedef struct Ssl3State {
     u8 pad0[0xE4];
-    s32 fE4;
+    s32 wnum;
 } Ssl3State;
 
 typedef struct Ssl Ssl;
@@ -37,7 +37,7 @@ struct Ssl {
 extern s32 SSL_state(Ssl *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ssl3_write_record(Ssl *, s32, s32, s32);
-extern void func_L00_004FE1F8(Ssl *, s32, s32);
+extern void ssl3_update_finished_digests(Ssl *, s32, s32);
 
 /* Writes len bytes as SSL 3 records of the given content type, completing the handshake first if
    needed. Returns the number of bytes sent, or the failing result. */
@@ -50,8 +50,8 @@ s32 ssl3_write_bytes(Ssl *ssl, s32 type, s32 buf, s32 len)
     s32 chunk;
 
     ssl->f18 = 1;
-    written = ssl->f54->fE4;
-    ssl->f54->fE4 = 0;
+    written = ssl->f54->wnum;
+    ssl->f54->wnum = 0;
     if ((SSL_state(ssl) & 0x3000) && ssl->f1C == 0) {
         if (ssl->f20 == 0) {
             ERR_put_error(0x14, 0x9F, 0x44D, 0, 0);
@@ -83,11 +83,11 @@ s32 ssl3_write_bytes(Ssl *ssl, s32 type, s32 buf, s32 len)
             }
         }
         if (result <= 0) {
-            ssl->f54->fE4 = written;
+            ssl->f54->wnum = written;
             return result;
         }
         if (type == 0x16) {
-            func_L00_004FE1F8(ssl, chunk, result);
+            ssl3_update_finished_digests(ssl, chunk, result);
         }
         if (result == len) {
             return written + result;

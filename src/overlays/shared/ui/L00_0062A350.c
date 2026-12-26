@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_0049B208();                                 /* extern */
+void ui_menu_back();                                 /* extern */
 
 /* Goes back one menu page for context 0. */
 void func_L00_0062A350(void) {
-    func_0049B208(0);
+    ui_menu_back(0);
 }

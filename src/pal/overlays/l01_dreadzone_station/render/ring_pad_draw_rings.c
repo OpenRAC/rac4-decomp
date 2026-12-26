@@ -33,16 +33,16 @@ typedef struct {
 } Player;
 
 extern Player *hero_pointers[];
-extern f32 D_003AC9C0[];
-extern f32 D_003ACAC8[];
+extern f32 ring_cosine_table[];
+extern f32 ring_sine_table[];
 
-s32 D_00222874 = 0x64;
+s32 ring_pad_ring_period_frames = 0x64;
 f32 ring_pad_height = 1.0f;
 f32 ring_pad_alpha = 128.0f;
 
-extern s32 func_004535C0(void *, vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /* The distance between two points. */
@@ -60,7 +60,7 @@ void ring_pad_draw_rings(Moby *moby) {
     s32 count, step, verts, period, i, j;
     u32 color;
 
-    if (func_004535C0(draw_camera, &moby->position, moby->f32_, 1.65f) == -1) {
+    if (effect_sphere_is_visible(draw_camera, &moby->position, moby->f32_, 1.65f) == -1) {
         return;
     }
     range = distance(moby->position, camera_position[0]);
@@ -85,9 +85,9 @@ void ring_pad_draw_rings(Moby *moby) {
     count = 16;
     step = 64 / count;
     color = 0xFFAA70;
-    func_0044DBE0(&quad_corners, 0x2B);
+    gs_set_texture_pal(&quad_corners, 0x2B);
     gs_set_blend_mode(&quad_corners, 0, 1, 1);
-    period = (D_00222874 * 5 + 2) / 6;
+    period = (ring_pad_ring_period_frames * 5 + 2) / 6;
     phase = (f32)(game_frame_count % period) / period;
     verts = (count + 1) * 2;
     for (i = 0; i < 3; i++) {
@@ -100,8 +100,8 @@ void ring_pad_draw_rings(Moby *moby) {
         u32 color1 = color | ((s32)(ring_pad_alpha * 0.5f * fade) << 24);
 
         for (j = 0; j <= count; j++) {
-            f32 y = D_003ACAC8[j * step];
-            f32 x = D_003AC9C0[j * step];
+            f32 y = ring_sine_table[j * step];
+            f32 x = ring_cosine_table[j * step];
             vu0_q direction = vu0_turn(vu0_join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)), moby->basis);
 
             points[0] = vu0_add_xyz(moby->position, vu0_scale_xyz(direction, vu0_const_x(0x3F933333)));

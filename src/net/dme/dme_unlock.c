@@ -4,9 +4,9 @@
 #include "names/resident_data.h"
 extern s32 dme_runtime[];
 
-s32 func_01EA9ED8(s32, s32);
+s32 dme_lock_release(s32, s32);
 
 /* Releases one level of the runtime lock. */
 void dme_unlock(void) {
-    func_01EA9ED8(dme_runtime[0] + 0x28, 0);
+    dme_lock_release(dme_runtime[0] + 0x28, 0);
 }

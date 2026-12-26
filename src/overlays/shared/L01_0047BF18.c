@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 /*
  * What the object keeps for itself: the timer goes from 0 to 15.
@@ -25,14 +26,14 @@ typedef struct {
 /*
  * The direction the sheets face.
  */
-extern vu0_q D_00221A00[];
-vu0_q *D_00221A10 = D_00221A00;
+extern vu0_q ground_sheet_normal[];
+vu0_q *ground_sheet_normal_ptr = ground_sheet_normal;
 
 /*
  * The direction in which they are lifted off the ground.
  */
-extern vu0_q D_00221A20[];
-vu0_q *D_00221A30 = D_00221A20;
+extern vu0_q ground_sheet_lift_axis[];
+vu0_q *ground_sheet_lift_axis_ptr = ground_sheet_lift_axis;
 
 /*
  * The quad that is being drawn: its corners, then their colours and texture coordinates.
@@ -46,7 +47,7 @@ extern struct {
 /*
  * The corners of a unit square.
  */
-extern vu0_q D_003AC880[4];
+extern vu0_q unit_square_corners[4];
 
 /* The table of texture coordinates, 0x20 bytes an entry. */
 extern u8 strip_texcoord_sets[];
@@ -101,7 +102,7 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z) {
 
 /* A corner of the sheet, turned and moved by a matrix. */
 static __inline__ void put_corner(vu0_q *out, s32 i, vu0_q *point, const vu0_q *matrix) {
-    *point = vu0_turn4(D_003AC880[i], matrix);
+    *point = vu0_turn4(unit_square_corners[i], matrix);
     out[i] = *point;
 }
 
@@ -152,13 +153,13 @@ static __inline__ void draw_sheet(const vu0_q *place, const vu0_q *normal, f32 a
 }
 
 /* Draws the two fading sheets that lie on the ground under an object. */
-void func_L01_0047BF18(Moby *moby) {
+void ground_sheets_draw_fading(Moby *moby) {
     f32 fade = 1.0f - (f32)moby->vars->timer / 15.0f;
-    vu0_q place = along(&moby->position, D_00221A30, vu0_const_x(0x3E99999A));
+    vu0_q place = along(&moby->position, ground_sheet_lift_axis_ptr, vu0_const_x(0x3E99999A));
 
     gs_set_texture(&quad_corners, 0x27);
     copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
     gs_set_blend_mode(&quad_corners, 1, 1, 1);
-    draw_sheet(&place, D_00221A10, 0.0f, color_mix(0xFF0000FF, 0xFF, fade));
-    draw_sheet(&place, D_00221A10, 0.0f, color_mix(0xFF0000FF, 0xFF, fade));
+    draw_sheet(&place, ground_sheet_normal_ptr, 0.0f, color_mix(0xFF0000FF, 0xFF, fade));
+    draw_sheet(&place, ground_sheet_normal_ptr, 0.0f, color_mix(0xFF0000FF, 0xFF, fade));
 }

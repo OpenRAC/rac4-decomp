@@ -9,10 +9,10 @@ typedef struct HookHeadLink {
     f32 step_length;
 } HookHeadLink;
 
-typedef struct Obj {
+typedef struct HookHeadMoby {
     char pad0[0x10];
     char f10[0x10];
-    u8 f20;
+    u8 state;
     char pad21[0xF];
     u8 f30;
     u8 f31;
@@ -21,43 +21,43 @@ typedef struct Obj {
     char pad36[0x1E];
     u8 f54;
     char pad55[0x57];
-    HookHeadLink *fAC;
+    HookHeadLink *pvars;
     char padB0[0x10];
     u128 fC0;
     u128 fD0;
     u128 fE0;
-} Obj;
+} HookHeadMoby;
 
-extern Obj *func_0046C1F0(s32, s32);
-extern void func_0046D258(void *, s32, void *);
-extern void func_00470990(Obj *, s32, s32, s32);
-extern void moby_update_bounds(Obj *);
-extern void func_00474148(Obj *, s32, s32, f32);
+extern HookHeadMoby *moby_spawn_pal(s32, s32);
+extern void moby_joint_world_position_pal(void *, s32, void *);
+extern void moby_set_rgb_pal(HookHeadMoby *, s32, s32, s32);
+extern void moby_update_bounds(HookHeadMoby *);
+extern void moby_set_anim(HookHeadMoby *, s32, s32, f32);
 
 /* Spawns the hook head (moby class 0x18E1) for the gadget at its first joint with its axes,
    storing the gadget and the distance it travels per frame. Returns null when no moby is free. */
-Obj *hook_head_spawn(Obj *gadget, f32 step_length) {
-    Obj *head;
+HookHeadMoby *hook_head_spawn(HookHeadMoby *gadget, f32 step_length) {
+    HookHeadMoby *head;
     HookHeadLink *vars;
 
-    head = func_0046C1F0(0x18E1, 0x80);
+    head = moby_spawn_pal(0x18E1, 0x80);
     if (head != NULL) {
-        vars = head->fAC;
+        vars = head->pvars;
         vars->step_length = step_length;
         vars->gadget = gadget;
         head->f30 = 0xFF;
         head->f32 = 0xFF;
         head->f31 = 1;
-        func_00470990(head, 0x80, 0x80, 0x80);
-        func_0046D258(gadget, 0, head->f10);
+        moby_set_rgb_pal(head, 0x80, 0x80, 0x80);
+        moby_joint_world_position_pal(gadget, 0, head->f10);
         head->fC0 = gadget->fC0;
         head->fD0 = gadget->fD0;
         head->fE0 = gadget->fE0;
         if (head->f54 != 0) {
-            func_00474148(head, 0, 0x8, 0.0f);
+            moby_set_anim(head, 0, 0x8, 0.0f);
         }
         moby_update_bounds(head);
-        head->f20 = 0;
+        head->state = 0;
         head->f34 |= 5;
     }
     return head;

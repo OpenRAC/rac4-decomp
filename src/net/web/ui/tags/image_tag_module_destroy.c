@@ -3,14 +3,14 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-typedef struct { char _p0[8]; void (*f8)(Type1 *, s32); } Type2;
-struct Type1 { Type2 *vt; };
-extern Type1 *image_tag_module;
+typedef struct ImageTagModule ImageTagModule;
+typedef struct { char _p0[8]; void (*destroy)(ImageTagModule *, s32); } ImageTagModuleMethods;
+struct ImageTagModule { ImageTagModuleMethods *vt; };
+extern ImageTagModule *image_tag_module;
 /* Destroys the single image tag module if it exists. */
 void image_tag_module_destroy(void) {
     if (image_tag_module != NULL) {
-        image_tag_module->vt->f8(image_tag_module, 3);
+        image_tag_module->vt->destroy(image_tag_module, 3);
         image_tag_module = NULL;
     }
 }

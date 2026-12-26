@@ -14,22 +14,22 @@ typedef struct List {
     X509NameEntry **items;
 } List;
 
-typedef struct Dest {
+typedef struct ByteBuffer {
     s32 f0;
-    s32 f4;
-} Dest;
+    s32 data;
+} ByteBuffer;
 
 typedef struct X509Name {
     s32 f0;
     List *entries;
     s32 modified;
-    Dest *bytes;
+    ByteBuffer *bytes;
 } X509Name;
 
-extern s32 func_L00_00516FC0(Dest *, s32);
+extern s32 buf_mem_grow(ByteBuffer *, s32);
 extern void ASN1_put_object(void *, s32, s32, s32, s32);
 extern s32 ASN1_object_size(s32, s32, s32);
-extern s32 func_L00_00546458(X509NameEntry *arg0, s32 *arg1);
+extern s32 i2d_X509_NAME_ENTRY(X509NameEntry *arg0, s32 *arg1);
 
 /* Rebuilds a distinguished name's cached DER bytes, entries with the same set number sharing a
    SET, and clears the modified flag. Returns the length, or -1 when the buffer cannot grow. */
@@ -42,7 +42,7 @@ s32 i2d_X509_NAME_entries(X509Name *name) {
     X509NameEntry *set_head;
     X509NameEntry *entry;
     List *entries;
-    Dest *bytes;
+    ByteBuffer *bytes;
     s32 size;
 
     set_length = 0;
@@ -63,7 +63,7 @@ s32 i2d_X509_NAME_entries(X509Name *name) {
             set_length = 0;
             set_number = entry->set;
         }
-        set_length += func_L00_00546458(entry, 0);
+        set_length += i2d_X509_NAME_ENTRY(entry, 0);
     }
     content_length += ASN1_object_size(1, set_length, 0x11);
     if (set_head != 0) {
@@ -71,8 +71,8 @@ s32 i2d_X509_NAME_entries(X509Name *name) {
     }
     size = ASN1_object_size(1, content_length, 0x10);
     bytes = name->bytes;
-    if (func_L00_00516FC0(bytes, size) != 0) {
-    cursor[0] = bytes->f4;
+    if (buf_mem_grow(bytes, size) != 0) {
+    cursor[0] = bytes->data;
     ASN1_put_object(cursor, 1, content_length, 0x10, 0);
     set_number = -1;
     for (i = 0; i < entries->count; i++) {
@@ -81,7 +81,7 @@ s32 i2d_X509_NAME_entries(X509Name *name) {
             set_number = entry->set;
             ASN1_put_object(cursor, 1, entry->set_size, 0x11, 0);
         }
-        func_L00_00546458(entry, cursor);
+        i2d_X509_NAME_ENTRY(entry, cursor);
     }
     name->modified = 0;
     return size;

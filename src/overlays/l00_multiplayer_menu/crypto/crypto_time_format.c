@@ -12,13 +12,13 @@ typedef struct {
     s32 hi;
     u32 lo;
     u32 ns;
-} Type2;
+} TimeValue;
 
 typedef struct {
     s32 f0;
     s32 f4;
-    Type2 v;
-} Type3;
+    TimeValue v;
+} CryptoTime;
 
 typedef struct {
     u32 *d;
@@ -26,42 +26,42 @@ typedef struct {
     s32 dmax;
     s32 neg;
     s32 flags;
-} Type4;
+} BigNum;
 
 typedef struct {
     u8 pad[0x1C8];
     s32 days[2][13];
-} Type5;
+} TimeGlobals;
 
 extern u8 utc_time_format[];
 extern u8 generalized_time_format_string[];
 extern u8 iso_time_format[];
 
-extern void *func_L00_00517808(void);
-extern Type4 *bn_new(void);
-extern s32 func_L00_00538508(Type4 *, unsigned long);
-extern unsigned long bn_mod_word(Type4 *, unsigned long);
-extern Type4 *bn_dup(Type4 *);
-extern s32 bn_sub_word(Type4 *, unsigned long);
-extern s32 bn_mul_word(Type4 *, unsigned long);
-extern unsigned long bn_div_word(Type4 *, unsigned long);
-extern s32 BN_add(Type4 *, Type4 *, Type4 *);
-extern s32 bn_sub(Type4 *, Type4 *, Type4 *);
-extern s32 bn_add_word(Type4 *, unsigned long);
-extern void bn_free(Type4 *);
-extern s32 bn_lshift(Type4 *, Type4 *, s32);
-extern unsigned long bn_get_word(Type4 *);
+extern void *crypto_lib_state_get(void);
+extern BigNum *bn_new(void);
+extern s32 BN_set_word(BigNum *, unsigned long);
+extern unsigned long bn_mod_word(BigNum *, unsigned long);
+extern BigNum *bn_dup(BigNum *);
+extern s32 bn_sub_word(BigNum *, unsigned long);
+extern s32 bn_mul_word(BigNum *, unsigned long);
+extern unsigned long bn_div_word(BigNum *, unsigned long);
+extern s32 BN_add(BigNum *, BigNum *, BigNum *);
+extern s32 bn_sub(BigNum *, BigNum *, BigNum *);
+extern s32 bn_add_word(BigNum *, unsigned long);
+extern void bn_free(BigNum *);
+extern s32 bn_lshift(BigNum *, BigNum *, s32);
+extern unsigned long bn_get_word(BigNum *);
 extern void libc_memset(void *, s32, s32);
 extern s32 libc_sprintf(u8 *, u8 *, ...);
 
 /* Writes a time value as a UTC time string, a generalized time string, an ISO-style string or a
    big-endian integer, according to type. Returns 0 or an error code. */
-s32 crypto_time_format(Type3 *time, s32 type, u8 *buffer, s32 *length_out, s32 buffer_length) {
-    Type5 *ctx;
+s32 crypto_time_format(CryptoTime *time, s32 type, u8 *buffer, s32 *length_out, s32 buffer_length) {
+    TimeGlobals *ctx;
     s32 ret;
-    Type2 *t;
+    TimeValue *t;
 
-    ctx = func_L00_00517808();
+    ctx = crypto_lib_state_get();
     ret = 0;
 
     if (buffer == 0 || time == 0) {
@@ -74,12 +74,12 @@ s32 crypto_time_format(Type3 *time, s32 type, u8 *buffer, s32 *length_out, s32 b
         s32 year, yday, m, leap;
 
         s32 hour, min, sec;
-        Type2 tmp;
-        Type4 *bn3;
+        TimeValue tmp;
+        BigNum *bn3;
         s32 neg = 0;
-        Type4 *bn4;
-        Type4 *bn;
-        Type4 *bn2;
+        BigNum *bn4;
+        BigNum *bn;
+        BigNum *bn2;
         bn = bn_new();
         if (bn == 0) {
             ret = 0x2715;
@@ -96,7 +96,7 @@ s32 crypto_time_format(Type3 *time, s32 type, u8 *buffer, s32 *length_out, s32 b
             }
             neg = 1;
         }
-        func_L00_00538508(bn, t->hi);
+        BN_set_word(bn, t->hi);
         bn_lshift(bn, bn, 32);
         bn_add_word(bn, t->lo);
         if (neg) {

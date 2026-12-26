@@ -10,14 +10,14 @@ typedef struct {
     u8 f31;
     s16 f32;
     u8 pad34[0x88];
-    s16 fBC;
+    s16 class_id;
 } Moby;
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     f32 f10;
     f32 f14;
-    f32 f18;
+    f32 yaw;
 } Start;
 
 typedef struct {
@@ -32,8 +32,8 @@ typedef struct {
 extern Moby *func_L01_00588BC0(s32);
 extern f32 rand_angle(void);
 extern Hook *class_vtable_get(s32, s32, s32);
-extern s32 *func_004765F0(Moby *);
-extern Part *func_0047BBD8(Moby *);
+extern s32 *moby_get_motion_vars(Moby *);
+extern Part *moby_pvar_header_word0c(Moby *);
 
 static __inline__ void place(Moby *moby, vu0_q pos) {
     Start start;
@@ -41,21 +41,21 @@ static __inline__ void place(Moby *moby, vu0_q pos) {
     s32 *guber;
     Part *part;
 
-    start.f0 = pos;
+    start.position = pos;
     start.f10 = 0.0f;
     start.f14 = 0.0f;
-    start.f18 = rand_angle();
-    hook = class_vtable_get(moby->fBC, 0xD, 4);
+    start.yaw = rand_angle();
+    hook = class_vtable_get(moby->class_id, 0xD, 4);
     if (hook != NULL && hook->f0 != NULL) {
         hook->f0(moby, 5, &start);
     }
     moby->f30 = 0xFF;
     moby->f32 = 0xFF;
-    guber = func_004765F0(moby);
+    guber = moby_get_motion_vars(moby);
     if (guber != NULL) {
         *guber &= ~8;
     }
-    part = func_0047BBD8(moby);
+    part = moby_pvar_header_word0c(moby);
     if (part != NULL) {
         part->f34 = 255.0f;
     }

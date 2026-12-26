@@ -8,10 +8,10 @@ typedef struct HookHeadLink {
     f32 step_length;
 } HookHeadLink;
 
-typedef struct Obj {
+typedef struct HookHeadMoby {
     char pad0[0x10];
     char f10[0x10];
-    u8 f20;
+    u8 state;
     char pad21[0xF];
     u8 f30;
     u8 f31;
@@ -20,28 +20,28 @@ typedef struct Obj {
     char pad36[0x1E];
     u8 f54;
     char pad55[0x57];
-    HookHeadLink *fAC;
+    HookHeadLink *pvars;
     char padB0[0x10];
     u128 fC0;
     u128 fD0;
     u128 fE0;
-} Obj;
+} HookHeadMoby;
 
-extern Obj *func_L00_005DD000(s32, s32);
+extern HookHeadMoby *func_L00_005DD000(s32, s32);
 extern void func_L00_005DE048(void *, s32, void *);
-extern void func_L00_005E3648(Obj *, s32, s32, s32);
-extern void func_L00_005E4118(Obj *);
-extern void func_L00_005E75B0(Obj *, s32, s32, f32);
+extern void func_L00_005E3648(HookHeadMoby *, s32, s32, s32);
+extern void func_L00_005E4118(HookHeadMoby *);
+extern void func_L00_005E75B0(HookHeadMoby *, s32, s32, f32);
 
 /* Spawns the hook head (moby class 0x18E1) for the gadget at its first joint with its axes,
    storing the gadget and the distance it travels per frame. Returns null when no moby is free. */
-Obj *hook_head_spawn(Obj *gadget, f32 step_length) {
-    Obj *head;
+HookHeadMoby *hook_head_spawn(HookHeadMoby *gadget, f32 step_length) {
+    HookHeadMoby *head;
     HookHeadLink *vars;
 
     head = func_L00_005DD000(0x18E1, 0x80);
     if (head != NULL) {
-        vars = head->fAC;
+        vars = head->pvars;
         vars->step_length = step_length;
         vars->gadget = gadget;
         head->f30 = 0xFF;
@@ -56,7 +56,7 @@ Obj *hook_head_spawn(Obj *gadget, f32 step_length) {
             func_L00_005E75B0(head, 0, 0xA, 0.0f);
         }
         func_L00_005E4118(head);
-        head->f20 = 0;
+        head->state = 0;
         head->f34 |= 5;
     }
     return head;

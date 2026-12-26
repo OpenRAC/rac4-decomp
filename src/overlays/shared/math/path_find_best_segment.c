@@ -6,10 +6,10 @@
 typedef struct {
     s32 count;
     s32 pad[3];
-    vu0_q point[0];
-} Type1;
+    vu0_q points[0];
+} Path;
 
-extern f32 func_L01_005D47A0(vu0_q *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
+extern f32 segment_find_sphere_contact(vu0_q *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
 
 static __inline__ f32 length(const vu0_q *v) {
     vu0_q saved[2];
@@ -30,14 +30,14 @@ static __inline__ s32 closer(vu0_q *a, vu0_q *b, vu0_q *origin) {
 }
 
 /* Returns the best segment score along a path and writes the matching point and segment index. */
-f32 path_find_best_segment(vu0_q *out, vu0_q *origin, vu0_q *direction, Type1 *path, s32 *index, f32 scale) {
+f32 path_find_best_segment(vu0_q *out, vu0_q *origin, vu0_q *direction, Path *path, s32 *index, f32 scale) {
     vu0_q candidate;
     f32 best = 100000000000.0f;
     f32 score;
     s32 i;
 
     for (i = 0; i < path->count - 1; i++) {
-        score = func_L01_005D47A0(&candidate, origin, direction, &path->point[i], &path->point[i + 1], scale);
+        score = segment_find_sphere_contact(&candidate, origin, direction, &path->points[i], &path->points[i + 1], scale);
         if (score < best) {
             *out = candidate;
             best = score;

@@ -31,7 +31,7 @@ union Type4Region20 {
         u8 opaque21c[0xC];
     } words;
 };
-typedef struct Type4 {
+typedef struct OnlineSessionProfile {
     s32 f0;
     u8 opaque04[8];
     u32 fC;
@@ -53,10 +53,10 @@ typedef struct Type4 {
     u8 slotState[10];
     u8 slotNames[10][16];
     u8 slotTeams[10];
-} Type4;
+} OnlineSessionProfile;
 typedef char Type4RegionSizeCheck[(sizeof(union Type4Region20) == 0x208) ? 1 : -1];
-typedef char Type4ViewSizeCheck[(sizeof(Type4) == 0x8B0) ? 1 : -1];
-extern Type4 online_session_state;
+typedef char Type4ViewSizeCheck[(sizeof(OnlineSessionProfile) == 0x8B0) ? 1 : -1];
+extern OnlineSessionProfile online_session_state;
 
 typedef void (*Update)(u8 *);
 typedef void (*SlotMethod)(u8 *, s32);
@@ -65,10 +65,10 @@ extern s32 game_frame_count, level_frame_count, is_multiplayer;
 extern u8 D_L00_002204C4[8];
 extern void moby_set_anim(u8 *, s32, s32, f32);
 extern void moby_set_anim_flags(u8 *, s32, s32, s32, f32);
-extern void func_005168E0(u8 *);
-extern void func_00516AB8(u8 *, s32, s32);
+extern void hero_cancel_weapon_action(u8 *);
+extern void hero_release_item_slot(u8 *, s32, s32);
 extern void hero_update_item_switch(u8 *, s32);
-extern s64 func_L00_006CB920(u8 *, s32);
+extern s64 hero_weapon_is_usable(u8 *, s32);
 extern s32 func_005229A0(u8 *, u8, s32, void *);
 extern void func_L00_006FF428(u8 *, s32);
 extern void func_L00_006FF458(u8 *, s32);
@@ -77,7 +77,7 @@ extern void func_L00_007023C8(s32);
 #define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
 
 /* True when more than 1200 ticks of network time have passed since start. */
-static inline s32 timed_out(Type4 *profile, u32 start)
+static inline s32 timed_out(OnlineSessionProfile *profile, u32 start)
 {
     s32 result = 0;
     if ((s32)(start + 1200) < (s32)profile->region20.words.f218) result = 1;
@@ -85,7 +85,7 @@ static inline s32 timed_out(Type4 *profile, u32 start)
 }
 
 /* Returns the network state's current time. */
-static inline s32 now(Type4 *profile)
+static inline s32 now(OnlineSessionProfile *profile)
 {
     return (s32)profile->region20.words.f218;
 }
@@ -127,14 +127,14 @@ static inline void update_slot(u8 *hero, u8 *item)
     u8 deferred = 0;
     D_L00_002204C4[7] = deferred;
     if (!D_L00_002204C4[2] || (F(hero, s32, 0x2F10) & 7) == (game_frame_count & 7) || hero[0x266D] ||
-        func_005229A0(hero, 0, 1, 0) || func_L00_006CB920(hero, 0) || F(item, s16, 0xBC) == 0x18DF) {
+        func_005229A0(hero, 0, 1, 0) || hero_weapon_is_usable(hero, 0) || F(item, s16, 0xBC) == 0x18DF) {
         F(item, Update, 0xA8)(item);
     } else {
         deferred = 1;
         D_L00_002204C4[7] = deferred;
     }
     if (D_L00_002204C4[7]) {
-        if (F(hero, s32, 0x38C) >= 21) func_005168E0(hero);
+        if (F(hero, s32, 0x38C) >= 21) hero_cancel_weapon_action(hero);
         if (item[0x55] & 2) {
             if (item[0x54] != 1 && F(item, u8 *, 0x24)[0xC] >= 2)
                 moby_set_anim_flags(item, 1, 2, 0, 0.0f);
@@ -169,7 +169,7 @@ void hero_update_item_slots(u8 *hero)
             case 3:
                 slot[0x230B]++;
                 if ((item[0x55] & 2) || i == 1 || i == 0)
-                    func_00516AB8(hero, i, level_frame_count + 2);
+                    hero_release_item_slot(hero, i, level_frame_count + 2);
                 break;
             }
             F(F(hero, u8 *, 0x14), SlotMethod, 0x44)(hero, i);

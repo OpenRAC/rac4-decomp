@@ -22,10 +22,10 @@ typedef struct {
 } BufMem;
 
 extern void ERR_put_error(int, int, int, int, int);
-extern s32 func_L00_00516990(void *, u8 *, s32);
-extern BufMem *func_L00_00516F10(void);
+extern s32 bio_read(void *, u8 *, s32);
+extern BufMem *buf_mem_new(void);
 extern void buf_mem_free(BufMem *);
-extern s32 func_L00_00516FC0(BufMem *, s32);
+extern s32 buf_mem_grow(BufMem *, s32);
 extern void err_clear_error(void);
 extern void err_get_error(void);
 extern s64 err_peek_error(void);
@@ -44,7 +44,7 @@ void *ASN1_d2i_bio(void *(*xnew)(void), void *(*d2i)(void *, u8 **, s32), void *
     s32 offset = 0;
     s32 length = 0;
 
-    buffer = func_L00_00516F10();
+    buffer = buf_mem_new();
     if (buffer == 0) {
         ERR_put_error(0xD, 0x68, 0x21, 0, 0);
         return 0;
@@ -54,11 +54,11 @@ void *ASN1_d2i_bio(void *(*xnew)(void), void *(*d2i)(void *, u8 **, s32), void *
     for (;;) {
         if (bytes_wanted >= length - offset) {
             bytes_wanted -= length - offset;
-            if (!func_L00_00516FC0(buffer, length + bytes_wanted)) {
+            if (!buf_mem_grow(buffer, length + bytes_wanted)) {
                 ERR_put_error(0xD, 0x68, 0x21, 0, 0);
                 goto err;
             }
-            count = func_L00_00516990(in, &buffer->data[length], bytes_wanted);
+            count = bio_read(in, &buffer->data[length], bytes_wanted);
             if (count < 0 && length - offset == 0) {
                 ERR_put_error(0xD, 0x68, 0x80, 0, 0);
                 goto err;
@@ -92,12 +92,12 @@ void *ASN1_d2i_bio(void *(*xnew)(void), void *(*d2i)(void *, u8 **, s32), void *
             bytes_wanted = (s32)header.slen;
             if (bytes_wanted > length - offset) {
                 bytes_wanted -= length - offset;
-                if (!func_L00_00516FC0(buffer, length + bytes_wanted)) {
+                if (!buf_mem_grow(buffer, length + bytes_wanted)) {
                     ERR_put_error(0xD, 0x68, 0x21, 0, 0);
                     goto err;
                 }
                 while (bytes_wanted > 0) {
-                    count = func_L00_00516990(in, &buffer->data[length], bytes_wanted);
+                    count = bio_read(in, &buffer->data[length], bytes_wanted);
                     if (count <= 0) {
                         ERR_put_error(0xD, 0x68, 0x80, 0, 0);
                         goto err;

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_41.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -14,18 +15,18 @@ typedef union {
 
 typedef struct {
     u8 pad00[0x4C];
-    s32 (*f4C)(Player *);
-} PlayerOps;
+    s32 (*get_player_index)(Player *);
+} PlayerMethods;
 
 struct Player {
     u8 pad0000[0x14];
-    PlayerOps *ops;
+    PlayerMethods *ops;
     u8 pad0018[0xB8 - 0x18];
     f32 yaw;
     u8 pad00BC[0x270 - 0xBC];
     vu0_q dir;
     u8 pad0280[0x2666 - 0x280];
-    u8 f2666;
+    u8 has_flag;
     u8 pad2667[0x266D - 0x2667];
     u8 active;
     u8 pad266E[0x2EE8 - 0x266E];
@@ -116,29 +117,29 @@ typedef struct {
     u32 f08;
 } Help;
 
-extern s32 *D_002207C0;
+extern s32 *local_net_id_pointer;
 extern Moby *D_00222894;
-extern Moby *D_002228B0;
-extern Score D_0036D600;
-extern Player *D_00344C38[10];
-extern Player D_00347AA0[];
+extern Moby *moby_array_end;
+extern Score match_player_stats;
+extern Player *hero_list_full[10];
+extern Player local_heroes[];
 extern Options *match_rules;
-extern Settings D_00171DB8;
+extern Settings game_settings;
 extern Help message_records[];
-extern s32 D_001723F8[];
+extern s32 level_game_time_pal[];
 extern s32 *hero_count_ptr;
 
-extern void func_0053DED0(void *, void *, s32);
+extern void guber_event_read(void *, void *, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern void moby_update_bounds(void *);
 extern void func_00474368(void *, s32, s32);
-extern Hook *func_0046DD08(s32, s32, s32);
-extern s32 func_0045E168(s32, s32, s32);
-extern s32 func_L00_006217F8(s32);
-extern s32 func_0045E850(s32);
-extern void func_L00_00621558(s32, s32, s32);
-extern void func_00523DF0(Player *, s32);
-extern void func_004E2F98(s32, s32, void *, s32);
+extern Hook *class_vtable_get_pal(s32, s32, s32);
+extern s32 message_request_once_pal(s32, s32, s32);
+extern s32 map_show_title_text_level(s32);
+extern s32 text_get(s32);
+extern void ui_player_get_layout_level(s32, s32, s32);
+extern void hero_restore_current_weapon(Player *, s32);
+extern void sound_play_class_on_moby_pal(s32, s32, void *, s32);
 extern void func_00497908(s32, s32);
 
 /* A vector from its three lanes. */
@@ -211,7 +212,7 @@ static __inline__ Flag is_own(Message *msg) {
 
     own.f = 0;
     if (msg != 0) {
-        own.f = msg->sender == *D_002207C0;
+        own.f = msg->sender == *local_net_id_pointer;
     }
     return own;
 }
@@ -222,7 +223,7 @@ static __inline__ s32 moby_index(Moby *moby) {
     s32 index = -1;
     s32 i;
 
-    for (i = 0, other = D_00222894; other != D_002228B0; other++, i++) {
+    for (i = 0, other = D_00222894; other != moby_array_end; other++, i++) {
         if (other == moby) {
             index = i;
             break;
@@ -258,27 +259,27 @@ void flag_handle_event(Moby *moby, Message *event) {
         if ((event->kind & 0xF) == 0) {
             f32 z;
 
-            func_0053DED0(event, &a, 0xC);
-            func_0053DED0(event, &b, 0xC);
-            func_0053DED0(event, &cuboid, 4);
-            func_0053DED0(event, &slot, 4);
+            guber_event_read(event, &a, 0xC);
+            guber_event_read(event, &b, 0xC);
+            guber_event_read(event, &cuboid, 4);
+            guber_event_read(event, &slot, 4);
             moby->pos = read_vec(a.f);
             z = collision_ground_height(moby->pos, 0, 0, 0.5f, 32.0f);
             moby->pos = vu0_set_z(moby->pos, vu0_float_x(z));
             p->vel = vu0_set_xyz(p->vel, UP);
             p->cuboid = cuboid;
             moby_update_bounds(moby);
-            if (D_0036D600.ids != 0) {
+            if (match_player_stats.ids != 0) {
                 s32 index = moby_index(moby);
 
-                if (D_0036D600.ids->id[0][slot] == -1 && moby->classId == 0x1C31) {
-                    D_0036D600.ids->id[0][slot] = index;
-                } else if (D_0036D600.ids->id[1][slot] == -1 && moby->classId == 0x1C2F) {
-                    D_0036D600.ids->id[1][slot] = index;
-                } else if (D_0036D600.ids->id[2][slot] == -1 && moby->classId == 0x26BC) {
-                    D_0036D600.ids->id[2][slot] = index;
-                } else if (D_0036D600.ids->id[3][slot] == -1 && moby->classId == 0x26BD) {
-                    D_0036D600.ids->id[3][slot] = index;
+                if (match_player_stats.ids->id[0][slot] == -1 && moby->classId == 0x1C31) {
+                    match_player_stats.ids->id[0][slot] = index;
+                } else if (match_player_stats.ids->id[1][slot] == -1 && moby->classId == 0x1C2F) {
+                    match_player_stats.ids->id[1][slot] = index;
+                } else if (match_player_stats.ids->id[2][slot] == -1 && moby->classId == 0x26BC) {
+                    match_player_stats.ids->id[2][slot] = index;
+                } else if (match_player_stats.ids->id[3][slot] == -1 && moby->classId == 0x26BD) {
+                    match_player_stats.ids->id[3][slot] = index;
                 }
             }
         }
@@ -287,33 +288,33 @@ void flag_handle_event(Moby *moby, Message *event) {
         case 0: {
             Player *player;
 
-            func_0053DED0(event, &who, 4);
+            guber_event_read(event, &who, 4);
             func_00474368(moby, 2, -1);
             p->last = p->carrier;
             p->carrier = who;
-            player = D_00344C38[who];
+            player = hero_list_full[who];
             if (player != 0) {
-                player->f2666 = 1;
+                player->has_flag = 1;
                 player->carried = moby;
                 if (distance(moby->pos, *(vu0_q *)p->pos, saved) < 4.0f) {
-                    Hook *hook = func_0046DD08(0x266E, 0, 0x18);
+                    Hook *hook = class_vtable_get_pal(0x266E, 0, 0x18);
 
                     if (hook != 0 && hook->f10 != 0) {
                         hook->f14(p->team);
                     }
                 }
                 if (player->active != 0) {
-                    func_0045E168(0x2F76, 0x657, 2);
-                    if (has_help(&D_00171DB8) && (func_L00_006217F8(player->ops->f4C(player)) & 0x20)) {
-                        if (D_00171DB8.fA8[player->index] == 0) {
+                    message_request_once_pal(0x2F76, 0x657, 2);
+                    if (has_help(&game_settings) && (map_show_title_text_level(player->ops->get_player_index(player)) & 0x20)) {
+                        if (game_settings.fA8[player->index] == 0) {
                             if (message_records[2038].count == 0) {
-                                func_L00_00621558(player->ops->f4C(player), func_0045E850(0x3484), 0x96);
+                                ui_player_get_layout_level(player->ops->get_player_index(player), text_get(0x3484), 0x96);
                                 if (message_records[2038].count <= 0xFFFE) {
                                     message_records[2038].count++;
                                 }
                             }
                         } else if (message_records[2036].count == 0) {
-                            func_L00_00621558(player->ops->f4C(player), func_0045E850(0x346E), 0x96);
+                            ui_player_get_layout_level(player->ops->get_player_index(player), text_get(0x346E), 0x96);
                             if (message_records[2036].count <= 0xFFFE) {
                                 message_records[2036].count++;
                             }
@@ -334,16 +335,16 @@ void flag_handle_event(Moby *moby, Message *event) {
             break;
         }
         case 1:
-            func_0053DED0(event, &scored, 1);
-            func_0053DED0(event, &by, 1);
+            guber_event_read(event, &scored, 1);
+            guber_event_read(event, &by, 1);
             moby->pos = join(vu0_load_pair(p->pos[0], p->pos[1]), vu0_load_pair(p->pos[2], 0.0f));
             moby->rot.q = p->angles;
             p->vel = vu0_set_xyz(p->vel, UP);
             if (p->carrier >= 0) {
-                Player *player = D_00344C38[p->carrier];
+                Player *player = hero_list_full[p->carrier];
 
                 if (player != 0) {
-                    func_00523DF0(player, 1);
+                    hero_restore_current_weapon(player, 1);
                 }
             }
             p->last = p->carrier = -1;
@@ -352,23 +353,23 @@ void flag_handle_event(Moby *moby, Message *event) {
 
                 sound = 3;
                 if (by != 0xFF) {
-                    D_0036D600.returns[by]++;
-                    if (D_00344C38[by] != 0) {
-                        team = D_00344C38[by]->team;
+                    match_player_stats.returns[by]++;
+                    if (hero_list_full[by] != 0) {
+                        team = hero_list_full[by]->team;
                     }
                 }
                 if (team != 10) {
-                    D_0036D600.points[team]++;
+                    match_player_stats.points[team]++;
                     if (match_rules->limit != 0) {
-                        D_0036D600.points[team] =
-                            D_0036D600.points[team] > match_rules->limit ? match_rules->limit : D_0036D600.points[team];
+                        match_player_stats.points[team] =
+                            match_player_stats.points[team] > match_rules->limit ? match_rules->limit : match_player_stats.points[team];
                     }
-                    if (D_0036D600.count >= 3 && p->count >= 3 && D_0036D600.points[p->team] != 0) {
-                        D_0036D600.points[p->team]--;
+                    if (match_player_stats.count >= 3 && p->count >= 3 && match_player_stats.points[p->team] != 0) {
+                        match_player_stats.points[p->team]--;
                         if (match_rules->limit != 0) {
-                            D_0036D600.points[p->team] = D_0036D600.points[p->team] > match_rules->limit
+                            match_player_stats.points[p->team] = match_player_stats.points[p->team] > match_rules->limit
                                                              ? match_rules->limit
-                                                             : D_0036D600.points[p->team];
+                                                             : match_player_stats.points[p->team];
                         }
                     }
                 }
@@ -382,7 +383,7 @@ void flag_handle_event(Moby *moby, Message *event) {
                     text = 0x2F7E;
                 }
                 if (team != 10) {
-                    Hook *hook = func_0046DD08(0x266E, 0, 0x18);
+                    Hook *hook = class_vtable_get_pal(0x266E, 0, 0x18);
 
                     if (hook != 0 && hook->f10 != 0) {
                         hook->f10(team);
@@ -391,7 +392,7 @@ void flag_handle_event(Moby *moby, Message *event) {
             } else {
                 if (by != 0xFF) {
                     sound = 2;
-                    D_0036D600.drops[by]++;
+                    match_player_stats.drops[by]++;
                 }
                 if (p->team == 0) {
                     text = 0x1415;
@@ -407,22 +408,22 @@ void flag_handle_event(Moby *moby, Message *event) {
             a.f[1] += -1.5707964f;
             SET_BASIS(moby, vf15, a.f, b.f);
             moby->flags &= 0xFFBE;
-            p->time = D_001723F8[0];
+            p->time = level_game_time_pal[0];
             func_00474368(moby, 1, -1);
             break;
         case 2: {
             s32 turn = 1;
 
-            func_0053DED0(event, &place, 0x10);
+            guber_event_read(event, &place, 0x10);
             sound = 1;
             func_00474368(moby, 1, -1);
             moby->pos = place;
             p->vel = vu0_set_xyz(p->vel, UP);
             if (p->carrier >= 0) {
-                Player *player = D_00344C38[p->carrier];
+                Player *player = hero_list_full[p->carrier];
 
                 if (player != 0) {
-                    func_00523DF0(player, 1);
+                    hero_restore_current_weapon(player, 1);
                     turn = 0;
                     moby->rot.f[2] = player->yaw + 1.5707964f;
                     p->vel = vu0_resize_copy_in(player->dir, -1.0f, &a.q);
@@ -442,14 +443,14 @@ void flag_handle_event(Moby *moby, Message *event) {
                 a.f[1] += -1.5707964f;
                 SET_BASIS(moby, vf15, a.f, b.f);
             }
-            p->time = D_001723F8[0];
+            p->time = level_game_time_pal[0];
             p->last = p->carrier;
             p->carrier = -1;
             moby->flags &= 0xFFBE;
             break;
         }
         case 3:
-            func_0053DED0(event, &a, 0xC);
+            guber_event_read(event, &a, 0xC);
             moby->pos = read_vec(a.f);
             *(vu0_q *)p->pos = a.q;
             p->vel = vu0_set_xyz(p->vel, UP);
@@ -458,12 +459,12 @@ void flag_handle_event(Moby *moby, Message *event) {
         }
     }
     if (sound >= 0) {
-        func_004E2F98(sound, 0x110, moby, 0x1C2F);
+        sound_play_class_on_moby_pal(sound, 0x110, moby, 0x1C2F);
     }
     if (text >= 0) {
-        Player *other = D_00347AA0;
+        Player *other = local_heroes;
 
-        for (i = 0; i < *hero_count_ptr; other = &D_00347AA0[++i]) {
+        for (i = 0; i < *hero_count_ptr; other = &local_heroes[++i]) {
             func_00497908(other->slot, text);
         }
     }

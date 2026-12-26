@@ -23,10 +23,10 @@ typedef struct {
 
 extern Square quad_corners;
 extern vu0_q camera_basis[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
-s32 D_00221CA0 = 0x39;
-f32 D_00221CA4 = 0.5f;
+s32 piece_burst_mark_texture = 0x39;
+f32 piece_burst_mark_size = 0.5f;
 extern void gs_set_texture(void *, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
@@ -75,7 +75,7 @@ static __inline__ void place_square(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, const v
 
 /* Corner i of the square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003AC880[i];
+    return unit_square_corners[i];
 }
 
 /* A point through a matrix. */
@@ -111,7 +111,7 @@ void piece_burst_draw_marks(Moby *moby) {
                 vu0_q m[4];
                 vu0_q *rows;
 
-                gs_set_texture(&quad_corners, D_00221CA0);
+                gs_set_texture(&quad_corners, piece_burst_mark_texture);
                 gs_set_blend_mode(&quad_corners, 0, 1, 1);
                 quad_corners.colors[0] = 0xFF808080;
                 quad_corners.colors[1] = 0xFF808080;
@@ -119,7 +119,7 @@ void piece_burst_draw_marks(Moby *moby) {
                 quad_corners.colors[3] = 0xFF808080;
                 copy_aligned(quad_corners.tex, entry(strip_texcoord_sets, 3), 0x20);
                 rows = m;
-                place_square(rows, camera_basis[0], camera_basis[1], camera_basis[2], &vars->spots[i], D_00221CA4);
+                place_square(rows, camera_basis[0], camera_basis[1], camera_basis[2], &vars->spots[i], piece_burst_mark_size);
                 set_corners(m);
                 draw_buffers_submit_quad(&quad_corners, 1);
             }

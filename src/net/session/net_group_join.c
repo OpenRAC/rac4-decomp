@@ -3,21 +3,21 @@
 #include "names/net.h"
 
 extern s32 net_make_message_header(s32 arg0, s32 arg1);
-extern void func_01EB9880(void *, s32 *, u16 *);
+extern void net_session_find_joined_peer(void *, s32 *, u16 *);
 extern s32 net_session_send_to_peers(void *c, void *arg1, u32 n, u16 d, void *e5);
 typedef struct {
     void *p;
     s32 n;
-} Type1;
+} JoinMessageSpan;
 typedef struct {
-    Type1 v[8];
+    JoinMessageSpan v[8];
     s32 total;
     s32 count;
-} Type2;
+} JoinMessageSpanList;
 typedef struct {
-    u32 *f0;
+    u32 *members;
     u8 f4[0xC];
-    void *f10;
+    void *member_count;
     u32 f14;
 } Type3;
 
@@ -26,7 +26,7 @@ typedef struct {
    later. */
 s32 net_group_join(u8 *session, s32 group_index) {
     struct { u16 f0; u8 f2; u8 f3; } msg;
-    Type2 spans;
+    JoinMessageSpanList spans;
     u16 local_index;
     s32 local_state;
     u8 group;
@@ -48,12 +48,12 @@ s32 net_group_join(u8 *session, s32 group_index) {
     if (*(Type3 **)(session + 0x188) == NULL) {
         return 3;
     }
-    func_01EB9880(session, &local_state, &local_index);
+    net_session_find_joined_peer(session, &local_state, &local_index);
     if (local_index < *(u16 *)(session + 0x19C) && (u32)(local_state - 8) < 2) {
         i = 0;
         group_entry = *(Type3 **)(session + 0x188) + group;
         max_peers = *(u16 *)(session + 0x19C);
-        members = group_entry->f0;
+        members = group_entry->members;
         /* A loop of labels, as in the neighbouring files: any loop statement here moves the load of the count forward. */
         goto check;
     clear:
@@ -65,8 +65,8 @@ s32 net_group_join(u8 *session, s32 group_index) {
         for (i = 0; i < 3; i++) {
             ((u32 *)group_entry->f4)[i] = 0;
         }
-        group_entry->f10 = (void *)1;
-        group_entry->f0[local_index] = (u32)(*(u8 **)(session + 0x184) + local_index * 0x50);
+        group_entry->member_count = (void *)1;
+        group_entry->members[local_index] = (u32)(*(u8 **)(session + 0x184) + local_index * 0x50);
         msg.f0 = net_make_message_header(6, 4);
         msg.f2 = group;
         spans.count = 0;

@@ -186,7 +186,7 @@
         "a2": "unused by this implementation"
       },
       "evidence": [
-        "src/pal/game/render/004E88B8.c",
+        "src/pal/game/render/gs_add_register_write.c",
         "PAL 0044E554-0044E590 forwards the original full-width value in both branches"
       ],
       "notes": "A 64-bit saved register alone is insufficient evidence of a 64-bit argument. Here the value is actually stored as an eight-byte packet field."

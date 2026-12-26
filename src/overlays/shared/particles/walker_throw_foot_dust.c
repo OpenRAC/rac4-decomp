@@ -21,8 +21,8 @@ typedef struct {
 
 s32 thruster_hip_joints[2] = {4, 5};
 s32 thruster_leg_joints[2] = {6, 7};
-extern vu0_q D_003A4760[];
-vu0_q *D_00221ABC = D_003A4760;
+extern vu0_q walker_foot_dust_points[];
+vu0_q *walker_foot_dust_points_ptr = walker_foot_dust_points;
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern f32 rand_range(f32, f32);
 extern void particle_spawn_drifting_puff(vu0_q *, f32, u8 *, s32, f32);
@@ -62,7 +62,7 @@ void walker_throw_foot_dust(Moby *moby) {
                 size = rand_range(0.6f, 1.0f);
             } else {
                 moby_joint_world_position(moby, thruster_leg_joints[i % 2], &point);
-                point = vu0_turn_point(D_00221ABC[i % 2], turn, point);
+                point = vu0_turn_point(walker_foot_dust_points_ptr[i % 2], turn, point);
                 size = rand_range(1.0f, 1.4f);
             }
             point = vu0_set_z(point, vu0_load_x(vars->ground_height));

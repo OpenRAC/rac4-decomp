@@ -1,25 +1,26 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 typedef struct {
-    short f0, f2;
-    unsigned char f4, f5;
+    short start, joint_capacity;
+    unsigned char in_use, next;
     char pad[2];
-} Entry;
-extern Entry D_0026AFC0[];
-extern int D_00221474, D_00221470;
+} AnimCacheBlock;
+extern AnimCacheBlock anim_cache_blocks[];
+extern int anim_cache_free_list_head, anim_cache_used_list_head;
 /* Resets the cache of packed poses to one free block covering it all and chains the spare
    records. */
 void anim_cache_init(void)
 {
     int i;
-    D_0026AFC0[0].f2 = 512;
-    D_0026AFC0[0].f5 = 255;
-    D_00221474 = 1;
-    D_00221470 = 0;
-    D_0026AFC0[0].f4 = 0;
-    D_0026AFC0[0].f0 = 0;
+    anim_cache_blocks[0].joint_capacity = 512;
+    anim_cache_blocks[0].next = 255;
+    anim_cache_free_list_head = 1;
+    anim_cache_used_list_head = 0;
+    anim_cache_blocks[0].in_use = 0;
+    anim_cache_blocks[0].start = 0;
     for (i = 1; i < 31; i++) {
-        D_0026AFC0[i].f5 = i + 1;
+        anim_cache_blocks[i].next = i + 1;
     }
-    D_0026AFC0[i].f5 = 255;
+    anim_cache_blocks[i].next = 255;
 }

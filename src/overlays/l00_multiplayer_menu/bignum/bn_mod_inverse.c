@@ -17,10 +17,10 @@ typedef struct {
 
 extern Bignum *bn_new(void);
 extern void bn_free(Bignum *a);
-extern int func_L00_00538508(Bignum *a, unsigned long w);
+extern int BN_set_word(Bignum *a, unsigned long w);
 extern Bignum *bn_copy(Bignum *a, Bignum *b);
 extern int BN_div(Bignum *dv, Bignum *rm, Bignum *m, Bignum *d, BignumContext *ctx);
-extern int func_L00_00538DE0(Bignum *r, Bignum *a, Bignum *b, BignumContext *ctx);
+extern int bn_mul(Bignum *r, Bignum *a, Bignum *b, BignumContext *ctx);
 extern int BN_add(Bignum *r, Bignum *a, Bignum *b);
 extern int bn_sub(Bignum *r, Bignum *a, Bignum *b);
 extern int bn_mod(Bignum *r, Bignum *m, Bignum *d, BignumContext *ctx);
@@ -45,8 +45,8 @@ Bignum *bn_mod_inverse(Bignum *out_inverse, Bignum *a, Bignum *modulus, BignumCo
         result = out_inverse;
     if (result == 0) goto err;
 
-    func_L00_00538508(X, 0);
-    func_L00_00538508(Y, 1);
+    BN_set_word(X, 0);
+    BN_set_word(Y, 1);
     if (bn_copy(A, a) == 0) goto err;
     if (bn_copy(B, modulus) == 0) goto err;
     sign = 1;
@@ -56,7 +56,7 @@ Bignum *bn_mod_inverse(Bignum *out_inverse, Bignum *a, Bignum *modulus, BignumCo
         T = A;
         A = B;
         B = M;
-        if (!func_L00_00538DE0(T, D, X, ctx)) goto err;
+        if (!bn_mul(T, D, X, ctx)) goto err;
         if (!BN_add(T, T, Y)) goto err;
         M = Y;
         Y = X;

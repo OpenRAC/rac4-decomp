@@ -17,8 +17,8 @@ typedef struct {
     void *context;
 } Manager;
 extern Manager gui_manager[];
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, s32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, s32);
 extern u32 D_00220B50;
 static inline Object *resolve(s32 handle)
 {
@@ -28,11 +28,11 @@ static inline Object *resolve(s32 handle)
     if (gui_manager[0].context)
         m = gui_manager;
     else
-        m = func_00502150();
+        m = gui_manager_init();
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
-    obj = func_00501658(world, handle);
+    obj = gui_page_find_element(world, handle);
     if (obj && obj->vtable->supports(obj, D_00220B50))
         return obj;
     return 0;
@@ -42,7 +42,7 @@ extern char gui_set_size_handlers[];
 extern Callback gui_handlers_find_float2(void *, u32);
 /* Finds the element with this key in the current page and calls the set-size handler registered
    for its type. Returns the handler's result, or 0 when there is no such element or handler. */
-s32 func_00506978(s32 handle, f32 width, f32 height)
+s32 gui_element_set_size(s32 handle, f32 width, f32 height)
 {
     s32 result = 0;
     Object *obj = resolve(handle);

@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern void func_L00_005DD4A0(void *);
 extern void *func_L00_005FE7C0(s32);
-extern void *func_L01_00666D98(void *arg0);
+extern void *guber_node_free(void *arg0);
 
 // Create an object through the class vtable of arg0, reset its fields, then notify.
 void func_L01_006B3FE8(s32 arg0) {
@@ -11,7 +12,7 @@ void func_L01_006B3FE8(s32 arg0) {
     obj = (*(u8 *(**)(s32))((u8 *)func_L00_005FE7C0(arg0) + 4))(arg0);
     if (obj != 0) {
         *(s32 *)(obj + 0x18) = 0;
-        func_L01_00666D98(obj);
+        guber_node_free(obj);
         obj[0x2C] = 0;
         *(s32 *)(obj + 0x30) = 0;
         *(s32 *)(obj + 0x34) = -1;

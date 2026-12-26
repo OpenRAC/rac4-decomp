@@ -11,11 +11,11 @@ typedef struct {
 } PalDerivedBufferSizes;
 
 typedef struct PalDigestConfig PalDigestConfig;
-extern PalMenuBufferHandle *func_L00_0051AC40(void);
-extern void func_L00_0051ACB8(PalMenuBufferHandle *);
-extern s32 func_L00_00519990(PalMenuBufferHandle *, PalDigestConfig *);
-extern void func_L00_00519A78(PalMenuBufferHandle *, const u8 *, u32);
-extern void func_L00_00519AA8(PalMenuBufferHandle *, u8 *, u32 *);
+extern PalMenuBufferHandle *evp_md_ctx_new_pal(void);
+extern void evp_md_ctx_free(PalMenuBufferHandle *);
+extern s32 evp_digest_init(PalMenuBufferHandle *, PalDigestConfig *);
+extern void evp_digest_update_pal(PalMenuBufferHandle *, const u8 *, u32);
+extern void evp_digest_final_pal(PalMenuBufferHandle *, u8 *, u32 *);
 extern void *libc_memset(void *, s32, u32);
 
 /* Derives a key and IV from a password and optional 8-byte salt by repeatedly hashing them.
@@ -32,27 +32,27 @@ s32 EVP_BytesToKey(const PalDerivedBufferSizes *sizes, PalDigestConfig *config, 
     if (input == NULL) {
         return keyRemaining;
     }
-    handle = func_L00_0051AC40();
+    handle = evp_md_ctx_new_pal();
     if (handle == NULL) {
         return 0;
     }
     for (;;) {
-        if (!func_L00_00519990(handle, config)) {
-            func_L00_0051ACB8(handle);
+        if (!evp_digest_init(handle, config)) {
+            evp_md_ctx_free(handle);
             return 0;
         }
         if (++block != 1) {
-            func_L00_00519A78(handle, digest, digestLength);
+            evp_digest_update_pal(handle, digest, digestLength);
         }
-        func_L00_00519A78(handle, input, length);
+        evp_digest_update_pal(handle, input, length);
         if (salt != NULL) {
-            func_L00_00519A78(handle, salt, 8);
+            evp_digest_update_pal(handle, salt, 8);
         }
-        func_L00_00519AA8(handle, digest, &digestLength);
+        evp_digest_final_pal(handle, digest, &digestLength);
         for (i = 1; i < iterations; i++) {
-            func_L00_00519990(handle, config);
-            func_L00_00519A78(handle, digest, digestLength);
-            func_L00_00519AA8(handle, digest, &digestLength);
+            evp_digest_init(handle, config);
+            evp_digest_update_pal(handle, digest, digestLength);
+            evp_digest_final_pal(handle, digest, &digestLength);
         }
         i = 0;
         if (keyRemaining != 0) {
@@ -89,7 +89,7 @@ s32 EVP_BytesToKey(const PalDerivedBufferSizes *sizes, PalDigestConfig *config, 
             break;
         }
     }
-    func_L00_0051ACB8(handle);
+    evp_md_ctx_free(handle);
     libc_memset(digest, 0, sizeof(digest));
     return sizes->keyLength;
 }

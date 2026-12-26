@@ -10,9 +10,9 @@ typedef struct {
 } __attribute__((aligned(16))) Vec4;
 
 extern f32 rand_range(f32, f32);
-extern s32 func_L01_00501170(s32, s32);
+extern s32 rand_int_excluding(s32, s32);
 
-/* Returns {0, y, z, 0} from two `rand_range` ranges, y and z negated by the bits func_L01_00501170 returns. */
+/* Returns {0, y, z, 0} from two `rand_range` ranges, y and z negated by the bits `rand_int_excluding` returns. */
 Vec4 scan_angles_pick_random(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
     Vec4 v;
@@ -28,7 +28,7 @@ Vec4 scan_angles_pick_random(u8 *moby) {
     v.z = second_angle;
     v.w = 0.0f;
     flags = (*(f32 *)(vars + 0x194) < v.x) | ((*(f32 *)(vars + 0x198) < v.x) << 1);
-    flags = func_L01_00501170(4, flags);
+    flags = rand_int_excluding(4, flags);
     t = v.y;
     if (flags & 1) {
         t = -t;

@@ -54,7 +54,7 @@ typedef struct {
     Capsule *capsule;
 } Hero;
 extern f32 frame_time_scale;
-extern f32 D_0021DDEC;
+extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
 extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
@@ -103,8 +103,8 @@ void hero_update_coll_capsule(Hero *hero, s32 snap) {
         hero->bottom < hero->capsule->bottom - 0.17f || hero->type == 0x11 || hero->field434 || farFrom(hero)) {
         math_approach(&hero->top, hero->topTarget, frame_time_scale * 0.02f * hero->timeStep);
         math_approach(&hero->bottom, hero->bottomTarget, frame_time_scale * 0.02f * hero->timeStep);
-        game_spring(&hero->radius, &hero->radiusVelocity, hero->radiusTarget, D_0021DDEC * 0.02f * hero->timeStep,
-                      D_0021DDEC * 0.3f * hero->timeStep, seconds_per_frame * 4.0f * hero->timeStep);
+        game_spring(&hero->radius, &hero->radiusVelocity, hero->radiusTarget, hero_motion_rate_scale * 0.02f * hero->timeStep,
+                      hero_motion_rate_scale * 0.3f * hero->timeStep, seconds_per_frame * 4.0f * hero->timeStep);
         hero->radiusSq = hero->radius * hero->radius;
     }
 }

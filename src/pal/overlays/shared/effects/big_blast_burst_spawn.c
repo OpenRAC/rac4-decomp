@@ -1,12 +1,14 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
-    vu0_q f20;
+    vu0_q normal;
     f32 f30;
     f32 f34;
     f32 f38;
@@ -53,10 +55,10 @@ typedef struct {
 typedef struct {
     vu0_q pos;
     u8 pad10[0x10];
-    f32 f20;
+    f32 shake_amplitude;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
+    s32 shake_frames;
+    s32 shake_elapsed;
     u8 pad30[0x440];
 } Camera;
 
@@ -70,7 +72,7 @@ typedef struct {
     s32 f4;
     u8 pad8[2];
     u8 fA;
-    u8 fB;
+    u8 life_frames;
     u8 padC[4];
 } SmokeData;
 
@@ -82,7 +84,7 @@ typedef struct {
     u8 f9;
     s16 fA;
     u8 padC[0x14];
-    SmokeData f20;
+    SmokeData extra_record;
     vu0_q f30;
 } Smoke;
 
@@ -91,34 +93,34 @@ typedef struct {
     u8 *fD4;
 } Sprites;
 
-extern Game D_001721E0;
+extern Game online_session_state_pal;
 extern Camera D_00230380__pal[];
 extern s32 D_00222C50__pal[2];
 extern s32 D_00223AD0;
 extern Sprites D_00298A58__pal;
 extern Trail D_003A6320__pal;
 
-extern Player *func_00511CC0(s32);
-extern s32 func_004545C0(vu0_q *, u8 *, f32, f32 *);
+extern Player *local_hero_get_pal(s32);
+extern s32 view_classify_sphere_depth(vu0_q *, u8 *, f32, f32 *);
 extern void blast_fog_flash_start(void *, f32);
 extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, u8, s32);
-extern f32 func_00454208(f32, f32);
-extern vu0_q func_L00_005EEBD0(f32, f32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern Smoke *func_00492E68(vu0_q *, f32, f32, f32, s32, f32, vu0_q *, u32, s32);
-extern Smoke *func_00494418(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern vu0_q func_0047B5F8(vu0_q, s32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00472E40(s32);
-extern void func_00432E90(Trail *, s32);
+extern f32 math_atan2_pal(f32, f32);
+extern vu0_q vector_random_components_in_range(f32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, s32, f32, vu0_q *, u32, s32);
+extern Smoke *particle_spawn_falling_flame(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 rand_below_pal(s32);
+extern void shatter_explosion_spawn_simple(Trail *, s32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 
 /* The angle from one point to another, seen from above. */
 static __inline__ f32 yaw_to(vu0_q from, vu0_q to) {
-    return func_00454208(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2_pal(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* The level vector of a length at an angle. */
@@ -246,17 +248,17 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
 
     sphere = moby->pos;
     sphere = weighed(sphere, vu0_w_const(0x4000));
-    for (i = 0; i < D_001721E0.players; i++) {
-        Player *player = func_00511CC0(i);
+    for (i = 0; i < online_session_state_pal.players; i++) {
+        Player *player = local_hero_get_pal(i);
 
         if (player != NULL && player->view != NULL) {
-            s32 result = func_004545C0(&sphere, player->view->f3C0, 48.0f, &distance);
+            s32 result = view_classify_sphere_depth(&sphere, player->view->f3C0, 48.0f, &distance);
 
             if (result == 1) {
                 if (seen < result) seen = result;
-                D_00230380__pal[i].f20 = 0.1f;
-                D_00230380__pal[i].f28 = 0x21;
-                D_00230380__pal[i].f2C = 0;
+                D_00230380__pal[i].shake_amplitude = 0.1f;
+                D_00230380__pal[i].shake_frames = 0x21;
+                D_00230380__pal[i].shake_elapsed = 0;
                 if (distance < nearest) {
                     nearest = distance;
                 }
@@ -292,24 +294,24 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         f32 pitch;
         Smoke *smoke;
 
-        place = vu0_add_xyz(centre, func_L00_005EEBD0(0.0f, 1.0f));
+        place = vu0_add_xyz(centre, vector_random_components_in_range(0.0f, 1.0f));
         spin = -spin;
-        speed = func_00472EB8(0.0200000014f, 0.0400000028f);
-        pitch = func_00472F10(0.0f, 1.3962634f);
-        direction = func_004FF8C0(&D_00223AD0, speed, func_00454328(yaw, func_00472F10(0.0f, 1.5707964f)), pitch);
-        smoke = func_00492E68(&place, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &direction, 0x7F60A0FF, 1);
+        speed = rand_range_pal(0.0200000014f, 0.0400000028f);
+        pitch = rand_range_signed_pal(0.0f, 1.3962634f);
+        direction = vector_from_angles_pal(&D_00223AD0, speed, angle_add_pal(yaw, rand_range_signed_pal(0.0f, 1.5707964f)), pitch);
+        smoke = particle_spawn_drifting_smoke(&place, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &direction, 0x7F60A0FF, 1);
         if (smoke != NULL) {
             SmokeData *data;
             f32 amount;
 
-            smoke->fA = (func_00472E70(0x28, 0x46) * 5 + 2) / 6;
+            smoke->fA = (rand_int_pal(0x28, 0x46) * 5 + 2) / 6;
             smoke->f9 = 0x44;
-            data = &smoke->f20;
+            data = &smoke->extra_record;
             data->f4 = 3;
-            amount = (func_00472E70(1, 10) * 5 + 2) / 6;
+            amount = (rand_int_pal(1, 10) * 5 + 2) / 6;
             smoke->f30 = weighed(smoke->f30, vu0_w_float(amount));
             data->fA = 0x40;
-            data->fB = smoke->fA;
+            data->life_frames = smoke->fA;
         }
     }
     count = 32;
@@ -326,27 +328,27 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
     }
     for (k = 0; k < count; k++) {
         vu0_q *v = &drift;
-        s32 turn = func_00472F10(2.0f, 5.0f);
-        s32 life = func_00472E70(0x32, 0x50);
+        s32 turn = rand_range_signed_pal(2.0f, 5.0f);
+        s32 life = rand_int_pal(0x32, 0x50);
         f32 size;
         f32 rise;
         f32 speed;
         f32 angle;
         Smoke *flame;
 
-        spot = vu0_add_xyz(centre, func_L00_005EEBD0(0.0f, 0.1f));
-        size = func_00472EB8(0.35f, 0.75f);
-        speed = func_00472EB8(4.0f, 8.0f);
-        angle = func_00454328(yaw, func_00472F10(0.0f, 1.3962634f));
+        spot = vu0_add_xyz(centre, vector_random_components_in_range(0.0f, 0.1f));
+        size = rand_range_pal(0.35f, 0.75f);
+        speed = rand_range_pal(4.0f, 8.0f);
+        angle = angle_add_pal(yaw, rand_range_signed_pal(0.0f, 1.3962634f));
         drift = vu0_set_xyz(drift, at_angle(angle, speed * 0.0200000014f));
-        rise = func_00472EB8(0.0f, 12.0f) * 0.0200000014f;
+        rise = rand_range_pal(0.0f, 12.0f) * 0.0200000014f;
         drift = lifted_to(drift, vu0_float_x(rise));
-        func_00494418(&spot, v, (life * 5 + 2) / 6, 0x7F7F7F, turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.00584000023f, 1);
-        offset = func_L00_005EEBD0(0.0f, 0.1f);
+        particle_spawn_falling_flame(&spot, v, (life * 5 + 2) / 6, 0x7F7F7F, turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.00584000023f, 1);
+        offset = vector_random_components_in_range(0.0f, 0.1f);
         second = added(spot, offset);
-        func_00494418(&second, v, (life * 5 + 2) / 6, 0x7F7F7F, -turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.00584000023f, 1);
+        particle_spawn_falling_flame(&second, v, (life * 5 + 2) / 6, 0x7F7F7F, -turn, 0x7F, 0x7F, size * 210000.0f, 2100.0f, 0.00584000023f, 1);
         size *= 6.0f;
-        flame = func_00494418(&spot, v, (life * 5 + 2) / 6, 0x202080, -(turn * 2), 0x30, 0x30, size * 210000.0f, 4200.0f, 0.00584000023f, 1);
+        flame = particle_spawn_falling_flame(&spot, v, (life * 5 + 2) / 6, 0x202080, -(turn * 2), 0x30, 0x30, size * 210000.0f, 4200.0f, 0.00584000023f, 1);
         if (flame != NULL) {
             flame->f2 = *D_00298A58__pal.fD4;
         }
@@ -374,13 +376,13 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         f32 size;
         Smoke *smoke;
 
-        func_0047B5F8(up, 0);
-        rise = scaled(up, -(func_00472EB8(0.2f, 3.0f) * 0.0200000014f));
-        life = (func_00472E70(0x5A, 0xB4) * 5 + 2) / 6;
-        turn = func_00472F10(1.0f, 2.0f);
-        size = func_00472EB8(0.5f, 1.5f) * 210000.0f;
-        lifted = vu0_add_xyz(nearer, func_L00_005EEBD0(0.0f, 0.75f));
-        smoke = func_00492E68(&lifted, 0.0f, 1.0f, 1.01f, turn, size, &rise, 0x7F202020, 1);
+        gravity_get_direction(up, 0);
+        rise = scaled(up, -(rand_range_pal(0.2f, 3.0f) * 0.0200000014f));
+        life = (rand_int_pal(0x5A, 0xB4) * 5 + 2) / 6;
+        turn = rand_range_signed_pal(1.0f, 2.0f);
+        size = rand_range_pal(0.5f, 1.5f) * 210000.0f;
+        lifted = vu0_add_xyz(nearer, vector_random_components_in_range(0.0f, 0.75f));
+        smoke = particle_spawn_drifting_smoke(&lifted, 0.0f, 1.0f, 1.01f, turn, size, &rise, 0x7F202020, 1);
         if (smoke != NULL) {
             SmokeData *data;
             f32 amount;
@@ -388,22 +390,22 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
             smoke->fA = life;
             smoke->f3 = 0x44;
             smoke->f9 = 0x44;
-            data = &smoke->f20;
-            amount = (func_00472E70(7, 0xF) * 5 + 2) / 6;
+            data = &smoke->extra_record;
+            amount = (rand_int_pal(7, 0xF) * 5 + 2) / 6;
             smoke->f30 = weighed(smoke->f30, vu0_w_float(amount));
             data->f4 = 3;
             data->fA = 0x7F;
-            data->fB = smoke->fA;
+            data->life_frames = smoke->fA;
         }
     }
     {
         Trail trail;
 
         trail = D_003A6320__pal;
-        trail.f38 = func_00472EB8(0.4f, 1.0f);
+        trail.f38 = rand_range_pal(0.4f, 1.0f);
         trail.f34 = 1.0f;
         trail.f74 = 1.4f;
-        trail.f20 = *normal;
+        trail.normal = *normal;
         trail.f30 = 10.0f;
         trail.f42 = 0x23;
         trail.f40 = 0x2D;
@@ -416,9 +418,9 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
         trail.f50 = 2.0f;
         /* FAKEMATCH: point is not read again. cse.c keeps point apart from centre in the block above (one lq for the store and
          * the angle) only if the last mention of point in the function comes behind the last one of centre. */
-        point = trail.f0 = moby->pos;
-        func_00432E90(&trail, 5);
-        pieces = func_00472E70(3, 7);
+        point = trail.position = moby->pos;
+        shatter_explosion_spawn_simple(&trail, 5);
+        pieces = rand_int_pal(3, 7);
         for (part = 0; part < pieces; part++) {
             vu0_q velocity;
             u32 basis = (u32)moby->basis;
@@ -426,13 +428,13 @@ void big_blast_burst_spawn(Moby *moby, vu0_q *normal, s32 detail_level) {
             u8 *piece;
 
             velocity = vu0_scale_xyz(*(vu0_q *)D_00222C50__pal, vu0_lit_x(0.00400000066f));
-            velocity = sized(*(vu0_q *)(basis + 0x20), vu0_float_x(func_00472EB8(3.0f, 7.0f) * 0.0200000014f));
-            velocity = sized(*(vu0_q *)(basis + 0x10), vu0_float_x(func_00472EB8(5.0f, -5.0f) * 0.0200000014f));
+            velocity = sized(*(vu0_q *)(basis + 0x20), vu0_float_x(rand_range_pal(3.0f, 7.0f) * 0.0200000014f));
+            velocity = sized(*(vu0_q *)(basis + 0x10), vu0_float_x(rand_range_pal(5.0f, -5.0f) * 0.0200000014f));
             velocity = vu0_scale_xyz(*normal, vu0_lit_x(0.100000009f));
-            mode = func_00472E40(3) ? 0 : 2;
-            piece = func_00414308(&moby->pos, &velocity, func_00472E70(0x64, 0x7D), mode, 0, 1);
+            mode = rand_below_pal(3) ? 0 : 2;
+            piece = func_00414308(&moby->pos, &velocity, rand_int_pal(0x64, 0x7D), mode, 0, 1);
             if (piece != NULL) {
-                *(f32 *)(piece + 0x70) *= func_00472EB8(0.75f, 1.25f);
+                *(f32 *)(piece + 0x70) *= rand_range_pal(0.75f, 1.25f);
             }
         }
     }

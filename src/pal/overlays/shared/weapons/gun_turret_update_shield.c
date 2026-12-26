@@ -10,7 +10,7 @@ typedef struct {
     u8 timers[2];
 } CallbackState;
 
-extern s32 func_L01_004FFD18(void *object);
+extern s32 gun_turret_is_shielded(void *object);
 extern void gun_turret_draw_shield(void *object);
 
 /* While the turret is shielded and its shield is lit, counts down the shield timer and both hit
@@ -19,7 +19,7 @@ void gun_turret_update_shield(void *object, CallbackState *state)
 {
     u8 *timer;
 
-    if (!func_L01_004FFD18(object))
+    if (!gun_turret_is_shielded(object))
         return;
 
     if (state->countdown) {

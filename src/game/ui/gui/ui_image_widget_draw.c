@@ -14,14 +14,14 @@ typedef struct {
 
 typedef struct {
     u32 flags;
-    s32 f4;
-    s32 f8;
-    f32 fC;
-    f32 f10;
-    u32 f14;
-    u32 f18[4];
-    f32 f28;
-} Sprite;
+    s32 texture;
+    s32 frame;
+    f32 shadow_x;
+    f32 shadow_y;
+    u32 shadow_color;
+    u32 corner_colors[4];
+    f32 alpha;
+} GuiSpriteParams;
 
 typedef struct Anim Anim;
 typedef struct {
@@ -87,8 +87,8 @@ extern void quad_corners_from_rect(PalPoint2D *, f32, f32, f32, f32);
 extern void points2d_translate(PalPoint2D *points, s32 count, f32 x, f32 y);
 extern void points2d_scale(PalPoint2D *points, s32 count, f32 x, f32 y);
 extern void points2d_rotate(PalPoint2D *points, s32 count, f32 angle);
-extern void func_00501F68(PalPoint2D *, Sprite *);
-extern s32 func_0045EB60(s32, s32);
+extern void gui_draw_scaled_quad(PalPoint2D *, GuiSpriteParams *);
+extern s32 hud_group_find_element(s32, s32);
 
 /* Sets the four corners of a rectangle. */
 static __inline__ void set_quad(PalPoint2D *points, f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -111,15 +111,15 @@ static __inline__ void turn_quad(PalPoint2D *points, f32 angle) {
 }
 
 /* Draws the sprite in the four corners. */
-static __inline__ void draw_quad(PalPoint2D *points, Sprite *sprite) {
-    func_00501F68(points, sprite);
+static __inline__ void draw_quad(PalPoint2D *points, GuiSpriteParams *sprite) {
+    gui_draw_scaled_quad(points, sprite);
 }
 
 /* Draws an image of the menu: steps the fade of its animation, turns it, and draws it with its shadow. */
 void ui_image_widget_draw(Image *image, s32 parent_rect, f32 alpha) {
     Rect rect;
     PalPoint2D quad[4];
-    Sprite sprite;
+    GuiSpriteParams sprite;
 
     if (image->anim != 0) {
         switch (image->state) {
@@ -170,7 +170,7 @@ void ui_image_widget_draw(Image *image, s32 parent_rect, f32 alpha) {
     sprite.flags = 0;
     if (alpha < 0.999f) {
         sprite.flags = 2;
-        sprite.f28 = clamp(alpha, 0.0f, 1.0f);
+        sprite.alpha = clamp(alpha, 0.0f, 1.0f);
     }
     set_quad(quad, rect.x0, rect.y0, rect.x1, rect.y1);
     if (image->angle != 0.0f) {
@@ -190,12 +190,12 @@ void ui_image_widget_draw(Image *image, s32 parent_rect, f32 alpha) {
             if (!playing(image->anim, 2) || !image->anim->type->frame(image->anim)) {
                 return;
             }
-            sprite.f8 = image->anim->type->frame(image->anim);
-            sprite.f4 = 0;
+            sprite.frame = image->anim->type->frame(image->anim);
+            sprite.texture = 0;
             sprite.flags |= 1;
         } else {
-            sprite.f4 = func_0045EB60(image->texture, image->bank);
-            sprite.f8 = 0;
+            sprite.texture = hud_group_find_element(image->texture, image->bank);
+            sprite.frame = 0;
             sprite.flags |= 1;
         }
     }
@@ -203,21 +203,21 @@ void ui_image_widget_draw(Image *image, s32 parent_rect, f32 alpha) {
         f32 x = image->shadow_x;
         f32 y = image->shadow_y;
 
-        sprite.fC = x;
-        sprite.f14 = image->shadow_color;
-        sprite.f10 = y;
+        sprite.shadow_x = x;
+        sprite.shadow_color = image->shadow_color;
+        sprite.shadow_y = y;
         sprite.flags |= 4;
     }
     if (image->color1 != 0) {
-        sprite.f18[0] = image->color;
-        sprite.f18[1] = image->color1;
-        sprite.f18[2] = image->color2;
-        sprite.f18[3] = image->color3;
+        sprite.corner_colors[0] = image->color;
+        sprite.corner_colors[1] = image->color1;
+        sprite.corner_colors[2] = image->color2;
+        sprite.corner_colors[3] = image->color3;
         sprite.flags |= 8;
     } else {
         u32 color = image->color;
 
-        sprite.f18[0] = sprite.f18[1] = sprite.f18[2] = sprite.f18[3] = color;
+        sprite.corner_colors[0] = sprite.corner_colors[1] = sprite.corner_colors[2] = sprite.corner_colors[3] = color;
         sprite.flags |= 8;
     }
     draw_quad(quad, &sprite);

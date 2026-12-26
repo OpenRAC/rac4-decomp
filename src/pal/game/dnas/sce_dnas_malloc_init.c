@@ -25,8 +25,8 @@ extern S_004B59D8 *dnas_free_runs;
 extern s32 *dnas_page_directory;
 extern s32 dnas_poison_freed;
 extern u32 dnas_pages_used;
-extern u32 D_00356204;
-extern u32 D_00356208;
+extern u32 dnas_malloc_peak_bytes;
+extern u32 dnas_malloc_peak_pages;
 extern u32 dnas_page_size;
 extern u32 dnas_bytes_used;
 extern S_004B59D8 *dnas_spare_run;
@@ -35,14 +35,14 @@ extern s32 dnas_heap_halted;
 extern s32 dnas_zero_new_blocks;
 extern u32 dnas_last_page_index[];
 
-typedef struct S_004B7418 {
+typedef struct SemaphoreParams {
     s32 f0;
     s32 f4;
     s32 f8;
     s32 fC;
     s32 f10;
-    void *f14;
-} S_004B7418;
+    void *name;
+} SemaphoreParams;
 
 extern s32 dnas_heap_users;
 extern u32 D_003CB994;
@@ -53,8 +53,8 @@ extern s32 dnas_free_calls;
 extern u8 dnas_heap_memory[];
 extern s32 dnas_heap_always_move;
 extern u32 dnas_heap_base;
-extern u8 D_003CF508[];
-extern s32 func_00126BA0(S_004B7418 *);
+extern u8 str_sce_dnas2_inst_sema0[];
+extern s32 create_sema(SemaphoreParams *);
 typedef void *(*memset)(void *, s32, s32);
 extern void *imalloc(u32);
 
@@ -63,7 +63,7 @@ extern void *imalloc(u32);
    or -1 when the semaphore cannot be created. */
 s32 _sce_dnas_malloc_init(void)
 {
-    S_004B7418 semaphore_params;
+    SemaphoreParams semaphore_params;
     s32 directory_size;
     s32 semaphore_id;
     u32 first_page;
@@ -107,8 +107,8 @@ s32 _sce_dnas_malloc_init(void)
     ((memset)libc_memset)(&semaphore_params, 0, 0x18);
     semaphore_params.f8 = 1;
     semaphore_params.f4 = 1;
-    semaphore_params.f14 = D_003CF508;
-    semaphore_id = func_00126BA0(&semaphore_params);
+    semaphore_params.name = str_sce_dnas2_inst_sema0;
+    semaphore_id = create_sema(&semaphore_params);
     dnas_heap_lock = semaphore_id;
     if (semaphore_id < 0) {
         return -1;
@@ -119,7 +119,7 @@ s32 _sce_dnas_malloc_init(void)
     dnas_free_calls = 0;
     dnas_pages_used = 0;
     dnas_bytes_used = 0;
-    D_00356204 = 0;
-    D_00356208 = 0;
+    dnas_malloc_peak_bytes = 0;
+    dnas_malloc_peak_pages = 0;
     return 0;
 }

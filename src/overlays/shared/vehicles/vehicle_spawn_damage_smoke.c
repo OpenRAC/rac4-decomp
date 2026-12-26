@@ -7,7 +7,7 @@
 extern s32 level_game_time[];
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *func_00492368(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern u8 *particle_spawn_drifting_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 
 static __inline__ void add_z(vu0_q *v, vu0_q d) {
     *v = vu0_add_z(*v, d);
@@ -32,7 +32,7 @@ void vehicle_spawn_damage_smoke(u8 *vehicle, u8 *moby) {
             f32 r = rand_range(0.0f, 1.25f) + 0.25f;
             add_z(&velocity, vu0_float_x(r * 0.016666668f));
         }
-        particle = func_00492368(0.0f, 1.0f, 1.01f, 210000.0f, &pos, 1, &velocity, 0x101010, 0);
+        particle = particle_spawn_drifting_smoke(0.0f, 1.0f, 1.01f, 210000.0f, &pos, 1, &velocity, 0x101010, 0);
         if (particle != 0) {
             particle[3] = 0x44;
             *(s16 *)(particle + 0xA) = rand_int(0x3C, 0xA0);

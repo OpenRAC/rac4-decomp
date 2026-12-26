@@ -1,8 +1,9 @@
 #include "vu0.h"
+#include "names/pal/level_01.h"
 #include "names/pal/resident_data.h"
 
 extern s32 current_level;
-extern s32 D_L01_0021EC58;
+extern s32 current_mission_l01;
 extern u8 *D_L01_00222E14;
 extern s32 D_L01_00222E2C;
 
@@ -22,7 +23,7 @@ s64 func_L01_00457690(s32 arg0) {
     }
 block7: ;
     ptr1 = D_L01_00222E14;
-    if (D_L01_0021EC58 != 8) {
+    if (current_mission_l01 != 8) {
         goto block37;
     }
     for (; (u32)ptr1 < (u32)D_L01_00222E2C; ptr1 += 0x100) {

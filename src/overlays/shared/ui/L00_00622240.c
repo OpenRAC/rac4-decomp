@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_00.h"
 
 typedef struct __attribute__((packed)) {
     u32 f0[4];
@@ -18,12 +19,12 @@ extern u8 D_0030CB60[];
 extern u8 D_0030CB78[];
 extern u8 D_0030CB90[];
 extern u8 D_0030CBA8[];
-extern WordTable4 D_0021EF00;
+extern WordTable4 level_menu_screen_table;
 
 // On first use register the four blocks D_0030CB60, D_0030CB78, D_0030CB90 and
 // D_0030CBA8 through `gui_screen_init` (with the callbacks func_L00_006224F0,
 // func_L00_00622580, func_L00_00622650), each guarded by its own flag, then return word
-// index of the table D_0021EF00.
+// index of the table `level_menu_screen_table`.
 s32 func_L00_00622240(s32 index) {
     WordTable4 copy;
     if (D_0022261C == 0) {
@@ -46,6 +47,6 @@ s32 func_L00_00622240(s32 index) {
                       (void *)func_L00_00622650, 0, 0);
         D_00222628 = 1;
     }
-    copy = D_0021EF00;
+    copy = level_menu_screen_table;
     return copy.f0[index];
 }

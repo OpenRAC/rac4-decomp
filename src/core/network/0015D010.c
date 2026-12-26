@@ -1,15 +1,16 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 /* Declared without a size so the compiler addresses them with lui/lw, not $gp (-G8). */
-extern void (*D_00211FF0[])(void);
-extern void (*D_00212090[])(void);
+extern void (*clan_send_challenge_reply_hook[])(void);
+extern void (*net_session_close_session_reply_handler[])(void);
 #define D_00211FF0 (D_00211FF0[0])
 #define D_00212090 (D_00212090[0])
 
-/* Reply callback for a network request: calls the handler at D_00211FF0 if one is installed,
+/* Reply callback for a network request: calls the handler at `clan_send_challenge_reply_hook` if one is installed,
    with the reply arguments passed through unchanged. */
 void func_0015D010(void) {
-    if (D_00211FF0) {
-        D_00211FF0();
+    if (clan_send_challenge_reply_hook) {
+        clan_send_challenge_reply_hook();
     }
 }

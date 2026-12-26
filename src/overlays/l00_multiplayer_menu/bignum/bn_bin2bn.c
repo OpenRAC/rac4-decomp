@@ -6,15 +6,15 @@ typedef struct {
     unsigned long *d;
     int top;
     int dmax;
-} Type1;
+} BigNum;
 
-extern void bn_fix_top(Type1 *a);
-extern Type1 *bn_new(void);
-extern Type1 *bn_expand(Type1 *a, int words);
+extern void bn_fix_top(BigNum *a);
+extern BigNum *bn_new(void);
+extern BigNum *bn_expand(BigNum *a, int words);
 
 /* Reads len big-endian bytes into a bignum, allocating one if ret is null. Returns null on
    allocation failure. */
-Type1 *bn_bin2bn(unsigned char *bytes, int length, Type1 *bn) {
+BigNum *bn_bin2bn(unsigned char *bytes, int length, BigNum *bn) {
     unsigned int word_index, byte_in_word;
     unsigned int n;
     unsigned long word;

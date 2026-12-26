@@ -17,15 +17,15 @@ typedef struct {
 } Manager;
 extern Manager gui_manager[];
 extern u32 gui_element_type;
-extern Manager *func_005010E0(void);
-extern Object *func_005005E8(void *, u32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, u32);
 
 static inline Manager *getManager(void)
 {
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_005010E0();
+    return gui_manager_init();
 }
 static inline Object *valid(Object *p)
 {
@@ -40,7 +40,7 @@ static inline Object *getTyped(u32 id)
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_005005E8(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 /* Sets or clears flag 0x40 of the element with this key, which makes a frame draw its shadow.
    Returns 1 when the element exists. */

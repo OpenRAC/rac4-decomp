@@ -3,6 +3,7 @@
 #include "network_diagnostic.h"
 #include "network_registration.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 enum NetworkRegistrationList {
     NETWORK_LIST_B8,
@@ -31,7 +32,7 @@ struct NetworkRegistry {
     void *entriesCC[64];
 };
 
-extern char D_0019D9E8[];
+extern char str_form_tag_cpp[];
 
 static inline void register_network_object(NetworkRegistry *registry, void *object,
                                            enum NetworkRegistrationList list,
@@ -40,7 +41,7 @@ static inline void register_network_object(NetworkRegistry *registry, void *obje
     s32 i;
 
     if (object == NULL)
-        assert_fail(D_0019D9E8, nullLine);
+        assert_fail(str_form_tag_cpp, nullLine);
     if (list == NETWORK_LIST_B8)
         i = registry->registeredB8;
     else if (list == NETWORK_LIST_BC)
@@ -54,7 +55,7 @@ static inline void register_network_object(NetworkRegistry *registry, void *obje
     else
         i = registry->registeredCC;
     if (i >= 64) {
-        assert_fail(D_0019D9E8, fullLine);
+        assert_fail(str_form_tag_cpp, fullLine);
         return;
     }
     if (list == NETWORK_LIST_B8) {
@@ -88,7 +89,7 @@ void form_tag_add_text_input(NetworkRegistry *form, NetworkRegistrantBC *object)
 /* Adds a control to the form's list at +0xC4 (probably submit buttons); asserts on a null
    pointer or a full list of 64. */
 /* Register an object with its network instance. */
-void func_01EFEF40(NetworkRegistry *form, NetworkRegistrantC4 *object)
+void form_tag_add_hidden_input(NetworkRegistry *form, NetworkRegistrantC4 *object)
 {
     register_network_object(form, object, NETWORK_LIST_C4, 0x137, 0x13C);
 }

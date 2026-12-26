@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/net.h"
-extern s32 func_01EA3F58(s32);
+extern s32 dme_close_session(s32);
 extern s32 dme_map_transport_error(s32);
 extern s32 dme_lock();
 extern s32 dme_unlock();
@@ -15,7 +15,7 @@ s32 dme_disconnect(s32 request) {
 
     r = dme_map_transport_error(dme_lock());
     if (r == 0) {
-        a = func_01EA3F58(request);
+        a = dme_close_session(request);
         b = dme_map_transport_error(dme_unlock());
         r = (b == 0) ? a : b;
     }

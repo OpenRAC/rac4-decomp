@@ -43,7 +43,7 @@ s32 bigint_to_montgomery(BigInt *value, BigInt *modulus, BigInt *result) {
     do { m = words_in_modulus * 2; } while (0);
     t = &shifted;
     m += 1;
-    func_00410468((s32 *)t);
+    bigint_init((s32 *)t);
     error = bigint_grow_discard(m, t);
     if (error == 0) {
         error = bigint_copy(value, t);

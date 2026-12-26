@@ -3,17 +3,17 @@
 #include "names/levels.h"
 
 typedef struct {
-    u32 *d;
-    s32 top;
+    u32 *words;
+    s32 word_count;
     s32 dmax;
     s32 neg;
     s32 flags;
-} BN;
+} Bignum;
 typedef struct {
     s32 length;
     s32 type;
     u8 *data;
-} AS;
+} Asn1String;
 typedef struct {
     u8 *p;
     s32 eos;
@@ -26,34 +26,34 @@ typedef struct {
     u8 *q;
     u8 **pp;
     s32 line;
-} AC;
+} Asn1Context;
 typedef struct {
     s32 pad;
     s32 version;
     s32 write_params;
-    BN *p;
-    BN *q;
-    BN *g;
-    BN *pub_key;
-    BN *priv_key;
-    BN *kinv;
-    BN *r;
+    Bignum *p;
+    Bignum *q;
+    Bignum *g;
+    Bignum *pub_key;
+    Bignum *priv_key;
+    Bignum *kinv;
+    Bignum *r;
     s32 flags;
     void *method_mont_p;
-} DSA;
+} DsaKey;
 extern void *bn_ctx_new(void);
-extern void bn_init(BN *);
-extern s32 func_L00_005360B8(void *arg0, void *arg1);
+extern void bn_init(Bignum *);
+extern s32 asn1_GetSequence(void *arg0, void *arg1);
 extern void *d2i_ASN1_INTEGER(void *, void *, s64);
-extern BN *bn_bin2bn(u8 *, s32, BN *);
-extern s32 asn1_Finish(AC *);
+extern Bignum *bn_bin2bn(u8 *, s32, Bignum *);
+extern s32 asn1_Finish(Asn1Context *);
 extern void *bn_mont_ctx_new(void);
-extern s32 bn_mont_ctx_set(void *, BN *, void *);
-extern BN *bn_mod_inverse(BN *, BN *, BN *, void *);
-extern s32 bn_mod_mul(BN *, BN *, BN *, BN *, void *);
-extern s32 bn_mod_exp2_mont(BN *, BN *, BN *, BN *, BN *, BN *, void *, void *);
-extern s32 bn_mod(BN *, BN *, BN *, void *);
-extern s32 bn_ucmp(BN *, BN *);
+extern s32 bn_mont_ctx_set(void *, Bignum *, void *);
+extern Bignum *bn_mod_inverse(Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_mod_mul(Bignum *, Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_mod_exp2_mont(Bignum *, Bignum *, Bignum *, Bignum *, Bignum *, Bignum *, void *, void *);
+extern s32 bn_mod(Bignum *, Bignum *, Bignum *, void *);
+extern s32 bn_ucmp(Bignum *, Bignum *);
 extern void ASN1_STRING_free(void *);
 extern void bn_free(void *);
 extern void bn_ctx_free(void *);
@@ -61,12 +61,12 @@ extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* DSA_verify: Check siglen bytes of DER signature in sigbuf against dgst of dgst_len bytes using
  * dsa. Return 1 for a match or zero on failure. Type is unused. */
-s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA *dsa) {
+s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DsaKey *dsa) {
     long length = siglen;
-    AC reader;
+    Asn1Context reader;
     void *ctx;
-    BN u1_value, inverse_s, sig_r, v;
-    AS *der_integer = 0;
+    Bignum u1_value, inverse_s, sig_r, v;
+    Asn1String *der_integer = 0;
     void *montgomery;
     s32 valid = 0;
 
@@ -80,7 +80,7 @@ s32 DSA_verify(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, DSA *ds
 
     reader.p = sigbuf;
     reader.max = (length == 0) ? 0 : (reader.p + length);
-    if (!func_L00_005360B8(&reader, &length)) { reader.line = 57; goto err; }
+    if (!asn1_GetSequence(&reader, &length)) { reader.line = 57; goto err; }
     reader.q = reader.p;
     if (d2i_ASN1_INTEGER(&der_integer, &reader.p, reader.slen) == 0) { reader.line = 58; goto err; }
     reader.slen -= (reader.p - reader.q);

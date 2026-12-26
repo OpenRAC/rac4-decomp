@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 typedef s32 (*Callback)(f32, f32, void *);
 typedef struct {
     u32 key;
@@ -10,13 +11,13 @@ typedef struct {
     CallbackEntry entries[8];
 } CallbackTable;
 u8 D_00223398 = 0;
-extern Callback func_L00_006A04E0(CallbackTable *, u32);
+extern Callback gui_handlers_find_int4_level(CallbackTable *, u32);
 /* Adds a key and its callback to a 8-slot open-addressed hash table, unless the table is full or
    already has the key. A slot is free when it is empty or holds the deleted marker; returns 1
    when the entry is added, else 0. */
 s32 func_L00_006A2A50(CallbackTable *table, u32 key, Callback callback)
 {
-    if (table->count < 8 && !func_L00_006A04E0(table, key)) {
+    if (table->count < 8 && !gui_handlers_find_int4_level(table, key)) {
         s32 i = 0;
         char *values = (char *)table + 12;
         Callback deleted_marker = (Callback)&D_00223398;

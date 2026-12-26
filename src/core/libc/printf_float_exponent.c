@@ -1,10 +1,11 @@
 /* cflags: @ee29 @eeas -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef s32 (*Write)(void *, s32 *, s32);
 /* Mantissa format "0.%d", reached from both normalization paths. */
-extern const char D_00192E20[];
+extern const char printf_exponent_fraction_format[];
 extern s32 kprintf_ftoi(s64);
 extern s32 format_to_output(Write, void *, s32 *, const char *, ...);
 
@@ -35,7 +36,7 @@ s32 printf_float_exponent(Write write, void *ctx, s32 *remaining, f64 value)
         }
     }
     digits = kprintf_ftoi((u64)(value * 1000000.0));
-    length += format_to_output(write, ctx, remaining, D_00192E20, digits);
+    length += format_to_output(write, ctx, remaining, printf_exponent_fraction_format, digits);
     if (exp >= 0)
         length += format_to_output(write, ctx, remaining, "e+%d", exp);
     else

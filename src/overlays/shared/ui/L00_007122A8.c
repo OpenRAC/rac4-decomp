@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_007122D0();                              /* extern */
+void mp_image_widget_release();                              /* extern */
 
-/* Releases an image widget through func_L00_007122D0. */
+/* Releases an image widget through `mp_image_widget_release`. */
 void func_L00_007122A8(void) {
-    func_L00_007122D0();
+    mp_image_widget_release();
 }

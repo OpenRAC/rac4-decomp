@@ -1,18 +1,19 @@
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_005CE670. */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef int ParticleVector __attribute__((mode(TI)));
 
-extern u8 *func_00490968(s32);
+extern u8 *particle_alloc(s32);
 extern f32 rand_range(f32, f32);
-extern u8 *D_00270918[];
+extern u8 *particle_texture_lists[];
 
 /* Allocates a particle of type 64 and fills its position, velocity, color, size, lifetime and
    two scales; variant picks additive drawing. Returns it, or null. */
 void *particle_type_64_spawn(const ParticleVector *position, const ParticleVector *velocity, s32 life, f32 point_size, f32 verticalScale, f32 horizontalScale, u32 color, u32 state, s32 additive)
 {
-    u8 *particle = func_00490968(0x40);
+    u8 *particle = particle_alloc(0x40);
     f32 *vars;
 
     if (particle != NULL) {
@@ -21,7 +22,7 @@ void *particle_type_64_spawn(const ParticleVector *position, const ParticleVecto
         vars = (f32 *)(particle + 0x20);
         particle[3] = additive ? 0x48 : 0x44;
         particle[1] = 0;
-        particle[2] = D_00270918[64][1];
+        particle[2] = particle_texture_lists[64][1];
         *(u32 *)(particle + 4) = color;
         *(f32 *)(particle + 0xC) = point_size * 210000.0f;
         {

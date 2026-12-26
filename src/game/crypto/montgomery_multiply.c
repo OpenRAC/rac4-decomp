@@ -2,14 +2,14 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern s32 bigint_compare(void *, void *);
 extern s32 bigint_grow_discard(s32, void *);
 extern void bn_mul_add_word(unsigned long, void *, s32, s32, void *, s32);
 extern unsigned long func_0012FE48(unsigned long, unsigned long);
 extern s32 bigint_shift_words_right();
 extern s32 bigint_trim(s32, void *);
-extern s32 func_00412620(void *, void *);
+extern s32 bigint_sub_in_place(void *, void *);
 typedef struct {
     s32 capacity;
     s32 count;
@@ -38,7 +38,7 @@ s32 montgomery_multiply(BigInt *a, BigInt *b, BigInt *m, unsigned long mont_cons
     }
     d = r->words;
     i = 0;
-    func_00403308(d, 0, n * 16 + 24);
+    mem_set_checked(d, 0, n * 16 + 24);
     r->count = 1;
     an = a->count;
     ad = a->words;
@@ -53,7 +53,7 @@ s32 montgomery_multiply(BigInt *a, BigInt *b, BigInt *m, unsigned long mont_cons
     bigint_shift_words_right(n, r);
     bigint_trim(n, r);
     if (bigint_compare(r, m) >= 0) {
-        error = func_00412620(m, r);
+        error = bigint_sub_in_place(m, r);
         if (error != 0) {
             return error;
         }

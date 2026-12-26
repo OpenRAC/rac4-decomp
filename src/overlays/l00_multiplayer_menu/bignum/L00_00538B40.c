@@ -47,26 +47,26 @@ extern void func_L00_004F91D8(HashTable *table);
 extern void func_L00_004F9350(HashTable *table);
 extern HashNode **func_L00_004F9478(HashTable *table, s32 key, u64 *hash);
 
-typedef struct PalMenuHandleObject PalMenuHandleObject;
+typedef struct MethodObject MethodObject;
 typedef struct {
     u8 pad00[0x14];
-    s32 (*f14)(PalMenuHandleObject *object);
-} PalMenuHandleOps;
+    s32 (*f14)(MethodObject *object);
+} MethodTable;
 
-struct PalMenuHandleObject {
-    PalMenuHandleOps *methods;
+struct MethodObject {
+    MethodTable *methods;
     u8 pad04[0x4C];
     s32 f50;
     u8 pad54[4];
 };
 
-extern void func_L00_00539298(PalMenuHandleObject *object);
+extern void func_L00_00539298(MethodObject *object);
 
 /* Calls the method at offset 0x14 of the object's method table with the object and returns its
    result. */
-s32 func_L00_00538B40(PalMenuHandleObject *object)
+s32 func_L00_00538B40(MethodObject *object)
 {
     return object->methods->f14(object);
 }
 
-PalMenuHandleObject *func_L00_00539250(void);
+MethodObject *func_L00_00539250(void);

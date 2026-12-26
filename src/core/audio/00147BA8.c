@@ -1,27 +1,29 @@
 /* cflags: -fno-opt-stack */
 #include "common.h"
+#include "names/core.h"
 #include "names/resident_data.h"
 
-extern void func_00147738(s32);
-extern void func_00147B00(void *, s32, s32);
-extern void func_00147B68(void);
-extern s32 func_001481C0(void *, void *, s32);
+extern void voice_vu_load_transform_program(s32);
+extern void voice_scratchpad_start_dma(void *, s32, s32);
+extern void voice_scratchpad_wait_dma(void);
+extern s32 voice_copy_memory(void *, void *, s32);
 extern s32 voice_vu_mode[];
-extern s32 D_0016F810[];
+extern s32 voice_vu_program_loaded[];
 extern void *D_0016F820[];
-extern s32 D_0019FA40[];
+extern s32 voice_sine_table[];
 extern s32 D_0019FF50[];
-extern s32 D_001A0000[];
+extern s32 voice_sine_table_size[];
 extern s32 D_001A0004[];
 
-/* Loads the decoder's VU program once, in mode 4, with its scratchpad table and work area. Returns 0. */
+/* Loads the voice encoder's VU program once, in mode 4, with its scratchpad table and work area.
+   Returns 0. */
 s32 func_00147BA8(void) {
     if (voice_vu_mode[0] == 4) {
-        func_00147738(D_0016F810[0]);
-        func_00147B00(D_0019FA40, 0x70003210, D_001A0000[0]);
-        func_001481C0(D_0016F820[0], D_0019FF50, D_001A0004[0]);
-        func_00147B68();
-        D_0016F810[0] = 1;
+        voice_vu_load_transform_program(voice_vu_program_loaded[0]);
+        voice_scratchpad_start_dma(voice_sine_table, 0x70003210, voice_sine_table_size[0]);
+        voice_copy_memory(D_0016F820[0], D_0019FF50, D_001A0004[0]);
+        voice_scratchpad_wait_dma();
+        voice_vu_program_loaded[0] = 1;
     }
     return 0;
 }

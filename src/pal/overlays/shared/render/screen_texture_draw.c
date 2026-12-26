@@ -11,7 +11,7 @@ typedef struct TexInfo {
 } TexInfo;
 
 extern u8 *dma_packet_ptr;
-extern TexInfo D_00244FB0;
+extern TexInfo screen_texture_table;
 extern s32 screen_info[];
 
 u64 func_L00_005CBE00(s32);
@@ -24,7 +24,7 @@ void screen_texture_draw(s32 texture_id, s32 x, s32 y, s32 w, s32 h, s32 alpha) 
     s32 texture_width;
     s32 texture_height;
 
-    texture = D_00244FB0.entries + D_00244FB0.index[texture_id * 2 + 1] * 8;
+    texture = screen_texture_table.entries + screen_texture_table.index[texture_id * 2 + 1] * 8;
     texture_width = 1 << texture[6];
     texture_height = 1 << texture[7];
     *(u32 *)(dma_packet_ptr + 0) = 0x10000005;
@@ -39,9 +39,9 @@ void screen_texture_draw(s32 texture_id, s32 x, s32 y, s32 w, s32 h, s32 alpha) 
     *(u64 *)(packet + 0x18) = 0x156;
     *(u64 *)(packet + 0x20) = ((s64)alpha << 24) | 0x7F7F7F;
     *(u64 *)(packet + 0x28) = 0;
-    *(u64 *)(packet + 0x30) = (x * 16 + screen_info[4] - 8) | ((s64)(y * 16 + screen_info[5] - 8) << 16) | ((s64)D_00244FB0.z << 32);
+    *(u64 *)(packet + 0x30) = (x * 16 + screen_info[4] - 8) | ((s64)(y * 16 + screen_info[5] - 8) << 16) | ((s64)screen_texture_table.z << 32);
     *(u64 *)(packet + 0x38) = (texture_height << 20) + (texture_width << 4);
-    *(u64 *)(packet + 0x40) = ((x + w) * 16 + screen_info[4] - 8) | ((s64)((y + h) * 16 + screen_info[5] - 8) << 16) | ((s64)D_00244FB0.z << 32);
+    *(u64 *)(packet + 0x40) = ((x + w) * 16 + screen_info[4] - 8) | ((s64)((y + h) * 16 + screen_info[5] - 8) << 16) | ((s64)screen_texture_table.z << 32);
     *(u64 *)(packet + 0x48) = 0;
     dma_packet_ptr += 0x50;
 }

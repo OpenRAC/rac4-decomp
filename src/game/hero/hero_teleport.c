@@ -49,9 +49,9 @@ typedef struct Hero {
     u8 pad00C0[0xF0 - 0xC0];
     vu0_q center;
     u8 pad0100[0x280 - 0x100];
-    vu0_q f280;
+    vu0_q ground_position;
     u8 pad0290[0x2FE - 0x290];
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad0300[0x360 - 0x300];
     s32 f360;
     s32 f364;
@@ -59,56 +59,56 @@ typedef struct Hero {
     s32 f634;
     u8 pad0638[0x1970 - 0x638];
     u8 camera[0x40];
-    f32 f19B0;
+    f32 camera_heading;
     u8 pad19B4[0x19D0 - 0x19B4];
     s32 f19D0;
     u8 pad19D4[0x1A50 - 0x19D4];
-    u16 f1A50;
+    u16 view_flags;
     u8 pad1A52[0x1A60 - 0x1A52];
-    vu0_q f1A60;
+    vu0_q look_direction;
     u8 pad1A70[0x1A90 - 0x1A70];
-    f32 f1A90;
+    f32 aim_distance;
     u8 pad1A94[0x1A9C - 0x1A94];
-    s32 f1A9C;
+    s32 view_pad_index;
     u8 pad1AA0[0x1AA8 - 0x1AA0];
-    s32 f1AA8;
+    s32 view_player_index;
     u8 pad1AAC[0x1AFC - 0x1AAC];
-    f32 f1AFC;
+    f32 camera_height;
     u8 pad1B00[4];
-    s32 f1B04;
+    s32 camera_jump_dip_over;
     u8 pad1B08[0x2030 - 0x1B08];
     u8 afterimages_a[0x150];
     u8 afterimages_b[0x170];
     Moby *item;
     u8 pad22F4[0x2314 - 0x22F4];
-    s32 f2314;
+    s32 weapon_equip_state;
     u8 pad2318[0x25D4 - 0x2318];
-    s32 f25D4;
+    s32 state_type;
     u8 pad25D8[0x2659 - 0x25D8];
-    u8 f2659;
+    u8 gravity_mode;
     u8 pad265A[0x266D - 0x265A];
     u8 local;
     u8 f266E;
     u8 pad266F[0x2C7C - 0x266F];
-    s32 f2C7C;
+    s32 position_history_count;
     u8 pad2C80[0x2DEC - 0x2C80];
-    s32 f2DEC;
+    s32 look_target;
     u8 pad2DF0[0x2E88 - 0x2DF0];
     s32 red;
     s32 green;
     s32 blue;
     u8 pad2E94[0x2EE8 - 0x2E94];
-    s32 f2EE8;
+    s32 carried_moby;
     u8 pad2EEC[4];
     Moby *body;
-    s32 f2EF4;
+    s32 vehicle;
     u8 pad2EF8[4];
     View *view;
-    s32 f2F00;
+    s32 pad;
     f32 sent[3];
     s32 player;
     u8 pad2F14[0x31CD - 0x2F14];
-    u8 f31CD;
+    u8 packet_number;
 } Hero;
 
 typedef struct {
@@ -138,24 +138,24 @@ typedef struct {
 
 extern void camera_reset(s32, s32);
 extern void copy_aligned(void *, const void *, s32);
-extern void func_00457A58(void *, vu0_q *, f32, f32, s32);
-extern void func_00457D08(void *, vu0_q *, f32, f32);
-extern void func_004700C8(Moby *, s32 *, s32 *, s32 *);
-extern s32 func_004723E0(Moby *);
+extern void camera_state_reset(void *, vu0_q *, f32, f32, s32);
+extern void camera_place_at_heading(void *, vu0_q *, f32, f32);
+extern void moby_get_rgb(Moby *, s32 *, s32 *, s32 *);
+extern s32 moby_find_light_volume(Moby *);
 extern void moby_set_anim_frame(Moby *, s32, f32);
-extern void func_004794F0(u8 *);
+extern void afterimage_clear(u8 *);
 extern void func_0048F7E0(s32);
-extern void func_004F8708(s32);
-extern void func_00512940(Hero *);
-extern void func_005168E0(Hero *);
+extern void camera_cut_refresh(s32);
+extern void hero_remove_joint_modifiers(Hero *);
+extern void hero_cancel_weapon_action(Hero *);
 extern s32 func_0051ADF0(Hero *, Moby *);
-extern void func_0051C940(Hero *, s32);
-extern void func_00522BF8(Hero *, s32);
-extern void func_00525250(Hero *);
+extern void hero_update_ground_probe(Hero *, s32);
+extern void hero_restore_current_weapon(Hero *, s32);
+extern void hero_update_camera_height(Hero *);
 extern void dme_send_app(s32, s32, s32, s32, s32, Message *);
-extern Options D_00171D38;
+extern Options game_settings;
 extern Session online_session_state;
-extern s32 D_00212120[];
+extern s32 hero_teleport_message_id[];
 extern View cameras[];
 
 /* Sets the hero's three basis rows from three Euler angles. */
@@ -301,16 +301,16 @@ void hero_teleport(Hero *hero, vu0_q *position, vu0_q *rotation, s32 state, s32 
     vu0_q point, xy;
     vu0_q *basis;
 
-    if (drop != 0 && hero->local != 0 && hero->f2EE8 != 0) {
-        func_00522BF8(hero, 1);
+    if (drop != 0 && hero->local != 0 && hero->carried_moby != 0) {
+        hero_restore_current_weapon(hero, 1);
     }
     if (clear_pad != 0) {
-        func_0048F7E0(hero->f2F00);
+        func_0048F7E0(hero->pad);
     }
-    if (hero->f2EF4 != 0) {
-        func_004723E0(hero->body);
+    if (hero->vehicle != 0) {
+        moby_find_light_volume(hero->body);
         if (hero->local != 0) {
-            func_004F8708(hero->actions->pad_index(hero));
+            camera_cut_refresh(hero->actions->pad_index(hero));
         }
         return;
     }
@@ -322,83 +322,83 @@ void hero_teleport(Hero *hero, vu0_q *position, vu0_q *rotation, s32 state, s32 
         *position = max_z(*position, vu0_const_x(0x40000000));
         *position = min_z(*position, vu0_const_x(0x447F4000));
     }
-    hero->f2C7C = 0;
+    hero->position_history_count = 0;
     hero->position = *position;
     hero->body->position = *position;
     *(vu0_q *)hero->angle = *rotation;
     euler_hero(hero, hero->angle);
     vu0_store_axis3(hero->basis);
     euler_moby(hero->body, hero->angle);
-    hero->f1A60 = hero->basis[0];
-    hero->f19B0 = hero->angle[2];
+    hero->look_direction = hero->basis[0];
+    hero->camera_heading = hero->angle[2];
     hero->f19D0 = 0;
     if (vu0_lane_z(hero->basis[2]) < 0.866f) {
-        hero->f2659 = 1;
+        hero->gravity_mode = 1;
     }
     xy = vu0_pair_const_q(0, 0);
     place_point(hero, hero->basis, &hero->center, vu0_join(xy, vu0_pair_const_q(0x3F333333, 0)));
     hero->actions->reset(hero);
-    func_004794F0(hero->afterimages_a);
-    func_004794F0(hero->afterimages_b);
+    afterimage_clear(hero->afterimages_a);
+    afterimage_clear(hero->afterimages_b);
     hero->f364 &= ~1;
     hero->f360 = 0;
-    hero->f2FE = 1;
+    hero->airborne_frames = 1;
     hero->f364 &= ~2;
-    hero->f2DEC = 0;
-    func_005168E0(hero);
-    func_00512940(hero);
+    hero->look_target = 0;
+    hero_cancel_weapon_action(hero);
+    hero_remove_joint_modifiers(hero);
     if (state != -1) {
         hero->actions->set_state(hero, state, 1, 1, 1);
     }
     item = 0;
-    if (hero->f2314 == 2) {
+    if (hero->weapon_equip_state == 2) {
         item = hero->item;
     }
     if (func_0051ADF0(hero, item) != 0) {
         moby_set_anim_frame(item, 1, 0.0f);
     }
-    if (hero->f25D4 == 0x11) {
+    if (hero->state_type == 0x11) {
         if (hero->local != 0) {
             view_of(hero->actions->pad_index(hero))->f460 = 1;
         }
     } else if (hero->local != 0) {
         view_of(hero->actions->pad_index(hero))->f460 = 0;
     }
-    func_0051C940(hero, 1);
-    if (vu0_read_x(distance(&hero->position, &hero->f280)) < 1.0f) {
-        hero->position = hero->f280;
+    hero_update_ground_probe(hero, 1);
+    if (vu0_read_x(distance(&hero->position, &hero->ground_position)) < 1.0f) {
+        hero->position = hero->ground_position;
     }
-    kept = hero->f1A90;
+    kept = hero->aim_distance;
     basis = hero->basis;
-    if (D_00171D38.fA8[hero->player] == 1) {
-        hero->f1AFC = 2.0f;
+    if (game_settings.fA8[hero->player] == 1) {
+        hero->camera_height = 2.0f;
     } else {
-        hero->f1AFC = 1.15f;
+        hero->camera_height = 1.15f;
     }
-    point = vu0_resize_at(&basis[2], hero->f1AFC);
+    point = vu0_resize_at(&basis[2], hero->camera_height);
     point = vu0_add_xyz(point, hero->position);
-    func_00457A58(hero->camera, &point, hero->angle[2], 0.0f, hero->f634);
+    camera_state_reset(hero->camera, &point, hero->angle[2], 0.0f, hero->f634);
     if (hero->local != 0) {
-        hero->f1A9C = hero->actions->pad_index(hero);
+        hero->view_pad_index = hero->actions->pad_index(hero);
     } else {
-        hero->f1A9C = 0;
+        hero->view_pad_index = 0;
     }
-    hero->f1B04 = 0;
-    hero->f1AA8 = hero->player;
+    hero->camera_jump_dip_over = 0;
+    hero->view_player_index = hero->player;
     if (((f32 *)hero->basis)[10] > 0.99f) {
-        hero->f1A50 |= 2;
+        hero->view_flags |= 2;
     } else {
-        hero->f1A50 &= ~2;
+        hero->view_flags &= ~2;
     }
-    func_00457D08(hero->camera, &point, hero->angle[2], 0.0f);
-    func_00525250(hero);
+    camera_place_at_heading(hero->camera, &point, hero->angle[2], 0.0f);
+    hero_update_camera_height(hero);
     hero->view->f468 = 1;
-    hero->f1A90 = kept;
+    hero->aim_distance = kept;
     if (reset_camera != 0 && hero->local != 0) {
         camera_reset(hero->view->follow->f94, 1);
     }
-    func_004723E0(hero->body);
-    func_004700C8(hero->body, &hero->red, &hero->green, &hero->blue);
+    moby_find_light_volume(hero->body);
+    moby_get_rgb(hero->body, &hero->red, &hero->green, &hero->blue);
     if (hero->local != 0) {
         Message message;
         vu0_q place;
@@ -410,14 +410,14 @@ void hero_teleport(Hero *hero, vu0_q *position, vu0_q *rotation, s32 state, s32 
         message.state = state;
         message.extra = extra;
         message.f1 = hero->f266E;
-        message.f3 = hero->f31CD;
+        message.f3 = hero->packet_number;
         if (online_session_state.f258 == 0) {
-            dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, D_00212120[0], 0x20, &message);
+            dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, hero_teleport_message_id[0], 0x20, &message);
         }
         place = hero->position;
         hero->sent[0] = vec_x(place);
         hero->sent[1] = vec_y(place);
         hero->sent[2] = vec_z(place);
-        func_004F8708(hero->actions->pad_index(hero));
+        camera_cut_refresh(hero->actions->pad_index(hero));
     }
 }

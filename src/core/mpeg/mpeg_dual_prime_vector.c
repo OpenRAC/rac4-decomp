@@ -5,7 +5,7 @@
 
 typedef struct {
     u8 pad0[0x184];
-    int f184;
+    int picture_structure;
     int f188;
 } MpegDecoder;
 
@@ -13,7 +13,7 @@ typedef struct {
    for a frame picture, one for a field picture. */
 void mpeg_dual_prime_vector(MpegDecoder *decoder, int *vectors, int *dmvector, int mv_x, int mv_y)
 {
-    if (decoder->f184 == 3) {
+    if (decoder->picture_structure == 3) {
         if (decoder->f188) {
             vectors[0] = ((mv_x + (mv_x > 0)) >> 1) + dmvector[0];
             vectors[1] = ((mv_y + (mv_y > 0)) >> 1) + dmvector[1] - 1;
@@ -28,7 +28,7 @@ void mpeg_dual_prime_vector(MpegDecoder *decoder, int *vectors, int *dmvector, i
     } else {
         vectors[0] = ((mv_x + (mv_x > 0)) >> 1) + dmvector[0];
         vectors[1] = ((mv_y + (mv_y > 0)) >> 1) + dmvector[1];
-        if (decoder->f184 == 1) {
+        if (decoder->picture_structure == 1) {
             vectors[1]--;
         } else {
             vectors[1]++;

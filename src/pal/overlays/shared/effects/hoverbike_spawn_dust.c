@@ -1,13 +1,14 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x32 - 0x21];
     s16 f32_;
 } Moby;
@@ -34,13 +35,13 @@ extern s32 D_002226A8;
 extern Wheel hoverbike_ground_probes[];
 extern s32 D_0039AEB8[];
 
-extern s32 func_004535C0(void *, const vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, const vu0_q *, f32, f32);
 extern s32 func_004F9738(void);
-extern f32 func_00472F70(void);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern u32 func_00454480(u32, u32, f32);
-extern void func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern f32 rand_angle_pal(void);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern u32 color_mix_pal(u32, u32, f32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 typedef struct {
     vu0_q q;
@@ -99,10 +100,10 @@ void hoverbike_spawn_dust(Moby *moby, Car *vehicle) {
     f32 strength;
     s32 i;
 
-    if (moby->f20 != 4 || D_0039AEB8[0] == 0) {
+    if (moby->state != 4 || D_0039AEB8[0] == 0) {
         return;
     }
-    if (func_004535C0(&D_002226A8, &moby->f10, moby->f32_, 3.0f) == -1) {
+    if (effect_sphere_is_visible(&D_002226A8, &moby->position, moby->f32_, 3.0f) == -1) {
         return;
     }
     vehicle = vehicle->vehicle;
@@ -137,7 +138,7 @@ void hoverbike_spawn_dust(Moby *moby, Car *vehicle) {
             position.q = wheel->point;
             raise(&position, vu0_lit_x(0.15f));
             load = load < 0.0f ? 0.0f : load;
-            angle = func_00472F70();
+            angle = rand_angle_pal();
             flat_direction(&velocity, vu0_c60_acc(angle, vf15, acc));
             part = vu0_lit_x(0.2f);
             step = wheel->normal;
@@ -150,13 +151,13 @@ void hoverbike_spawn_dust(Moby *moby, Car *vehicle) {
             move(&velocity, vu0_scale_xyz(normal, vu0_float_x(fabs_asm(down))));
             change.q = vu0_scale_xyz(velocity.q, part);
             load = 1.0f - load;
-            mix = func_00472EB8(0.0f, 1.0f);
+            mix = rand_range_pal(0.0f, 1.0f);
             load *= strength;
-            color = func_00454480(0x8070787C, 0x6050585C, mix);
-            color = func_00454480((color & 0xFFFFFF) | 0xF, color, load);
+            color = color_mix_pal(0x8070787C, 0x6050585C, mix);
+            color = color_mix_pal((color & 0xFFFFFF) | 0xF, color, load);
             set_w(&velocity, vu0_w_bits(0x3F000000));
             set_w(&change, vu0_w_bits(0x3F800000));
-            func_L00_0060C1A0(&position.q, &velocity.q, &change.q, color, (color & 0xFFFFFF) | 0xF, 2, func_00472E70(25, 33), 0,
+            particle_spawn_type2(&position.q, &velocity.q, &change.q, color, (color & 0xFFFFFF) | 0xF, 2, rand_int_pal(25, 33), 0,
                               -1);
         }
     }

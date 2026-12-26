@@ -3,7 +3,7 @@
 #include "names/net.h"
 
 extern s32 dme_write_le16(u8 *arg0, s32 arg1);
-extern s32 func_01EACBF0(u8 *arg0, u32 arg1, u32 *arg2, u8 arg3, u16 arg4, u32 arg5);
+extern s32 net_control_message_pack(u8 *arg0, u32 arg1, u32 *arg2, u8 arg3, u16 arg4, u32 arg5);
 
 /* Builds a kind-5 request and queues it on the slot peer_index of the connection. */
 s32 net_session_send_game_message_kind5(PalNetPeerState *session, s32 arg1, u32 arg2, s32 arg3, u16 peer_index)
@@ -26,7 +26,7 @@ s32 net_session_send_game_message_kind5(PalNetPeerState *session, s32 arg1, u32 
     if (peer_index == session->f1A4) {
         return 0xD4E6;
     }
-    result = func_01EACBF0(packet + 2, 5, &length, arg3, arg1, arg2);
+    result = net_control_message_pack(packet + 2, 5, &length, arg3, arg1, arg2);
     if (result != 0) {
         return result;
     }

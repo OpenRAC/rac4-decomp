@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-void func_004F9AC8();                                  /* extern */
+void screen_effects_init();                                  /* extern */
 
 /* Calls screen_effects_init. */
 void screen_effects_init_forward(void) {
-    func_004F9AC8();
+    screen_effects_init();
 }

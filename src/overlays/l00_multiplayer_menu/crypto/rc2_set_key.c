@@ -5,7 +5,7 @@
 #include "names/levels.h"
 
 extern void libc_memcpy(u8 *, u8 *, s32, s32);
-extern u8 D_00476F80[];
+extern u8 rc2_default_key[];
 extern u8 rc2_pi_table[];
 
 /* Expands an RC2 key of up to 128 bytes into the 64-word schedule, limited to the given
@@ -22,7 +22,7 @@ void rc2_set_key(s16 *schedule, s32 key_len, u8 *key, s32 effective_bits) {
 
     if (key_len < 0) {
         key_len = 1;
-        key = D_00476F80;
+        key = rc2_default_key;
     } else {
         key_len = (key_len < 0x81) ? key_len : 0x80;
     }

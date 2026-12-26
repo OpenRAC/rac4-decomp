@@ -6,20 +6,20 @@
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C47D0). */
 typedef struct {
     u8 _p0[0x18];
-    void *f18;
+    void *cert_store;
     u8 _p1c[0xAC - 0x1C];
-    s32 fAC;
-    s32 fB0;
+    s32 verify_mode;
+    s32 verify_callback;
 } Type2;
 
-extern void func_L00_004F7F20(void *, s32);
+extern void ssl_dispatch_store_verify(void *, s32);
 
 /* Stores the context's verify mode and callback, and passes the callback to its certificate
    store when there is one. */
 void ssl_ctx_set_verify(Type2 *ctx, s32 mode, s32 callback) {
-    ctx->fAC = mode;
-    ctx->fB0 = callback;
-    if (ctx->f18 != 0) {
-        func_L00_004F7F20(ctx->f18, callback);
+    ctx->verify_mode = mode;
+    ctx->verify_callback = callback;
+    if (ctx->cert_store != 0) {
+        ssl_dispatch_store_verify(ctx->cert_store, callback);
     }
 }

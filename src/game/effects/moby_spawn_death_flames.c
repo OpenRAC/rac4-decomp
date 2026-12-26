@@ -9,20 +9,20 @@ typedef struct { vu0_q a, b; } Shape;
 typedef struct { u8 pad[0x5E]; u16 f5E; } Rec;
 typedef struct { vu0_q pos; u8 pad10[0x460]; } Cam;
 extern u8 D_002212B0[8];
-extern u8 D_00270918[];
+extern u8 particle_texture_lists[];
 extern Cam cameras[];
 extern s32 current_view;
 f32 D_0021E838 = 2.0f;
-s32 D_0021E844 = 0x62;
-s32 D_0021E840 = 0x204080;
-extern Rec *func_00476660(void *);
-extern s32 func_0046C590(void *, void *);
-extern vu0_q func_00477B90(f32);
-extern f32 func_00472798(void *, f32, f32);
+s32 death_flame_texture_index = 0x62;
+s32 death_flame_smoke_color = 0x204080;
+extern Rec *moby_get_reaction_vars(void *);
+extern s32 moby_collect_volumes(void *, void *);
+extern vu0_q vector_random_in_box(f32);
+extern f32 vector_random_speed(void *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *func_004945C0(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *particle_spawn_falling_puff(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 moby_random_points_in_volumes(void *, s32, void *, s32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -54,11 +54,11 @@ void moby_spawn_death_flames(u8 *moby) {
     u8 *table;
     vu0_q view, here;
 
-    r = func_00476660(moby);
+    r = moby_get_reaction_vars(moby);
     if (r == 0) {
         return;
     }
-    shape_count = func_0046C590(moby, 0);
+    shape_count = moby_collect_volumes(moby, 0);
     if (shape_count != 0) {
         Shape *shape = (Shape *)0x70000000;
 
@@ -69,19 +69,19 @@ void moby_spawn_death_flames(u8 *moby) {
 
             q = shape->a;
             w = vec_w(q);
-            textures = D_00270918;
+            textures = particle_texture_lists;
             if (w == 0.0f) {
                 u8 *particle;
 
                 copy(&a[0], q);
                 a[0] = vu0_set_w_one(a[0]);
-                func_00472798(off, 0.0f, w);
+                vector_random_speed(off, 0.0f, w);
                 a[0] = vu0_add_xyz(a[0], off[0]);
                 n = rand_range_signed(2.0f, 5.0f);
                 size = rand_range(0.7f, 1.0f) * w;
-                func_004945C0(a, D_002212B0, rand_int(10, 15), 0x407FFF, n, 0x7F, 0x7F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
+                particle_spawn_falling_puff(a, D_002212B0, rand_int(10, 15), 0x407FFF, n, 0x7F, 0x7F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
-                particle = func_004945C0(a, D_002212B0, rand_int(10, 15), 0x20FF, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
+                particle = particle_spawn_falling_puff(a, D_002212B0, rand_int(10, 15), 0x20FF, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (particle != 0) {
                     particle[2] = **(u8 **)(textures + 0x198);
                 }
@@ -93,16 +93,16 @@ void moby_spawn_death_flames(u8 *moby) {
                 f32 t = rand_range(0.0f, 1.0f);
 
                 c = vu0_lerp_xyz(from, vu0_set_w_one(to), vu0_float_x(t));
-                add_to(&c, func_00477B90(w * 0.4f));
+                add_to(&c, vector_random_in_box(w * 0.4f));
                 n = rand_range_signed(2.0f, 5.0f);
                 size = rand_range(0.7f, 1.0f) * w;
-                particle = func_004945C0(&c, D_002212B0, rand_int(10, 15), 0, n, 0x4F, 0x4F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
+                particle = particle_spawn_falling_puff(&c, D_002212B0, rand_int(10, 15), 0, n, 0x4F, 0x4F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
                 if (particle != 0) {
-                    particle[2] = **(u8 **)(textures + D_0021E844 * 4);
+                    particle[2] = **(u8 **)(textures + death_flame_texture_index * 4);
                     particle[3] = 0x44;
                 }
-                particle = func_004945C0(&c, D_002212B0, rand_int(10, 15), D_0021E840, n, 0x20, 0x10, size * 4.0f * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
+                particle = particle_spawn_falling_puff(&c, D_002212B0, rand_int(10, 15), death_flame_smoke_color, n, 0x20, 0x10, size * 4.0f * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (particle != 0) {
                     particle[2] = **(u8 **)(textures + 0xD4);
                 }
@@ -125,10 +125,10 @@ void moby_spawn_death_flames(u8 *moby) {
         rand_range(9.0f, 12.0f);
         vu0_sin_cos(angle_add(angle, rand_range_signed(0.0f, 1.3962634f)), pair, vf15);
         rand_range(0.0f, 12.0f);
-        func_004945C0(&points[j], D_002212B0, rand_int(30, 50), 0x407FFF, n, 0x7F, 0x7F, size * 210000.0f, 0.01f * 210000.0f, 0.00083333335f, 1);
-        table = D_00270918;
+        particle_spawn_falling_puff(&points[j], D_002212B0, rand_int(30, 50), 0x407FFF, n, 0x7F, 0x7F, size * 210000.0f, 0.01f * 210000.0f, 0.00083333335f, 1);
+        table = particle_texture_lists;
         n *= -2;
-        particle = func_004945C0(&points[j], D_002212B0, rand_int(30, 50), 0x20FF, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.00083333335f, 0);
+        particle = particle_spawn_falling_puff(&points[j], D_002212B0, rand_int(30, 50), 0x20FF, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.00083333335f, 0);
         if (particle != 0) {
             particle[2] = **(u8 **)(table + 0xD4);
         }

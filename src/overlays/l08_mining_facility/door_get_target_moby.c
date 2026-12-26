@@ -7,10 +7,10 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x8B];
-    s32 *fAC;
+    s32 *pvars;
     u8 padB0[0x50];
 } Moby;
 
@@ -32,20 +32,20 @@ static __inline__ f32 flat_distance(vu0_q a, vu0_q b) {
 
 /* Gives the object behind a door: the door itself until the place comes within five units and opens it. */
 Moby *door_get_target_moby(Moby *moby, vu0_q *place) {
-    s32 *vars = moby->fAC;
+    s32 *vars = moby->pvars;
     s32 i;
 
     if (moby == NULL) {
         return NULL;
     }
-    if (moby->f20 == 2) {
+    if (moby->state == 2) {
         return object(vars[0]);
     }
-    if (flat_distance(moby->f10, *place) < 5.0f) {
+    if (flat_distance(moby->position, *place) < 5.0f) {
         moby_set_state(moby, 2, -1);
         for (i = 0; i < 2; i++) {
             if (vars[i + 1] != -1) {
-                object(vars[i + 1])->fAC[0] = -1;
+                object(vars[i + 1])->pvars[0] = -1;
             }
         }
         return object(vars[0]);

@@ -15,7 +15,7 @@ typedef struct {
 } Resource;
 
 extern MenuState weapon_mod_menus[];
-extern Resource D_003D2340[];
+extern Resource weapon_mod_menu_tab_elements[];
 extern s32 D_00221880;
 extern s32 gui_context_current(void);
 extern s32 ui_id_offset(s32 *group, s32 item);
@@ -29,6 +29,6 @@ void weapon_mod_menu_unhighlight_tab(void)
     s32 widget;
 
     menu_address -= 0u - context * sizeof(MenuState);
-    widget = ui_id_offset(&D_00221880, D_003D2340[((MenuState *)menu_address)->index].first);
+    widget = ui_id_offset(&D_00221880, weapon_mod_menu_tab_elements[((MenuState *)menu_address)->index].first);
     gui_element_set_color(widget, 0x80808080u);
 }

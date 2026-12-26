@@ -1,9 +1,10 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
-s32 func_00505D30(s32);
+s32 gui_release_page_root(s32);
 
 /* Releases the object in slot 6 of the current gui page. */
 void func_004AFE30(void) {
-    func_00505D30(6);
+    gui_release_page_root(6);
 }

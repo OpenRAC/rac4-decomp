@@ -7,12 +7,12 @@ typedef struct Type2 {
     u8 f16;
 } Type2;
 
-typedef struct Type1 {
+typedef struct Moby {
     char _p0[0xAC];
     Type2 *vars;
-} Type1;
+} Moby;
 
 /* Returns whether the byte at +0x11 of the moby's private data is 1. */
-s32 func_L05_004F43F8(Type1 *moby) {
+s32 func_L05_004F43F8(Moby *moby) {
     return moby->vars->f16 == 1;
 }

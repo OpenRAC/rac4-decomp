@@ -3,8 +3,8 @@
 #include "names/levels.h"
 
 typedef struct Type1 {
-    u64 *f0;
-    s32 f4;
+    u64 *limbs;
+    s32 top;
 } Type1;
 
 /* Compares the magnitudes of two bignums, ignoring sign; returns a negative value, 0 or a
@@ -16,13 +16,13 @@ s32 bn_ucmp(Type1 *a, Type1 *b) {
     u64 t1;
     u64 t2;
 
-    i = a->f4 - b->f4;
+    i = a->top - b->top;
     if (i != 0) {
         return i;
     }
-    a_words = a->f0;
-    b_words = b->f0;
-    for (i = a->f4 - 1; i >= 0; i--) {
+    a_words = a->limbs;
+    b_words = b->limbs;
+    for (i = a->top - 1; i >= 0; i--) {
         t1 = a_words[i];
         t2 = b_words[i];
         if (t1 != t2) {

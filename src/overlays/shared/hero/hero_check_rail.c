@@ -5,7 +5,7 @@
 #include "names/levels.h"
 
 extern s32 hero_find_rail(u8 *, vu0_q, s32 *, vu0_q *, s32 *, f32 *, s32 *, s32, s32, s32);
-extern void func_L00_006B6B10(u8 *);
+extern void hero_update_weapon_11_link(u8 *);
 
 /* Look for a rail the player can get on and store its point when it is close to his feet. */
 void hero_check_rail(u8 *hero) {
@@ -54,5 +54,5 @@ void hero_check_rail(u8 *hero) {
             }
         }
     }
-    func_L00_006B6B10(hero);
+    hero_update_weapon_11_link(hero);
 }

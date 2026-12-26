@@ -3,21 +3,21 @@
 #include "names/core.h"
 #include "names/net.h"
 
-typedef struct { void *f0; void *f4; void *f8; void *fC; void *f10; char _p14[0x50]; } Ctx;
-extern Ctx *xml_pool_alloc(void *, u32);
+typedef struct { void *pool; void *context; void *element_callback; void *text_callback; void *end_callback; char _p14[0x50]; } XmlParser;
+extern XmlParser *xml_pool_alloc(void *, u32);
 extern void *libc_memset(void *, s32, u32);
 /* Allocates a cleared XML parser from the pool with a context pointer and the element, text and
    cleanup callbacks. */
-Ctx *xml_parser_create(void *pool, void *context, void *element_callback, void *text_callback, void *end_callback) {
-    Ctx *parser = xml_pool_alloc(pool, sizeof(Ctx));
+XmlParser *xml_parser_create(void *pool, void *context, void *element_callback, void *text_callback, void *end_callback) {
+    XmlParser *parser = xml_pool_alloc(pool, sizeof(XmlParser));
     if (parser == 0) {
         return 0;
     }
-    libc_memset(parser, 0, sizeof(Ctx));
-    parser->f0 = pool;
-    parser->f4 = context;
-    parser->f8 = element_callback;
-    parser->fC = text_callback;
-    parser->f10 = end_callback;
+    libc_memset(parser, 0, sizeof(XmlParser));
+    parser->pool = pool;
+    parser->context = context;
+    parser->element_callback = element_callback;
+    parser->text_callback = text_callback;
+    parser->end_callback = end_callback;
     return parser;
 }

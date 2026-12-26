@@ -2,11 +2,11 @@
 #include "common.h"
 #include "names/game.h"
 typedef struct { s32 capacity; s32 count; u64 *words; } BigInt;
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 extern s32 bigint_compare(BigInt *, BigInt *);
 extern s32 bigint_bit_length(BigInt *);
-extern s32 func_0040F728(BigInt *, s32, s32, s32, s32, BigInt *, u64, BigInt *, s32);
+extern s32 bigint_mod_exp_table_run(BigInt *, s32, s32, s32, s32, BigInt *, u64, BigInt *, s32);
 extern s32 bigint_mod_exp_small(BigInt *, BigInt *, BigInt *, BigInt *, s32, s32);
 extern s32 bigint_exp_window_plan(BigInt *, s32 *, s32 *, s32 *, s32 *);
 extern s32 montgomery_constant(BigInt *, u64 *);
@@ -36,12 +36,12 @@ s32 bigint_mod_exp(BigInt *base, BigInt *exponent, BigInt *modulus, BigInt *resu
         if (error != 0) break;
         error = bigint_exp_window_plan(exponent, &width, &plan, &plan_count, &max_window);
         if (error == 0) {
-            error = func_0040F728(base, plan, plan_count, width, max_window, modulus, mont_constant, result, cancel);
+            error = bigint_mod_exp_table_run(base, plan, plan_count, width, max_window, modulus, mont_constant, result, cancel);
         }
         break;
     }
     if (plan != 0) {
-        func_00403308((void *)plan, 0, plan_count * 4);
+        mem_set_checked((void *)plan, 0, plan_count * 4);
         lib_free((void *)plan);
     }
     return error;

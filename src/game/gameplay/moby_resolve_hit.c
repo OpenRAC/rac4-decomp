@@ -21,8 +21,8 @@ typedef struct {
 
 struct Vtbl {
     u8 pad00[0x1C];
-    s32 (*f1C)(Handler *, s32);
-    s32 (*f20)(Handler *);
+    s32 (*is_same_team)(Handler *, s32);
+    s32 (*get_team)(Handler *);
 };
 
 struct Moby {
@@ -32,7 +32,7 @@ struct Moby {
     u8 pad21[3];
     Moby *f24link;
     u8 pad28[4];
-    u8 f2C;
+    u8 hit_slot;
     u8 pad2D[0xB8 - 0x2D];
     Moby *parent;
     s16 cls;
@@ -51,7 +51,7 @@ struct Hit {
     Moby *attacker;
     s32 flags;
     u8 type;
-    u8 f29;
+    u8 reaction;
     u16 f2A;
     f32 damage;
     s32 f30;
@@ -72,17 +72,17 @@ typedef struct {
     u8 f3D;
     u8 f3E;
     u8 pad3F[4];
-    s8 f43;
-    u8 f44;
+    s8 kill_credit_record;
+    u8 tracks_kill_credit;
     u8 pad45;
-    u8 f46;
+    u8 weapon_slot;
     u8 pad47[0x31];
-    s32 f78;
+    s32 damage_mask;
     u8 pad7C[4];
     f32 f80;
     f32 f84;
     f32 f88;
-    f32 f8C;
+    f32 damage_threshold;
 } Health;
 
 typedef struct {
@@ -102,7 +102,7 @@ typedef struct {
     s32 f30;
     u8 pad34[8];
     f32 f3C;
-    f32 f40;
+    f32 same_class_damage_scale;
     u8 pad44[4];
     s32 f48;
     u8 pad4C[0x10];
@@ -141,14 +141,14 @@ typedef struct {
     u8 padB0[0x2318 - 0xB0];
     s32 weapon;
     u8 pad231C[0x26E4 - 0x231C];
-    u8 *f26E4;
+    u8 *inventory;
     u8 pad26E8[0x2EF0 - 0x26E8];
     Moby *moby;
 } Player;
 
 typedef struct {
     u8 pad00[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 pad[0x2318 - 0xB0];
     s32 weapon;
 } PlayerMain;
@@ -160,7 +160,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[8];
-    f32 f8;
+    f32 damage_scale;
     u8 pad0C[0x18];
 } Entry468;
 
@@ -196,37 +196,37 @@ f32 D_0021F300 = 2.0f;
 extern s32 D_0021F304;
 extern Slot damage_queue[];
 extern Player *hero_list[];
-extern Entry468 D_003DD468[];
+extern Entry468 difficulty_scales[];
 
-extern Health *func_00476690(void *);
-extern State *func_00476660(void *);
-extern Mover *func_004765F0(void *);
+extern Health *moby_get_damage_vars(void *);
+extern State *moby_get_reaction_vars(void *);
+extern Mover *moby_get_motion_vars(void *);
 extern Hit *moby_damage_get(Moby *, s32, s32);
 extern s32 timer_tick_short(s16 *);
-extern Handler *func_00510EE0(void *);
+extern Handler *moby_resolve_from_parents(void *);
 extern s32 func_0053CC88(void *);
 extern s32 text_id_remap(s32);
-extern Target *func_0047BBD8(void *);
-extern s16 func_0047BC10(void *);
+extern Target *moby_pvar_header_word0c(void *);
+extern s16 moby_get_target_flags(void *);
 extern s32 func_00510CA8(void *);
-extern s32 func_00478C78(void *);
-extern s32 func_00478900(void *, s32);
-extern s32 func_00473428(void *, s32, f32, s32);
+extern s32 damage_unknown_weapon_slot(void *);
+extern s32 moby_get_weapon_slot(void *, s32);
+extern s32 kill_credit_add(void *, s32, f32, s32);
 extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
-extern Record *func_00549B00(s32);
-extern s32 func_0054A7E0(u8 *, s32);
+extern Record *omega_mod_def_get(s32);
+extern s32 weapon_get_omega_mod(u8 *, s32);
 extern s16 weapon_get_level(u8 *, s32);
 extern void *class_vtable_get(s32, s32, s32);
-extern void func_0047BC80(void *);
-extern f32 func_00488A58(void *);
+extern void moby_release_attack_slot(void *);
+extern f32 moby_get_time_scale(void *);
 extern void moby_set_tint(void *, s32, s32, s32);
-extern s32 func_004889E0(void *, f32, s32);
-extern void func_004E1A58(void *, s32);
-extern void func_00430920(void *);
-extern void func_0042E3B0(void *, s32, s32);
-extern void func_004FC6F0(void *, s32);
-extern f32 func_0047ABD0(void *, vu0_q, void *);
-extern vu0_q func_0047AB30(void *, vu0_q, void *, f32);
+extern s32 moby_set_time_scale(void *, f32, s32);
+extern void sound_stop_moby_voices(void *, s32);
+extern void moby_scatter_surface_pieces(void *);
+extern void vehicle_spawn_from_wreck(void *, s32, s32);
+extern void hero_credit_kill(void *, s32);
+extern f32 moby_local_xy_length(void *, vu0_q, void *);
+extern vu0_q moby_flatten_direction_to_length(void *, vu0_q, void *, f32);
 
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -256,7 +256,7 @@ static __inline__ Slot *slotOf(s32 i) {
 }
 
 static __inline__ Hit *getHit(Moby *m, s32 mask) {
-    if (m->f2C == 0xFF || slotOf(m->f2C)->moby != m) {
+    if (m->hit_slot == 0xFF || slotOf(m->hit_slot)->moby != m) {
         return 0;
     }
     return moby_damage_get(m, mask, 0);
@@ -268,7 +268,7 @@ static __inline__ s32 isBelow(Moby *m, Mover *mover, f32 height) {
     if (vu0_lane_z(m->pos) < height) {
         below = 1;
     } else if (mover->f30 != 0 && mover->fE4 < height && 0.0f < mover->f7C &&
-               vu0_lane_z(m->pos) < vu0_lane_z(D_0021EDB8->fA0) - 10.0f) {
+               vu0_lane_z(m->pos) < vu0_lane_z(D_0021EDB8->position) - 10.0f) {
         below = 1;
     }
     return (u8)below;
@@ -294,7 +294,7 @@ static __inline__ Player *findPlayer(Moby *m, s32 kind) {
             break;
         }
     }
-    if (p != 0 && func_0054A7E0(p->f26E4, p->weapon) != kind) {
+    if (p != 0 && weapon_get_omega_mod(p->inventory, p->weapon) != kind) {
         p = 0;
     }
     return p;
@@ -311,9 +311,9 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
     Moby *attackRoot;
     s32 sameTeam;
 
-    health = func_00476690(moby);
-    state = func_00476660(moby);
-    mover = func_004765F0(moby);
+    health = moby_get_damage_vars(moby);
+    state = moby_get_reaction_vars(moby);
+    mover = moby_get_motion_vars(moby);
     *damage = 0.0f;
     *friendly_damage = 0.0f;
     *reaction = 0;
@@ -342,18 +342,18 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
         }
     }
     if (hit == 0) {
-        hit = getHit(moby, health->f78);
-        moby->f2C = 0xFF;
+        hit = getHit(moby, health->damage_mask);
+        moby->hit_slot = 0xFF;
         if (mover != 0 && mover->f5C != 0) {
-            Hit *other = getHit(mover->f5C, health->f78);
+            Hit *other = getHit(mover->f5C, health->damage_mask);
 
-            mover->f5C->f2C = 0xFF;
+            mover->f5C->hit_slot = 0xFF;
             if (other != 0 && (hit == 0 || hit->damage < other->damage)) {
                 hit = other;
             }
         }
     }
-    if (health != 0 && !timer_tick_short(&health->f2A) && hit != 0 && hit->damage <= health->f8C) {
+    if (health != 0 && !timer_tick_short(&health->f2A) && hit != 0 && hit->damage <= health->damage_threshold) {
         hit = 0;
     }
     if (mover != 0 && health != 0 && state != 0) {
@@ -369,11 +369,11 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
     }
     if (hit != 0) {
         *damage = hit->damage;
-        *reaction = hit->f29;
+        *reaction = hit->reaction;
         if (hit->type == 10) {
             *damage = 0.0f;
         } else if (health != 0 && health->f2A != 0) {
-            *damage = hit->damage - health->f8C;
+            *damage = hit->damage - health->damage_threshold;
         }
         if (hit->flags & 0x200) {
             *reaction = 0;
@@ -385,25 +385,25 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
             root = getRoot(moby);
             attackRoot = getRoot(hit->attacker);
             if (is_online_game[0] == yes) {
-                Handler *mine = func_00510EE0(moby);
+                Handler *mine = moby_resolve_from_parents(moby);
                 s32 team = 10;
-                Handler *theirs = func_00510EE0(hit->attacker);
+                Handler *theirs = moby_resolve_from_parents(hit->attacker);
 
                 if (mine != 0) {
-                    team = mine->vt->f20(mine);
+                    team = mine->vt->get_team(mine);
                 } else {
-                    Health *h = func_00476690(root);
+                    Health *h = moby_get_damage_vars(root);
 
                     if (h != 0) {
                         team = h->team;
                     }
                 }
                 if (theirs != 0) {
-                    sameTeam = theirs->vt->f1C(theirs, team);
+                    sameTeam = theirs->vt->is_same_team(theirs, team);
                 } else {
                     s32 other = 10;
                     s32 same;
-                    Health *h = func_00476690(getRoot(hit->attacker));
+                    Health *h = moby_get_damage_vars(getRoot(hit->attacker));
 
                     if (h != 0) {
                         other = h->team;
@@ -415,8 +415,8 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                     sameTeam = same;
                 }
             } else {
-                Health *a = func_00476690(root);
-                Health *b = func_00476690(attackRoot);
+                Health *a = moby_get_damage_vars(root);
+                Health *b = moby_get_damage_vars(attackRoot);
 
                 if (a != 0 && b != 0) {
                     s32 flagA = (a->f2C & 7) != 0;
@@ -445,9 +445,9 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                 *damage = 0.0f;
                 *reaction = 0;
             } else {
-                Target *t = func_0047BBD8(attackRoot);
+                Target *t = moby_pvar_header_word0c(attackRoot);
 
-                if (t != 0 && (t->f1C & 0x1000) && !(func_0047BC10(moby) & 7)) {
+                if (t != 0 && (t->f1C & 0x1000) && !(moby_get_target_flags(moby) & 7)) {
                     *damage += *damage;
                 }
             }
@@ -462,9 +462,9 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                 if (health->attacker != hit->attacker) {
                     health->attacker = hit->attacker;
                     if (is_online_game[0] == 1) {
-                        health->f46 = func_00478C78(hit->attacker);
+                        health->weapon_slot = damage_unknown_weapon_slot(hit->attacker);
                     } else {
-                        health->f46 = func_00478900(hit->attacker, 0);
+                        health->weapon_slot = moby_get_weapon_slot(hit->attacker, 0);
                     }
                     health->f24 = 1;
                 } else if (hit->type == 9) {
@@ -480,21 +480,21 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                         health->f24 = yes;
                     }
                 }
-                if (health->f44 != 0) {
-                    if ((attackRoot != 0 && attackRoot->cls == 0x268B) || health->f46 == 0xC8) {
-                        health->f43 = func_00473428(moby, D_0021EDB8->weapon, *damage, health->f43);
-                    } else if (health->f46 < 0x14) {
-                        health->f43 = func_00473428(moby, health->f46, *damage, health->f43);
+                if (health->tracks_kill_credit != 0) {
+                    if ((attackRoot != 0 && attackRoot->cls == 0x268B) || health->weapon_slot == 0xC8) {
+                        health->kill_credit_record = kill_credit_add(moby, D_0021EDB8->weapon, *damage, health->kill_credit_record);
+                    } else if (health->weapon_slot < 0x14) {
+                        health->kill_credit_record = kill_credit_add(moby, health->weapon_slot, *damage, health->kill_credit_record);
                     }
                 }
             }
         }
         if (moby->f24link != 0 && ((MobyExt *)moby->f24link)->f46 == 5) {
-            *damage *= D_003DD468[game_difficulty].f8;
+            *damage *= difficulty_scales[game_difficulty].damage_scale;
         }
         if (state != 0) {
-            if (state->f40 != 0.0f && hit->attacker != 0 && moby->cls == hit->attacker->cls) {
-                *damage *= state->f40;
+            if (state->same_class_damage_scale != 0.0f && hit->attacker != 0 && moby->cls == hit->attacker->cls) {
+                *damage *= state->same_class_damage_scale;
             }
         }
         if (state != 0) {
@@ -523,14 +523,14 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
         if ((0.0f < *damage || (0.0f < *friendly_damage && (hit->flags & 0x20000))) && state != 0 &&
             !(mover != 0 && (mover->flags & 0x8000))) {
             hit->flags |= D_0021F304;
-            hit->flags &= health->f78;
+            hit->flags &= health->damage_mask;
             if (hit->flags & 0x20) {
                 state->f5C |= 0x10;
                 state->f68 = MAX(state->f68, 6);
             }
             if (hit->flags & 0x8000) {
                 state->f5C |= 2;
-                rec = *func_00549B00(1);
+                rec = *omega_mod_def_get(1);
                 state->f62 = MAX(state->f62, rec.time);
             }
             if ((hit->flags & 0x40) && state->f64 == 0) {
@@ -553,7 +553,7 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                         Player *p = findPlayer(m, 8);
 
                         if (p != 0) {
-                            knock = (f32)weapon_get_level(p->f26E4, p->weapon) * 2.0f;
+                            knock = (f32)weapon_get_level(p->inventory, p->weapon) * 2.0f;
                             knock = MAX(MIN(knock, 20.0f), 1.0f);
                         }
                     }
@@ -564,7 +564,7 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                 (mover != 0 || moby->cls == 0x2722 || moby->cls == 0x2730 || moby->cls == 0x2008 || moby->cls == 0x2608 ||
                  class_vtable_get(moby->cls, 6, 0xD0) != 0)) {
                 state->f5C |= 0x20;
-                rec = *func_00549B00(7);
+                rec = *omega_mod_def_get(7);
                 state->f6A = MAX(state->f6A, rec.time + 0x12);
                 state->fC = 12.0f;
                 if (hit->attacker != 0) {
@@ -574,7 +574,7 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                         Player *p = findPlayer(m, 7);
 
                         if (p != 0) {
-                            s32 level = weapon_get_level(p->f26E4, p->weapon);
+                            s32 level = weapon_get_level(p->inventory, p->weapon);
 
                             if (level < 10) {
                                 f32 v = (f32)(level + 1);
@@ -590,7 +590,7 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
             if ((hit->flags & 0x100) && mover != 0) {
                 u8 full;
 
-                rec = *func_00549B00(6);
+                rec = *omega_mod_def_get(6);
                 health->f88 += *damage;
                 full = 0;
                 if ((f32)health->maxHp * rec.ratio <= health->f88) {
@@ -602,11 +602,11 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
 
                     state->f5C |= 0x40;
                     state->f6C = MAX(state->f6C, rec.time);
-                    t = func_0047BBD8(moby);
+                    t = moby_pvar_header_word0c(moby);
                     if (t != 0) {
                         t->f1C |= 0x1000;
                         if (t->f1E <= 0) {
-                            func_0047BC80(moby);
+                            moby_release_attack_slot(moby);
                         }
                     }
                     hook = class_vtable_get(0x26A9, 0, 8);
@@ -633,7 +633,7 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
             }
             if (hit->flags & 0x20000) {
                 state->f5C |= 4;
-                rec = *func_00549B00(2);
+                rec = *omega_mod_def_get(2);
                 state->f64 = MAX(state->f64, rec.time);
             }
             if ((hit->flags & 0x800000) && mover != 0) {
@@ -644,10 +644,10 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                 state->f5C |= 1;
                 zero = 0.0f;
                 alive = 1;
-                rec = *func_00549B00(3);
+                rec = *omega_mod_def_get(3);
                 state->f60 = MAX(state->f60, rec.time);
                 health->f84 += *damage;
-                if (!(func_00488A58(moby) == zero)) {
+                if (!(moby_get_time_scale(moby) == zero)) {
                     alive = 0;
                 }
                 burst = 0;
@@ -656,32 +656,32 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
                 }
                 moby_set_tint(moby, 5, 0x80804000, 0);
                 if (burst) {
-                    func_004889E0(moby, zero, state->f60);
-                    func_004E1A58(moby, 0);
+                    moby_set_time_scale(moby, zero, state->f60);
+                    sound_stop_moby_voices(moby, 0);
                     if (!alive) {
-                        func_00430920(moby);
+                        moby_scatter_surface_pieces(moby);
                     }
                 } else {
-                    func_004889E0(moby, rec.f28, state->f60);
+                    moby_set_time_scale(moby, rec.f28, state->f60);
                 }
             }
             if ((hit->flags & 0x400) && health != 0) {
                 if (mover != 0 && state != 0 && state->f48 != 6) {
                     health->f80 += *damage;
-                    rec = *func_00549B00(5);
+                    rec = *omega_mod_def_get(5);
                     if ((f32)health->maxHp * rec.ratio <= health->f80) {
                         DeathHook *death;
 
                         health->hp = MAX(health->hp - *damage, 0.1f);
                         health->f80 = 0.0f;
                         *damage = 0.0f;
-                        func_004E1A58(moby, 0);
-                        func_0042E3B0(moby, rec.time, -1);
+                        sound_stop_moby_voices(moby, 0);
+                        vehicle_spawn_from_wreck(moby, rec.time, -1);
                         death = class_vtable_get(0x2682, 0, 0x28);
                         if (death != 0 && death->f1C != 0) {
                             death->f1C(moby->cls);
                         }
-                        func_004FC6F0(moby, 0);
+                        hero_credit_kill(moby, 0);
                     }
                 }
             }
@@ -704,20 +704,20 @@ void moby_resolve_hit(Moby *moby, f32 *damage, f32 *friendly_damage, vu0_q *hit_
         }
     }
     if (health != 0) {
-        if (state != 0 && 0.0f < *damage && health->f46 < 0x14 && health->f46 == 1) {
-            f32 len = func_0047ABD0(moby, *hit_direction, 0);
+        if (state != 0 && 0.0f < *damage && health->weapon_slot < 0x14 && health->weapon_slot == 1) {
+            f32 len = moby_local_xy_length(moby, *hit_direction, 0);
             vu0_q d = vu0_sub_xyz(moby->pos, hero_list[0]->pos);
 
             *hit_direction = d;
-            *hit_direction = func_0047AB30(moby, d, 0, len);
+            *hit_direction = moby_flatten_direction_to_length(moby, d, 0, len);
         }
     }
     if (health != 0) {
         if (hit != 0) {
-            health->f8C = hit->damage;
+            health->damage_threshold = hit->damage;
         }
     }
     if (*damage >= health->hp) {
-        func_004FC6F0(moby, isFire(hit));
+        hero_credit_kill(moby, isFire(hit));
     }
 }

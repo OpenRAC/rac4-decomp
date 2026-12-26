@@ -1,5 +1,6 @@
 /* cflags: -fno-cse-follow-jumps */
 #include "common.h"
+#include "names/level_41.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -10,12 +11,12 @@ typedef struct {
 extern u8 *match_setup_l00;
 extern void *match_rules;
 
-extern s32 D_0021E694;
+extern s32 is_multiplayer;
 
 /* Check the global enable state and the object's mode. */
 s32 func_L41_004464B8(void *arg0)
 {
-    s32 mode = D_0021E694;
+    s32 mode = is_multiplayer;
     s32 result;
     if (mode != 1 || ((u8 *)match_rules)[0x32] == 0) {
         return 0;

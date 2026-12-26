@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern void moby_set_state(void *, u8, s32);
-extern void func_L01_005ABD28(f32, f32);
+extern void moby_launch_forward(f32, f32);
 extern void moby_jump_sync_anim(f32, f32, f32);
 
 /* State handler that sets two speeds on event 0, runs `moby_jump_sync_anim` on event 1 and restarts
@@ -11,7 +11,7 @@ extern void moby_jump_sync_anim(f32, f32, f32);
 s32 func_L01_0043AF78(u8 *moby, s32 event) {
     switch (event) {
     case 0:
-        func_L01_005ABD28(0.06666667f, 0.13333334f);
+        moby_launch_forward(0.06666667f, 0.13333334f);
         break;
     case 1:
         moby_jump_sync_anim(7.0f, 19.0f, 31.0f);

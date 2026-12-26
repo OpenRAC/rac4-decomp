@@ -5,7 +5,7 @@
 
 extern s32 message_request_once(s16 a, s16 b, s32 c);
 extern s32 rand_below(s32 a0);
-extern void func_00496CB0(s32 a0, s32 a1);
+extern void hud_popup_show_text_id(s32 a0, s32 a1);
 extern s32 func_00512748();
 extern s16 weapon_get_level(s32 arg0, s32 arg1);
 extern void weapon_set_experience(u8 *a0, s32 a1, s32 a2);
@@ -13,14 +13,14 @@ extern s32 weapon_get_experience(u8 *a0, s32 a1);
 extern s32 weapon_add_experience(void *inventory, s32 slot, s32 amount);
 extern void *weapon_def_get(s32 arg0, s32 arg1);
 extern s32 weapon_is_upgraded();
-extern void func_00549458(s32 a0, s32 a1, s32 a2);
+extern void weapon_unlock(s32 a0, s32 a1, s32 a2);
 extern s32 current_level;
 extern s32 match_rules;
 extern s32 is_online_game;
 extern s32 D_0021EDD8;
-extern u8 D_1F1400[];
-extern s32 D_3367B8[];
-extern u8 D_354630[];
+extern u8 message_records_short[];
+extern s32 hero_list_short[];
+extern u8 match_stats_short[];
 
 /* In multiplayer, credits the hero for a hit described by a record: adds points by the hit's
    kind to two per-player counters and, against an opponent, counts toward upgrading the weapon,
@@ -67,7 +67,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
             temp_v1 = (s8) report[2];
             target = NULL;
             if (temp_v1 >= 0) {
-                target = (void *) D_3367B8[temp_v1];
+                target = (void *) hero_list_short[temp_v1];
             }
             if ((target != NULL) && (*(s32 *) ((u8 *) target + 0x2F14) != *(s32 *) (hero + 0x2F14))) {
                 if (*(s32 *) (report + 0xC) & 8) {
@@ -101,7 +101,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
                     *(s32 *) (hero + 0x2F20) = points;
                 }
                 idx = func_00512748(hero);
-                base = D_354630;
+                base = match_stats_short;
                 temp_a1 = base + 0x56C;
                 temp_v0_5 = (u16 *) (temp_a1 + idx * 2);
                 *temp_v0_5 += points;
@@ -130,7 +130,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
                                 s32 bit1;
                                 temp_hi = (current_level - 1) % 20;
                                 bit1 = 1 << temp_hi;
-                                g1 = D_1F1400;
+                                g1 = message_records_short;
                                 if (!(*(s32 *) (g1 + 0x4A9C) & bit1) && !(*(s32 *) (g1 + 0x25A0) & bit1)) {
                                     u8 *g2;
                                     s32 bit2;
@@ -140,7 +140,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
                                         message_request_once(0x29AB, 0x322, 2);
                                     }
                                     bit2 = 1 << ((current_level - 1) % 20);
-                                    g2 = D_1F1400;
+                                    g2 = message_records_short;
                                     *(s32 *) (g2 + 0x4A9C) |= bit2;
                                     *(s32 *) (g2 + 0x25A0) |= bit2;
                                 }
@@ -151,10 +151,10 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
                                 if (*(s32 *) (hero + 0x2318) == weapon) {
                                     var_a2 = *(s32 *) (hero + 0x22F0);
                                 }
-                                func_00549458(*(s32 *) (hero + 0x26E4), weapon, var_a2);
+                                weapon_unlock(*(s32 *) (hero + 0x26E4), weapon, var_a2);
                                 weapon_set_experience(*(u8 **) (hero + 0x26E4), weapon, stats.limit);
                                 if (*(u8 *) (hero + 0x266D) != 0) {
-                                    func_00496CB0(((s32 (*)(u8 *)) (*(void **) (*(u8 **) (hero + 0x14) + 0x4C)))(hero), 0x2330);
+                                    hud_popup_show_text_id(((s32 (*)(u8 *)) (*(void **) (*(u8 **) (hero + 0x14) + 0x4C)))(hero), 0x2330);
                                 }
                             }
                         }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "vu0.h"
 #include "pal/player_slots.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
@@ -34,7 +35,7 @@ extern struct {
 } D_L01_0038EAC0;
 extern s32 func_00512748(u8 *);
 extern s32 func_0053F550(Player *);
-extern s32 func_00527668(void *);
+extern s32 hero_net_is_responsive(void *);
 
 /* Count nearby players in two rings, filtering by height before the planar distance test. */
 void hero_count_nearby(Player *hero) {
@@ -71,7 +72,7 @@ void hero_count_nearby(Player *hero) {
             if (p->health <= 0.f || (id = p->state) == 0x39 || id == 0x68 || id == 0x6a || id == 0x76 ||
                 id == 0x7a || id == 0x7b || id == 0x7e || id == 0x7f || id == 0x94 || id == 0x99 ||
                 func_0053F550(p)) {
-                if (func_00527668(p) && dist < inner) {
+                if (hero_net_is_responsive(p) && dist < inner) {
                     D_L01_0038EAC0.nearby[hero->index]++;
                     enemy_near = 1;
                 }

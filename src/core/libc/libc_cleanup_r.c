@@ -8,7 +8,7 @@ typedef struct SFile {
     s32 fd;
 } SFile;
 
-extern s32 func_0011BF88(s32 a, s32 b);
+extern s32 libc_close_r(s32 a, s32 b);
 extern s32 libc_fflush(void *);
 extern void libc_fwalk(void *r, s32 (*fn)(void *));
 
@@ -19,5 +19,5 @@ void libc_cleanup_r(void *reent) {
 
 /* Stream close callback: closes the stream's descriptor and returns the result. */
 s32 libc_sclose(SFile *stream) {
-    return func_0011BF88(stream->fd, stream->h);
+    return libc_close_r(stream->fd, stream->h);
 }

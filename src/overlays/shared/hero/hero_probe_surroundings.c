@@ -12,7 +12,7 @@ typedef struct {
     u8 pad0060[0xA0 - 0x60];
     vu0_q position;
     u8 pad00B0[0x204 - 0xB0];
-    f32 f204;
+    f32 radius;
     u8 pad0208[0x218 - 0x208];
     f32 wall_distance;
     u8 pad021C[4];
@@ -26,7 +26,7 @@ typedef struct {
     u8 pad0234[0x2F0 - 0x234];
     s32 f2F0;
     u8 pad02F4[0x2672 - 0x2F4];
-    u8 f2672;
+    u8 probes_disabled;
     u8 pad2673[0x2EF0 - 0x2673];
     void *moby;
     u8 pad2EF4[0x2F10 - 0x2EF4];
@@ -35,19 +35,19 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x18];
-    void *f18;
+    void *moby;
     u8 pad1C[4];
     u8 pad20[0x30];
-} Hit;
+} CollisionHit;
 
-extern void func_L00_006C28D8(Hero *);
+extern void hero_move_by_speed(Hero *);
 extern s32 hero_check_obstacle_ahead(Hero *, f32 *, f32, f32);
 extern f32 math_atan2(f32, f32);
 extern s32 func_004776D8(void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004420A0(vu0_q *, s32, s32, f32);
+extern s32 coll_sphere_push(vu0_q *, s32, s32, f32);
 extern s32 game_frame_count;
-extern Hit collision_hit;
+extern CollisionHit collision_hit;
 extern vu0_q coll_hit_point[];
 extern vu0_q coll_hit_normal[];
 
@@ -84,19 +84,19 @@ void hero_probe_surroundings(Hero *hero) {
     f32 depth, offset;
     s32 hit;
 
-    if (hero->f2672 != 0) {
+    if (hero->probes_disabled != 0) {
         return;
     }
-    func_L00_006C28D8(hero);
+    hero_move_by_speed(hero);
     if ((game_frame_count + hero->player_index) % 3 == 0) {
         hero->wall_distance = 4.0f;
         hero->wall_is_enemy_moby = 0;
         hero->wall_is_moby = 0;
         if (hero_check_obstacle_ahead(hero, &hero->wall_distance, 0.7f, 4.0f)) {
             hero->wall_slope = math_atan2(vec_z(coll_hit_normal[0]), length_xy(coll_hit_normal[0]));
-            if (collision_hit.f18 != 0) {
+            if (collision_hit.moby != 0) {
                 hero->wall_is_moby = 1;
-                if (func_004776D8(collision_hit.f18)) {
+                if (func_004776D8(collision_hit.moby)) {
                     hero->wall_is_enemy_moby = 1;
                 }
             }
@@ -121,14 +121,14 @@ void hero_probe_surroundings(Hero *hero) {
             offset = -0.4f;
             do {
                 place_point(hero, hero->basis, &probe, vu0_join(vu0_pair_mixed(offset + 1.1f, 0.0f), vu0_pair_const_q(0, 0)));
-                if (!func_004420A0(&probe, 2, 0, hero->f204)) {
+                if (!coll_sphere_push(&probe, 2, 0, hero->radius)) {
                     hero->drop_found = 1;
                     if (!hit) {
                         hero->drop_depth = 20.0f;
                     } else {
                         hero->drop_depth = depth;
                     }
-                    hero->f22C = hero->f204 + offset > 0.0f ? hero->f204 + offset : 0.0f;
+                    hero->f22C = hero->radius + offset > 0.0f ? hero->radius + offset : 0.0f;
                     return;
                 }
                 offset += 0.1f;

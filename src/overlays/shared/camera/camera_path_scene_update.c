@@ -29,7 +29,7 @@ typedef struct Hero {
     u8 pad0018[0x39C - 0x18];
     s16 f39C;
     u8 pad039E[0x3D0 - 0x39E];
-    s16 f3D0;
+    s16 edge_guard_timer;
     u8 pad03D2[0x634 - 0x3D2];
     HeroMoby *moby;
     u8 pad0638[0x22F0 - 0x638];
@@ -45,7 +45,7 @@ typedef struct {
     u8 pad04[0x10];
     s16 mode;
     s16 timer;
-} Run;
+} CameraPathRun;
 
 typedef struct {
     u8 pad00[0x30];
@@ -54,7 +54,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x40];
-    Run run;
+    CameraPathRun run;
     Lens lens;
 } CameraData;
 
@@ -64,7 +64,7 @@ typedef struct {
     u8 pad40[0x30];
     CameraData *data;
     u8 pad74[0xA];
-    s16 f7E;
+    s16 exit_transition;
     u8 pad80[4];
     s16 type;
     u8 pad86[0xE];
@@ -92,9 +92,9 @@ typedef struct {
     s32 f68;
     u8 pad6C[0x14];
     s32 f80;
-    s32 f84;
-    s32 f88;
-    s32 f8C;
+    s32 move_start_frames;
+    s32 stop_start_frames;
+    s32 move_state;
     u8 f90;
     u8 f91;
     u8 pad92[2];
@@ -109,17 +109,17 @@ typedef struct {
     u8 fB5;
     u8 fB6;
     u8 fB7;
-    s32 fB8[4];
-    s32 fC8[4];
-    u8 fD8[4];
-    s32 fDC;
-    f32 fE0;
+    s32 start_message_ids[4];
+    s32 end_message_ids[4];
+    u8 end_message_kinds[4];
+    s32 next_scene;
+    f32 acceleration;
     s32 fE4;
     s32 fE8;
     u8 fEC;
     u8 padED[0xF];
-    f32 fFC;
-    f32 f100;
+    f32 current_speed;
+    f32 path_speed;
     u8 f104;
     u8 f105;
     u8 f106;
@@ -127,11 +127,11 @@ typedef struct {
     s32 f108;
     u8 pad10C[0x40];
     s32 f14C[10];
-} Shared;
+} CameraPathScene;
 
 typedef struct {
     u8 pad00[0x1C];
-    Shared *shared;
+    CameraPathScene *shared;
 } CameraType;
 
 typedef struct {
@@ -148,7 +148,7 @@ typedef struct {
 typedef struct {
     u8 pad00[0xB0];
     f32 fB0;
-} Screen;
+} ViewSettings;
 
 typedef struct {
     vu0_q pad00;
@@ -172,45 +172,45 @@ typedef struct {
 
 typedef struct {
     u8 f0[3];
-    u8 f3;
+    u8 active;
     u8 pad04[12];
-} Flags;
+} CameraPathFlags;
 
-extern CameraType *D_00222990;
+extern CameraType *level_camera_records;
 extern s32 D_0024AEF0[];
 extern Hero *hero_pointers[];
 extern s32 *hero_count_ptr;
 extern f32 camera_blend_weights[2];
 extern s32 D_00222A70;
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s32 D_0021E81C;
 extern Cuboid *level_cuboids;
 extern Moby *moby_array;
 extern View D_00230610[];
 extern Path *level_splines[];
-extern Screen view_fog;
+extern ViewSettings view_fog;
 extern Bank message_records[];
-extern u8 D_00171FC8[];
-extern Flags D_003B6F60;
+extern u8 audio_group_fade_levels[];
+extern CameraPathFlags D_003B6F60;
 
 extern void camera_block_look(s32);
-extern s32 func_00497958(s32);
+extern s32 ui_player_get_mode(s32);
 extern s32 timer_tick_short(s16 *);
-extern void func_L01_00524170(Camera *, s32);
-extern s32 func_L01_005241A0(Camera *);
-extern void func_L01_005241D8(s32);
+extern void camera_scene_set_run_mode(Camera *, s32);
+extern s32 camera_scene_take_mode_flag(Camera *);
+extern void camera_scene_start(s32);
 extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
-extern void func_00523780(Hero *);
-extern void func_005239C8(Hero *);
+extern void hero_hide_weapons(Hero *);
+extern void hero_show_weapons(Hero *);
 extern void fill_words(void *, s32, s32);
-extern void func_0045D108(void);
+extern void message_reset(void);
 extern s32 message_request(s16, s16, s16, s32, f32, f32, f32, f32);
 extern f32 math_sin(f32);
 extern f32 math_cos(f32);
-extern void func_00447BA8(void);
-extern void func_L01_00538260(s32, f32);
-extern void func_L01_00523C68(Camera *, s32, f32);
+extern void view_setup_projection(void);
+extern void camera_start_blend(s32, f32);
+extern void camera_path_move_and_aim(Camera *, s32, f32);
 
 /* Keeps every hero out of the scene for another two frames. */
 static __inline__ void hold_heroes(void) {
@@ -220,13 +220,13 @@ static __inline__ void hold_heroes(void) {
     for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
         if (hero != 0) {
             hero->f39C = 2;
-            hero->f3D0 = 2;
+            hero->edge_guard_timer = 2;
         }
     }
 }
 
 /* Ends a scene when a hero that may skip it holds the button. */
-static __inline__ void check_skip(Run *run, const Shared *shared) {
+static __inline__ void check_skip(CameraPathRun *run, const CameraPathScene *shared) {
     s32 i;
     Hero *hero;
 
@@ -261,7 +261,7 @@ static __inline__ vu0_q place_of(const Cuboid *cuboid, s32 i) {
 }
 
 /* Puts the heroes in a row at the scene and stops them or takes them out of play. */
-static __inline__ void seat_heroes(Shared *shared) {
+static __inline__ void seat_heroes(CameraPathScene *shared) {
     s32 i;
     Hero *hero;
 
@@ -275,7 +275,7 @@ static __inline__ void seat_heroes(Shared *shared) {
             }
             if (shared->fB6) {
                 hero->class->set_state(hero, 0x71, 1, 0, 1);
-                func_00523780(hero);
+                hero_hide_weapons(hero);
             } else {
                 s32 keeps_state = shared->fB0;
 
@@ -296,7 +296,7 @@ static __inline__ void seat_heroes(Shared *shared) {
 }
 
 /* Puts the heroes in a row at their place behind the scene. */
-static __inline__ void put_heroes(const Shared *shared) {
+static __inline__ void put_heroes(const CameraPathScene *shared) {
     s32 i;
     Hero *hero;
 
@@ -352,7 +352,7 @@ static __inline__ void release_heroes(void) {
 
     for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
         if (hero != 0) {
-            func_005239C8(hero);
+            hero_show_weapons(hero);
             hero->class->set_state(hero, 0, 1, 0, 1);
         }
     }
@@ -378,15 +378,15 @@ static __inline__ void clear_fades(void) {
     s32 i;
 
     for (i = 0; i < *hero_count_ptr; i++) {
-        func_L01_00538260(i, 15.0f);
+        camera_start_blend(i, 15.0f);
     }
 }
 
 /* Moves the camera of a scene on: its fades, its path or place, what it looks at and the states of the scene. */
 void camera_path_scene_update(Camera *camera) {
     CameraData *data = camera->data;
-    Run *run = &data->run;
-    Shared *shared = D_00222990[camera->type].shared;
+    CameraPathRun *run = &data->run;
+    CameraPathScene *shared = level_camera_records[camera->type].shared;
     Lens *lens = &data->lens;
     s32 timer;
     s32 i;
@@ -395,7 +395,7 @@ void camera_path_scene_update(Camera *camera) {
         return;
     }
     camera_block_look(0);
-    if (func_00497958(0) != 3) {
+    if (ui_player_get_mode(0) != 3) {
         D_0024AEF0[0] = 1;
     }
     timer = run->timer;
@@ -408,30 +408,30 @@ void camera_path_scene_update(Camera *camera) {
         fade_out();
         if (camera_blend_weights[0] >= 1.0f) {
             camera_blend_weights[0] = camera_blend_weights[0] > 1.0f ? 1.0f : camera_blend_weights[0];
-            func_L01_00524170(camera, 2);
+            camera_scene_set_run_mode(camera, 2);
             break;
         }
         return;
     case 2:
-        if (func_L01_005241A0(camera)) {
+        if (camera_scene_take_mode_flag(camera)) {
             seat_heroes(shared);
         }
-        fill_words(D_00171FC8, 0x400, 0x18);
-        if (shared->fB8[0] != -1) {
-            func_0045D108();
+        fill_words(audio_group_fade_levels, 0x400, 0x18);
+        if (shared->start_message_ids[0] != -1) {
+            message_reset();
         }
         for (i = 0; i < 4; i++) {
-            if (shared->fB8[i] != -1) {
-                u32 bank = (shared->fB8[i] & 0xFFFF0000) >> 16;
+            if (shared->start_message_ids[i] != -1) {
+                u32 bank = (shared->start_message_ids[i] & 0xFFFF0000) >> 16;
 
                 if (message_records[bank].f0 == 0) {
-                    message_request(shared->fB8[i], bank, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(shared->start_message_ids[i], bank, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                 }
             }
         }
         D_00222A70 = shared->fB5;
         if (shared->f107 == 0) {
-            shared->f107 = D_0021E824 == 0 && D_0021E828 == 1;
+            shared->f107 = multiplayer_match_mode == 0 && coop_campaign_active == 1;
             D_0021E81C = 0;
         }
         fade_in();
@@ -460,31 +460,31 @@ void camera_path_scene_update(Camera *camera) {
             f32 half;
 
             for (i = 0; i < 4; i++) {
-                if (shared->fC8[i] != -1) {
-                    s32 kind = shared->fD8[i];
+                if (shared->end_message_ids[i] != -1) {
+                    s32 kind = shared->end_message_kinds[i];
 
-                    if (kind == 0 || (D_0021E824 == 0 && ((D_0021E828 == 0 && kind == 1) || (D_0021E828 == 1 && kind == 2)))) {
-                        u32 bank = shared->fC8[i];
+                    if (kind == 0 || (multiplayer_match_mode == 0 && ((coop_campaign_active == 0 && kind == 1) || (coop_campaign_active == 1 && kind == 2)))) {
+                        u32 bank = shared->end_message_ids[i];
 
                         bank = (bank & 0xFFFF0000) >> 16;
                         if (message_records[bank].f0 == 0) {
-                            message_request(shared->fC8[i], bank, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                            message_request(shared->end_message_ids[i], bank, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                         }
                     }
                 }
             }
             half = lens->angle * 0.5f;
             view_fog.fB0 = math_sin(half) / math_cos(half);
-            func_00447BA8();
+            view_setup_projection();
             shared->f106 = 1;
-            camera->f7E = 4;
+            camera->exit_transition = 4;
             put_heroes(shared);
             if (shared->fB6 || shared->fB0) {
                 release_heroes();
             }
-            D_003B6F60.f3 = 0;
-            if (shared->fDC != -1) {
-                func_L01_005241D8(shared->fDC);
+            D_003B6F60.active = 0;
+            if (shared->next_scene != -1) {
+                camera_scene_start(shared->next_scene);
             } else {
                 if (shared->f107) {
                     D_0021E81C = shared->f107;
@@ -504,7 +504,7 @@ void camera_path_scene_update(Camera *camera) {
     if (shared->fB6 && (run->mode == 2 || run->mode == 3 || run->mode == 4)) {
         hide_heroes();
     }
-    switch (shared->f8C) {
+    switch (shared->move_state) {
     case 0: {
         vu0_q target;
         vu0_q place = level_splines[shared->path]->points[0];
@@ -522,36 +522,36 @@ void camera_path_scene_update(Camera *camera) {
             target = vu0_sub_xyz(target, place);
         }
         look(camera->axes, target, join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0x3F800000, 0)));
-        shared->f8C = shared->f80 ? 1 : 2;
+        shared->move_state = shared->f80 ? 1 : 2;
         break;
     }
     case 1:
-        if (shared->frames - run->timer > shared->f84) {
-            shared->f8C = 2;
+        if (shared->frames - run->timer > shared->move_start_frames) {
+            shared->move_state = 2;
         }
         break;
     case 2:
         if (shared->fB1 == 0) {
-            shared->fFC = shared->f100;
+            shared->current_speed = shared->path_speed;
         } else {
-            f32 speed = shared->fFC + shared->fE0 / 3600.0f;
+            f32 speed = shared->current_speed + shared->acceleration / 3600.0f;
 
-            shared->fFC = speed > shared->f100 ? shared->f100 : speed;
+            shared->current_speed = speed > shared->path_speed ? shared->path_speed : speed;
         }
-        func_L01_00523C68(camera, timer, shared->fFC);
-        if (shared->f80 && shared->frames - run->timer > shared->f88) {
-            shared->f8C = 3;
+        camera_path_move_and_aim(camera, timer, shared->current_speed);
+        if (shared->f80 && shared->frames - run->timer > shared->stop_start_frames) {
+            shared->move_state = 3;
         }
         break;
     case 3:
         if (shared->fB1 == 0) {
-            shared->fFC = 0.0f;
+            shared->current_speed = 0.0f;
         } else {
-            f32 speed = shared->fFC - shared->fE0 / 3600.0f;
+            f32 speed = shared->current_speed - shared->acceleration / 3600.0f;
 
-            shared->fFC = speed < 0.0f ? 0.0f : speed;
+            shared->current_speed = speed < 0.0f ? 0.0f : speed;
         }
-        func_L01_00523C68(camera, timer, shared->fFC);
+        camera_path_move_and_aim(camera, timer, shared->current_speed);
         break;
     }
     switch (shared->f5F) {

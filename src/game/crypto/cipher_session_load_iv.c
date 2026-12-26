@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403330(s32 a0, s32 a1, s32 a2);
+extern void mem_copy_checked(s32 a0, s32 a1, s32 a2);
 extern void func_004074E8(s32 *p);
 
 /* Copies the IV in iv into the buffer of a and resets the object at +0x10. Returns 0x20D when
@@ -14,7 +14,7 @@ s32 cipher_session_load_iv(s32 session, s32 *destination, s32 *iv)
     if (length != iv[1]) {
         return 0x20D;
     } else {
-        func_00403330(destination[0], iv[0], length);
+        mem_copy_checked(destination[0], iv[0], length);
         func_004074E8((s32 *)(session + 0x10));
         return 0;
     }

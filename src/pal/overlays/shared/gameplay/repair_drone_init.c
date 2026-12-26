@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef struct Moby Moby;
@@ -28,9 +29,9 @@ struct Moby {
     u8 pad21[0x30 - 0x21];
     u8 f30;
     u8 pad31[3];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x98 - 0x36];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
     Vars *vars;
     u8 padB0[8];
@@ -40,11 +41,11 @@ struct Moby {
     vu0_q angle;
 };
 
-extern Moby *D_L01_00222D00[1];
+extern Moby *repair_drone_leader_l01[1];
 s32 D_L01_00220CF0[1] = {0};
 s32 D_L01_00220CF4[1] = {0};
-extern vu0_q D_L01_00390490[8];
-extern vu0_q D_L01_00390510[8];
+extern vu0_q repair_drone_orbit_points[8];
+extern vu0_q repair_drone_orbit_axes[8];
 
 extern void func_00474368(Moby *, s32, s32);
 
@@ -118,8 +119,8 @@ static __inline__ vu0_q above(const vu0_q *place, const vu0_q *m) {
 void repair_drone_init(Moby *moby) {
     Vars *vars = moby->vars;
 
-    moby->f34 |= 0x41;
-    moby->f98 = 0;
+    moby->mode_flags |= 0x41;
+    moby->collision = 0;
     if (moby->parent != NULL) {
         moby->position = moby->parent->position;
         moby->angle = moby->parent->angle;
@@ -132,12 +133,12 @@ void repair_drone_init(Moby *moby) {
     vars->vehicle = -1;
     vars->f4 = -1;
     vars->f18[0] = 0;
-    if (D_L01_00222D00[0] == NULL) {
+    if (repair_drone_leader_l01[0] == NULL) {
         vu0_q front, side, up;
         s32 acc;
         const vu0_q *m;
 
-        D_L01_00222D00[0] = moby;
+        repair_drone_leader_l01[0] = moby;
         D_L01_00220CF0[0] = 0;
         D_L01_00220CF4[0] = 0;
         moby->f30 = 0xFF;
@@ -146,22 +147,22 @@ void repair_drone_init(Moby *moby) {
         front = m[0];
         side = m[1];
         up = m[2];
-        put_resized(&D_L01_00390490[0], front, 0.25f);
-        put(&D_L01_00390510[0], up);
-        put_resized(&D_L01_00390490[1], side, 0.25f);
-        put(&D_L01_00390510[1], front);
-        put_resized(&D_L01_00390490[2], up, 0.25f);
-        put(&D_L01_00390510[2], side);
-        put_resized_copy(&D_L01_00390490[3], vu0_add_xyz(front, up), 0.25f, &acc);
-        put_cross(&D_L01_00390510[3], side, &D_L01_00390490[3], &acc);
-        put_resized_copy(&D_L01_00390490[4], vu0_add_xyz(front, side), 0.25f, &acc);
-        put_cross(&D_L01_00390510[4], up, &D_L01_00390490[4], &acc);
-        put_resized_copy(&D_L01_00390490[5], vu0_sub_xyz(side, up), 0.25f, &acc);
-        put_cross(&D_L01_00390510[5], front, &D_L01_00390490[5], &acc);
-        put_resized_copy(&D_L01_00390490[6], vu0_sub_xyz(front, up), 0.25f, &acc);
-        put_cross(&D_L01_00390510[6], side, &D_L01_00390490[6], &acc);
-        put_resized_copy(&D_L01_00390490[7], vu0_sub_xyz(front, side), 0.25f, &acc);
-        put_cross(&D_L01_00390510[7], up, &D_L01_00390490[7], &acc);
+        put_resized(&repair_drone_orbit_points[0], front, 0.25f);
+        put(&repair_drone_orbit_axes[0], up);
+        put_resized(&repair_drone_orbit_points[1], side, 0.25f);
+        put(&repair_drone_orbit_axes[1], front);
+        put_resized(&repair_drone_orbit_points[2], up, 0.25f);
+        put(&repair_drone_orbit_axes[2], side);
+        put_resized_copy(&repair_drone_orbit_points[3], vu0_add_xyz(front, up), 0.25f, &acc);
+        put_cross(&repair_drone_orbit_axes[3], side, &repair_drone_orbit_points[3], &acc);
+        put_resized_copy(&repair_drone_orbit_points[4], vu0_add_xyz(front, side), 0.25f, &acc);
+        put_cross(&repair_drone_orbit_axes[4], up, &repair_drone_orbit_points[4], &acc);
+        put_resized_copy(&repair_drone_orbit_points[5], vu0_sub_xyz(side, up), 0.25f, &acc);
+        put_cross(&repair_drone_orbit_axes[5], front, &repair_drone_orbit_points[5], &acc);
+        put_resized_copy(&repair_drone_orbit_points[6], vu0_sub_xyz(front, up), 0.25f, &acc);
+        put_cross(&repair_drone_orbit_axes[6], side, &repair_drone_orbit_points[6], &acc);
+        put_resized_copy(&repair_drone_orbit_points[7], vu0_sub_xyz(front, side), 0.25f, &acc);
+        put_cross(&repair_drone_orbit_axes[7], up, &repair_drone_orbit_points[7], &acc);
     }
     func_00474368(moby, 1, -1);
 }

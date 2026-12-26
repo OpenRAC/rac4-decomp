@@ -10,6 +10,6 @@ s32 dme_ring_free(NetTransferQueue *ring, s32 *out) {
     if (out == NULL) {
         return 2;
     }
-    *out = ring->f8 - ring->fC;
+    *out = ring->f8 - ring->used;
     return 0;
 }

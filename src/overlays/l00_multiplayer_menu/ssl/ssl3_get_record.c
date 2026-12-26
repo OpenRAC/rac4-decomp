@@ -1,6 +1,7 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* C adapted from rac3 func_L39_004C8E30 (L39); names from relocations vs retail. */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 
@@ -19,14 +20,14 @@ typedef struct S3_004C8748 {
     s32 cert_req;
 } S3_004C8748;
 
-struct S_004C8748;
+struct SslConnection;
 
 typedef struct X_004C8748 {
     char _p0[0xDC];
-    s32 (*client_cert_cb)(struct S_004C8748 *, void **, void **);
+    s32 (*client_cert_cb)(struct SslConnection *, void **, void **);
 } X_004C8748;
 
-typedef struct S_004C8748 {
+typedef struct SslConnection {
     s32 version;
     char _p4[0x18 - 0x4];
     s32 rwstate;
@@ -41,7 +42,7 @@ typedef struct S_004C8748 {
     C_004C8748 *cert;
     char _p88[0xDC - 0x88];
     X_004C8748 *ctx;
-} S_004C8748;
+} SslConnection;
 
 
 typedef struct {
@@ -110,26 +111,26 @@ typedef struct S_004C8C10 {
 } S_004C8C10;
 
 /* OpenSSL ssl3_get_record (s3_pkt.c), 0.9.6 layout */
-typedef struct E_004C8E30 { s32 (*enc)(void *, s32); s32 (*mac)(void *, u8 *, s32); } E_004C8E30;
-typedef struct M_004C8E30 { char pad[0x54]; E_004C8E30 *ssl3_enc; } M_004C8E30;
-typedef struct R_004C8E30 { s32 type; u32 length; u32 off; u8 *data; u8 *input; } R_004C8E30;
-typedef struct S3_004C8E30 { char pad[0x98]; u32 rbuf_len; char pad2[0x18]; R_004C8E30 rrec; } S3_004C8E30;
+typedef struct SslEncryptionMethod { s32 (*enc)(void *, s32); s32 (*mac)(void *, u8 *, s32); } SslEncryptionMethod;
+typedef struct SslMethod { char pad[0x54]; SslEncryptionMethod *ssl3_enc; } SslMethod;
+typedef struct SslRecord { s32 type; u32 length; u32 off; u8 *data; u8 *input; } SslRecord;
+typedef struct Ssl3State { char pad[0x98]; u32 rbuf_len; char pad2[0x18]; SslRecord rrec; } Ssl3State;
 typedef struct S_004C8E30 {
-    s32 version; char pad4[4]; M_004C8E30 *method; char pad0C[0x2C];
+    s32 version; char pad4[4]; SslMethod *method; char pad0C[0x2C];
     s32 rstate; char pad3C[0xC]; u8 *packet; u32 packet_length; char pad50[4];
-    S3_004C8E30 *s3; char pad58[0x10];
+    Ssl3State *s3; char pad58[0x10];
     u32 mac_size; s32 expand; s32 read_hash; char pad74[0x3C];
     void *session; char padB4[0x4C]; u64 options; s32 first_packet;
 } S_004C8E30;
 struct S_004C8C10;
 extern s32 ssl3_read_n(struct S_004C8C10 *, s32, s32, s32);
-extern s32 func_L00_004FE0B0(void *, u32);
-extern s32 func_0011A2DC(const void *, const void *, u32);
+extern s32 ssl3_grow_read_buffer(void *, u32);
+extern s32 libc_memcmp(const void *, const void *, u32);
 
 /* Reads one SSL 3 record, checks its version and length, decrypts it and verifies the MAC,
    skipping empty records. Returns 1, or a failure result after any alert. */
 s32 ssl3_get_record(S_004C8E30 *ssl) {
-    R_004C8E30 *record;
+    SslRecord *record;
     void *session;
     u8 *p;
     u8 computed_mac[0x20];
@@ -171,7 +172,7 @@ again:
             goto f_err;
         }
         if (record->length > ssl->s3->rbuf_len - 5) {
-            if (!func_L00_004FE0B0(ssl, record->length + 5)) {
+            if (!ssl3_grow_read_buffer(ssl, record->length + 5)) {
                 ERR_put_error(0x14, 0x8F, 0x21, 0, 0);
                 alert = 0x50;
                 goto f_err;
@@ -214,7 +215,7 @@ again:
         }
         record->length -= mac_size;
         i = ssl->method->ssl3_enc->mac(ssl, computed_mac, 0);
-        if (func_0011A2DC(computed_mac, record->data + record->length, mac_size) != 0) {
+        if (libc_memcmp(computed_mac, record->data + record->length, mac_size) != 0) {
             alert = 0x14;
             ERR_put_error(0x14, 0x8F, 0x71, 0, 0);
             ret = -1;

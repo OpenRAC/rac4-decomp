@@ -6,11 +6,11 @@
 
 
 extern u8 dnas_session[];
-extern s32 func_L00_004F0600(u8 *);
-extern s32 func_L00_004F06E0(u8 *);
-extern s32 func_L00_00509A00(void);
-extern s32 func_L00_00509918(u8 *);
-extern s32 func_L00_00509AF0(u8 *, u8 *);
+extern s32 dnas_read_auth_result_leading_byte(u8 *);
+extern s32 dnas_read_auth_result_second_byte(u8 *);
+extern s32 dnas_get_device_mode(void);
+extern s32 dnas_get_reply_tag_length(u8 *);
+extern s32 dnas_reply_size(u8 *, u8 *);
 
 /* Reads the authentication result reply, checks its length, stores the returned data and clears
    a mode flag. Returns the length, or a negative error. */
@@ -23,8 +23,8 @@ s32 dnas_read_auth_result(u8 *reply, s32 expected_length) {
     s32 flags;
 
     cursor = reply;
-    cursor += func_L00_004F0600(reply);
-    cursor += func_L00_004F06E0(cursor);
+    cursor += dnas_read_auth_result_leading_byte(reply);
+    cursor += dnas_read_auth_result_second_byte(cursor);
     signature = cursor;
     cursor += 0x80;
     length = cursor - reply;
@@ -33,18 +33,18 @@ s32 dnas_read_auth_result(u8 *reply, s32 expected_length) {
     }
     base = dnas_session;
     if (*(s32 *)(base + 0x10738) >= 0) {
-        r = func_L00_00509A00();
+        r = dnas_get_device_mode();
         if (r < 0) {
             return r;
         }
         if (r != 0) {
-            r = func_L00_00509918(base + 0x10534);
+            r = dnas_get_reply_tag_length(base + 0x10534);
             if (r < 0) {
                 return r;
             }
         } else {
             cursor = base + 0x10534;
-            r = func_L00_00509AF0(signature, cursor);
+            r = dnas_reply_size(signature, cursor);
             if (r < 0) {
                 return r;
             }

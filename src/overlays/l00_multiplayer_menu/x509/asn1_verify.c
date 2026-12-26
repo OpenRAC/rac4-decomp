@@ -7,12 +7,12 @@ extern s32 func_00540FC8(s32);
 extern s32 evp_md_ctx_new(void);
 extern void *crypto_malloc(s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_00519490(s32, s32);
+extern s32 evp_digest_init(s32, s32);
 extern void evp_digest_update(s32, void *, s32);
 extern void libc_memset(void *, s32, s32);
 extern s32 evp_verify_final(s32, s32, s32, s32);
 extern void func_004FAD28(void *);
-extern void func_L00_0051A7B8(s32);
+extern void evp_md_ctx_free(s32);
 
 /* Verifies a signature over data re-encoded with `i2d`, using the digest named by the algorithm
    and the public key. Returns 1 when valid, 0 when wrong, -1 on another error. */
@@ -37,7 +37,7 @@ s32 ASN1_verify(s32 (*i2d)(s32, void *), s32 *algorithm, s32 *signature, s32 dat
             } else {
                 cursor[0] = buffer;
                 i2d(data, cursor);
-                if (func_L00_00519490(context, digest) != 0) {
+                if (evp_digest_init(context, digest) != 0) {
                     evp_digest_update(context, buffer, length);
                     libc_memset(buffer, 0, length);
                     if (evp_verify_final(context, signature[2], signature[0], public_key) > 0) {
@@ -54,7 +54,7 @@ s32 ASN1_verify(s32 (*i2d)(s32, void *), s32 *algorithm, s32 *signature, s32 dat
         func_004FAD28(buffer);
     }
     if (context != 0) {
-        func_L00_0051A7B8(context);
+        evp_md_ctx_free(context);
     }
     return result;
 }

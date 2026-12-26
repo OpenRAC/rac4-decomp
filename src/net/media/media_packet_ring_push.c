@@ -4,16 +4,16 @@
 #include "names/net.h"
 
 typedef struct {
-    u32 f0;
-    u32 f4;
+    u32 sequence;
+    u32 size;
     u8 data[248];
 } Entry;
 
 typedef struct {
-    u32 f0;
-    u32 f4;
-    u32 f8;
-    u32 fC;
+    u32 state;
+    u32 packet_type;
+    u32 read_sequence;
+    u32 count;
     Entry entries[64];
 } Queue;
 
@@ -30,46 +30,46 @@ void media_packet_ring_push(Queue *ring, u32 kind, u32 sequence, const u8 *data,
     if (count > sizeof(ring->entries[0].data) || ring == 0 || count == 0)
         return;
 
-    ring->f4 = kind;
-    if (ring->fC == 0 && ring->f8 < sequence)
-        ring->f8 = sequence;
+    ring->packet_type = kind;
+    if (ring->count == 0 && ring->read_sequence < sequence)
+        ring->read_sequence = sequence;
 
-    delta = (s32)(sequence - ring->f8);
+    delta = (s32)(sequence - ring->read_sequence);
     if (delta < 0) {
-        if ((s32)(ring->f8 - sequence) < 64)
+        if ((s32)(ring->read_sequence - sequence) < 64)
             return;
-        ring->f8 = sequence;
+        ring->read_sequence = sequence;
     } else if (delta < 64)
         goto insert;
     else {
         media_packet_ring_reset(ring);
-        ring->f4 = kind;
-        ring->f8 = sequence;
+        ring->packet_type = kind;
+        ring->read_sequence = sequence;
     }
 
-    while ((s32)(sequence - ring->f8) >= 64) {
-        u32 i = ring->f8 & 63;
-        if (ring->entries[i].f4 != 0) {
-            ring->entries[i].f4 = 0;
-            ring->f0 = 2;
-            ring->fC--;
+    while ((s32)(sequence - ring->read_sequence) >= 64) {
+        u32 i = ring->read_sequence & 63;
+        if (ring->entries[i].size != 0) {
+            ring->entries[i].size = 0;
+            ring->state = 2;
+            ring->count--;
         }
-        ring->f8++;
+        ring->read_sequence++;
     }
 
 insert:
-    if (ring->entries[slot].f4 != 0) {
-        ring->entries[slot].f4 = 0;
-        ring->fC--;
+    if (ring->entries[slot].size != 0) {
+        ring->entries[slot].size = 0;
+        ring->count--;
     }
-    ring->entries[slot].f0 = sequence;
+    ring->entries[slot].sequence = sequence;
     if (count != 0) {
         libc_memcpy((u8 *)(slot * sizeof(Entry) + (u32)ring + 24), data, count);
-        ring->entries[slot].f4 = count;
-        ring->fC++;
+        ring->entries[slot].size = count;
+        ring->count++;
     }
-    if (ring->f0 == 1 && ring->fC >= 5)
-        ring->f0 = 0;
-    if (ring->fC >= 48)
-        ring->f0 = 2;
+    if (ring->state == 1 && ring->count >= 5)
+        ring->state = 0;
+    if (ring->count >= 48)
+        ring->state = 2;
 }

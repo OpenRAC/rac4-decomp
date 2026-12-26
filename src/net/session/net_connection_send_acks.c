@@ -5,7 +5,7 @@
 
 typedef struct { u8 b[8]; } A8;
 typedef struct { u16 n; } Str;
-typedef struct { char _p0[8]; A8 f8; s32 f10; char _p14[0x70]; Str *f84; } Peer;
+typedef struct { char _p0[8]; A8 address; s32 port; char _p14[0x70]; Str *ack_list; } Peer;
 typedef struct { u16 type; u16 data[0x207]; } Msg;
 typedef struct { u8 b[16]; } Out;
 extern void *libc_memcpy(void *, const void *, u32);
@@ -16,12 +16,12 @@ s32 net_connection_send_acks(s32 *endpoint, Peer *connection) {
     Msg message;
     Out o;
     s32 result;
-    if (connection->f84 == 0) {
+    if (connection->ack_list == 0) {
         return 3;
     }
     message.type = 0x4000;
-    libc_memcpy(message.data, connection->f84, connection->f84->n * 2 + 2);
-    result = rt_socket_send_to(*endpoint, connection->f8, connection->f10, &message, connection->f84->n * 2 + 4, &o);
-    connection->f84->n = 0;
+    libc_memcpy(message.data, connection->ack_list, connection->ack_list->n * 2 + 2);
+    result = rt_socket_send_to(*endpoint, connection->address, connection->port, &message, connection->ack_list->n * 2 + 4, &o);
+    connection->ack_list->n = 0;
     return result;
 }

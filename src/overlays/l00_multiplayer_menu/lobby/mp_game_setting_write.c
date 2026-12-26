@@ -1,11 +1,12 @@
 /* cflags: */
-/* C from the PAL source src/pal/overlays/l00_multiplayer_menu/lobby/L00_00710818.c (same code), renamed to the US addresses retail uses. */
+/* C from the PAL source src/pal/overlays/l00_multiplayer_menu/lobby/mp_game_setting_pack.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 #include "pal/menu_options.h"
+#include "names/level_00.h"
 #include "names/levels.h"
-extern MenuOption D_L00_004B7210[];
+extern MenuOption mp_game_setting_table_l00[];
 
-extern s32 func_L00_0070C538(s32 *values, s32 index);
+extern s32 mp_game_setting_value_get(s32 *values, s32 index);
 extern void mp_game_settings_insert_bits(s32 index, u32 *word, s32 value);
 
 /* Copy one indexed value into the selected packed setting. */
@@ -13,7 +14,7 @@ static inline void copy_setting(s32 *values, s32 index, u8 *settings, s32 base, 
 {
     u32 *word = 0;
 
-    switch (D_L00_004B7210[index].kind) {
+    switch (mp_game_setting_table_l00[index].kind) {
     case 1:
     case 10:
         break;
@@ -60,7 +61,7 @@ static inline void copy_setting(s32 *values, s32 index, u8 *settings, s32 base, 
         break;
     }
     if (word != 0) {
-        mp_game_settings_insert_bits(index, word, func_L00_0070C538(values, index));
+        mp_game_settings_insert_bits(index, word, mp_game_setting_value_get(values, index));
     }
 }
 

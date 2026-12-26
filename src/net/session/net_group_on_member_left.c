@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EBC2E8(void *, void *, u16, u32);
+extern s32 net_relay_get_forward_links(void *, void *, u16, u32);
 
 typedef struct {
     u32 w;
@@ -44,7 +44,7 @@ s32 net_group_on_member_left(u8 *session, s32 peer_index, Pk4 *message) {
                     *(void **)(t3 + t) = 0;
                     *(s32 *)(group + 0x10) = *(s32 *)(group + 0x10) - 1;
                 }
-                result = func_01EBC2E8(session, group, local_index, k);
+                result = net_relay_get_forward_links(session, group, local_index, k);
                 if (result != 0) {
                     return result;
                 }

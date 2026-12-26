@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_08.h"
 #include "names/levels.h"
 
 /* Partial object layout used by the object data accessors. */
@@ -13,7 +14,7 @@ typedef struct {
     u32 *data;
 } Object;
 
-s32 func_0047BBD8(Object *object);
+s32 moby_pvar_header_word0c(Object *object);
 
 typedef struct {
     u8 pad00[0xBC];
@@ -23,7 +24,7 @@ typedef struct {
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern u8 *D_00222720;
+extern u8 *level_cuboids;
 typedef struct { u8 pad0[0x17C]; u8 *palette; } Effects;
 extern Effects D_00295398;
 extern s32 D_L08_00223350;
@@ -52,7 +53,7 @@ void func_L08_003E7578(Object *object)
     if (index == -1) {
         return;
     }
-    slot = D_00222720 + (index << 7);
+    slot = level_cuboids + (index << 7);
     for (i = 0x2C; i >= 0; i--) {
         angleA = angle_add(*(f32 *)(slot + 0x78), rand_range(-30.0f, 30.0f) * 0.017453292f);
         angleB = angle_add(*(f32 *)(slot + 0x74), rand_range(-10.0f, 45.0f) * 0.017453292f);

@@ -32,7 +32,7 @@ struct PalMenuSessionOwner {
     void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
 };
 
-void func_L00_00507CE0(PalMenuSessionOwner *owner, PalMenuSession *session);
+void ssl_session_list_add(PalMenuSessionOwner *owner, PalMenuSession *session);
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
@@ -181,8 +181,8 @@ struct PalMenuConnection {
 };
 
 s32 SSL_state(PalMenuConnection *connection);
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
+s32 ssl3_do_write(PalMenuConnection *connection, s32 type);
+void ssl3_cleanup_key_block(PalMenuConnection *connection);
 s32 ssl_undefined_function(PalMenuConnection *connection);
 s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
 
@@ -194,7 +194,7 @@ extern s32 bio_free(PalConnectionRequest *request);
 
 extern PalConnectionRequest *bio_new(void *table);
 extern s32 bio_ctrl(PalConnectionRequest *request, s32 command, s32 option, void *value);
-extern s32 func_L00_00516C28(PalConnectionRequest *request, s32 command, s32 option, s32 value);
+extern s32 bio_int_ctrl(PalConnectionRequest *request, s32 command, s32 option, s32 value);
 extern PalConnectionRequest *bio_push(PalConnectionRequest *request, PalConnectionRequest *head);
 extern void ERR_put_error(s32, s32, s32, const char *, s32);
 
@@ -204,6 +204,6 @@ s32 SSL_state(PalMenuConnection *ssl)
     return ssl->f30;
 }
 
-extern s32 func_L00_004FF4A8(PalMenuConnection *connection, s32 arg1);
+extern s32 SSL_clear(PalMenuConnection *connection, s32 arg1);
 
 extern void bio_free_all(PalConnectionRequest *request);

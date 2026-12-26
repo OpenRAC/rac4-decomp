@@ -39,7 +39,7 @@ typedef union {
         u32 lo;
         u32 hi;
     } w;
-} DU;
+} DoubleBits;
 
 extern s32 libc_hi0bits(u32);
 
@@ -50,7 +50,7 @@ u64 mprec_b2d(Bigint *a, s32 *e) {
     u32 y;
     u32 z;
     s32 k;
-    DU d;
+    DoubleBits d;
 
     xa0 = a->x;
     xa = xa0 + a->wds;

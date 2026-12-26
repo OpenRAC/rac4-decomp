@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 extern s32 libc_strlen(u8 *);
@@ -8,10 +9,10 @@ extern char *libc_strncpy(char *, char *, s32);
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern u64 func_0012FEB0(u64, u64);
 extern s32 obj_nid2sn(s32);
-extern s32 func_L00_0051C9C8(s32);
+extern s32 obj_nid2ln(s32);
 extern s32 obj_obj2nid(s32 arg0);
-extern s32 D_004AD108[];
-extern s32 D_004AD110[];
+extern s32 asn1_oid_first_arcs_format[];
+extern s32 asn1_oid_next_arc_format[];
 
 typedef struct {
     s32 f0[3];
@@ -59,7 +60,7 @@ s32 asn1_object_to_text(s8 *out, s32 out_size, Asn1Object *object) {
             arc = 2;
         }
         value -= arc * 0x28;
-        libc_sprintf(buf, D_004AD108, arc, value);
+        libc_sprintf(buf, asn1_oid_first_arcs_format, arc, value);
         arc = libc_strlen(buf);
         libc_strncpy(out, buf, out_size);
         out_size -= arc;
@@ -69,7 +70,7 @@ s32 asn1_object_to_text(s8 *out, s32 out_size, Asn1Object *object) {
         for (; i < count; i++) {
             value |= bytes[i] & 0x7F;
             if (!(bytes[i] & 0x80)) {
-                libc_sprintf(buf, D_004AD110, value);
+                libc_sprintf(buf, asn1_oid_next_arc_format, value);
                 arc = libc_strlen(buf);
                 if (out_size > 0) {
                     libc_strncpy(out, buf, out_size);
@@ -82,7 +83,7 @@ s32 asn1_object_to_text(s8 *out, s32 out_size, Asn1Object *object) {
             value <<= 7;
         }
     } else {
-        p = (void *) func_L00_0051C9C8(nid);
+        p = (void *) obj_nid2ln(nid);
         if (p == NULL) {
             p = (void *) obj_nid2sn(nid);
         }

@@ -5,11 +5,11 @@
 
 extern s32 disable_interrupts();
 extern s32 enable_interrupts();
-extern s32 func_0012E3F0();
+extern s32 timer_allocate_locked();
 /* Allocates a timer counter with interrupts disabled and returns its id. */
 int alloc_counter(void) {
     s32 interrupts_were_on = disable_interrupts();
-    s32 id = func_0012E3F0();
+    s32 id = timer_allocate_locked();
     if (interrupts_were_on) {
         enable_interrupts();
     }

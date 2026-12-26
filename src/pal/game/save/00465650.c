@@ -9,12 +9,12 @@ typedef struct {
 } State;
 
 extern s32 memcard_request_flags;
-extern State D_001719C8;
+extern State memcard_state_pal;
 extern void memcard_screen_set_state(s32 state);
 
 void func_00465650(void) {
-    D_001719C8.f1CC = -1;
-    D_001719C8.f1D0 = -1;
+    memcard_state_pal.f1CC = -1;
+    memcard_state_pal.f1D0 = -1;
     memcard_request_flags &= ~0x4000;
     memcard_screen_set_state(6);
 }

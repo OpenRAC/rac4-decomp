@@ -1,12 +1,13 @@
 #include "common.h"
 #include "pal/menu_options.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 s32 func_L00_00710368(s32 index, const MenuOptionValues *values)
 {
     const s32 *field = NULL;
     s32 result;
-    switch (D_L00_004B7310[index].kind) {
+    switch (mp_game_setting_table_l00[index].kind) {
     case 2:
         field = &values->f20[0];
         break;

@@ -2,9 +2,9 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 D_1BC964_[];
+extern s32 net_msg_1_5b_context_short_view[];
 #define D_1BC964 (D_1BC964_[0])
-extern s32 D_1BCB5C_[];
+extern s32 net_msg_1_5b_callback_short_view[];
 #define D_1BCB5C (D_1BCB5C_[0])
 
 /* Handler for message 0x5B of class 1: passes the message and the stored context value to the

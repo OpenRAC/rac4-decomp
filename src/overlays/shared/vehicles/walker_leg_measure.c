@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,8 +12,8 @@ typedef struct {
     void *model;
 } Limb;
 
-extern void func_L01_00587B28(void *, s32, vu0_q *);
-extern f32 func_00453958(f32);
+extern void moby_joint_get_scaled_position(void *, s32, vu0_q *);
+extern f32 fast_asin(f32);
 
 /* The length of a vector, in x. */
 static __inline__ vu0_q root(vu0_q v) {
@@ -32,7 +33,7 @@ static __inline__ f32 angle(f32 a, f32 b, f32 c) {
     f32 top = a * a + b * b - c * c;
     f32 cosine = top / (2.0f * a * b);
 
-    return 1.5707964f - func_00453958(cosine);
+    return 1.5707964f - fast_asin(cosine);
 }
 
 /* Measures the sides of a jointed limb from three of its points and works out the two joint angles by the law of cosines. */
@@ -40,9 +41,9 @@ void walker_leg_measure(void *owner, Limb *out) {
     vu0_q p1, p3, p2;
     void *model = out->model;
 
-    func_L01_00587B28(model, 1, &p1);
-    func_L01_00587B28(model, 3, &p3);
-    func_L01_00587B28(model, 2, &p2);
+    moby_joint_get_scaled_position(model, 1, &p1);
+    moby_joint_get_scaled_position(model, 3, &p3);
+    moby_joint_get_scaled_position(model, 2, &p2);
     vu0_store_x_star(&out->a, root(p1));
     vu0_store_x_star(&out->b, gap(p1, p3));
     vu0_store_x_star(&out->c, gap(p3, p2));

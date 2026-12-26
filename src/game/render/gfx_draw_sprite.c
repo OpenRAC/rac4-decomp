@@ -9,7 +9,7 @@ typedef int u128 __attribute__((mode(TI)));
 
 extern s32 screen_info[];
 extern s32 display_list_cursor;
-extern u128 D_0021FEE0;
+extern u128 sprite_packet_tag;
 extern s32 D_00221270;
 extern s32 gs_state_cache_update(s32, u32, s64);
 
@@ -37,7 +37,7 @@ void gfx_draw_sprite(s32 x, s32 y, s32 width, s32 height, s32 u, s32 v, s32 uWid
     v1 = (v + vHeight) << 20;
     v0 = v << 20;
     display_list_cursor += 0x10;
-    *(u128 *)display_list_cursor = D_0021FEE0;
+    *(u128 *)display_list_cursor = sprite_packet_tag;
     display_list_cursor += 0x10;
     q = (u64 *)display_list_cursor;
     z = 0xFFFFF000ULL << 24;

@@ -6,11 +6,11 @@
 
 typedef struct {
     char _p0[0x3C];
-    s32 (*f3C)(void *, u8 *);
+    s32 (*put_cipher_by_bytes)(void *, u8 *);
 } V_004C41D0;
 typedef struct {
     char _p0[0x8];
-    V_004C41D0 *f8;
+    V_004C41D0 *method;
 } S_004C41D0;
 typedef struct {
     s32 count;
@@ -28,7 +28,7 @@ s32 ssl_encode_cipher_list(S_004C41D0 *ssl, L_004C41D0 *list, u8 *out) {
     }
     start = out;
     for (i = 0; i < list->count; i++) {
-        s32 n = ssl->f8->f3C(list->items[i], out);
+        s32 n = ssl->method->put_cipher_by_bytes(list->items[i], out);
         if (out != 0) {
             out += n;
         }

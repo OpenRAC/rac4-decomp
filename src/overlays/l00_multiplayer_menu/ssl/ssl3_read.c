@@ -2,6 +2,7 @@
 #include "menu_entry_array.h"
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct PalMenuSession PalMenuSession;
@@ -33,7 +34,7 @@ struct PalMenuSessionOwner {
     void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
 };
 
-void func_L00_00507CE0(PalMenuSessionOwner *owner, PalMenuSession *session);
+void ssl_session_list_add(PalMenuSessionOwner *owner, PalMenuSession *session);
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
@@ -62,8 +63,8 @@ typedef struct {
 } PalMenuTransferBuffer;
 
 typedef struct PalMenuBufferHandle PalMenuBufferHandle;
-typedef struct PalMenuConnection PalMenuConnection;
-typedef struct PalMenuConnectionState PalMenuConnectionState;
+typedef struct SslConnection SslConnection;
+typedef struct Ssl3State Ssl3State;
 typedef struct PalMenuPacketContext PalMenuPacketContext;
 typedef struct MenuResources MenuResources;
 
@@ -72,13 +73,13 @@ typedef struct {
 } PalMenuPacketData;
 typedef struct {
     s32 type;
-    s32 (*f04)(PalMenuConnection *connection);
-    void (*f08)(PalMenuConnection *connection);
-    void (*f0C)(PalMenuConnection *connection);
-    s32 (*f10)(PalMenuConnection *connection);
+    s32 (*f04)(SslConnection *connection);
+    void (*f08)(SslConnection *connection);
+    void (*f0C)(SslConnection *connection);
+    s32 (*f10)(SslConnection *connection);
     s32 (*f14)(void *object);
     u8 pad18[8];
-    s32 (*f20)(PalMenuConnection *connection, void *buffer, s32 length);
+    s32 (*f20)(SslConnection *connection, void *buffer, s32 length);
     u8 pad24[0x14];
     void *(*f38)(u8 *source);
     s32 (*f3C)(void *record, u8 *destination);
@@ -96,7 +97,7 @@ typedef struct {
     u8 *buffer;
 } PalConnectionBuffer;
 
-struct PalMenuConnectionState {
+struct Ssl3State {
     u8 pad00[0x8C];
     void *f8C;
     u8 pad90[4];
@@ -128,7 +129,7 @@ struct PalMenuConnectionState {
     u8 pad18C[0xC];
 };
 
-struct PalMenuConnection {
+struct SslConnection {
     s32 type;
     s32 f04;
     PalMenuConnectionMethods *methods;
@@ -137,7 +138,7 @@ struct PalMenuConnection {
     PalConnectionRequest *f14;
     s32 f18;
     s32 f1C;
-    s32 (*f20)(PalMenuConnection *connection);
+    s32 (*f20)(SslConnection *connection);
     u32 f24;
     u8 pad28[4];
     u32 f2C;
@@ -150,7 +151,7 @@ struct PalMenuConnection {
     u8 *f48;
     u32 f4C;
     u8 pad50[4];
-    PalMenuConnectionState *state;
+    Ssl3State *state;
     void *f58;
     u32 f5C;
     u8 pad60[0x24];
@@ -181,10 +182,10 @@ struct PalMenuConnection {
     u8 pad12C[4];
 };
 
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
-s32 ssl_undefined_function(PalMenuConnection *connection);
-s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
+s32 ssl3_do_write(SslConnection *connection, s32 type);
+void ssl3_cleanup_key_block(SslConnection *connection);
+s32 ssl_undefined_function(SslConnection *connection);
+s32 SSL_write(SslConnection *connection, void *buffer, s32 length);
 
 void bio_mark_read_retry(PalConnectionRequest *request);
 
@@ -228,11 +229,11 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 
 struct PalMenuPacketContext {
@@ -291,22 +292,22 @@ typedef struct {
     MenuEntryArray *f8;
 } PalMenuPacketRegistry;
 
-void func_L00_00507AF0(PalMenuPacketContext *packet, s32 mode);
+void ssl_ctx_flush_sessions(PalMenuPacketContext *packet, s32 mode);
 void SSL_CTX_free(PalMenuPacketContext *packet);
 void crypto_new_ex_data(MenuEntryArray *registry, void *owner, MenuEntryArray **entries);
 
-extern s32 *func_0011A1A0(void);
-extern s32 ssl3_read_bytes(PalMenuConnection *connection, s32 command, void *buffer, s32 count);
+extern s32 *libc_errno_ptr(void);
+extern s32 ssl3_read_bytes(SslConnection *connection, s32 command, void *buffer, s32 count);
 extern s64 err_get_error(void);
-extern s32 ssl3_check_renegotiation(PalMenuConnection *connection);
+extern s32 ssl3_check_renegotiation(SslConnection *connection);
 
 /* Reads up to the given number of bytes of application data, retrying once if a handshake
    interrupted the read. Returns the byte count or the I/O result. */
-s32 ssl3_read(PalMenuConnection *ssl, void *buffer, s32 len)
+s32 ssl3_read(SslConnection *ssl, void *buffer, s32 len)
 {
     s32 ret;
 
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     if (ssl->state->f114 != 0) {
         ssl3_check_renegotiation(ssl);
     }
@@ -325,7 +326,7 @@ s32 ssl3_read(PalMenuConnection *ssl, void *buffer, s32 len)
 }
 
 extern void dh_free(void *object);
-extern void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release);
+extern void sk_pop_free(MenuEntryArray *array, MenuEntryRelease release);
 extern void ssl_dispatch_name_free(void *object);
 
 struct MenuResources {
@@ -341,19 +342,19 @@ struct MenuResources {
     s32 f6C;
 };
 
-extern s32 func_L00_004FAAF0(s32 *handle, s32 value, s32 group, const char *file, s32 line);
+extern s32 crypto_add_lock(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern void rsa_free(void *resource);
 
 extern void ERR_put_error(s32 group, s32 code, s32 reason, const char *file, s32 line);
-extern s32 func_L00_004FF4A8(PalMenuConnection *connection, s32 mode);
+extern s32 SSL_clear(SslConnection *connection, s32 mode);
 extern void *func_L00_00507D60(void);
 extern void *libc_memset(void *dest, s32 value, u32 size);
 extern void *evp_md_ctx_new(void);
-extern void func_L00_0051A7B8(void *object);
-extern const char D_L00_004AC9D8[];
+extern void evp_md_ctx_free(void *object);
+extern const char str_ssl_lib_c_4[];
 
-extern s32 ssl_clear_bad_session(PalMenuConnection *connection);
+extern s32 ssl_clear_bad_session(SslConnection *connection);
 extern void buf_mem_free(void *object);
-extern void ssl_clear_cipher_contexts(PalMenuConnection *connection);
-extern s32 ssl_switch_method(PalMenuConnection *connection, PalMenuConnectionMethods *methods);
-extern s32 SSL_connect(PalMenuConnection *connection);
+extern void ssl_clear_cipher_contexts(SslConnection *connection);
+extern s32 ssl_switch_method(SslConnection *connection, PalMenuConnectionMethods *methods);
+extern s32 SSL_connect(SslConnection *connection);

@@ -30,16 +30,16 @@ typedef struct {
 /* Type id at $gp-0x4ED7 (PAL main 0x220B28); the US name D_00220B28 is a different object (a string). */
 u32 gui_anim_type_id = 0;
 extern Manager gui_manager[];
-extern void *func_005010E0(void);
+extern void *gui_manager_init_ntsc(void);
 extern void *gui_timeline_update(s32 *, s32);
-extern s32 func_004FF880(s32 *, s32);
+extern s32 gui_id_list_at(s32 *, s32);
 
 static inline Manager *manager(void)
 {
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_005010E0();
+    return gui_manager_init_ntsc();
 }
 
 static inline Object *valid(Object *p)
@@ -101,7 +101,7 @@ void func_005005E8__pal(GuiTimeline *timeline, u32 dt)
     ratio = (f32)timeline->time / (f32)timeline->duration;
     count = timeline->count;
     for (i = 0; i < count; i++) {
-        obj = lookup(*(s32 *)func_004FF880(&timeline->count, i));
+        obj = lookup(*(s32 *)gui_id_list_at(&timeline->count, i));
         if (obj)
             obj->vtable->setRatio(obj, ratio);
     }

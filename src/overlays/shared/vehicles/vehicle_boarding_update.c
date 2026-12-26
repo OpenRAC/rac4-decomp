@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
@@ -74,10 +75,10 @@ extern Hero hero_list[];
 extern Vehicle vehicle_list[];
 extern Entry D_004C8A98[];
 extern Settings online_session_state;
-extern s32 func_0053EF90(Vehicle *, Hero *);
-extern s32 func_0053F258(Vehicle *, Hero *);
-extern void func_0053CCF0(Vehicle *, u8 *, s32, s32);
-extern void func_0047B7F8(s32, s32, s32);
+extern s32 vehicle_hero_can_drive(Vehicle *, Hero *);
+extern s32 vehicle_hero_can_ride_passenger(Vehicle *, Hero *);
+extern void vehicle_event_send(Vehicle *, u8 *, s32, s32);
+extern void prompt_claim(s32, s32, s32);
 
 /* Returns the difference of two vectors. */
 static __inline__ vu0_q sub_at(const vu0_q *a, const vu0_q *b) { return vu0_sub_xyz(*a, *b); }
@@ -100,9 +101,9 @@ static __inline__ void show(Hero *hero, Vehicle *vehicle, s32 message) {
     Moby *moby = vehicle->moby;
 
     if (moby->oClass == 0x2038 && *(s32 *)(moby->vars + 0x2F4) == 0) {
-        func_0047B7F8(hero->index, 7, 0x230D);
+        prompt_claim(hero->index, 7, 0x230D);
     } else {
-        func_0047B7F8(hero->index, 7, message);
+        prompt_claim(hero->index, 7, message);
     }
 }
 
@@ -135,14 +136,14 @@ void vehicle_boarding_update(u8 *boarded) {
                     if (m == 0 || m->state == 0xFE || m->state == 0xFD || (u32)(m->kind - 7) < 5 || v->busy != 0) {
                         continue;
                     }
-                    if (func_0053EF90(v, hero)) {
+                    if (vehicle_hero_can_drive(v, hero)) {
                         d = distance_sq(hero->position, v->moby->position);
                         if (d < best) {
                             best = d;
                             canDrive = 1;
                             found = j;
                         }
-                    } else if (func_0053F258(v, hero)) {
+                    } else if (vehicle_hero_can_ride_passenger(v, hero)) {
                         d = distance_sq(hero->position, v->moby->position);
                         if (d < best) {
                             best = d;
@@ -164,27 +165,27 @@ void vehicle_boarding_update(u8 *boarded) {
                         hero->vehicle = v;
                         if (canDrive) {
                             hero->mounted = 1;
-                            func_0053CCF0(v, hero->id, 0, online_session_state.sound);
+                            vehicle_event_send(v, hero->id, 0, online_session_state.sound);
                         } else {
                             hero->mounted = 2;
-                            func_0053CCF0(v, hero->id, 1, online_session_state.sound);
+                            vehicle_event_send(v, hero->id, 1, online_session_state.sound);
                         }
                     } else if (canDrive) {
                         if (v->flags & 0x1000000) {
                             if (info->enterMessage != 0) {
                                 show(hero, v, info->enterMessage);
                             } else {
-                                func_0047B7F8(hero->index, 7, 0x25AD);
+                                prompt_claim(hero->index, 7, 0x25AD);
                             }
                         } else if (info->enterMessage != 0) {
                             show(hero, v, info->enterMessage);
                         } else {
-                            func_0047B7F8(hero->index, 7, 0x8C2);
+                            prompt_claim(hero->index, 7, 0x8C2);
                         }
                     } else if (info->otherMessage != 0) {
                         show(hero, v, info->otherMessage);
                     } else {
-                        func_0047B7F8(hero->index, 7, 0x8C3);
+                        prompt_claim(hero->index, 7, 0x8C3);
                     }
                 }
             }

@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -Wuninitialized */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 #define __int128 long long
 #define __int64 long
@@ -13,8 +14,8 @@ void libc_memcpy(int arg0, unsigned int arg1, unsigned int arg2);
 int crypto_malloc(unsigned int arg0);
 int crypto_free(unsigned int arg0);
 int trace_min_site(unsigned int arg0, int arg1, int arg2, int arg3);
-extern int D_004A3050;
-extern char D_004AFE88[];
+extern int bn_expand_trace_count;
+extern char str_bn_lib_c[];
 /* Grows a bignum's word array to hold at least a2 words, copying the old words. Returns the
    bignum, or 0 if allocation fails or the words are static (flag 2). */
 int bn_expand(int bn, int words)
@@ -23,7 +24,7 @@ int bn_expand(int bn, int words)
   int new_words_copy;
   _BYTE trace_buffer[16];
   trace_buffer[0] = 0;
-  trace_min_site((unsigned int) trace_buffer, (int) D_004AFE88, 340, ++D_004A3050);
+  trace_min_site((unsigned int) trace_buffer, (int) str_bn_lib_c, 340, ++bn_expand_trace_count);
   if ((*((int *) (bn + 8))) < words)
   {
     if (((*((_DWORD *) (bn + 16))) & 2L) == 0)

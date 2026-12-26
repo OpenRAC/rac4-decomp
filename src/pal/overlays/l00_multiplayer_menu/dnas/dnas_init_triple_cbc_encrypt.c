@@ -1,13 +1,14 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 extern u8 D_004A1E38[];
 extern u8 D_004A1F28[];
-extern u8 D_0049E690[];
-u8 *func_L00_0050CB68(u8 *, u8 *);
+extern u8 dnas_identifier_mask_mp_menu[];
+u8 *dnas_mix_identifier_mp_menu(u8 *, u8 *);
 extern s32 dnas_init_encrypt(void *, void **, u8 *, u8 *, s32 *, u8 *, void *);
-s32 func_L00_00532E50(s32 *);
+s32 crypto_get_triple_key_param_methods(s32 *);
 
 static inline void copy8(u8 *dst, u8 *src)
 {
@@ -41,7 +42,7 @@ s32 dnas_init_triple_cbc_encrypt(u8 *key1_in, u8 *key2_in, u8 *key3_in, s32 mode
     copy8(keys + 16, key3_in);
     info[0] = mode;
     info[1] = 8;
-    status = dnas_init_encrypt(keys, tables, func_L00_0050CB68(D_0049E690, first_label), func_L00_0050CB68(D_0049E690, second_label), info, (u8 *)func_L00_00532E50, request_out);
+    status = dnas_init_encrypt(keys, tables, dnas_mix_identifier_mp_menu(dnas_identifier_mask_mp_menu, first_label), dnas_mix_identifier_mp_menu(dnas_identifier_mask_mp_menu, second_label), info, (u8 *)crypto_get_triple_key_param_methods, request_out);
     wipe(keys, 24);
     return status;
 }

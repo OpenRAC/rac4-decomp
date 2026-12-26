@@ -28,8 +28,8 @@ extern ElectricArc electric_arcs[];
 extern f32 angle_add(f32, f32);
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
-extern u8 *func_00476690(void *);
-extern vu0_q func_L01_0059F420(void *, s32);
+extern u8 *moby_get_damage_vars(void *);
+extern vu0_q moby_get_gravity_direction(void *, s32);
 extern s32 timer_tick(s32 *);
 
 static __inline__ vu0_q move_xyz(vu0_q old, vu0_q v) {
@@ -81,9 +81,9 @@ void electric_arcs_update(u8 *moby) {
             arc->second = move_xyz(arc->second, vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z)));
         }
         if (arc->target) {
-            target_shape = func_00476690(arc->target);
+            target_shape = moby_get_damage_vars(arc->target);
             if (target_shape) {
-                arc->end = vu0_add_xyz(vu0_scale_xyz(func_L01_0059F420(arc->target, 1), vu0_load_x(*(f32 *)(target_shape + 0x14))), *(vu0_q *)(arc->target + 0x10));
+                arc->end = vu0_add_xyz(vu0_scale_xyz(moby_get_gravity_direction(arc->target, 1), vu0_load_x(*(f32 *)(target_shape + 0x14))), *(vu0_q *)(arc->target + 0x10));
             } else {
                 arc->end = *(vu0_q *)(arc->target + 0x10);
             }

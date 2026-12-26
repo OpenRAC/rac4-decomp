@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 
 extern s32 net_clock_read(s32);
-extern void func_01EABA88(void);
+extern void net_clock_state_init(void);
 
 extern u8 net_clock_started[];
 extern s32 net_clock_origin[];
@@ -19,7 +19,7 @@ s32 net_clock_start(void)
     if (net_clock_started[0] == 1) {
         return already_started;
     }
-    func_01EABA88();
+    net_clock_state_init();
     error = net_clock_read((s32)&net_clock_origin);
     if (error == 0) {
         net_clock_started[0] = 1;

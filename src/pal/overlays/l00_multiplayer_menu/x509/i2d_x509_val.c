@@ -3,7 +3,7 @@
 #include "names/pal/levels.h"
 
 extern s32 i2d_ASN1_UTCTIME(s32, void *);
-extern void func_L00_00536308(void *, s32, s32, s32, s32);
+extern void ASN1_put_object_pal(void *, s32, s32, s32, s32);
 extern s32 ASN1_object_size(s32, s32, s32);
 extern s32 i2d_ASN1_UTCTIME(s32, void *);
 /* Encodes a validity record (two UTCTime values, not before and not after) as a DER SEQUENCE;
@@ -19,7 +19,7 @@ s32 i2d_X509_VAL(s32 *validity, s32 *pp) {
     result = ASN1_object_size(1, content_length, 0x10);
     if (pp == 0) return result;
     cursor = *pp;
-    func_L00_00536308(&cursor, 1, content_length, 0x10, 0);
+    ASN1_put_object_pal(&cursor, 1, content_length, 0x10, 0);
     i2d_ASN1_UTCTIME(validity[0], &cursor);
     i2d_ASN1_UTCTIME(validity[1], &cursor);
     *pp = cursor;

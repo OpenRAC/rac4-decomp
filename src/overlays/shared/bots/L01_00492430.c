@@ -2,10 +2,11 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x24];
-    f32 f24;
+    f32 scale;
 } Class492430;
 
 typedef struct {
@@ -26,11 +27,11 @@ typedef struct {
     u8 pad20[4];
     Class492430 *f24;
     u8 pad28[0x48];
-    f32 f70;
+    f32 scale;
     u8 pad74[0x38];
-    Vars492430 *fAC;
+    Vars492430 *pvars;
     u8 padB0[0x40];
-    vu0_q fF0;
+    vu0_q rotation;
     u8 pad100[0];
 } Moby492430;
 
@@ -45,7 +46,7 @@ typedef struct {
             u8 b1;
         } b;
     } fC;
-    vu0_q f10;
+    vu0_q destination;
 } Msg492430;
 
 typedef struct {
@@ -53,10 +54,10 @@ typedef struct {
     f32 f10, f14;
 } Msg4;
 
-void func_L01_004918C8(Moby492430 *);
-void func_L01_005ABD28(Moby492430 *, f32, f32);
-void func_L01_005AC168(Moby492430 *, f32, vu0_q);
-void func_L01_00491F08(void);
+void creature_23ff_activate(Moby492430 *);
+void moby_launch_forward(Moby492430 *, f32, f32);
+void moby_jump_to(Moby492430 *, f32, vu0_q);
+void creature_23ff_appear_action(void);
 extern u8 D_00222B20[];
 extern s32 moby_start_action(Moby492430 *, s32, void (*)(void), s32, s32, s32, f32);
 extern s32 func_L01_00550790(void *, void *, void *, void *, void *, s32, s32);
@@ -66,25 +67,25 @@ extern f32 rand_range(f32, f32);
 
 // Handles the messages sent to this object.
 void func_L01_00492430(Moby492430 *moby, s32 msg, Msg492430 *data) {
-    Vars492430 *vars = moby->fAC;
+    Vars492430 *vars = moby->pvars;
 
     switch (msg) {
     case 0:
-        func_L01_004918C8(moby);
-        func_L01_005ABD28(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
-        moby_start_action(moby, 7, func_L01_00491F08, 0, 0, 0, 0.0f);
+        creature_23ff_activate(moby);
+        moby_launch_forward(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
+        moby_start_action(moby, 7, creature_23ff_appear_action, 0, 0, 0, 0.0f);
         vars->f13C = data->fC.i;
         break;
     case 1:
-        func_L01_004918C8(moby);
+        creature_23ff_activate(moby);
         if (data->fC.b.b1) {
-            func_L01_005AC168(moby, data->f8 + vec_z(data->f10) - vu0_lane_z(moby->pos), data->f10);
+            moby_jump_to(moby, data->f8 + vec_z(data->destination) - vu0_lane_z(moby->pos), data->destination);
         } else {
-            func_L01_005ABD28(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
+            moby_launch_forward(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
         }
-        moby_start_action(moby, 7, func_L01_00491F08, 0, 0, 0, 0.0f);
+        moby_start_action(moby, 7, creature_23ff_appear_action, 0, 0, 0, 0.0f);
         if (data->fC.b.b0) {
-            func_L01_00550790(D_00222B20, moby, &moby->pos, &moby->fF0, 0, 0, 0);
+            func_L01_00550790(D_00222B20, moby, &moby->pos, &moby->rotation, 0, 0, 0);
         }
         break;
     case 3: {
@@ -94,7 +95,7 @@ void func_L01_00492430(Moby492430 *moby, s32 msg, Msg492430 *data) {
         vu0_q raw;
         f32 angle;
 
-        func_L01_004918C8(moby);
+        creature_23ff_activate(moby);
         lo = -1.0f;
         hi = 1.0f;
         old = moby->pos;
@@ -109,23 +110,23 @@ void func_L01_00492430(Moby492430 *moby, s32 msg, Msg492430 *data) {
             moby->pos = raw;
             angle = math_atan2(vec_x(raw) - vec_x(old), vec_y(raw) - vec_y(old));
         }
-        ((f32 *)&moby->fF0)[2] = angle;
+        ((f32 *)&moby->rotation)[2] = angle;
         vars->f1C4 = vars->f1C0 = angle;
-        func_L01_005ABD28(moby, 0.100000009f, 0.100000009f);
-        moby_start_action(moby, 7, func_L01_00491F08, 0, 0, 0, 0.0f);
+        moby_launch_forward(moby, 0.100000009f, 0.100000009f);
+        moby_start_action(moby, 7, creature_23ff_appear_action, 0, 0, 0, 0.0f);
         break;
     }
     case 2:
-        func_L01_004918C8(moby);
+        creature_23ff_activate(moby);
         vars->f4D0 = *(vu0_q *)data;
         vars->f49C = ((Msg4 *)data)->f10;
         moby_set_state(moby, 7, -1);
         break;
     case 4:
-        func_L01_004918C8(moby);
-        moby->f70 = moby->f24->f24 * ((Msg4 *)data)->f14;
-        func_L01_005AC168(moby, ((Msg4 *)data)->f10, ((Msg4 *)data)->q);
-        moby_start_action(moby, 7, func_L01_00491F08, 0, 0, 0, 0.0f);
+        creature_23ff_activate(moby);
+        moby->scale = moby->f24->scale * ((Msg4 *)data)->f14;
+        moby_jump_to(moby, ((Msg4 *)data)->f10, ((Msg4 *)data)->q);
+        moby_start_action(moby, 7, creature_23ff_appear_action, 0, 0, 0, 0.0f);
         break;
     }
 }

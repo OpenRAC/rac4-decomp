@@ -6,8 +6,8 @@
 
 typedef struct {
     u8 pad0[0x30];
-    vu0_q f30;
-    vu0_q f40[4];
+    vu0_q position;
+    vu0_q inverse_rotation[4];
 } Cylinder;
 
 extern Cylinder *level_cylinders;
@@ -32,7 +32,7 @@ s32 cylinder_contains_point(vu0_q point, s32 cylinder_index, vu0_q *local_out) {
         return 0;
     }
     cylinder = &level_cylinders[cylinder_index];
-    local = vu0_turn(vu0_set_w(vu0_sub_xyz(point, cylinder->f30), vu0_w_bits(0)), cylinder->f40);
+    local = vu0_turn(vu0_set_w(vu0_sub_xyz(point, cylinder->position), vu0_w_bits(0)), cylinder->inverse_rotation);
     if (local_out != NULL) {
         vu0_store_quad(local_out, local);
     }

@@ -8,11 +8,11 @@
 extern PalMenuEncodedData *ASN1_STRING_type_new(s32 tag);
 extern s32 ASN1_get_object(u8 **, s64 *, s32 *, s32 *, s64);
 extern void *libc_memcpy(void *, const void *, u32);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 
 /* Decodes a DER INTEGER into *a or a new string; a negative value is stored as its magnitude
    with type 0x102. Returns it, or null after reporting an error. */
-PalMenuEncodedData *func_L00_00535800(PalMenuEncodedData **output, u8 **input, s64 limit)
+PalMenuEncodedData *d2i_ASN1_INTEGER(PalMenuEncodedData **output, u8 **input, s64 limit)
 {
     PalMenuEncodedData *value;
     u8 *cursor, *out, *data;
@@ -41,7 +41,7 @@ PalMenuEncodedData *func_L00_00535800(PalMenuEncodedData **output, u8 **input, s
         i = 0x71;
         goto fail;
     }
-    data = func_L00_004FB1D8((s32)length + 1);
+    data = crypto_malloc((s32)length + 1);
     if (data == NULL) {
         i = 0x21;
         goto fail;
@@ -77,7 +77,7 @@ PalMenuEncodedData *func_L00_00535800(PalMenuEncodedData **output, u8 **input, s
     return value;
 
 fail:
-    func_L00_004F89C8(0xD, 0x80, i, NULL, 0);
+    ERR_put_error_pal(0xD, 0x80, i, NULL, 0);
     if (value != NULL && (output == NULL || *output != value)) {
         ASN1_STRING_free(value);
     }

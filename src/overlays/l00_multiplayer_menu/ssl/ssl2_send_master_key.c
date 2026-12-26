@@ -5,10 +5,10 @@
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C0BD8). */
-typedef struct Type2 {
+typedef struct SslMethod {
     u8 pad0[0x3C];
     s32 (*put_cipher_by_char)(void *cipher, u8 *p);
-} Type2;
+} SslMethod;
 
 typedef struct Type3 {
     s32 length;
@@ -20,12 +20,12 @@ typedef struct Type4 {
     s32 ssl2_rollback;
 } Type4;
 
-typedef struct Type5 {
+typedef struct SslCipher {
     u8 pad0[0x18];
     unsigned long f18;
-} Type5;
+} SslCipher;
 
-typedef struct Type6 {
+typedef struct SslSession {
     u8 pad0[4];
     s32 key_arg_length;
     u8 key_arg[8];
@@ -33,12 +33,12 @@ typedef struct Type6 {
     u8 master_key[0x7C];
     void *f90;
     u8 pad94[0xAC - 0x94];
-    Type5 *cipher;
-} Type6;
+    SslCipher *cipher;
+} SslSession;
 
-typedef struct Type7 {
+typedef struct SslConnection {
     u8 pad0[8];
-    Type2 *method;
+    SslMethod *method;
     u8 pad0C[0x30 - 0xC];
     s32 state;
     u8 pad34[0x3C - 0x34];
@@ -48,30 +48,30 @@ typedef struct Type7 {
     u8 pad48[0x50 - 0x48];
     Type4 *s2;
     u8 pad54[0xB0 - 0x54];
-    Type6 *session;
+    SslSession *session;
     u8 padB4[0x100 - 0xB4];
     long options;
-} Type7;
+} SslConnection;
 
-extern void *func_L00_00520E90(void);
-extern s32 func_L00_005061D0(void *, void **, void **);
-extern void ssl2_send_error(Type7 *, s32);
+extern void *crypto_random_get_method(void);
+extern s32 ssl_cipher_get_evp(void *, void **, void **);
+extern void ssl2_send_error(SslConnection *, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_0051A700(void *);
-extern s32 func_L00_0051A6F8(void *);
-extern s32 func_L00_00520DC8(void *, void *, s32);
+extern s32 evp_cipher_iv_length(void *);
+extern s32 evp_cipher_key_length(void *);
+extern s32 crypto_random_bytes(void *, void *, s32);
 extern void *libc_memcpy(void *, void *, s32);
 extern s32 ssl2_encrypt_key(void *, s32, void *, void *, s32);
-extern s32 ssl2_do_write(Type7 *);
+extern s32 ssl2_do_write(SslConnection *);
 
 /* Sends the SSLv2 client master key message: picks key lengths for the cipher, creates random
    key material and encrypts the secret part with the server key. Returns the write result or -1. */
-s32 ssl2_send_master_key(Type7 *ssl) {
-    void *rng = func_L00_00520E90();
+s32 ssl2_send_master_key(SslConnection *ssl) {
+    void *rng = crypto_random_get_method();
     u8 *buf = ssl->init_buf->data;
     u8 *p;
     u8 *body;
-    Type6 *sess;
+    SslSession *sess;
     void *c;
     void *md;
     s32 i;
@@ -81,7 +81,7 @@ s32 ssl2_send_master_key(Type7 *ssl) {
 
     p = buf;
     if (ssl->state == 0x1030) {
-        if (!func_L00_005061D0(ssl->session->cipher, &c, &md)) {
+        if (!ssl_cipher_get_evp(ssl->session->cipher, &c, &md)) {
             ssl2_send_error(ssl, 1);
             ERR_put_error(0x14, 0x66, 0xCE, 0, 0);
             return -1;
@@ -92,16 +92,16 @@ s32 ssl2_send_master_key(Type7 *ssl) {
         i = ssl->method->put_cipher_by_char(sess->cipher, p);
         p += i;
 
-        i = func_L00_0051A700(c);
+        i = evp_cipher_iv_length(c);
         sess->key_arg_length = i;
         if (i > 0) {
-            func_L00_00520DC8(rng, sess->key_arg, i);
+            crypto_random_bytes(rng, sess->key_arg, i);
         }
 
-        i = func_L00_0051A6F8(c);
+        i = evp_cipher_key_length(c);
         sess->master_key_length = i;
         if (i > 0) {
-            func_L00_00520DC8(rng, sess->master_key, i);
+            crypto_random_bytes(rng, sess->master_key, i);
         }
 
         encrypted_length = sess->cipher->f18 & 0xFF;

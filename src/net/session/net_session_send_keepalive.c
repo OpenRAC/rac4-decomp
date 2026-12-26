@@ -4,7 +4,7 @@
 
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
-typedef struct { s32 f0; char _p4[0x1A4]; u32 f1A8; s32 f1AC[4]; s32 f1BC; } Conn_1c0;
+typedef struct { s32 endpoint; char _p4[0x1A4]; u32 keepalives_sent; s32 last_keepalive_time[4]; s32 broadcast_enabled; } Conn_1c0;
 extern s32 net_clock_elapsed_ms(s32 *, u32 *);
 extern u16 net_make_message_header(s32, s32);
 extern s32 net_endpoint_broadcast(s32, s32, IovList *);
@@ -14,8 +14,8 @@ s32 net_session_send_keepalive(Conn_1c0 *session) {
     IovList spans;
     u32 elapsed[1];
     u16 message[1];
-    if (session->f1BC != 0 && session->f1A8 < 10) {
-        net_clock_elapsed_ms(session->f1AC, elapsed);
+    if (session->broadcast_enabled != 0 && session->keepalives_sent < 10) {
+        net_clock_elapsed_ms(session->last_keepalive_time, elapsed);
         if (elapsed[0] > 500) {
             message[0] = net_make_message_header(4, 2);
             spans.count = 0;
@@ -24,9 +24,9 @@ s32 net_session_send_keepalive(Conn_1c0 *session) {
             spans.v[spans.count].n = sizeof(message);
             spans.total += sizeof(message);
             spans.count++;
-            net_endpoint_broadcast(session->f0, 0, &spans);
-            session->f1A8++;
-            net_clock_get(session->f1AC);
+            net_endpoint_broadcast(session->endpoint, 0, &spans);
+            session->keepalives_sent++;
+            net_clock_get(session->last_keepalive_time);
         }
     }
     return 0;

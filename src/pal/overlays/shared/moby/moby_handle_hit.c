@@ -8,8 +8,8 @@
 typedef struct {
     s32 f0;
     f32 f4;
-    f32 f8;
-    f32 fC;
+    f32 horizontal_speed;
+    f32 vertical_speed;
     f32 f10;
     f32 f14;
     f32 f18;
@@ -22,49 +22,49 @@ typedef struct {
 } Traits;
 
 typedef struct {
-    Speeds *f0;
-    Traits *f4;
+    Speeds *speeds;
+    Traits *traits;
 } Info;
 
 typedef struct {
     u8 pad0[0x10];
     u8 f10;
     u8 pad11[7];
-    Info *f18;
+    Info *info;
 } Entry;
 
 typedef struct {
     u8 pad0[0x48];
-    Entry *f48[1];
+    Entry *sequences[1];
 } Class;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
-    u8 f21;
+    vu0_q position;
+    u8 state;
+    u8 group_index;
     u8 pad22[2];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0x34 - 0x28];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x54 - 0x36];
-    u8 f54;
+    u8 anim_id;
     u8 pad55[0x67 - 0x55];
     u8 f67;
     u8 pad68[0x98 - 0x68];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xBC - 0x9C];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0x100 - 0xBE];
 } Moby;
 
 typedef struct {
-    f32 f0;
+    f32 health;
 } Health;
 
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 hit_frame;
     u8 pad8[8];
     u8 f10;
     u8 pad11[3];
@@ -90,7 +90,7 @@ typedef struct {
     union {
         vu0_q q;
         f32 f[4];
-    } f120;
+    } velocity;
 } Motion;
 
 typedef struct {
@@ -99,17 +99,17 @@ typedef struct {
 } Contact;
 
 typedef struct {
-    Moby *f0[16];
-    s32 f40;
+    Moby *mobys[16];
+    s32 count;
 } Members;
 
 typedef struct {
     u8 pad0[0xD0];
-    Members fD0;
+    Members member_list;
 } Group;
 
 typedef struct {
-    Group *f0;
+    Group *group;
 } Link;
 
 extern s32 game_frame_count;
@@ -117,15 +117,15 @@ extern Moby *D_002214F4;
 extern s32 D_L01_00222E60;
 extern u16 *D_L01_0028C0E0[];
 extern Link *func_0045D890(Moby *);
-extern f32 func_00472EB8(f32, f32);
-extern Motion *func_00476ED0(Moby *);
-extern Reaction *func_00476F40(Moby *);
-extern Health *func_00476F70(Moby *);
+extern f32 rand_range_pal(f32, f32);
+extern Motion *moby_get_motion_vars_pal(Moby *);
+extern Reaction *moby_get_reaction_vars(Moby *);
+extern Health *moby_get_damage_vars_pal(Moby *);
 extern void moby_set_tint(Moby *, s32, s32, s32);
-extern Contact *func_0047C510(Moby *);
-extern s32 func_00481B88(Moby *);
+extern Contact *moby_pvar_header_word0c(Moby *);
+extern s32 moby_cancel_jump(Moby *);
 extern void moby_resolve_hit(Moby *, f32 *, f32 *, vu0_q *, u8 *, void *);
-extern void func_004850F0(Moby *, s32, s32);
+extern void moby_start_death(Moby *, s32, s32);
 extern void moby_update_status_effects(Moby *);
 extern void moby_update_jump(Moby *, Motion *);
 extern s32 moby_motion_update_anim(Moby *, Motion *, Moby *);
@@ -134,12 +134,12 @@ extern vu0_q vector_limit_length(vu0_q, f32);
 extern void *func_L01_00594170(Moby *);
 extern s32 moby_break_off_parts(Moby *, void *, Health *);
 extern void func_L01_005A6848(Moby *, s32);
-extern s32 func_L01_005B0D60(Moby *, s32);
-extern s32 func_L01_005B38F0(Moby *, vu0_q *, vu0_q, f32, f32, f32);
+extern s32 moby_raise_reaction_level(Moby *, s32);
+extern s32 knockback_aim_at_nearby_targets(Moby *, vu0_q *, vu0_q, f32, f32, f32);
 
 /* Ends the wait of an object that waits. */
 static __inline__ void wake(Moby *moby) {
-    Contact *contact = func_0047C510(moby);
+    Contact *contact = moby_pvar_header_word0c(moby);
 
     if (contact != 0 && contact->f24 < 0) {
         func_L01_005A6848(moby, 200);
@@ -174,9 +174,9 @@ s32 moby_handle_hit(Moby *moby) {
     f32 damage;
     f32 friendly_damage;
     vu0_q hit_direction;
-    Health *health = func_00476F70(moby);
-    Reaction *reaction = func_00476F40(moby);
-    Motion *motion = func_00476ED0(moby);
+    Health *health = moby_get_damage_vars_pal(moby);
+    Reaction *reaction = moby_get_reaction_vars(moby);
+    Motion *motion = moby_get_motion_vars_pal(moby);
     Link *link;
     void *state;
     s32 color;
@@ -199,11 +199,11 @@ s32 moby_handle_hit(Moby *moby) {
         return 0;
     }
     if (health != 0) {
-        health->f0 -= damage;
+        health->health -= damage;
     }
     state = func_L01_00594170(moby);
     if (state != 0 && health != 0) {
-        if (moby->fBC == 0x20B5) {
+        if (moby->class_id == 0x20B5) {
             if (moby->f67 != 0) {
                 moby_break_off_parts(moby, state, health);
             }
@@ -218,18 +218,18 @@ s32 moby_handle_hit(Moby *moby) {
     moby_set_tint(moby, 1, color, 0);
     wake(moby);
     link = func_0045D890(moby);
-    if (link != 0 && link->f0 != 0) {
-        Members *members = &link->f0->fD0;
+    if (link != 0 && link->group != 0) {
+        Members *members = &link->group->member_list;
 
-        for (i = 0; i < members->f40; i++) {
-            wake(members->f0[i]);
+        for (i = 0; i < members->count; i++) {
+            wake(members->mobys[i]);
         }
     }
-    if (moby->f21 != 0xFF) {
-        u16 *member = D_L01_0028C0E0[moby->f21];
+    if (moby->group_index != 0xFF) {
+        u16 *member = D_L01_0028C0E0[moby->group_index];
 
-        while (moby->f21 != 0xFF && moby->f21 <= D_L01_00222E60 && member != 0
-               && ((s16)member[-1] >= 0 || member == D_L01_0028C0E0[moby->f21])) {
+        while (moby->group_index != 0xFF && moby->group_index <= D_L01_00222E60 && member != 0
+               && ((s16)member[-1] >= 0 || member == D_L01_0028C0E0[moby->group_index])) {
             Moby *other = D_002214F4 + (*member & 0x7FFF);
 
             if (other == 0) {
@@ -239,12 +239,12 @@ s32 moby_handle_hit(Moby *moby) {
             member++;
         }
     }
-    if (hit_strength == 0 && health->f0 > 0.0f) {
+    if (hit_strength == 0 && health->health > 0.0f) {
         return 0;
     }
     level = 0;
     if (health != 0 && reaction != 0) {
-        if (health->f0 <= 0.0f) {
+        if (health->health <= 0.0f) {
             level = 5;
         } else if (hit_strength >= 3) {
             level = 4;
@@ -254,7 +254,7 @@ s32 moby_handle_hit(Moby *moby) {
             level = 2;
         }
     }
-    if (func_L01_005B0D60(moby, level)) {
+    if (moby_raise_reaction_level(moby, level)) {
         f32 speed, rise, delay, duration, f34, f38, f58;
         Entry *entry;
         Speeds *speeds;
@@ -262,18 +262,18 @@ s32 moby_handle_hit(Moby *moby) {
 
         reaction->f10 = 0;
         moby_motion_update_anim(moby, motion, moby);
-        traits = moby->f24->f48[moby->f54]->f18->f4;
+        traits = moby->class_data->sequences[moby->anim_id]->info->traits;
         if (motion->f32_ != 0 && (traits == 0 || traits->f6 == 0)) {
-            func_00481B88(moby);
+            moby_cancel_jump(moby);
             return 0;
         }
-        entry = moby->f24->f48[moby->f54];
-        speeds = entry->f18->f0;
+        entry = moby->class_data->sequences[moby->anim_id];
+        speeds = entry->info->speeds;
         if (speeds != 0) {
             f34 = speeds->f10 * 0.00040000002f;
             f38 = speeds->f14 * 0.00040000002f;
-            speed = speeds->f8 * 0.020000001f;
-            rise = speeds->fC * 0.020000001f;
+            speed = speeds->horizontal_speed * 0.020000001f;
+            rise = speeds->vertical_speed * 0.020000001f;
             f58 = speeds->f4 * 0.00040000002f;
             delay = speeds->f18;
             duration = speeds->f1C;
@@ -286,23 +286,23 @@ s32 moby_handle_hit(Moby *moby) {
             rise = 0.060000002f;
             f58 = 0.00040000002f;
         }
-        speed += func_00472EB8(-speed * 0.2f, speed * 0.2f);
-        rise += func_00472EB8(-rise * 0.2f, rise * 0.2f);
+        speed += rand_range_pal(-speed * 0.2f, speed * 0.2f);
+        rise += rand_range_pal(-rise * 0.2f, rise * 0.2f);
         if (level >= 5) {
             reaction->f0 |= 1;
-            moby->f98 = 0;
-            moby->f34 &= ~0x1000;
+            moby->collision = 0;
+            moby->mode_flags &= ~0x1000;
         }
         if (level >= 3) {
-            func_L01_005B38F0(moby, &hit_direction, hit_direction, 5.0f, 0.7853982f, 4.0f);
+            knockback_aim_at_nearby_targets(moby, &hit_direction, hit_direction, 5.0f, 0.7853982f, 4.0f);
             if (length_xy(hit_direction) < 1.0f) {
                 hit_direction = unit_of(hit_direction);
             }
             hit_direction = vu0_max_z(hit_direction, vu0_const_x(0x3F800000));
-            rise = rise * fabs_asm(vec_z(hit_direction)) + vu0_load_f(&motion->f120.f[2]);
-            motion->f120.q = scale_xy(hit_direction, vu0_float_x(speed));
-            motion->f120.q = vu0_set_z(motion->f120.q, vu0_float_x(rise));
-            motion->f120.q = vector_limit_length(motion->f120.q, 1.0000001f);
+            rise = rise * fabs_asm(vec_z(hit_direction)) + vu0_load_f(&motion->velocity.f[2]);
+            motion->velocity.q = scale_xy(hit_direction, vu0_float_x(speed));
+            motion->velocity.q = vu0_set_z(motion->velocity.q, vu0_float_x(rise));
+            motion->velocity.q = vector_limit_length(motion->velocity.q, 1.0000001f);
             if (!func_004892E0(moby) && level < 5) {
                 reaction->f58 = f58;
                 reaction->f34 = 0.0f;
@@ -317,19 +317,19 @@ s32 moby_handle_hit(Moby *moby) {
                 reaction->f58 = f58;
             }
         } else {
-            motion->f120.q = vu0_set_x(motion->f120.q, vu0_const_x(0));
-            motion->f120.q = vu0_set_y(motion->f120.q, vu0_const_x(0));
+            motion->velocity.q = vu0_set_x(motion->velocity.q, vu0_const_x(0));
+            motion->velocity.q = vu0_set_y(motion->velocity.q, vu0_const_x(0));
             reaction->f50 = -1.0f;
             reaction->f54 = -1.0f;
         }
-        reaction->f4 = game_frame_count;
+        reaction->hit_frame = game_frame_count;
         reaction->f14 = 0;
         moby_update_jump(moby, motion);
         return level;
     }
     if (level >= 5) {
         if (motion == 0 || !(motion->f4 & 0x100)) {
-            func_004850F0(moby, -1, 1);
+            moby_start_death(moby, -1, 1);
         }
     }
     return level;

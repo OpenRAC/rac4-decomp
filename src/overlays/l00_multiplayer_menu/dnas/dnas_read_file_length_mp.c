@@ -1,6 +1,8 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 #include "common.h"
 #include "dnas.h"
+#include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef s32 (*Reader)(void *, s32);
@@ -12,16 +14,16 @@ typedef struct {
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver_mp(s32, s32, s32, u32);
-extern s32 func_0011A2DC(const void *, const void *, u32);
+extern s32 libc_memcmp(const void *, const void *, u32);
 extern s32 dnas_random_mp(void);
 extern s32 dnas_seed_from_clock_mp(void);
 extern s32 func_L00_0055B750(void *, u32, void *, void *);
 extern s32 dnas_decrypt_buffer_mp(void *, u32, void *, void *);
-extern State D_004774A8;
-extern u8 D_004B0F18[];
-extern u8 D_004B0F30[];
-extern u8 D_004B0F48[];
-extern u8 D_004B0F60[];
+extern State dnas_file_state;
+extern u8 dnas_header_key_block_label[];
+extern u8 dnas_header_length_block_label[];
+extern u8 dnas_header_size_block_label[];
+extern u8 dnas_header_data_block_label[];
 
 /* Overwrite size bytes at p with random ones. */
 static __inline__ void fill_random(u8 *p, u32 size) {
@@ -74,7 +76,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
     u32 n;
     s32 (*verify)(void *, u32, void *, void *) = func_L00_0055B750;
     s32 (*decrypt)(void *, u32, void *, void *) = dnas_decrypt_buffer_mp;
-    State *state = &D_004774A8;
+    State *state = &dnas_file_state;
 
     for (n = 0; n < sizeof(State); n++) {
         ((u8 *)state)[n] = 0;
@@ -90,7 +92,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
     if (result != 0) {
         goto error;
     }
-    if (func_0011A2DC(plain + 0x20, D_004B0F18, 0x10) != 0) {
+    if (libc_memcmp(plain + 0x20, dnas_header_key_block_label, 0x10) != 0) {
         result = -10201;
         goto error;
     }
@@ -101,7 +103,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
         goto error;
     }
     clear_bytes(key, 0x20);
-    if (func_0011A2DC(plain + 0xA, D_004B0F30, 0x10) != 0) {
+    if (libc_memcmp(plain + 0xA, dnas_header_length_block_label, 0x10) != 0) {
         result = -10201;
         goto error;
     }
@@ -114,7 +116,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
     if (result != 0) {
         goto error;
     }
-    if (func_0011A2DC(plain + 0xB, D_004B0F48, 0x10) != 0) {
+    if (libc_memcmp(plain + 0xB, dnas_header_size_block_label, 0x10) != 0) {
         result = -10201;
         goto error;
     }
@@ -137,7 +139,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
         goto error;
     }
     DNAS_END(func_L00_00560B50, 1, func_L00_0055C9C0);
-    if (func_0011A2DC(plain + 4, D_004B0F60, 0x10) != 0) {
+    if (libc_memcmp(plain + 4, dnas_header_data_block_label, 0x10) != 0) {
         result = -10201;
         goto error;
     }

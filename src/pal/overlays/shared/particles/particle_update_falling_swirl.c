@@ -31,9 +31,9 @@ typedef struct {
 } Particle;
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
-extern s32 func_00472E40(s32);
+extern s32 rand_below_pal(s32);
 extern void func_00476080(f32 *, f32, f32);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern f32 math_sin(f32);
 extern f32 camera_yaw[];
 
@@ -75,7 +75,7 @@ void particle_update_falling_swirl(Particle *p)
             p->life = p->life > 10 ? 10 : p->life;
         }
         if (below(vars->floor_z, vu0_lane_z(p->position.q) + 1.04f)) {
-            if (func_00472E40(20) == 0) {
+            if (rand_below_pal(20) == 0) {
                 p->life = p->life > 10 ? 10 : p->life;
             }
         }
@@ -99,8 +99,8 @@ void particle_update_falling_swirl(Particle *p)
         }
         vars->velocity_x = vec_x(step);
         vars->velocity_y = vec_y(step);
-        vars->angle = func_00454328(vars->angle, vars->turn);
-        turn = func_00454328(camera_yaw[0], 1.5707964f);
+        vars->angle = angle_add_pal(vars->angle, vars->turn);
+        turn = angle_add_pal(camera_yaw[0], 1.5707964f);
         sway = math_sin(vars->angle) * vars->sway;
         step = vu0_set_xyz(step, circle(turn, sway));
         p->position.q = vu0_add_xyz(p->position.q, step);

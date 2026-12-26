@@ -8,14 +8,14 @@ typedef struct {
     s32 counter;
     s32 hash;
     s32 ctx;
-} Type1;
+} RandomState;
 
 s32 func_0051A6E0(s32);
-void func_L00_00519490(s32, s32);
+void evp_digest_init(s32, s32);
 void evp_digest_update(s32, void *, s32);
 void evp_digest_final(s32, u8 *, s32 *);
 s32 evp_md_ctx_new(void);
-void func_L00_0051A7B8(s32);
+void evp_md_ctx_free(s32);
 s32 crypto_random_add(void *arg0, void *arg1, s32 arg2);
 
 /* Fills out with num pseudo-random bytes by hashing the two state halves and a counter block by
@@ -24,7 +24,7 @@ s32 crypto_random_add(void *arg0, void *arg1, s32 arg2);
 s32 crypto_random_generate(void *generator, u8 *out, s32 num) {
     u8 buf[0x20];
     s32 len;
-    Type1 *state;
+    RandomState *state;
     s32 md_ctx;
     s32 digest_size;
     s32 n;
@@ -33,7 +33,7 @@ s32 crypto_random_generate(void *generator, u8 *out, s32 num) {
     s32 b;
     s32 more;
 
-    state = *(Type1 **)((u8 *)generator + 0xC);
+    state = *(RandomState **)((u8 *)generator + 0xC);
     md_ctx = state->ctx;
     if (md_ctx == 0) {
         md_ctx = evp_md_ctx_new();
@@ -46,7 +46,7 @@ s32 crypto_random_generate(void *generator, u8 *out, s32 num) {
     more = n < num;
     digest_size = func_0051A6E0(state->hash);
     while (more) {
-        func_L00_00519490(md_ctx, state->hash);
+        evp_digest_init(md_ctx, state->hash);
         evp_digest_update(md_ctx, state, 0x18);
         evp_digest_update(md_ctx, state->key2, 0x18);
         evp_digest_update(md_ctx, &state->counter, 4);
@@ -58,7 +58,7 @@ s32 crypto_random_generate(void *generator, u8 *out, s32 num) {
             n++;
             more = n < num;
         }
-        func_L00_00519490(md_ctx, state->hash);
+        evp_digest_init(md_ctx, state->hash);
         evp_digest_update(md_ctx, state, 0x18);
         evp_digest_update(md_ctx, state->key2, 0x18);
         evp_digest_update(md_ctx, &state->counter, 4);
@@ -72,7 +72,7 @@ s32 crypto_random_generate(void *generator, u8 *out, s32 num) {
         }
     }
     if (state->ctx == 0) {
-        func_L00_0051A7B8(md_ctx);
+        evp_md_ctx_free(md_ctx);
     }
     return num;
 }

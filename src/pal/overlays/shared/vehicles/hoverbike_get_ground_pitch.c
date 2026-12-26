@@ -1,6 +1,8 @@
 /* cflags: @divpad -G16 -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -10,7 +12,7 @@ typedef struct {
 
 typedef struct {
     u8 p0[0x250];
-    vu0_q f250;
+    vu0_q velocity;
 } Vars;
 
 typedef struct {
@@ -38,10 +40,10 @@ typedef struct {
     u8 f50;
 } Contact;
 
-extern Probe D_L02_0039AC30[3];
-extern Contact D_L02_0039AE70;
+extern Probe hoverbike_ground_probes_l02[3];
+extern Contact hoverbike_work_l02;
 
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 extern f32 hoverbike_ground_speed_fraction(Moby *, Vehicle *);
 
 static __inline__ f32 part_of(f32 value, f32 whole) {
@@ -71,54 +73,54 @@ s32 hoverbike_get_ground_pitch(Moby *moby, Vehicle *vehicle, f32 *pitch) {
     s32 same;
     f32 part, share;
 
-    if (!D_L02_0039AC30[0].fB9 && !D_L02_0039AC30[1].fB9 && !D_L02_0039AC30[2].fB9) {
+    if (!hoverbike_ground_probes_l02[0].fB9 && !hoverbike_ground_probes_l02[1].fB9 && !hoverbike_ground_probes_l02[2].fB9) {
         *pitch = -0.34906584f;
         return 0;
     }
-    if (D_L02_0039AC30[0].fBB && D_L02_0039AC30[2].fBB) {
+    if (hoverbike_ground_probes_l02[0].fBB && hoverbike_ground_probes_l02[2].fBB) {
         *pitch = 0.0f;
     } else {
         same = 0;
-        if (D_L02_0039AC30[0].fBB) {
-            front = D_L02_0039AC30[1].fA0;
+        if (hoverbike_ground_probes_l02[0].fBB) {
+            front = hoverbike_ground_probes_l02[1].fA0;
             same = 1;
         } else {
-            front = D_L02_0039AC30[0].fA0;
+            front = hoverbike_ground_probes_l02[0].fA0;
         }
-        if (D_L02_0039AC30[2].fBB) {
-            back = D_L02_0039AC30[1].fA0;
+        if (hoverbike_ground_probes_l02[2].fBB) {
+            back = hoverbike_ground_probes_l02[1].fA0;
             same = 1;
         } else {
-            back = D_L02_0039AC30[2].fA0;
+            back = hoverbike_ground_probes_l02[2].fA0;
         }
         unit = vu0_sub_xyz(front, back);
         way = unit;
-        if (!same && (D_L02_0039AC30[0].fB9 || D_L02_0039AC30[2].fB9)) {
+        if (!same && (hoverbike_ground_probes_l02[0].fB9 || hoverbike_ground_probes_l02[2].fB9)) {
             part = 0.75f;
-            if (D_L02_0039AE70.f50) {
+            if (hoverbike_work_l02.f50) {
                 part = 0.5f;
             }
-            if (!D_L02_0039AC30[1].fB9) {
-                if (!D_L02_0039AC30[0].fB9 || !D_L02_0039AC30[2].fB9) {
+            if (!hoverbike_ground_probes_l02[1].fB9) {
+                if (!hoverbike_ground_probes_l02[0].fB9 || !hoverbike_ground_probes_l02[2].fB9) {
                     vu0_normalize(&unit);
                     share = hoverbike_ground_speed_fraction(moby, vehicle) * part;
                     way = vu0_lerp_xyz(unit, moby->fC0, vu0_float_x(share));
                 }
-            } else if (!D_L02_0039AC30[0].fB9 || !D_L02_0039AC30[2].fB9) {
+            } else if (!hoverbike_ground_probes_l02[0].fB9 || !hoverbike_ground_probes_l02[2].fB9) {
                 vu0_q other;
 
                 vu0_normalize(&unit);
                 share = hoverbike_ground_speed_fraction(moby, vehicle);
-                if (!D_L02_0039AC30[0].fB9) {
-                    other = vu0_sub_xyz(D_L02_0039AC30[1].fA0, back);
+                if (!hoverbike_ground_probes_l02[0].fB9) {
+                    other = vu0_sub_xyz(hoverbike_ground_probes_l02[1].fA0, back);
                 } else {
-                    other = vu0_sub_xyz(front, D_L02_0039AC30[1].fA0);
+                    other = vu0_sub_xyz(front, hoverbike_ground_probes_l02[1].fA0);
                 }
                 share *= part;
                 way = vu0_lerp_xyz(unit, other, vu0_float_x(share));
             }
             {
-                f32 speed = dot(vars->f250, moby->fC0);
+                f32 speed = dot(vars->velocity, moby->fC0);
 
                 if (speed * (vec_z(way) - vec_z(moby->fC0)) < 0.0f) {
                     share = part_of(speed, 0.48000002f);
@@ -126,14 +128,14 @@ s32 hoverbike_get_ground_pitch(Moby *moby, Vehicle *vehicle, f32 *pitch) {
                     share = share < 1.0f ? share : 1.0f;
                     share = share > 0.0f ? share : 0.0f;
                     part = 0.75f;
-                    if (D_L02_0039AE70.f50) {
+                    if (hoverbike_work_l02.f50) {
                         part = 0.25f;
                     }
                     way = vu0_lerp_xyz(way, moby->fC0, vu0_float_x(share * part));
                 }
             }
         }
-        *pitch = -func_00454208(length_xy(way), vec_z(way));
+        *pitch = -math_atan2_pal(length_xy(way), vec_z(way));
     }
     return 1;
 }

@@ -19,41 +19,41 @@ typedef struct {
     s16 f20;
     s16 f22;
     u8 pad24[8];
-    f32 f2C;
+    f32 beam_length;
     u8 pad30[0xC20];
-    vu0_q fC50[12];
+    vu0_q beam_vectors[12];
     f32 fD10[12];
     u8 padD40[4];
     f32 fD44;
     f32 fD48;
     f32 fD4C;
-    vu0_q fD50;
-    vu0_q fD60;
+    vu0_q aim_point;
+    vu0_q beam_point;
     s32 fD70;
-    struct Moby *fD74;
-    struct Moby *fD78;
+    struct Moby *emitter;
+    struct Moby *target;
     s32 fD7C;
-} Vars;
+} EnergyOrbVars;
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x48];
-    u8 f69;
-    u16 f6A;
+    u8 state_type;
+    u16 state_frames;
     u8 pad6C[0x40];
-    Vars *fAC;
+    EnergyOrbVars *pvars;
     u8 padB0[0x30];
-    vu0_q fE0;
+    vu0_q up_direction;
     u8 padF0[4];
-    f32 fF4;
-    f32 fF8;
+    f32 pitch;
+    f32 yaw;
 } Moby;
 
 typedef struct {
-    u8 f0, f1, f2, f3;
-    s32 f4;
+    u8 type, flags, texture, blend_mode;
+    s32 color;
 } Particle;
 
 typedef struct {
@@ -64,22 +64,22 @@ typedef struct {
 extern u8 D_00222A98[4];
 extern u8 draw_callbacks[4];
 extern vu0_q camera_position[];
-extern Textures D_00298958;
+extern Textures particle_texture_table;
 
 extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern s32 timer_tick_short(s16 *);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 func_L01_00592F60(Moby *, vu0_q *, vu0_q *, s32, f32, f32, s32, s32, s32);
-extern u8 *func_00494B40(vu0_q *, vu0_q *, s32, f32);
+extern s32 moby_line_attack(Moby *, vu0_q *, vu0_q *, s32, f32, f32, s32, s32, s32);
+extern u8 *particle_spawn_ray(vu0_q *, vu0_q *, s32, f32);
 extern f32 math_atan2(f32, f32);
 extern void func_L01_00501E90(Moby *);
-extern void func_L01_00502A58(Moby *);
-extern void func_L01_00502B80(Moby *);
+extern void energy_orb_draw_billboards(Moby *);
+extern void jitter_beam_update(Moby *);
 
 /* A vector scaled to length 1, by address. */
 static __inline__ void unit_to(vu0_q *out, const vu0_q *v) {
@@ -172,52 +172,52 @@ static __inline__ void turn_about(vu0_q *out, vu0_q in, vu0_q axis, f32 angle) {
 
 /* FAKEMATCH: the disc saves $fp, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_00502FD8(Moby *moby) __attribute__((register_precision(fp, 128)));
+void energy_orb_update(Moby *moby) __attribute__((register_precision(fp, 128)));
 
 /* Update of the energy orb: sets up twelve beam directions, runs a timer for the lightning bolts, fires the beam at the
  * target and throws sparks. The first beam vector is read before it is set, as on the disc: only its w is left. */
-void func_L01_00502FD8(Moby *moby) {
+void energy_orb_update(Moby *moby) {
     vu0_q view, dir, place, aim;
     vu0_q flat, away;
-    Vars *vars;
+    EnergyOrbVars *vars;
     s32 j, k, i, n;
 
-    moby->f6A++;
-    vars = moby->fAC;
+    moby->state_frames++;
+    vars = moby->pvars;
     vars->f0 = angle_add(vars->f0, 0.029088823f);
     vars->f4 = angle_add(vars->f4, 0.08726647f);
-    switch (moby->f20) {
+    switch (moby->state) {
     case 0:
-        vars->fD50 = vars->fD78->fE0;
-        away = vu0_sub_xyz(moby->f10, vars->fD78->fE0);
+        vars->aim_point = vars->target->up_direction;
+        away = vu0_sub_xyz(moby->position, vars->target->up_direction);
         away = vu0_resize_at(&away, -25.0f);
-        vars->fD50 = vu0_add_xyz(away, vars->fD50);
+        vars->aim_point = vu0_add_xyz(away, vars->aim_point);
         for (j = 0; j < 12; j++) {
             f32 angle;
 
             vars->fD10[j] = rand_range(0.014544412f, 0.043633234f);
-            vars->f2C = 2.0f;
-            flat = heading(moby->fF8);
-            view = unit_of(vu0_sub_xyz(camera_position[0], moby->f10));
-            cross_to(&vars->fC50[j], &view, &flat);
-            set_length(&vars->fC50[j], vars->f2C);
+            vars->beam_length = 2.0f;
+            flat = heading(moby->yaw);
+            view = unit_of(vu0_sub_xyz(camera_position[0], moby->position));
+            cross_to(&vars->beam_vectors[j], &view, &flat);
+            set_length(&vars->beam_vectors[j], vars->beam_length);
             angle = rand_angle();
             {
-                vu0_q *spot = &vars->fC50[j];
+                vu0_q *spot = &vars->beam_vectors[j];
 
                 turn_about(spot, *spot, view, angle);
             }
         }
         func_L01_00501E90(moby);
         vars->f20 = vars->f1C;
-        moby->f20 = 2;
+        moby->state = 2;
         vars->fC = 2.5f;
         vars->f18 = 1;
         vars->f1A = 1;
         break;
     case 2:
         if (timer_tick_short(&vars->f20)) {
-            moby->f20 = 3;
+            moby->state = 3;
             vars->f20 = vars->f14;
             func_L01_00501E90(moby);
         }
@@ -225,7 +225,7 @@ void func_L01_00502FD8(Moby *moby) {
     case 3:
         if (timer_tick_short(&vars->f20)) {
             if (vars->f16 != 0) {
-                moby->f20 = 2;
+                moby->state = 2;
                 vars->f20 = 5;
             } else {
                 vars->f20 = 5;
@@ -235,24 +235,24 @@ void func_L01_00502FD8(Moby *moby) {
         }
         break;
     }
-    switch (moby->f69) {
+    switch (moby->state_type) {
     case 0:
-        if (moby->f6A > 3) {
-            moby->f69 = 2;
-            vars->fD60 = moby->f10;
-            vars->fD50 = vars->fD78->fE0;
-            away = vu0_sub_xyz(moby->f10, vars->fD78->fE0);
+        if (moby->state_frames > 3) {
+            moby->state_type = 2;
+            vars->beam_point = moby->position;
+            vars->aim_point = vars->target->up_direction;
+            away = vu0_sub_xyz(moby->position, vars->target->up_direction);
             {
                 vu0_q level = vu0_set_z(away, vu0_const_x(0));
 
                 level = vu0_resize_at(&level, 25.0f);
                 away = level;
             }
-            vars->fD50 = vu0_add_xyz(away, vars->fD50);
+            vars->aim_point = vu0_add_xyz(away, vars->aim_point);
         }
         break;
     case 2:
-        callback_list_append(D_00222A98, func_L01_00502B80, moby);
+        callback_list_append(D_00222A98, jitter_beam_update, moby);
         vars->fD4C += 0.16666667f;
         vars->fD44 = 1.0f;
         vars->fD4C = MIN(vars->fD4C, 1.0f);
@@ -263,37 +263,37 @@ void func_L01_00502FD8(Moby *moby) {
             u8 *part;
             f32 speed;
 
-            func_00472798(&dir, 0.0500000045f, 0.06666667f);
+            vector_random_speed(&dir, 0.0500000045f, 0.06666667f);
             raise(&dir, 0.0f);
             spin = rand_range_signed(2.0f, 3.0f);
             speed = rand_range(0.8f, 1.25f) * 210000.0f;
-            part = spark(&vars->fD60, &dir, 0x7F7F10, spin, 0x7F, speed, 2100.0f, 6);
+            part = spark(&vars->beam_point, &dir, 0x7F7F10, spin, 0x7F, speed, 2100.0f, 6);
             if (part != 0) {
-                part[2] = *D_00298958.fD4;
+                part[2] = *particle_texture_table.fD4;
             }
             spin = rand_range_signed(2.0f, 3.0f);
             speed = rand_range(0.8f, 1.25f) * 210000.0f;
-            part = spark(&vars->fD60, &dir, 0x307C30, spin, 0x30, speed * 1.25f, 4200.0f, 0);
+            part = spark(&vars->beam_point, &dir, 0x307C30, spin, 0x30, speed * 1.25f, 4200.0f, 0);
             if (part != 0) {
                 set_glow(part, 0x44);
-                part[2] = *D_00298958.fD4;
+                part[2] = *particle_texture_table.fD4;
             }
         }
-        func_L01_00592F60(moby, &moby->f10, &vars->fD60, 1, vars->fD7C, 1.0f, 0, 1, 0);
+        moby_line_attack(moby, &moby->position, &vars->beam_point, 1, vars->fD7C, 1.0f, 0, 1, 0);
         break;
     }
     for (i = 0; i >= 0; i--) {
         u8 *ray;
 
-        func_00472798(&place, 0.025f, 0.15f);
+        vector_random_speed(&place, 0.025f, 0.15f);
         {
-            vu0_q middle = moby->f10;
+            vu0_q middle = moby->position;
 
             place = vu0_add_xyz(place, middle);
             aim = vu0_sub_xyz(middle, place);
         }
         aim = vu0_resize_at(&aim, 0.004166667f);
-        ray = func_00494B40(&place, &aim, 0xF, 1.0f);
+        ray = particle_spawn_ray(&place, &aim, 0xF, 1.0f);
         if (ray != 0) {
             *(u32 *)(ray + 4) = 0xFFFF2020;
         }
@@ -301,24 +301,24 @@ void func_L01_00502FD8(Moby *moby) {
     for (n = 0; n >= 0; n--) {
         u8 *ray;
 
-        func_00472798(&place, 0.025f, 0.15f);
+        vector_random_speed(&place, 0.025f, 0.15f);
         {
-            vu0_q middle = moby->f10;
+            vu0_q middle = moby->position;
 
             place = vu0_add_xyz(place, middle);
             aim = vu0_sub_xyz(middle, place);
         }
         aim = vu0_resize_at(&aim, 0.004166667f);
-        ray = func_00494B40(&place, &aim, 0xF, 0.75f);
+        ray = particle_spawn_ray(&place, &aim, 0xF, 0.75f);
         if (ray != 0) {
             *(u32 *)(ray + 4) = 0x7FFFFFFF;
         }
     }
-    callback_list_append(draw_callbacks, func_L01_00502A58, moby);
-    if (vars->fD74 != 0) {
-        vu0_q gap = vu0_sub_xyz(vars->fD50, moby->f10);
+    callback_list_append(draw_callbacks, energy_orb_draw_billboards, moby);
+    if (vars->emitter != 0) {
+        vu0_q gap = vu0_sub_xyz(vars->aim_point, moby->position);
 
-        vars->fD74->fF4 = -math_atan2(length_xy(gap), vec_z(gap));
-        vars->fD74->fF8 = math_atan2(vec_x(gap), vec_y(gap));
+        vars->emitter->pitch = -math_atan2(length_xy(gap), vec_z(gap));
+        vars->emitter->yaw = math_atan2(vec_x(gap), vec_y(gap));
     }
 }

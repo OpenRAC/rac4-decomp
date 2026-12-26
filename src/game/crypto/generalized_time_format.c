@@ -3,8 +3,8 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403308(void *, s32, s32);
-extern s32 func_0040CD40(void *);
+extern void mem_set_checked(void *, s32, s32);
+extern s32 date_record_normalise_to_utc(void *);
 
 typedef struct {
     u16 year;
@@ -24,8 +24,8 @@ s32 generalized_time_format(u8 *text, s32 *text_length, DateRecord *date)
     s32 error;
     s32 length;
 
-    func_00403308(text, 0, 26);
-    error = func_0040CD40(date);
+    mem_set_checked(text, 0, 26);
+    error = date_record_normalise_to_utc(date);
     if (error != 0) return error;
 
     text[0] = date->year / 1000 + '0';

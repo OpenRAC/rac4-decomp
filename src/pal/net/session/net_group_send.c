@@ -4,21 +4,21 @@
 
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; u8 pad1C[0x3E - 0x1C]; u16 f3E[4]; u8 pad46[0x50 - 0x46]; } Item_50;
-typedef struct { Item_50 **f0; Item_50 *f4[3]; s32 f10; s32 f14; } Group_18;
+typedef struct { s32 state; s32 first_link; s32 second_link; s32 first_link_up; s32 second_link_up; s32 peer_value; s32 uses_broadcast; u8 pad1C[0x3E - 0x1C]; u16 send_sequences[4]; u8 pad46[0x50 - 0x46]; } Item_50;
+typedef struct { Item_50 **member_peers; Item_50 *relay_peers[3]; s32 member_count; s32 relay_mode; } Group_18;
 typedef struct {
-    s32 f0;
+    s32 endpoint;
     u8 pad4[0x184 - 4];
-    Item_50 *f184;
-    Group_18 *f188;
+    Item_50 *peers;
+    Group_18 *groups;
     u8 pad18C[0x190 - 0x18C];
-    Item_50 **f190;
+    Item_50 **target_peers;
     u8 pad194[0x19C - 0x194];
-    u16 f19C;
+    u16 peer_capacity;
     u8 pad19E[0x1D8 - 0x19E];
-    u32 f1D8;
+    u32 group_capacity;
 } Ctx_1DC;
-typedef struct { u16 f0; u16 f2; u16 f4; u8 f6; u8 f7; } Msg_8;
+typedef struct { u16 message_header; u16 sequence; u16 sender_index; u8 group_and_stream; u8 priority_and_flags; } Msg_8;
 extern s32 net_make_message_header(s32 arg0, s32 arg1);
 extern void func_01EB9880(void *, s32 *, u16 *);
 extern s32 dme_write_le16(u8 *arg0, s32 arg1);
@@ -48,7 +48,7 @@ s32 net_group_send(Ctx_1DC *session, u8 group_index, u8 stream, u16 send_flags, 
     if (session == NULL) {
         return 2;
     }
-    if (group_index >= session->f1D8) {
+    if (group_index >= session->group_capacity) {
         return 2;
     }
     if (stream >= 4) {
@@ -58,43 +58,43 @@ s32 net_group_send(Ctx_1DC *session, u8 group_index, u8 stream, u16 send_flags, 
         return 2;
     }
     func_01EB9880(session, &local_state, &local_index);
-    if (local_index >= session->f19C) {
+    if (local_index >= session->peer_capacity) {
         return 0xD4ED;
     }
-    if (session->f188 != NULL) {
-        group = &session->f188[group_index];
-        dme_write_le16((u8 *)&msg.f0, net_make_message_header(11, (u16)(spans->total + 8)));
-        dme_write_le16((u8 *)&msg.f2, session->f184[local_index].f3E[stream]++);
-        dme_write_le16((u8 *)&msg.f4, local_index);
-        dme_write_u8(&msg.f6, (u8)(group_index | (stream << 6)));
-        dme_write_u8(&msg.f7, ((priority & 0xF) << 4) | (send_flags & 0xF));
+    if (session->groups != NULL) {
+        group = &session->groups[group_index];
+        dme_write_le16((u8 *)&msg.message_header, net_make_message_header(11, (u16)(spans->total + 8)));
+        dme_write_le16((u8 *)&msg.sequence, session->peers[local_index].send_sequences[stream]++);
+        dme_write_le16((u8 *)&msg.sender_index, local_index);
+        dme_write_u8(&msg.group_and_stream, (u8)(group_index | (stream << 6)));
+        dme_write_u8(&msg.priority_and_flags, ((priority & 0xF) << 4) | (send_flags & 0xF));
         iov_push(spans, &msg, 8);
-        if (&session->f184[local_index] != group->f0[local_index]) {
+        if (&session->peers[local_index] != group->member_peers[local_index]) {
             return 0xD4EE;
         }
-        if (group->f14 == 1) {
+        if (group->relay_mode == 1) {
             Item_50 *peers[3];
 
             count = 0;
             for (j = 0; j < 3; j++) {
-                if (group->f4[j] != NULL) {
-                    peers[count++] = group->f4[j];
+                if (group->relay_peers[j] != NULL) {
+                    peers[count++] = group->relay_peers[j];
                 }
             }
             net_session_send_to_peers(session, peers, count, send_flags, (s32)spans);
             return 0;
         }
-        if (group->f14 == 0) {
+        if (group->relay_mode == 0) {
             count = 0;
             j = 0;
-            if (session->f19C != 0) {
+            if (session->peer_capacity != 0) {
                 do {
-                    if (j != local_index && group->f0[j] != NULL) {
-                        session->f190[count++] = group->f0[j];
+                    if (j != local_index && group->member_peers[j] != NULL) {
+                        session->target_peers[count++] = group->member_peers[j];
                     }
-                } while (++j < session->f19C);
+                } while (++j < session->peer_capacity);
             }
-            net_session_send_to_peers(session, session->f190, count, send_flags, (s32)spans);
+            net_session_send_to_peers(session, session->target_peers, count, send_flags, (s32)spans);
         }
     }
     return 0;

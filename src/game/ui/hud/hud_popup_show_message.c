@@ -8,7 +8,7 @@ typedef struct {
     u8 pad[0xCC];
     f32 unkD0;
     u8 pad2[0x18];
-} Type307B58;
+} HudPopup;
 
 typedef struct {
     f32 a;
@@ -16,19 +16,19 @@ typedef struct {
 } Type3D1618;
 
 extern s32 libc_strlen(u8 *);
-extern s32 func_00497810(u32 index);
-extern void func_004978E0(s32 arg0, s32 arg1);
-extern void func_00497908(s32 arg0, s32 arg1);
-extern s32 func_00504740(s32 handle, float *a, float *b);
+extern s32 ui_player_get_layout(u32 index);
+extern void ui_player_add_flags(s32 arg0, s32 arg1);
+extern void ui_player_remove_flags(s32 arg0, s32 arg1);
+extern s32 gui_element_get_text_size(s32 handle, float *a, float *b);
 extern s32 gui_element_set_text(u32, const char *);
 extern s32 gui_element_set_alpha(u32 id, f32 amount);
 extern s32 gui_element_set_size(u32 id, f32 a, f32 b);
 extern void gui_context_select(s32 a);
 extern s32 gui_context_current(void);
 
-extern f32 D_003D1600[];
+extern f32 hud_popup_widths[];
 extern Type3D1618 D_003D1618[];
-extern Type307B58 hud_popups[];
+extern HudPopup hud_popups[];
 
 /* Shows a message popup for a player, sizing the box to the text. Text holding control codes
    0x10 or 0x12 gets a different duration and takes lock 0x40. */
@@ -53,18 +53,18 @@ void hud_popup_show_message(s32 player, u8 *text) {
             }
         }
         if (has_codes) {
-            hud_popups[player].unkD0 = D_003D1618[func_00497810(player)].a;
-            func_004978E0(player, 0x40);
+            hud_popups[player].unkD0 = D_003D1618[ui_player_get_layout(player)].a;
+            ui_player_add_flags(player, 0x40);
         } else {
-            hud_popups[player].unkD0 = D_003D1618[func_00497810(player)].b;
-            func_00497908(player, 0x40);
+            hud_popups[player].unkD0 = D_003D1618[ui_player_get_layout(player)].b;
+            ui_player_remove_flags(player, 0x40);
         }
         size[1] = size[0] = 0.0f;
         hud_popups[player].flags |= 1;
         gui_element_set_text(0xE0001, 0);
         gui_element_set_text(0xE0001, (const char *)text);
-        func_00504740(0xE0001, &size[0], &size[1]);
-        gui_element_set_size(0xE0001, D_003D1600[func_00497810(player)], size[1]);
+        gui_element_get_text_size(0xE0001, &size[0], &size[1]);
+        gui_element_set_size(0xE0001, hud_popup_widths[ui_player_get_layout(player)], size[1]);
         gui_element_set_size(0xE0002, size[0] + 0.045f, size[1] + 0.03f);
         gui_element_set_size(0xE0003, size[0] + 0.045f, size[1] + 0.03f);
         gui_element_set_alpha(0xE0002, 1.0f);

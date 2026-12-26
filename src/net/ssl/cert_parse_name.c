@@ -2,17 +2,18 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-typedef struct { u32 f0; u32 f4; u32 f8; u32 fC; u32 f10; } Tag;
+typedef struct { u32 identifier; u32 f4; u32 f8; u32 fC; u32 length; } Tag;
 typedef struct { char c[0x40]; } Text;
 typedef struct { u8 hash[0x10]; Text name; } Names;
 
-extern char D_0019A9A0[];
-extern char D_0019AAA8[];
-extern char D_0019AAC8[];
-extern char D_0019ABB0[];
-extern char D_0019ABC8[];
-extern char D_0019ABE0[];
+extern char cert_source_file_path[];
+extern char str_item_n_type_sequence_tag[];
+extern char str_item_n_type_oid_tag[];
+extern char str_n_parsed_n_msg_size_2[];
+extern char str_item_n_type_set_tag[];
+extern char str_item_n_type_printable_string_tag[];
 extern void libc_assert_fail(char *file, s32 line, char *expr);
 extern void *libc_memcpy(void *, const void *, u32);
 extern void rt_md5(const void *, s32, void *);
@@ -40,37 +41,37 @@ u32 cert_parse_name(Names *out, u8 *cursor, u32 size)
         n = asn1_read_tag(&item, cursor);
         cursor += n;
         parsed += n;
-        if (item.f0 != 0x31) {
-            libc_assert_fail(D_0019A9A0, 0x4C2, D_0019ABC8);
+        if (item.identifier != 0x31) {
+            libc_assert_fail(cert_source_file_path, 0x4C2, str_item_n_type_set_tag);
         }
-        if (item.f0 == 0x31) {
+        if (item.identifier == 0x31) {
             n = asn1_read_tag(&item, cursor);
             cursor += n;
             parsed += n;
-            if (item.f0 != 0x30) {
-                libc_assert_fail(D_0019A9A0, 0x4CE, D_0019AAA8);
+            if (item.identifier != 0x30) {
+                libc_assert_fail(cert_source_file_path, 0x4CE, str_item_n_type_sequence_tag);
             }
-            if (item.f0 == 0x30) {
+            if (item.identifier == 0x30) {
                 n = asn1_read_tag(&item, cursor);
                 cursor += n;
                 parsed += n;
-                if (item.f0 != 6) {
-                    libc_assert_fail(D_0019A9A0, 0x4DE, D_0019AAC8);
+                if (item.identifier != 6) {
+                    libc_assert_fail(cert_source_file_path, 0x4DE, str_item_n_type_oid_tag);
                 }
-                if (item.f0 == 6) {
-                    kind = asn1_lookup_oid(cursor, item.f10);
+                if (item.identifier == 6) {
+                    kind = asn1_lookup_oid(cursor, item.length);
                 }
-                skip = item.f10;
+                skip = item.length;
                 cursor += skip;
                 parsed += skip;
                 n = asn1_read_tag(&item, cursor);
                 cursor += n;
                 parsed += n;
-                if (!(item.f0 == 0x13 || item.f0 == 0x16 || item.f0 == 0x14)) {
-                    libc_assert_fail(D_0019A9A0, 0x4EE, D_0019ABE0);
+                if (!(item.identifier == 0x13 || item.identifier == 0x16 || item.identifier == 0x14)) {
+                    libc_assert_fail(cert_source_file_path, 0x4EE, str_item_n_type_printable_string_tag);
                 }
-                if (item.f0 == 0x13 || item.f0 == 0x16 || item.f0 == 0x14) {
-                    length = item.f10 < sizeof(text) ? item.f10 : sizeof(text) - 1;
+                if (item.identifier == 0x13 || item.identifier == 0x16 || item.identifier == 0x14) {
+                    length = item.length < sizeof(text) ? item.length : sizeof(text) - 1;
                     libc_memcpy(text, cursor, length);
                     text[length] = 0;
                     do {
@@ -89,12 +90,12 @@ u32 cert_parse_name(Names *out, u8 *cursor, u32 size)
                 }
             }
         }
-        skip = item.f10;
+        skip = item.length;
         parsed += skip;
         cursor += skip;
     } while (parsed < size);
     if (parsed != size) {
-        libc_assert_fail(D_0019A9A0, 0x519, D_0019ABB0);
+        libc_assert_fail(cert_source_file_path, 0x519, str_n_parsed_n_msg_size_2);
     }
     return parsed;
 }

@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "net_control_list.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 /* Unlinks a certificate from its ring list and returns it, or null if it is not listed. */
 NetControlNode *cert_list_remove(NetControlNode *certificate) {
@@ -9,23 +10,23 @@ NetControlNode *cert_list_remove(NetControlNode *certificate) {
     if (certificate == 0) {
         return 0;
     }
-    if (certificate == D_0016AC1C) {
+    if (certificate == cert_untrusted_list) {
         NetControlNode *next = certificate->next;
-        D_0016AC1C = next;
+        cert_untrusted_list = next;
         if (next != certificate) {
             p = certificate;
             goto unlink;
         }
-        D_0016AC1C = 0;
+        cert_untrusted_list = 0;
         p = certificate;
-    } else if (certificate == D_0016AC18) {
+    } else if (certificate == cert_trusted_list) {
         NetControlNode *next = certificate->next;
-        D_0016AC18 = next;
+        cert_trusted_list = next;
         if (next != certificate) {
             p = certificate;
             goto unlink;
         }
-        D_0016AC18 = 0;
+        cert_trusted_list = 0;
         p = certificate;
     } else {
         p = certificate;
@@ -33,7 +34,7 @@ NetControlNode *cert_list_remove(NetControlNode *certificate) {
             if (p == 0) {
                 break;
             }
-            if (p == D_0016AC18 || p == D_0016AC1C) {
+            if (p == cert_trusted_list || p == cert_untrusted_list) {
                 break;
             }
             p = p->next;

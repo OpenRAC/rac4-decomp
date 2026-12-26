@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
-    s32 id;
+    s32 account_id;
     u8 f4;
     s32 f8;
     s32 fC;
@@ -12,32 +13,32 @@ typedef struct {
     s32 f20;
     s32 f24;
     s32 f28;
-} Slot;
+} LobbySlot;
 
 u8 D_00220B08 __attribute__((weak)) = 0;
-u8 D_00220B09 __attribute__((weak)) = 0;
-u8 D_00220B0A __attribute__((weak)) = 0;
+u8 mp_lobby_update_running __attribute__((weak)) = 0;
+u8 mp_lobby_invite_queued __attribute__((weak)) = 0;
 s32 mp_lobby_id __attribute__((weak)) = 0;
-u8 D_00220B14 __attribute__((weak)) = 0;
-u8 D_00220B15 __attribute__((weak)) = 0;
+u8 mp_lobby_join_reply_pending __attribute__((weak)) = 0;
+u8 mp_lobby_join_accepted __attribute__((weak)) = 0;
 s32 mp_lobby_destination_kind __attribute__((weak)) = 0;
 s32 mp_lobby_channel_id __attribute__((weak)) = -1;
 s32 mp_lobby_destination_channel __attribute__((weak)) = -1;
 s32 mp_lobby_destination_game __attribute__((weak)) = -1;
 u8 mp_lobby_destination_locked __attribute__((weak)) = 0;
 s32 mp_lobby_reply_tries __attribute__((weak)) = 0;
-extern u8 D_L00_003F40B8[];
-extern s32 D_L00_003F41B8[5];
-extern s32 D_L00_003F41D0[15];
-extern s32 D_004D75A8[15];
+extern u8 mp_lobby_status_text_l00[];
+extern s32 mp_lobby_slot_values_l00[5];
+extern s32 mp_lobby_message_types_l00[15];
+extern s32 mp_lobby_message_handlers[15];
 extern char mp_lobby_destination_password[8];
-extern Slot mp_lobby_slots[5];
+extern LobbySlot mp_lobby_slots[5];
 extern s32 mp_message_type_register(s32, s32, s32);
 extern void mp_message_type_allow_mode(s32, s32);
-extern void func_00162968(s32, s32 *);
+extern void voice_roster_set(s32, s32 *);
 
-static __inline__ void clearSlot(Slot *p) {
-        p->id = -1;
+static __inline__ void clearSlot(LobbySlot *p) {
+        p->account_id = -1;
         p->f4 = 0;
         p->f8 = 0;
         p->fC = -1;
@@ -57,16 +58,16 @@ void mp_lobby_menu_reset(void)
     s32 slot;
 
     D_00220B08 = 1;
-    D_L00_003F40B8[0] = 0;
-    D_00220B09 = 0;
-    D_00220B0A = 0;
+    mp_lobby_status_text_l00[0] = 0;
+    mp_lobby_update_running = 0;
+    mp_lobby_invite_queued = 0;
     {
         s32 v = -1;
         for (j = 4; j >= 0; j--)
-            D_L00_003F41B8[j] = v;
+            mp_lobby_slot_values_l00[j] = v;
     }
-    D_00220B14 = 0;
-    D_00220B15 = 0;
+    mp_lobby_join_reply_pending = 0;
+    mp_lobby_join_accepted = 0;
     mp_lobby_destination_kind = 0;
     mp_lobby_channel_id = -1;
     mp_lobby_destination_channel = -1;
@@ -75,16 +76,16 @@ void mp_lobby_menu_reset(void)
     mp_lobby_id = -1;
     mp_lobby_destination_password[0] = 0;
     for (i = 0; i < 15; i++) {
-        s32 value = mp_message_type_register(D_004D75A8[i], 0, 0);
-        s32 *row = &D_L00_003F41D0[i];
+        s32 value = mp_message_type_register(mp_lobby_message_handlers[i], 0, 0);
+        s32 *row = &mp_lobby_message_types_l00[i];
 
         *row = value;
         for (slot = 0; slot < 2; slot++) {
-            mp_message_type_allow_mode(D_L00_003F41D0[i], slot);
+            mp_message_type_allow_mode(mp_lobby_message_types_l00[i], slot);
         }
     }
     for (j = 0; j < 5; j++) {
         clearSlot(&mp_lobby_slots[j]);
     }
-    func_00162968(5, D_L00_003F41B8);
+    voice_roster_set(5, mp_lobby_slot_values_l00);
 }

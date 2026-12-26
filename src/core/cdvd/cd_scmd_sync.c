@@ -6,9 +6,9 @@
 
 extern s32 cdvd_debug_level[];
 extern u8 cdvd_scmd_rpc_client[];
-extern char D_00194948[];
+extern char str_s_cmd_wait[];
 extern s32 sce_sif_check_stat_rpc(void *);
-extern s32 func_00127A08(s32);
+extern s32 kernel_delay_thread(s32);
 extern void kprintf(const char *, ...);
 
 /* Waits for or polls the running S command. With mode 0 it blocks until done and returns 0;
@@ -16,10 +16,10 @@ extern void kprintf(const char *, ...);
 s32 cd_scmd_sync(s32 mode) {
     if (mode == 0) {
         if (cdvd_debug_level[0] > 0) {
-            kprintf(D_00194948);
+            kprintf(str_s_cmd_wait);
         }
         while (sce_sif_check_stat_rpc(cdvd_scmd_rpc_client) != 0) {
-            func_00127A08(0xFA0);
+            kernel_delay_thread(0xFA0);
         }
         return 0;
     }

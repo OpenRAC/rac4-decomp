@@ -14,36 +14,36 @@ typedef struct {
 
 struct Hero {
     u8 pad0[0x14];
-    HeroMethods *f14;
+    HeroMethods *methods;
     u8 pad18[8];
     vu0_q f20;
     u8 pad30[0x3EC - 0x30];
-    f32 f3EC;
+    f32 weapon_cooldown;
     u8 pad3F0[0x5F0 - 0x3F0];
-    Moby *f5F0;
+    Moby *auto_aim_target;
     u8 pad5F4[0x1848 - 0x5F4];
-    Moby *f1848;
+    Moby *gun_target;
     u8 pad184C[0x25CC - 0x184C];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x265A - 0x25D0];
-    u8 f265A;
+    u8 is_firing;
     u8 pad265B[0x266D - 0x265B];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x26E4 - 0x266E];
-    void *f26E4;
+    void *inventory;
     u8 pad26E8[0x2F00 - 0x26E8];
     void *f2F00;
     u8 pad2F04[0x2F10 - 0x2F04];
-    s32 f2F10;
+    s32 player_index;
 };
 
 typedef struct {
-    vu0_q f0[6];
-    vu0_q f60;
+    vu0_q muzzle_positions[6];
+    vu0_q aim_direction;
     vu0_q f70;
-    f32 f80;
+    f32 fire_interval_timer;
     u8 pad84[4];
-    Hero *f88;
+    Hero *owner;
     u8 pad8C[4];
     s32 f90;
     u8 pad94[4];
@@ -52,56 +52,56 @@ typedef struct {
     u8 pad9C[4];
     s32 fA0;
     s32 fA4;
-    s32 fA8;
+    s32 rumble_handle;
     u8 fAC;
-    u8 fAD;
+    u8 loaded_shots;
     u8 padAE;
-    u8 fAF;
-} Vars;
+    u8 shot_delay;
+} MultiLauncherVars;
 
 struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x55 - 0x21];
-    u8 f55;
+    u8 anim_flags;
     u8 pad56[0x74 - 0x56];
     u16 f74;
     u8 pad76[0xAC - 0x76];
-    Vars *fAC;
+    MultiLauncherVars *pvars;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
 };
 
 typedef struct {
     u8 pad0[0x210];
-    u16 f210[8][9];
+    u16 shots_fired[8][9];
 } Counts;
 
 extern Counts match_stats;
-extern u8 D_003CEEB0[];
+extern u8 multi_launcher_fire_rumble[];
 extern void hero_find_moby_owner(Moby *, Hero **);
-extern s32 func_00431758(Moby *);
+extern s32 multi_launcher_get_owner(Moby *);
 extern void func_0054C408(Hero *);
-extern void func_00431BE0(Moby *);
-extern s32 func_005492C0(void *, s32);
+extern void multi_launcher_update_flare_light(Moby *);
+extern s32 weapon_get_level_pal(void *, s32);
 extern void func_0054ADA8(Moby *, s32, s32);
-extern void func_0046D258(Moby *, s32, vu0_q *);
-extern s32 func_00523BD8(Hero *, s32, s32, u8 *);
+extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
+extern s32 hero_take_weapon_message(Hero *, s32, s32, u8 *);
 extern void func_00474368(Moby *, s32, s32);
-extern void func_00474148(Moby *, s32, s32, f32);
-extern s32 func_00453DB8(f32 *);
-extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00439550(s32, void *);
-extern s32 func_00431A18(Moby *, vu0_q, vu0_q *);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern s32 timer_tick_seconds(f32 *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
+extern void rumble_stop_hero(s32, void *);
+extern s32 multi_launcher_set_target_points(Moby *, vu0_q, vu0_q *);
 extern void weapon_add_ammo(void *, s32, s32);
-extern s32 func_00547E88(s32);
+extern s32 weapon_get_stat_column(s32);
 extern f32 func_00549AE8__pal(s32);
-extern s32 func_00439330(void *, void *);
-extern void func_005176C8(Hero *, s32);
-extern void func_00431E48(vu0_q, vu0_q);
-extern s32 func_00453D80(u8 *);
-extern void func_00431A60(Moby *, u8 *);
+extern s32 rumble_start(void *, void *);
+extern void hero_equip_item_mobys(Hero *, s32);
+extern void multi_launcher_find_aim_target(vu0_q, vu0_q);
+extern s32 timer_tick_byte(u8 *);
+extern void multi_launcher_fire_shot(Moby *, u8 *);
 
 static __inline__ s32 first_frame(Moby *moby) {
     if ((moby->fBE ^ 1) & 1) {
@@ -127,61 +127,61 @@ void multi_launcher_update(Moby *moby) {
     u8 shot[0x50];
     vu0_q axes[3];
     vu0_q muzzle;
-    Vars *vars = moby->fAC;
+    MultiLauncherVars *vars = moby->pvars;
     s32 action;
     s32 i;
 
-    if (moby->f20 == 0) {
-        hero_find_moby_owner(moby, &vars->f88);
+    if (moby->state == 0) {
+        hero_find_moby_owner(moby, &vars->owner);
     }
-    if (!func_00431758(moby)) {
+    if (!multi_launcher_get_owner(moby)) {
         return;
     }
-    if (vars->f88->f266D == 0) {
-        func_0054C408(vars->f88);
+    if (vars->owner->is_local == 0) {
+        func_0054C408(vars->owner);
     }
-    func_00431BE0(moby);
-    func_0054ADA8(moby, 10, func_005492C0(vars->f88->f26E4, 10));
+    multi_launcher_update_flare_light(moby);
+    func_0054ADA8(moby, 10, weapon_get_level_pal(vars->owner->inventory, 10));
     moby->f74 = 0;
-    for (i = 0; i < vars->fAD; i++) {
+    for (i = 0; i < vars->loaded_shots; i++) {
         moby->f74 |= 1 << i;
     }
-    func_0046D258(moby, 0, &muzzle);
-    action = func_00523BD8(vars->f88, 0, 1, shot);
-    switch (moby->f20) {
+    moby_joint_world_position_pal(moby, 0, &muzzle);
+    action = hero_take_weapon_message(vars->owner, 0, 1, shot);
+    switch (moby->state) {
     case 0:
         func_00474368(moby, 1, -1);
         vars->f98 = -1;
         vars->fA0 = 4;
-        vars->fAD = 6;
-        vars->fA8 = -1;
+        vars->loaded_shots = 6;
+        vars->rumble_handle = -1;
         vars->f9A = 0;
         vars->f90 = 0;
-        vars->f80 = 0.0f;
+        vars->fire_interval_timer = 0.0f;
         vars->fA4 = 0;
     case 1:
-        if (moby->f55 & 2) {
-            func_00474148(moby, 1, 3, 0.0f);
+        if (moby->anim_flags & 2) {
+            moby_set_anim(moby, 1, 3, 0.0f);
         }
-        func_00453DB8(&vars->f80);
-        if (vars->f88->f25CC == 1) {
-            vars->f88->f14->f3C(vars->f88, 0x1D, 0, 0, 1);
+        timer_tick_seconds(&vars->fire_interval_timer);
+        if (vars->owner->state == 1) {
+            vars->owner->methods->f3C(vars->owner, 0x1D, 0, 0, 1);
         }
-        if (vars->f88->f5F0 != 0) {
-            vars->f88->f1848 = vars->f88->f5F0;
+        if (vars->owner->auto_aim_target != 0) {
+            vars->owner->gun_target = vars->owner->auto_aim_target;
         }
         if (action == 8) {
             func_00474368(moby, 2, -1);
         } else if (action == 4) {
-            func_004E2EF0(2, 0, moby);
+            sound_play_moby_pal(2, 0, moby);
         }
-        if (action != 8 || vars->f88->f265A == 0) {
-            if (vars->fA8 >= 0) {
-                func_00439550(vars->fA8, vars->f88->f2F00);
-                vars->fA8 = -1;
+        if (action != 8 || vars->owner->is_firing == 0) {
+            if (vars->rumble_handle >= 0) {
+                rumble_stop_hero(vars->rumble_handle, vars->owner->f2F00);
+                vars->rumble_handle = -1;
             }
         }
-        if (moby->f20 != 2) {
+        if (moby->state != 2) {
             break;
         }
     case 2:
@@ -189,48 +189,48 @@ void multi_launcher_update(Moby *moby) {
             u8 blocked;
 
             axes[2] = upward();
-            axes[0] = vars->f88->f20;
+            axes[0] = vars->owner->f20;
             axes[1] = cross(axes[2], axes[0]);
             axes[0] = cross(axes[1], axes[2]);
-            blocked = func_00431A18(moby, muzzle, axes) ^ 1;
+            blocked = multi_launcher_set_target_points(moby, muzzle, axes) ^ 1;
             if (blocked) {
-                weapon_add_ammo(vars->f88->f26E4, 10, 1);
+                weapon_add_ammo(vars->owner->inventory, 10, 1);
                 func_00474368(moby, 1, -1);
-                func_004E2EF0(3, 0, moby);
+                sound_play_moby_pal(3, 0, moby);
                 break;
             }
-            func_004E2EF0(0, 0, moby);
-            match_stats.f210[vars->f88->f2F10][func_00547E88(10)]++;
-            vars->f80 = func_00549AE8__pal(10);
+            sound_play_moby_pal(0, 0, moby);
+            match_stats.shots_fired[vars->owner->player_index][weapon_get_stat_column(10)]++;
+            vars->fire_interval_timer = func_00549AE8__pal(10);
             vars->f9A = 12;
-            vars->fA8 = func_00439330(D_003CEEB0, vars->f88->f2F00);
-            vars->f60 = axes[0];
-            func_00474148(moby, 2, 0, 0.0f);
-            func_005176C8(vars->f88, -1);
-            func_00431E48(moby->f10, axes[0]);
+            vars->rumble_handle = rumble_start(multi_launcher_fire_rumble, vars->owner->f2F00);
+            vars->aim_direction = axes[0];
+            moby_set_anim(moby, 2, 0, 0.0f);
+            hero_equip_item_mobys(vars->owner, -1);
+            multi_launcher_find_aim_target(moby->position, axes[0]);
         }
-        if (func_00453D80(&vars->fAF)) {
-            vars->fAF = 5;
-            func_00431A60(moby, shot);
-            if (func_00453D80(&vars->fAD)) {
+        if (timer_tick_byte(&vars->shot_delay)) {
+            vars->shot_delay = 5;
+            multi_launcher_fire_shot(moby, shot);
+            if (timer_tick_byte(&vars->loaded_shots)) {
                 func_00474368(moby, 3, -1);
             }
         }
         break;
     case 3:
-        if (first_frame(moby) && vars->f88 != 0) {
-            vars->fAC = vars->f88->f3EC * 0.7f;
+        if (first_frame(moby) && vars->owner != 0) {
+            vars->fAC = vars->owner->weapon_cooldown * 0.7f;
         }
-        if (func_00453D80(&vars->fAC)) {
-            func_00474148(moby, 1, 12, 0.0f);
-            if (vars->fAD == 0) {
-                vars->fAD = 6;
+        if (timer_tick_byte(&vars->fAC)) {
+            moby_set_anim(moby, 1, 12, 0.0f);
+            if (vars->loaded_shots == 0) {
+                vars->loaded_shots = 6;
             }
             func_00474368(moby, 4, -1);
         }
         break;
     case 4:
-        if (moby->f55 & 2) {
+        if (moby->anim_flags & 2) {
             func_00474368(moby, 1, -1);
         }
         break;

@@ -1,8 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "vu0.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
-extern u8 *D_L01_003660F8[];
+extern u8 *hero_pointers_l01[];
 
 /* Returns the hero nearest to point out of the ten hero slots, or 0. */
 u8 *hero_find_nearest_to_point(vu0_q point) {
@@ -15,7 +16,7 @@ u8 *hero_find_nearest_to_point(vu0_q point) {
     f32 distance;
     f32 nearest_distance = 999999.0f;
 
-    cursor = D_L01_003660F8;
+    cursor = hero_pointers_l01;
     item = *cursor;
     nearest = 0;
     ones = vu0_ones();

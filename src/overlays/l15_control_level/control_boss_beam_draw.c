@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -21,42 +22,42 @@ typedef struct {
 } Sheet;
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     u8 pad10[0x470 - 0x10];
 } View;
 
 typedef struct {
     u8 pad00[0x108];
-    void *f108;
+    void *body_moby;
     void *f10C;
     u8 pad110[0x1BC - 0x110];
-    s32 f1BC;
+    s32 beam_style;
 } Vars;
 
 typedef struct {
     u8 pad00[0xAC];
-    Vars *fAC;
+    Vars *pvars;
 } Moby;
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
-extern void func_0044D668(void *, u64);
+extern void gs_set_tex0_cached(void *, u64);
 extern void draw_buffers_submit_quad(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern void moby_joint_world_position(void *, s32, vu0_q *);
 extern s32 rand_below(s32);
 extern f32 lerp_float(f32, f32, f32);
-extern u64 func_L15_00518658(void);
+extern u64 offscreen_target_get_tex0(void);
 extern s32 current_view;
-extern vu0_q *D_00222490;
+extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     TexCoord *texcoords;
-} D_00222494;
-extern View D_0022CD80[];
-extern Sheet D_003AA6A0[];
-extern u8 D_003AAEA0[];
+} quad_colors;
+extern View view_cameras[];
+extern Sheet control_boss_beam_sheets[];
+extern u8 billboard_texture_coords[];
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -73,10 +74,10 @@ static __inline__ const u8 *entry(const u8 *table, s32 index) {
 
 /* Gives the four corners one color. */
 static __inline__ void set_color(u32 color) {
-    D_00222494.colors[0] = color;
-    D_00222494.colors[1] = color;
-    D_00222494.colors[2] = color;
-    D_00222494.colors[3] = color;
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
 }
 
 /* One number as a part of another. */
@@ -105,19 +106,19 @@ static __inline__ void copy_uv(TexCoord *to, const TexCoord *from) {
 /* Draws the nine textured sheets of the beam between the boss's two hands, made wider the
    farther the camera is, in one of three styles chosen by pvars+0x1BC. */
 void control_boss_beam_draw(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     vu0_q place;
     vu0_q eye;
     f32 scale;
 
-    eye = D_0022CD80[current_view].f0;
-    moby_joint_world_position(D_003AA6A0[4].left ? vars->f108 : vars->f10C, D_003AA6A0[4].bone, &place);
+    eye = view_cameras[current_view].position;
+    moby_joint_world_position(control_boss_beam_sheets[4].left ? vars->body_moby : vars->f10C, control_boss_beam_sheets[4].bone, &place);
     LERP_WITHIN(scale, 0.025f, 0.25f, ratio(distance(eye, place), 100.0f));
-    if (vars->f1BC == 2 || vars->f1BC == 3) {
-        func_0044D668(&D_00222490, func_L15_00518658());
-        copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    if (vars->beam_style == 2 || vars->beam_style == 3) {
+        gs_set_tex0_cached(&quad_corners, offscreen_target_get_tex0());
+        copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
         set_color(0xFF808080);
-        gs_set_blend_mode(&D_00222490, 3, 1, 1);
+        gs_set_blend_mode(&quad_corners, 3, 1, 1);
         {
             s32 n;
             Sheet *sheets;
@@ -128,14 +129,14 @@ void control_boss_beam_draw(Moby *moby) {
                 s32 i;
                 s32 j;
 
-                sheets = D_003AA6A0;
+                sheets = control_boss_beam_sheets;
                 for (j = 3; j != -1; j--) { /* the constructor of points: four elements, nothing to do */
                 }
-                moby_joint_world_matrix(sheets[n].left ? vars->f108 : vars->f10C, sheets[n].bone, m);
+                moby_joint_world_matrix(sheets[n].left ? vars->body_moby : vars->f10C, sheets[n].bone, m);
                 for (i = 0; i < 4; i++) {
                     vu0_q corner;
 
-                    *(points + i) = read(&D_003AA6A0[n].corners[i]);
+                    *(points + i) = read(&control_boss_beam_sheets[n].corners[i]);
                     corner = *(points + i);
                     {
                         f32 y = scale;
@@ -150,20 +151,20 @@ void control_boss_beam_draw(Moby *moby) {
                     *(points + i) = corner;
                     corner = vu0_add_xyz(corner, m[3]);
                     *(points + i) = corner;
-                    copy_uv(&D_00222494.texcoords[i], &D_003AA6A0[n].texcoords[i]);
+                    copy_uv(&quad_colors.texcoords[i], &control_boss_beam_sheets[n].texcoords[i]);
                 }
-                D_00222490[0] = points[0];
-                D_00222490[1] = points[1];
-                D_00222490[2] = points[2];
-                D_00222490[3] = points[3];
-                draw_buffers_submit_quad(&D_00222490, 1);
+                quad_corners[0] = points[0];
+                quad_corners[1] = points[1];
+                quad_corners[2] = points[2];
+                quad_corners[3] = points[3];
+                draw_buffers_submit_quad(&quad_corners, 1);
             }
         }
-    } else if (vars->f1BC == 1) {
-        gs_set_texture(&D_00222490, 0x1A);
-        copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, rand_below(8)), 0x20);
+    } else if (vars->beam_style == 1) {
+        gs_set_texture(&quad_corners, 0x1A);
+        copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, rand_below(8)), 0x20);
         set_color(0xFF808080);
-        gs_set_blend_mode(&D_00222490, 3, 1, 1);
+        gs_set_blend_mode(&quad_corners, 3, 1, 1);
         {
             s32 n;
             Sheet *sheets;
@@ -174,14 +175,14 @@ void control_boss_beam_draw(Moby *moby) {
                 s32 i;
                 s32 j;
 
-                sheets = D_003AA6A0;
+                sheets = control_boss_beam_sheets;
                 for (j = 3; j != -1; j--) { /* the constructor of points: four elements, nothing to do */
                 }
-                moby_joint_world_matrix(sheets[n].left ? vars->f108 : vars->f10C, sheets[n].bone, m);
+                moby_joint_world_matrix(sheets[n].left ? vars->body_moby : vars->f10C, sheets[n].bone, m);
                 for (i = 0; i < 4; i++) {
                     vu0_q corner;
 
-                    *(points + i) = read(&D_003AA6A0[n].corners[i]);
+                    *(points + i) = read(&control_boss_beam_sheets[n].corners[i]);
                     corner = *(points + i);
                     {
                         f32 y = scale;
@@ -197,18 +198,18 @@ void control_boss_beam_draw(Moby *moby) {
                     corner = vu0_add_xyz(corner, m[3]);
                     *(points + i) = corner;
                 }
-                D_00222490[0] = points[0];
-                D_00222490[1] = points[1];
-                D_00222490[2] = points[2];
-                D_00222490[3] = points[3];
-                draw_buffers_submit_quad(&D_00222490, 1);
+                quad_corners[0] = points[0];
+                quad_corners[1] = points[1];
+                quad_corners[2] = points[2];
+                quad_corners[3] = points[3];
+                draw_buffers_submit_quad(&quad_corners, 1);
             }
         }
-    } else if (vars->f1BC == 4) {
-        gs_set_texture(&D_00222490, 0x62);
-        copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    } else if (vars->beam_style == 4) {
+        gs_set_texture(&quad_corners, 0x62);
+        copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
         set_color(0xFF808080);
-        gs_set_blend_mode(&D_00222490, 3, 1, 1);
+        gs_set_blend_mode(&quad_corners, 3, 1, 1);
         {
             s32 n;
             Sheet *sheets;
@@ -219,15 +220,15 @@ void control_boss_beam_draw(Moby *moby) {
                 s32 i;
                 s32 j;
 
-                sheets = D_003AA6A0;
+                sheets = control_boss_beam_sheets;
                 for (j = 3; j != -1; j--) { /* the constructor of points: four elements, nothing to do */
                 }
-                moby_joint_world_matrix(sheets[n].left ? vars->f108 : vars->f10C, sheets[n].bone, m);
+                moby_joint_world_matrix(sheets[n].left ? vars->body_moby : vars->f10C, sheets[n].bone, m);
                 for (i = 0; i < 4; i++) {
                     f32 y = scale;
                     vu0_q corner;
 
-                    *(points + i) = read(&D_003AA6A0[n].corners[i]);
+                    *(points + i) = read(&control_boss_beam_sheets[n].corners[i]);
                     corner = *(points + i);
                     if ((0.0f < vec_y(corner)) == 0) {
                         y = -y;
@@ -238,13 +239,13 @@ void control_boss_beam_draw(Moby *moby) {
                     *(points + i) = corner;
                     corner = vu0_add_xyz(corner, m[3]);
                     *(points + i) = corner;
-                    copy_uv(&D_00222494.texcoords[i], &D_003AA6A0[n].texcoords[i]);
+                    copy_uv(&quad_colors.texcoords[i], &control_boss_beam_sheets[n].texcoords[i]);
                 }
-                D_00222490[0] = points[0];
-                D_00222490[1] = points[1];
-                D_00222490[2] = points[2];
-                D_00222490[3] = points[3];
-                draw_buffers_submit_quad(&D_00222490, 1);
+                quad_corners[0] = points[0];
+                quad_corners[1] = points[1];
+                quad_corners[2] = points[2];
+                quad_corners[3] = points[3];
+                draw_buffers_submit_quad(&quad_corners, 1);
             }
         }
     }

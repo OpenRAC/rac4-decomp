@@ -49,9 +49,9 @@ typedef struct {
     u8 *data;
 } FILE_;
 
-extern s32 func_0011BFE0(u8 *, s32, void *);
+extern s32 libc_fstat_r(u8 *, s32, void *);
 extern s32 libc_fflush(void *);
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 extern void libc_smakebuf(FILE_ *);
 extern s32 libc_srefill(FILE_ *);
 extern s32 libc_sseek();
@@ -78,7 +78,7 @@ s32 libc_fseek(FILE_ *fp, long offset, s32 whence) {
         fp->data = (u8 *)libc_impure_ptr_view[0];
     }
     if (*(s32 *)(fp->data + 0x38) == 0) {
-        func_0011C6C0(fp->data);
+        libc_sinit(fp->data);
     }
     ptr = fp->data;
     if ((*(s32 *)&fp->flags & 0x108) == 0x108) {
@@ -126,7 +126,7 @@ s32 libc_fseek(FILE_ *fp, long offset, s32 whence) {
         goto dumb;
     }
     if ((fp->flags & 0x400) == 0) {
-        if (seekfn != (long (*)(s32, long, s32))libc_sseek || fp->file < 0 || func_0011BFE0(ptr, fp->file, &st) || (st.mode & 0xF000) != 0x8000) {
+        if (seekfn != (long (*)(s32, long, s32))libc_sseek || fp->file < 0 || libc_fstat_r(ptr, fp->file, &st) || (st.mode & 0xF000) != 0x8000) {
             fp->flags |= 0x800;
             goto dumb;
         }
@@ -136,7 +136,7 @@ s32 libc_fseek(FILE_ *fp, long offset, s32 whence) {
     if (whence == 0) {
         target = offset;
     } else {
-        if (func_0011BFE0(ptr, fp->file, &st)) {
+        if (libc_fstat_r(ptr, fp->file, &st)) {
             goto dumb;
         }
         target = st.size + offset;

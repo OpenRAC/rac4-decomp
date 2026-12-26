@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 extern s32 func_L00_00702698();
-extern u8 D_1F87F0[];
+extern u8 level_progress_short[];
 
 /* Tests whether the object's linked slot entry is active. */
 s32 func_L01_003C9C18(u8 *a0) {
@@ -19,7 +20,7 @@ s32 func_L01_003C9C18(u8 *a0) {
     x = *(s32 *)(p + 0x8C);
     if (x != 0) {
         idx = func_L00_00702698(x, &sp);
-        if (D_1F87F0[idx * 0xC + ((sp - 1) % 20) * 0x304 + 9] == 0) {
+        if (level_progress_short[idx * 0xC + ((sp - 1) % 20) * 0x304 + 9] == 0) {
             return 0;
         }
     }

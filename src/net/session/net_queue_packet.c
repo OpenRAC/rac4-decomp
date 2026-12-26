@@ -5,7 +5,7 @@
 
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
-typedef struct { u8 f0[0xC]; u16 fC; u8 fE[2]; } Type1;
+typedef struct { u8 f0[0xC]; u16 send_flags; u8 fE[2]; } PacketTrailer;
 extern void *libc_memset(void *, s32, u32);
 extern void *net_queue_last(void *arg0);
 extern s32 net_queue_insert_after(void *, void *, void *);
@@ -13,14 +13,14 @@ extern s32 net_queue_insert_after(void *, void *, void *);
 /* Queues the spans as one packet, with a 4-byte word in front and a cleared 16-byte tail holding
    send_flags behind. Returns 3 when it cannot be queued. */
 s32 net_queue_packet(s32 arg0, void *queue, IovList *spans, u16 send_flags, s32 checksum) {
-    Type1 trailer;
+    PacketTrailer trailer;
     IovList all_spans;
     s32 front;
     s32 i;
 
     front = checksum;
     libc_memset(&trailer, 0, sizeof(trailer));
-    trailer.fC = send_flags;
+    trailer.send_flags = send_flags;
     if (spans->count < 8) {
         spans->v[spans->count].p = &trailer;
         spans->v[spans->count].n = sizeof(trailer);

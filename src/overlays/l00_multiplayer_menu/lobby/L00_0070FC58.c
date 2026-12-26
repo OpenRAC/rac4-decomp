@@ -18,7 +18,7 @@ typedef struct {
 extern s32 text_get(s32);
 extern s32 func_L00_00719EE8(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32 (*)(void), s32, f32, s32);
-extern void func_L00_0070F878(s32);
+extern void mp_lobby_leave(s32);
 extern s32 mp_lobby_slots[];
 
 extern Context *mp_menu_manager;
@@ -46,7 +46,7 @@ s32 func_L00_0070FC58(s32 event) {
                 s32 x = text_get(0x340E);
                 s32 y = text_get(0x340F);
                 mp_menu_show_message_box(ctx, x, y, 4, func_L00_00719EE8, 0, 0.6f, 0);
-                func_L00_0070F878(0);
+                mp_lobby_leave(0);
             }
             result = 2;
         }

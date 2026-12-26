@@ -3,6 +3,8 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_41.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 /* A skeleton: the rows of its turn and its kind. */
@@ -46,18 +48,18 @@ typedef struct {
     u64 alpha;
 } Quad;
 
-s32 D_00220BF0 = 0x15;
-extern vu0_q D_0037FAF0[];
-extern vu0_q D_0037FBF0[];
-vu0_q *D_00220BC4 = D_0037FAF0;
-vu0_q *D_00220BC8 = D_0037FBF0;
+s32 spark_glow_bend_texture = 0x15;
+extern vu0_q spark_glow_first_points[];
+extern vu0_q spark_glow_second_points[];
+vu0_q *spark_glow_bend_points_ptr = spark_glow_first_points;
+vu0_q *spark_glow_bend_points_class_1f5_ptr = spark_glow_second_points;
 f32 D_00220BF4 = 2.0f;
-extern s16 D_0037FCF0[4][4];
-extern vu0_q D_0022CD00[];
-extern u64 func_00448F98(s32, s32);
+extern s16 spark_glow_quad_indices[4][4];
+extern vu0_q camera_eye_position[];
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
 extern void gs_set_register_cached(void *, s32, u64, s32);
-extern f32 func_00453C30(f32, f32);
+extern f32 fast_fmod(f32, f32);
 extern s32 lerp_int(s32, s32, f32);
 
 /* The square being drawn: its corners, their colours and its texture. */
@@ -67,11 +69,11 @@ typedef struct {
     s32 tex;
 } Square;
 
-extern Square D_00222590;
+extern Square quad_corners;
 extern s32 game_frame_count;
-extern vu0_q D_0022CD20[];
-extern u8 D_00388940[];
-extern vu0_q D_00388900[];
+extern vu0_q spark_glow_axes[];
+extern u8 quad_texcoord_sets[];
+extern vu0_q spark_glow_quad_corners[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
@@ -133,10 +135,10 @@ static __inline__ void face(const vu0_q *position, vu0_q *out, f32 size, f32 dis
     vu0_q x, y, z;
     s32 acc;
 
-    set_quat(&quat, &D_0022CD20[0], angle);
-    x = vu0_spin_acc(D_0022CD20[0], vu0_scale(quat, vu0_root2_x()), acc);
-    y = vu0_spin_acc(D_0022CD20[1], vu0_scale(quat, vu0_root2_x()), acc);
-    z = vu0_spin_acc(D_0022CD20[2], vu0_scale(quat, vu0_root2_x()), acc);
+    set_quat(&quat, &spark_glow_axes[0], angle);
+    x = vu0_spin_acc(spark_glow_axes[0], vu0_scale(quat, vu0_root2_x()), acc);
+    y = vu0_spin_acc(spark_glow_axes[1], vu0_scale(quat, vu0_root2_x()), acc);
+    z = vu0_spin_acc(spark_glow_axes[2], vu0_scale(quat, vu0_root2_x()), acc);
     grow(&y, size);
     grow(&z, size);
     {
@@ -172,17 +174,17 @@ static __inline__ void draw_square(const vu0_q *position, f32 size, f32 distance
 
     face(position, m, size, distance, angle * 0.5f);
     for (i = 0; i < 4; i++) {
-        put(D_00222590.corners, i, D_00388900[i], m);
+        put(quad_corners.corners, i, spark_glow_quad_corners[i], m);
     }
-    draw_buffers_submit_quad(&D_00222590, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* Sets the colour of the square's four corners. */
 static __inline__ void set_color(u32 color) {
-    D_00222590.colors[0] = color;
-    D_00222590.colors[1] = color;
-    D_00222590.colors[2] = color;
-    D_00222590.colors[3] = color;
+    quad_corners.colors[0] = color;
+    quad_corners.colors[1] = color;
+    quad_corners.colors[2] = color;
+    quad_corners.colors[3] = color;
 }
 
 /* The turn of a frame as a matrix with nothing in its last row but the 1. */
@@ -195,11 +197,11 @@ static __inline__ void set_matrix(vu0_q *m, const vu0_q *turn) {
 
 /* FAKEMATCH: the disc saves $s0, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L41_003BCD00(Moby *moby) __attribute__((register_precision(s0, 128)));
+void spark_glow_draw(Moby *moby) __attribute__((register_precision(s0, 128)));
 
 /* Draws the object's two glows, which turn against each other, and in state 1 the four quads that bend the picture behind it. The
  * do { } while (0) keeps the colour, the height and the frame's kind in one block, as the disc has them. */
-void func_L41_003BCD00(Moby *moby) {
+void spark_glow_draw(Moby *moby) {
     Vars *vars = moby->vars;
 
     if (vars == 0) {
@@ -218,12 +220,12 @@ void func_L41_003BCD00(Moby *moby) {
         if (moby->state == 3) {
             size += (f32)moby->count / 20.0f;
         }
-        gs_set_texture(&D_00222590, 0x59);
-        gs_set_blend_mode(&D_00222590, 0, 1, 1);
+        gs_set_texture(&quad_corners, 0x59);
+        gs_set_blend_mode(&quad_corners, 0, 1, 1);
         set_color(color);
-        copy_aligned(D_00222590.tex, entry(D_00388940, 3), 0x20);
+        copy_aligned(quad_corners.tex, entry(quad_texcoord_sets, 3), 0x20);
         draw_square(&vars->position, size, 0.0f, (f32)(game_frame_count % 60) * 3.14159274f / 30.0f - 3.14159274f);
-        copy_aligned(D_00222590.tex, entry(D_00388940, 0), 0x20);
+        copy_aligned(quad_corners.tex, entry(quad_texcoord_sets, 0), 0x20);
         draw_square(&vars->position, size, 0.0f, -((f32)(game_frame_count % 70) * 3.14159274f / 35.0f) - 3.14159274f);
     }
     if (moby->state == 1) {
@@ -239,7 +241,7 @@ void func_L41_003BCD00(Moby *moby) {
 
         for (n = 3; n != -1; n--) {
         }
-        quad.texture = func_00448F98(D_00220BF0, 1);
+        quad.texture = texture_cache_get_tex0(spark_glow_bend_texture, 1);
         alpha = 0x8000000044UL;
         quad.alpha = alpha;
         do {
@@ -251,16 +253,16 @@ void func_L41_003BCD00(Moby *moby) {
         frame = moby->frame;
         set_matrix(m, frame->turn);
         ((f32 *)&m[3])[2] = z;
-        points = frame->kind == kind ? D_00220BC8 : D_00220BC4;
+        points = frame->kind == kind ? spark_glow_bend_points_class_1f5_ptr : spark_glow_bend_points_ptr;
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 4; i++) {
                 vu0_q away;
 
                 {
-                    vu0_q corner = placed(points[D_0037FCF0[j][i]], m), eye;
+                    vu0_q corner = placed(points[spark_glow_quad_indices[j][i]], m), eye;
 
                     set(&quad.v[i], &corner);
-                    eye = D_0022CD00[0];
+                    eye = camera_eye_position[0];
                     away = vu0_sub_xyz(corner, eye);
                 }
                 {
@@ -270,12 +272,12 @@ void func_L41_003BCD00(Moby *moby) {
                 }
                 away = vu0_resize_xy(&away, D_00220BF4);
                 quad.uv[i][0] = vec_x(away) * 0.5f + 0.5f;
-                quad.uv[i][0] = func_00453C30(quad.uv[i][0], 8.0f);
+                quad.uv[i][0] = fast_fmod(quad.uv[i][0], 8.0f);
                 quad.uv[i][1] = vec_y(away) * 0.5f + 0.5f;
-                quad.uv[i][1] = func_00453C30(quad.uv[i][1], 8.0f);
+                quad.uv[i][1] = fast_fmod(quad.uv[i][1], 8.0f);
             }
-            gfx_draw_textured_quad(&D_00222590, &quad, 0, 0);
+            gfx_draw_textured_quad(&quad_corners, &quad, 0, 0);
         }
-        gs_set_register_cached(&D_00222590, 0x47, 0x5360B, 0);
+        gs_set_register_cached(&quad_corners, 0x47, 0x5360B, 0);
     }
 }

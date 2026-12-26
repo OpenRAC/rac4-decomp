@@ -13,14 +13,14 @@ typedef struct {
 typedef struct {
     u8 pad00[0x23];
     u8 f23;
-} Obj;
+} Moby;
 
 extern f32 math_cos(f32);
-extern u32 func_00454480(u32, u32, f32);
-extern void func_00470990(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_004709A8(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
-extern void *func_00477870(void *);
-extern void func_00477A40(void *arg0, void *arg1);
+extern u32 color_mix_pal(u32, u32, f32);
+extern void moby_set_rgb_pal(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void moby_get_rgb(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
+extern void *moby_get_tint_vars(void *);
+extern void moby_clear_tint_pal(void *arg0, void *arg1);
 
 static inline f32 ratio(s32 t, f32 span) {
     return (f32)t / span;
@@ -31,7 +31,7 @@ static inline f32 wave(s32 t, s32 period) {
 }
 
 /* Advances a colour effect entry: captures, fades, pulses or blinks the object's packed colour. */
-void moby_update_tint(Obj *moby, TintState *tint) {
+void moby_update_tint(Moby *moby, TintState *tint) {
     s32 r, g, b;
     s32 a;
     s32 color;
@@ -39,7 +39,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
     f32 len;
 
     if (tint == 0) {
-        tint = func_00477870(moby);
+        tint = moby_get_tint_vars(moby);
         if (tint == 0) {
             return;
         }
@@ -47,64 +47,64 @@ void moby_update_tint(Obj *moby, TintState *tint) {
     switch (tint->mode) {
     case 0:
         if (!(tint->flags & 2)) {
-            func_004709A8(moby, &r, &g, &b);
+            moby_get_rgb(moby, &r, &g, &b);
             tint->saved_color = (moby->f23 << 24) | (b << 16) | (g << 8) | r;
         }
         break;
     case 1:
         if (tint->frames < 4) {
-            color = func_00454480(tint->saved_color, tint->color, (f32)tint->frames * 0.25f);
+            color = color_mix_pal(tint->saved_color, tint->color, (f32)tint->frames * 0.25f);
             a = (u32)color >> 24;
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_00470990(moby, r, g, b);
+            moby_set_rgb_pal(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
         } else if (tint->frames < 0x11) {
-            color = func_00454480(tint->color, tint->saved_color, ratio(tint->frames - 5, 14.0f));
+            color = color_mix_pal(tint->color, tint->saved_color, ratio(tint->frames - 5, 14.0f));
             a = (u32)color >> 24;
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_00470990(moby, r, g, b);
+            moby_set_rgb_pal(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
         } else {
-            func_00477A40(moby, tint);
+            moby_clear_tint_pal(moby, tint);
         }
         break;
     case 2:
         if (tint->frames < 0x28) {
-            color = func_00454480(tint->saved_color, tint->color, wave(tint->frames, 20));
+            color = color_mix_pal(tint->saved_color, tint->color, wave(tint->frames, 20));
             a = (u32)color >> 24;
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_00470990(moby, r, g, b);
+            moby_set_rgb_pal(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
         } else {
-            func_00477A40(moby, tint);
+            moby_clear_tint_pal(moby, tint);
         }
         break;
     case 3:
-        color = func_00454480(tint->saved_color, tint->color, wave(tint->frames, 60));
+        color = color_mix_pal(tint->saved_color, tint->color, wave(tint->frames, 60));
         a = (u32)color >> 24;
         b = (color >> 16) & 0xFF;
         g = (color >> 8) & 0xFF;
         r = color & 0xFF;
-        func_00470990(moby, r, g, b);
+        moby_set_rgb_pal(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }
         break;
     case 4:
         if (tint->frames >= 0x28) {
-            func_00477A40(moby, tint);
+            moby_clear_tint_pal(moby, tint);
         } else {
             if (tint->frames % 6 < 3) {
                 a = (u32)tint->saved_color >> 24;
@@ -117,7 +117,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
                 g = (tint->color >> 8) & 0xFF;
                 r = tint->color & 0xFF;
             }
-            func_00470990(moby, r, g, b);
+            moby_set_rgb_pal(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
@@ -128,7 +128,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
         b = (tint->color >> 16) & 0xFF;
         g = (tint->color >> 8) & 0xFF;
         r = tint->color & 0xFF;
-        func_00470990(moby, r, g, b);
+        moby_set_rgb_pal(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }
@@ -138,17 +138,17 @@ void moby_update_tint(Obj *moby, TintState *tint) {
         f = (f32)tint->frames / len;
         f = (f < 1.0f) ? f : 1.0f;
         f = (f > 0.0f) ? f : 0.0f;
-        color = func_00454480(tint->color, tint->saved_color, f);
+        color = color_mix_pal(tint->color, tint->saved_color, f);
         a = (u32)color >> 24;
         b = (color >> 16) & 0xFF;
         g = (color >> 8) & 0xFF;
         r = color & 0xFF;
-        func_00470990(moby, r, g, b);
+        moby_set_rgb_pal(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }
         if (f >= 1.0f) {
-            func_00477A40(moby, tint);
+            moby_clear_tint_pal(moby, tint);
         }
         break;
     }

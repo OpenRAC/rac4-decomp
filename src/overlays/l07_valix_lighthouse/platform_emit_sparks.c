@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_07.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,20 +12,20 @@ typedef struct {
     vu0_q frame[3];
 } Moby;
 
-s32 D_00221FD0 = 5;
-f32 D_00221FD4 = 0.1f;
-f32 D_00221FD8 = 0;
-f32 D_00221FDC = 0;
-f32 D_00221FE0 = -20.0f;
-f32 D_00221FE4 = -16.0f;
-f32 D_00221FE8 = 0.3f;
-extern s32 D_002235A0[2];
-extern vu0_q D_0022CB80;
-extern u8 D_003A5760[];
-extern vu0_q func_00477B90(f32);
+s32 platform_spark_count = 5;
+f32 platform_spark_spawn_spread = 0.1f;
+f32 platform_spark_min_side_speed = 0;
+f32 platform_spark_max_side_speed = 0;
+f32 platform_spark_fall_speed_min = -20.0f;
+f32 platform_spark_fall_speed_max = -16.0f;
+f32 platform_spark_camera_offset = 0.3f;
+extern s32 platform_spark_nozzle_offset[2];
+extern vu0_q camera_position_l07;
+extern u8 platform_spark_particle_spec[];
+extern vu0_q vector_random_in_box(f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
-extern u8 *func_L07_00569A60(vu0_q *, vu0_q *, void *, s32, s32);
+extern u8 *platform_spark_particle_spawn_l07(vu0_q *, vu0_q *, void *, s32, s32);
 
 /* A quadword of the same two words twice. */
 static __inline__ vu0_q all(vu0_q pair) {
@@ -58,19 +59,19 @@ void platform_emit_sparks(Moby *moby) {
     vu0_q camera_offset;
     s32 i;
 
-    position = vu0_turn(*(vu0_q *)&D_002235A0, moby->frame);
+    position = vu0_turn(*(vu0_q *)&platform_spark_nozzle_offset, moby->frame);
     position = vu0_add_xyz(moby->position, position);
-    camera_offset = vu0_sub_xyz(D_0022CB80, position);
-    camera_offset = vu0_resize_at(&camera_offset, D_00221FE8);
+    camera_offset = vu0_sub_xyz(camera_position_l07, position);
+    camera_offset = vu0_resize_at(&camera_offset, platform_spark_camera_offset);
     add_to(&position, camera_offset);
-    for (i = 0; i < D_00221FD0; i++) {
+    for (i = 0; i < platform_spark_count; i++) {
         s32 kind;
 
-        position = func_00477B90(D_00221FD4);
-        set_x(&velocity, rand_range(D_00221FD8, D_00221FDC) * 0.016666668f);
-        set_y(&velocity, rand_range(D_00221FD8, D_00221FDC) * 0.016666668f);
-        set_z(&velocity, rand_range(D_00221FE0, D_00221FE4) * 0.016666668f);
+        position = vector_random_in_box(platform_spark_spawn_spread);
+        set_x(&velocity, rand_range(platform_spark_min_side_speed, platform_spark_max_side_speed) * 0.016666668f);
+        set_y(&velocity, rand_range(platform_spark_min_side_speed, platform_spark_max_side_speed) * 0.016666668f);
+        set_z(&velocity, rand_range(platform_spark_fall_speed_min, platform_spark_fall_speed_max) * 0.016666668f);
         kind = rand_below(2);
-        func_L07_00569A60(&position, &velocity, D_003A5760, kind, rand_below(3) - 1);
+        platform_spark_particle_spawn_l07(&position, &velocity, platform_spark_particle_spec, kind, rand_below(3) - 1);
     }
 }

@@ -1,20 +1,21 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_14.h"
 #include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
 } Moby;
 
 typedef struct {
     u8 pad0[0x30];
-    vu0_q f30;
+    vu0_q position;
 } Tie;
 
-extern s16 **D_0021E6F4;
-extern Tie *D_00223190;
+extern s16 **tie_group_members;
+extern Tie *level_ties;
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
     vu0_q saved[2];
@@ -34,16 +35,16 @@ s32 group_find_nearest_tie(Moby *moby, s32 group) {
 
     if (group != -1) {
         nearest_distance = 9999.0f;
-        member = D_0021E6F4[group];
+        member = tie_group_members[group];
         while (member != NULL) {
-            if (member[-1] < 0 && member != D_0021E6F4[group]) {
+            if (member[-1] < 0 && member != tie_group_members[group]) {
                 break;
             }
-            tie = &D_00223190[*(u16 *)member & 0x7FFF];
+            tie = &level_ties[*(u16 *)member & 0x7FFF];
             if (tie == NULL) {
                 break;
             }
-            member_distance = distance(tie->f30, moby->f10);
+            member_distance = distance(tie->position, moby->position);
             if (member_distance < nearest_distance) {
                 nearest_distance = member_distance;
                 nearest = *(u16 *)member & 0x7FFF;

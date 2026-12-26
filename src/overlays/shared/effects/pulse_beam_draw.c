@@ -29,11 +29,11 @@ typedef struct {
 
 extern vu0_q camera_position[];
 extern u8 quad_corners[4];
-extern f32 D_003B1DF8[4][2];
+extern f32 pulse_beam_quad_uvs[4][2];
 s32 D_002210D8 = 0x30;
-u32 D_002210DC = 0x60FF1010;
+u32 pulse_beam_color = 0x60FF1010;
 extern f32 rand_range_signed(f32, f32);
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Copies a vector. */
@@ -117,14 +117,14 @@ void pulse_beam_draw(Moby *moby) {
         vu0_q scaled = resized_at_end(side, (rand_range_signed(0.1f, 0.3f) + 0.65f) * width, saved);
         set(&wide_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3E, 1);
+    quad.texture = texture_cache_get_tex0(0x3E, 1);
     quad.clamp = 0xFF9000000260;
     quad.primitive = ((u64)D_002210D8 << 32) | 0x48;
     quad.zero = 0;
-    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = D_002210DC;
+    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = pulse_beam_color;
     for (i = 0; i < 4; i++) {
-        quad.uv[i][0] = D_003B1DF8[i][0];
-        quad.uv[i][1] = D_003B1DF8[i][1];
+        quad.uv[i][0] = pulse_beam_quad_uvs[i][0];
+        quad.uv[i][1] = pulse_beam_quad_uvs[i][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, wide_start);
     quad.v[1] = vu0_add_xyz(vars->start, wide_start);
@@ -144,14 +144,14 @@ void pulse_beam_draw(Moby *moby) {
         vu0_q scaled = resized_at_end(side, (rand_range_signed(0.05f, 0.15f) + 0.325f) * width, saved);
         set(&core_end, &scaled);
     }
-    quad.texture = func_00448F98(0x3F, 1);
+    quad.texture = texture_cache_get_tex0(0x3F, 1);
     quad.clamp = 0xFF9000000260;
     quad.primitive = ((u64)D_002210D8 << 32) | 0x48;
     quad.zero = 0;
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x60DDDDDD;
     for (i = 0; i < 4; i++) {
-        quad.uv[i][0] = D_003B1DF8[i][0];
-        quad.uv[i][1] = D_003B1DF8[i][1];
+        quad.uv[i][0] = pulse_beam_quad_uvs[i][0];
+        quad.uv[i][1] = pulse_beam_quad_uvs[i][1];
     }
     quad.v[0] = vu0_sub_xyz(vars->start, core_start);
     quad.v[1] = vu0_add_xyz(vars->start, core_start);

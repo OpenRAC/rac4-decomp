@@ -11,48 +11,48 @@ typedef struct Player Player;
 typedef struct {
     u8 pad0[0x3C];
     void (*f3C)(Player *, s32, s32, s32, s32);
-} PlayerVt;
+} PlayerVtbl;
 
 typedef struct {
     u8 pad0[0x1A4];
-    s32 f1A4;
-} Pad;
+    s32 pressed_buttons;
+} PadState;
 
 typedef struct Moby Moby;
 
 struct Player {
     u8 pad0[0x14];
-    PlayerVt *vt;
+    PlayerVtbl *vt;
     u8 pad18[0xA0 - 0x18];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x2EC - 0xB0];
     Moby *f2EC;
     u8 pad2F0[0x2FE - 0x2F0];
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad300[0x3BA - 0x300];
-    s16 f3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x25CC - 0x3BC];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2662 - 0x25D0];
     u8 hidden;
     u8 pad2663[0x2EF0 - 0x2663];
-    void *f2EF0;
+    void *moby;
     u8 pad2EF4[0x2F00 - 0x2EF4];
-    Pad *f2F00;
+    PadState *pad;
     u8 pad2F04[0x2F10 - 0x2F04];
-    s32 f2F10;
+    s32 player_index;
 };
 
 typedef struct {
     s32 destination;
-    s32 f4;
+    s32 target_moby_index;
     u8 pad8[0xC];
     f32 f14;
     f32 f18;
     f32 f1C;
     u8 pad20[4];
     f32 f24;
-    s32 f28;
+    s32 load_chunk;
     s32 f2C;
     f32 f30;
     s32 f34;
@@ -63,24 +63,24 @@ typedef struct {
     f32 f48;
     f32 f4C;
     s32 timer;
-    s32 f54;
+    s32 settle_timer;
     u8 pad58[8];
     f32 f60;
     u8 pad64[4];
     f32 f68;
     Player *traveler;
-} Vars;
+} TeleporterVars;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q pos;
-    u8 f20;
+    u8 state;
     u8 pad21[0x30 - 0x21];
     u8 f30;
     u8 pad31[0x60 - 0x31];
-    s32 f60;
+    s32 tint_color;
     u8 pad64[0xAC - 0x64];
-    Vars *vars;
+    TeleporterVars *vars;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
     u8 padBF[0xF0 - 0xBF];
@@ -92,9 +92,9 @@ typedef struct {
 } Damage;
 
 typedef struct {
-    s32 f0;
+    s32 prompt_type;
     u8 pad4[0x18];
-} Slot;
+} PromptSlot;
 
 typedef struct {
     u8 pad0[0x20];
@@ -102,46 +102,46 @@ typedef struct {
     u8 pad24[4];
     s32 f28;
     s32 f2C;
-} View;
+} CameraShake;
 
 extern s32 game_state;
 extern s32 current_level;
-extern s32 D_0021EBDC;
+extern s32 challenge_result;
 extern u8 draw_callbacks[4];
 extern s32 D_00222B50[2];
 extern Moby *moby_array;
-extern View cameras;
+extern CameraShake cameras;
 extern Player *hero_pointers[];
-extern Slot D_003B6F78[];
-extern f32 D_00222A60;
+extern PromptSlot player_prompt_slots[];
+extern f32 view_flash_intensity;
 
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
-extern void func_004494E8(s32, s32);
+extern void screen_fade_to_black(s32, s32);
 extern s32 timer_tick(s32 *);
 extern f32 math_sin(f32);
 extern s32 color_mix(s32, s32, f32);
 extern f32 rand_angle(void);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
+extern void damage_record_init(Damage *, Moby *, s32, vu0_q, f32);
 extern f32 math_approach(f32 *, f32, f32);
-extern s32 func_0047B7F8(s32, s32, s32);
+extern s32 prompt_claim(s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void hero_teleport(Player *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern s32 func_00525120(Player *);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, Damage *, f32);
 extern void chunk_switch(s32, s32);
-extern void func_L01_0045E510(Moby *);
-extern void func_L01_0045E590(Player *, f32);
-extern void func_L01_0045E690(Player *);
-extern void func_L01_0045E718(Moby *);
-extern void func_L01_0045E880(Moby *);
+extern void teleporter_set_camera_blend(Moby *);
+extern void teleporter_set_hero_alpha(Player *, f32);
+extern void teleporter_restore_hero_alpha(Player *);
+extern void teleporter_emit_rising_particle(Moby *);
+extern void teleporter_emit_falling_particle(Moby *);
 extern void teleporter_speck_spawn(Moby *, f32);
-extern void func_L01_00591C18(Moby *, s32, s32);
+extern void moby_change_state_level(Moby *, s32, s32);
 extern void water_start_ripple_patch(s32, s32);
-extern void func_L01_0068B198(Player *, vu0_q *, s32, f32);
+extern void hero_begin_teleport(Player *, vu0_q *, s32, f32);
 
 /* Whether the teleporter leads to a place in the same part of the level. */
-static __inline__ s32 stays_here(Vars *vars) {
+static __inline__ s32 stays_here(TeleporterVars *vars) {
     return vars->f2C < 0;
 }
 
@@ -174,12 +174,12 @@ static __inline__ f32 distance_xy(vu0_q a, vu0_q b) {
 /* Updates a teleporter: waits for a player to step on it and press the button, fades the player out, moves the player to
  * the teleporter it leads to (after loading another part of the level when one is set) and fades the player in again. */
 void teleporter_update(Moby *moby) {
-    Vars *vars = moby->vars;
+    TeleporterVars *vars = moby->vars;
 
-    if (game_state == 2 && moby->f20 != 8) {
-        func_L01_00591C18(moby, 1, -1);
+    if (game_state == 2 && moby->state != 8) {
+        moby_change_state_level(moby, 1, -1);
     }
-    switch (moby->f20) {
+    switch (moby->state) {
     case 0:
         moby->f30 = 255;
         moby_set_state(moby, 1, -1);
@@ -187,17 +187,17 @@ void teleporter_update(Moby *moby) {
     case 1:
         if (vars->flash >= 0.0f) {
             vars->flash -= 0.05f;
-            D_00222A60 = vars->flash;
+            view_flash_intensity = vars->flash;
         }
         if (vars->destination != -1) {
             s32 i;
             Player *player;
 
             for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
-                if (player != 0 && player->f2EC == moby && player->f2FE == 0 && player->f25CC != 20 &&
-                    distance_xy(moby->pos, player->fA0) < 1.5f && player->f25CC != 125) {
-                    func_0047B7F8(i, 12, 0x255B);
-                    if ((player->f2F00->f1A4 & 0x10) && D_003B6F78[i].f0 == 12 && game_state != 2) {
+                if (player != 0 && player->f2EC == moby && player->airborne_frames == 0 && player->state != 20 &&
+                    distance_xy(moby->pos, player->position) < 1.5f && player->state != 125) {
+                    prompt_claim(i, 12, 0x255B);
+                    if ((player->pad->pressed_buttons & 0x10) && player_prompt_slots[i].prompt_type == 12 && game_state != 2) {
                         Damage damage;
 
                         sound_play_moby(0, 0, moby);
@@ -208,11 +208,11 @@ void teleporter_update(Moby *moby) {
                         vars->f18 = 0.8f;
                         vars->f1C = 1.0f;
                         vars->f68 = 1.0f;
-                        func_L01_0068B198(player, &moby->pos, 0, *((f32 *)&moby->rot + 2));
-                        func_004742B0(&damage, moby, 0x800, *(vu0_q *)D_00222B50, 20.0f);
-                        coll_test_sphere(&moby->pos, 0x800, player->f2EF0, &damage, 1.5f);
+                        hero_begin_teleport(player, &moby->pos, 0, *((f32 *)&moby->rot + 2));
+                        damage_record_init(&damage, moby, 0x800, *(vu0_q *)D_00222B50, 20.0f);
+                        coll_test_sphere(&moby->pos, 0x800, player->moby, &damage, 1.5f);
                         vars->traveler = player;
-                        vars->f54 = 6;
+                        vars->settle_timer = 6;
                         moby_set_state(moby, 2, -1);
                     }
                 }
@@ -222,9 +222,9 @@ void teleporter_update(Moby *moby) {
     case 2: {
         s32 status = func_00525120(vars->traveler);
 
-        vars->traveler->f3BA = 5;
-        water_start_ripple_patch(vars->traveler->f2F10, 5);
-        if (status == 2 || timer_tick(&vars->f54)) {
+        vars->traveler->input_lock_timer = 5;
+        water_start_ripple_patch(vars->traveler->player_index, 5);
+        if (status == 2 || timer_tick(&vars->settle_timer)) {
             vars->f24 = 1.95f;
             vars->timer = 60;
             moby_set_state(moby, 4, -1);
@@ -234,8 +234,8 @@ void teleporter_update(Moby *moby) {
         break;
     }
     case 4:
-        vars->traveler->f3BA = 5;
-        water_start_ripple_patch(vars->traveler->f2F10, 5);
+        vars->traveler->input_lock_timer = 5;
+        water_start_ripple_patch(vars->traveler->player_index, 5);
         if (vars->timer != 0) {
             timer_tick(&vars->timer);
             if (vars->timer % 10 == 0) {
@@ -243,7 +243,7 @@ void teleporter_update(Moby *moby) {
                     s32 i;
 
                     for (i = 0; i < 200; i++) {
-                        func_L01_0045E718(moby);
+                        teleporter_emit_rising_particle(moby);
                     }
                 }
             }
@@ -255,11 +255,11 @@ void teleporter_update(Moby *moby) {
                 }
             }
             teleporter_speck_spawn(moby, 1.0f);
-            func_L01_0045E590(vars->traveler, vars->timer / 60.0f);
+            teleporter_set_hero_alpha(vars->traveler, vars->timer / 60.0f);
             if (vars->timer == 0) {
                 vars->flash = 0.6f;
-                if (vars->f28 < 0 && vars->f2C < 0) {
-                    D_00222A60 = 0.6f;
+                if (vars->load_chunk < 0 && vars->f2C < 0) {
+                    view_flash_intensity = 0.6f;
                 }
                 cameras.f20 = 0.1f;
                 cameras.f28 = 40;
@@ -272,11 +272,11 @@ void teleporter_update(Moby *moby) {
         }
         break;
     case 3:
-        vars->traveler->f3BA = 5;
-        water_start_ripple_patch(vars->traveler->f2F10, 5);
+        vars->traveler->input_lock_timer = 5;
+        water_start_ripple_patch(vars->traveler->player_index, 5);
         if (vars->flash >= 0.0f) {
             vars->flash -= 0.05f;
-            D_00222A60 = vars->flash;
+            view_flash_intensity = vars->flash;
         }
         if (vars->timer != 0) {
             {
@@ -289,7 +289,7 @@ void teleporter_update(Moby *moby) {
             timer_tick(&vars->timer);
         } else {
             vars->traveler->hidden = 1;
-            if (vars->f28 >= 0 || vars->f2C >= 0) {
+            if (vars->load_chunk >= 0 || vars->f2C >= 0) {
                 moby_set_state(moby, 6, -1);
                 if (current_level == 1 || current_level == 21) {
                     /* FAKEMATCH: the disc tests the level here and does nothing with it. Only an insn in the arm keeps
@@ -299,14 +299,14 @@ void teleporter_update(Moby *moby) {
             } else {
                 vu0_q pos;
                 Moby *target = &moby_array[vars->destination];
-                Vars *there;
+                TeleporterVars *there;
 
-                if (vars->f4 != -1) {
-                    target = &moby_array[vars->f4];
+                if (vars->target_moby_index != -1) {
+                    target = &moby_array[vars->target_moby_index];
                 }
                 there = target->vars;
                 set_point(&pos, target->pos);
-                func_004494E8(16, 0);
+                screen_fade_to_black(16, 0);
                 pos = vu0_add_z(pos, vu0_const_x(0x3E4CCCCD));
                 hero_teleport(vars->traveler, &pos, &target->rot, 0, 1, 1, 0, 1);
                 vars->f24 = 1.95f;
@@ -319,9 +319,9 @@ void teleporter_update(Moby *moby) {
                 there->f18 = vars->f18;
                 there->f1C = vars->f1C;
                 there->traveler = vars->traveler;
-                target->f20 = 5;
+                target->state = 5;
                 target->vars->timer = 60;
-                func_L01_0045E690(vars->traveler);
+                teleporter_restore_hero_alpha(vars->traveler);
                 moby_set_state(moby, 1, -1);
             }
         }
@@ -337,7 +337,7 @@ void teleporter_update(Moby *moby) {
                         s32 i;
 
                         for (i = 0; i < 200; i++) {
-                            func_L01_0045E880(moby);
+                            teleporter_emit_falling_particle(moby);
                         }
                     }
                 }
@@ -349,10 +349,10 @@ void teleporter_update(Moby *moby) {
                     }
                 }
                 if (vars->timer == 0) {
-                    func_L01_0045E690(vars->traveler);
+                    teleporter_restore_hero_alpha(vars->traveler);
                     vars->flash = 0.6f;
-                    if (vars->f28 < 0 && vars->f2C < 0) {
-                        D_00222A60 = 0.6f;
+                    if (vars->load_chunk < 0 && vars->f2C < 0) {
+                        view_flash_intensity = 0.6f;
                     }
                     cameras.f20 = 0.1f;
                     cameras.f28 = 40;
@@ -368,8 +368,8 @@ void teleporter_update(Moby *moby) {
         }
         break;
     case 7:
-        vars->traveler->f3BA = 5;
-        water_start_ripple_patch(vars->traveler->f2F10, 5);
+        vars->traveler->input_lock_timer = 5;
+        water_start_ripple_patch(vars->traveler->player_index, 5);
         if (entered(moby)) {
             vars->f30 = 0.0f;
         }
@@ -382,15 +382,15 @@ void teleporter_update(Moby *moby) {
             vars->f24 = 0.0f;
             sound_play_moby(1, 0, moby);
         }
-        callback_list_append(draw_callbacks, func_L01_0045E510, moby);
+        callback_list_append(draw_callbacks, teleporter_set_camera_blend, moby);
         break;
     case 6:
-        vars->traveler->f3BA = 5;
-        water_start_ripple_patch(vars->traveler->f2F10, 5);
+        vars->traveler->input_lock_timer = 5;
+        water_start_ripple_patch(vars->traveler->player_index, 5);
         if (entered(moby)) {
             vars->f30 = 1.0f;
             if (vars->f2C >= 0) {
-                D_0021EBDC = 1;
+                challenge_result = 1;
                 moby_set_state(moby, 8, -1);
                 break;
             }
@@ -403,27 +403,27 @@ void teleporter_update(Moby *moby) {
                 Moby *target = &moby_array[vars->destination];
 
                 target->vars->traveler = vars->traveler;
-                target->f20 = 7;
+                target->state = 7;
                 moby_set_state(moby, 1, -1);
                 vars->f24 = 1.95f;
                 if (vars->f34 >= 0) {
-                    if (vars->f28 >= 0) {
-                        chunk_switch(vars->f28, vars->f34);
+                    if (vars->load_chunk >= 0) {
+                        chunk_switch(vars->load_chunk, vars->f34);
                     }
-                } else if (vars->f28 >= 0) {
-                    chunk_switch(vars->f28, 0);
+                } else if (vars->load_chunk >= 0) {
+                    chunk_switch(vars->load_chunk, 0);
                 }
                 pos = target->pos;
                 add_to_z(&pos, vu0_const_x(0x3E4CCCCD));
                 hero_teleport(vars->traveler, &pos, &target->rot, -1, 1, 1, 0, 1);
                 moby_set_state(moby, 1, -1);
             }
-            callback_list_append(draw_callbacks, func_L01_0045E510, moby);
+            callback_list_append(draw_callbacks, teleporter_set_camera_blend, moby);
         }
         break;
     }
     if (timer_tick(&vars->blink_timer)) {
         vars->blink_timer = 60;
     }
-    moby->f60 = color_mix(0x80B0B0B0, 0x80505050, math_sin(vars->blink_timer * 6.2831855f / 60.0f) * 0.5f + 0.5f);
+    moby->tint_color = color_mix(0x80B0B0B0, 0x80505050, math_sin(vars->blink_timer * 6.2831855f / 60.0f) * 0.5f + 0.5f);
 }

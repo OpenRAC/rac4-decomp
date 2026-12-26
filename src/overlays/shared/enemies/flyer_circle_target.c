@@ -6,29 +6,29 @@
 
 typedef struct {
     u8 pad00[0x494];
-    f32 f494;
-    f32 f498;
+    f32 circle_turn_rate;
+    f32 speed;
     u8 pad49C[0x2C];
-    f32 f4C8;
-    f32 f4CC;
+    f32 circle_radius;
+    f32 circle_speed;
     u8 pad4D0[0xD];
     u8 f4DD;
     u8 pad4DE[0x22];
-    vu0_q f500;
-} Vars;
+    vu0_q circle_center;
+} FlyerVars;
 
 typedef struct {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x8C];
-    Vars *fAC;
+    FlyerVars *pvars;
 } Moby;
 
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_00476158(f32 *, f32, f32, f32, f32);
+extern void math_velocity_approach_accel(f32 *, f32, f32, f32, f32);
 extern void func_L01_005AB4A0(Moby *, vu0_q, f32);
 
 /* The offset of an angle and a length on the ground, w kept. */
@@ -43,23 +43,23 @@ static __inline__ void flat_offset(vu0_q *offset, f32 angle, f32 length) {
 /* Lets a moby circle its centre: picks a radius and a speed, moves it one step on, or stops it. offset is read before it is
  * set, as on the disc: only its w is left. */
 s32 flyer_circle_target(Moby *moby, s32 event) {
-    Vars *pvars = moby->fAC;
+    FlyerVars *pvars = moby->pvars;
 
     switch (event) {
     case 0:
         pvars->f4DD = 0;
-        pvars->f4C8 = rand_range(8.0f, 13.0f);
-        pvars->f4CC = pvars->f498 * 0.016666668f;
+        pvars->circle_radius = rand_range(8.0f, 13.0f);
+        pvars->circle_speed = pvars->speed * 0.016666668f;
         break;
     case 1: {
         vu0_q offset;
         f32 angle;
 
-        func_00476158(&pvars->f4CC, 0.0f, 0.0019444445f, 0.0019444445f, 0.20000002f);
-        angle = math_atan2(vec_x(moby->f10) - vec_x(pvars->f500), vec_y(moby->f10) - vec_y(pvars->f500));
-        angle = angle_add(angle, pvars->f494 * 0.017453292f);
-        flat_offset(&offset, angle, pvars->f4C8);
-        func_L01_005AB4A0(moby, vu0_add_xyz(offset, pvars->f500), pvars->f4CC);
+        math_velocity_approach_accel(&pvars->circle_speed, 0.0f, 0.0019444445f, 0.0019444445f, 0.20000002f);
+        angle = math_atan2(vec_x(moby->position) - vec_x(pvars->circle_center), vec_y(moby->position) - vec_y(pvars->circle_center));
+        angle = angle_add(angle, pvars->circle_turn_rate * 0.017453292f);
+        flat_offset(&offset, angle, pvars->circle_radius);
+        func_L01_005AB4A0(moby, vu0_add_xyz(offset, pvars->circle_center), pvars->circle_speed);
         break;
     }
     case 4:

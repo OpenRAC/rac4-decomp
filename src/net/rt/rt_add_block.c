@@ -5,7 +5,7 @@
 
 extern void *libc_memset(void *, s32, s32);
 extern void *libc_memcpy(void *, void *, s32);
-extern void func_01EAD988(u8 *, u8 *);
+extern void rt_integer_add(u8 *, u8 *);
 /* Adds the 64-byte number src to the 64-byte number a as integers and keeps the low 64 bytes in a. */
 void rt_add_block(u8 *dst, u8 *src) {
     u8 dst_number[512];
@@ -14,6 +14,6 @@ void rt_add_block(u8 *dst, u8 *src) {
     libc_memset(src_number, 0, sizeof(src_number));
     libc_memcpy(dst_number, dst, 0x40);
     libc_memcpy(src_number, src, 0x40);
-    func_01EAD988(dst_number, src_number);
+    rt_integer_add(dst_number, src_number);
     libc_memcpy(dst, dst_number, 0x40);
 }

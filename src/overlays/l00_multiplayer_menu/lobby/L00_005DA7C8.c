@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern s32 func_005545E0();
 extern s32 func_00554600();
-extern s32 func_L00_00556ED8(s32, s32, void *);
-extern s32 func_L00_00556F28(s32, u32, s32);
+extern s32 dnas_memory_read_length(s32, s32, void *);
+extern s32 dnas_memory_decrypt_file(s32, u32, s32);
 extern s32 func_L00_005D9D80(s32, u32);
 
 /* Reads a length-prefixed block from source into the buffer that follows the 8-byte header at header
@@ -26,7 +27,7 @@ s32 func_L00_005DA7C8(s32 *header, s32 data, s32 source, s32 capacity, s32 *err)
     *err = t1;
     if (t1 == 0) {
         u32 m = 0x80000000;
-        t2 = func_L00_00556ED8(source, data, &size);
+        t2 = dnas_memory_read_length(source, data, &size);
         *err = t2;
         if (t2 & m) {
             status = 2;
@@ -34,7 +35,7 @@ s32 func_L00_005DA7C8(s32 *header, s32 data, s32 source, s32 capacity, s32 *err)
             *err = size;
             status = 7;
         } else {
-            t3 = func_L00_00556F28(source, size, data);
+            t3 = dnas_memory_decrypt_file(source, size, data);
             *err = t3;
             if (t3 & m) {
                 status = 3;

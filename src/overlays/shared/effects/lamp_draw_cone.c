@@ -24,17 +24,17 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0xAC];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0x10];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 extern vu0_q *quad_corners;
 extern u32 *quad_colors;
 extern TexCoord *quad_uvs;
 extern s32 D_00220438;
-extern f32 D_003AC9C0[];
-extern f32 D_003ACAC8[];
+extern f32 ring_cosine_table[];
+extern f32 ring_sine_table[];
 
 extern void libc_memset(void *, s32, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -74,8 +74,8 @@ void lamp_draw_cone(Moby *moby, f32 start_fraction, f32 end_fraction) {
     s32 i;
 
     libc_memset(&st, 0, sizeof(st));
-    vars = moby->fAC;
-    place_matrix(m, moby->fC0);
+    vars = moby->pvars;
+    place_matrix(m, moby->basis);
     m[3] = vars->position;
     xy = vu0_pair_const_q(0, 0);
     near = vu0_set_zw(near, vu0_join(xy, vu0_pair_mixed(vars->length * start_fraction, 1.0f)));
@@ -90,7 +90,7 @@ void lamp_draw_cone(Moby *moby, f32 start_fraction, f32 end_fraction) {
     }
     color = vars->color | 0xFF000000;
     gs_set_texture(&quad_corners, 0x16);
-    rows = moby->fC0;
+    rows = moby->basis;
     reach = vu0_float_x(start_fraction);
     gs_set_blend_mode(&quad_corners, 4, 1, 1);
     D_00220438 |= 1;
@@ -98,7 +98,7 @@ void lamp_draw_cone(Moby *moby, f32 start_fraction, f32 end_fraction) {
     colors = quad_colors;
     coords = quad_uvs;
     for (i = 0; i < 17; i++) {
-        vu0_q ring = vu0_join(vu0_quad_floats(D_003ACAC8[i * 4] * radius, D_003AC9C0[i * 4] * radius), vu0_pair_const_q(0, 0));
+        vu0_q ring = vu0_join(vu0_quad_floats(ring_sine_table[i * 4] * radius, ring_cosine_table[i * 4] * radius), vu0_pair_const_q(0, 0));
 
         far = vu0_set_xy(far, ring);
         near = vu0_set_xy(near, ring);

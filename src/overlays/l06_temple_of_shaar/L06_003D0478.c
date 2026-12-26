@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 /* What the object keeps for itself. */
 typedef struct {
@@ -48,7 +49,7 @@ extern f32 rand_range(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 angle_wrap(f32);
-extern void func_L06_003D0C28(Moby *);
+extern void moby_draw_front_glow_l06(Moby *);
 
 /* Says once for each state that it is new. */
 static __inline__ s32 first(Moby *moby) {
@@ -92,7 +93,7 @@ void func_L06_003D0478(Moby *moby) {
     f32 now;
 
     if (moby->state != 0) {
-        callback_list_append(D_00222398, func_L06_003D0C28, moby);
+        callback_list_append(D_00222398, moby_draw_front_glow_l06, moby);
     }
     switch (moby->state) {
     case 0:

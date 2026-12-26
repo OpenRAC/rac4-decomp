@@ -9,10 +9,10 @@ typedef struct Type1 {
     u32 f24;
 } Type1;
 
-extern s32 func_L00_00514EC0(Type1 *);
-extern s32 func_L00_00514FB0(s32, s32, Type1 *);
-extern s32 func_L00_004F0820(s32 *);
-extern s32 func_L00_00515110(Type1 *);
+extern s32 dnas_check_header_magic(Type1 *);
+extern s32 dnas_check_reply_type(s32, s32, Type1 *);
+extern s32 dnas_save_server_token(s32 *);
+extern s32 dnas_check_server_token(Type1 *);
 u32 func_L00_004F1710(u32 value);
 
 /* Validates a reply's message header, sets a flag when the second check returns 0, and outputs
@@ -21,10 +21,10 @@ s32 dnas_read_message_header(s32 kind, s32 arg1, u32 *out, Type1 *p, s32 *fresh)
 {
     s32 r;
 
-    if (func_L00_00514EC0(p) < 0) {
+    if (dnas_check_header_magic(p) < 0) {
         return -0x6A;
     }
-    r = func_L00_00514FB0(kind, arg1, p);
+    r = dnas_check_reply_type(kind, arg1, p);
     if (r < 0) {
         return -0x6A;
     }
@@ -32,8 +32,8 @@ s32 dnas_read_message_header(s32 kind, s32 arg1, u32 *out, Type1 *p, s32 *fresh)
         *fresh = 1;
     }
     if (kind == 5) {
-        func_L00_004F0820(&p->f4);
-    } else if (func_L00_00515110(p) < 0) {
+        dnas_save_server_token(&p->f4);
+    } else if (dnas_check_server_token(p) < 0) {
         return -0x6A;
     }
     *out = func_L00_004F1710(p->f24);

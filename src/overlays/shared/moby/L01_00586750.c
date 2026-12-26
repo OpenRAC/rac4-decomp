@@ -1,16 +1,17 @@
 #include "common.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 extern void *func_L00_005DEBD0(s32, s32, s32);
-extern void func_L01_005241D8(s32);
-extern u8 *func_L01_00584068(s32);
+extern void camera_scene_start(s32);
+extern u8 *mission_get_record(s32);
 s32 current_mission = 0;
 extern s32 moby_array;
 
-// Looks up the current record; runs func_L01_005241D8 on its +0xC id, or else checks
+// Looks up the current record; runs `camera_scene_start` on its +0xC id, or else checks
 // the +0x10 object's callbacks (tables 0x14 then 0x13).
 s32 func_L01_00586750(void) {
-    u8 *rec = func_L01_00584068(current_mission);
+    u8 *rec = mission_get_record(current_mission);
     s32 id;
     s32 id2;
     u8 *obj;
@@ -20,7 +21,7 @@ s32 func_L01_00586750(void) {
     if (rec != 0) {
         id = *(s32 *)(rec + 0xC);
         if (id != -1) {
-            func_L01_005241D8(id);
+            camera_scene_start(id);
             return 1;
         }
         id2 = *(s32 *)(rec + 0x10);

@@ -3,6 +3,7 @@
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
@@ -32,19 +33,19 @@ u8 D_L00_00220A98 = 1;
 extern void *libc_memset(void *, s32, s32);
 extern u32 libc_strlen(const char *);
 extern char *libc_strncpy(char *, const char *, u32);
-extern void func_L00_005C9B98(s32, s32);
-extern const char *func_0045E850(s32);
-extern s32 func_L00_0070CB28(u8 *, char *);
+extern void mp_profile_apply_settings(s32, s32);
+extern const char *text_get(s32);
+extern s32 mp_account_register_with_retry(u8 *, char *);
 extern void func_L00_007092B0(void);
 extern void func_L00_0070A5F8(void);
-extern void func_L00_00711260(void);
+extern void mp_lobby_state_clear(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, f32, s32);
-extern void func_L00_0071EA40(void *, s32);
-extern s32 func_L00_0071AC10(void *);
+extern void mp_text_entry_set_keyboard_type(void *, s32);
+extern s32 mp_text_entry_adopt_keyboard(void *);
 extern s32 mp_account_sign_in(Account *, u8 *, char *, s32 *);
 extern s32 func_L00_007665A0(u8 *);
-extern s32 func_L00_0076CA60(u8 *, s32);
-extern s32 func_L00_00776038(u8 *);
+extern s32 mp_clan_refresh(u8 *, s32);
+extern s32 mp_ignore_request(u8 *);
 extern s32 func_L00_007819A8(u8 *);
 extern s32 func_L00_0077CCD8(s32, s32);
 
@@ -65,13 +66,13 @@ s32 func_L00_0070C718__pal(s32 index, s32 retry)
     } else {
         do {
             void *menu = mp_menu_manager->menu;
-            s32 previous = func_L00_0071AC10(menu);
+            s32 previous = mp_text_entry_adopt_keyboard(menu);
             s32 action;
             finished = 1;
-            action = func_L00_0071D9E8(ctx, func_0045E850(0x1183), text, 0, 16, 1, 0, NULL, 1);
-            func_L00_0071EA40(menu, previous);
+            action = mp_menu_show_text_entry(ctx, text_get(0x1183), text, 0, 16, 1, 0, NULL, 1);
+            mp_text_entry_set_keyboard_type(menu, previous);
             if (action == 2 || !libc_strlen(text)) {
-                if (mp_menu_show_message_box(ctx, 0, (s32)func_0045E850(0x1B9E), 20, 0, 0, 0.6f, 0) == 16)
+                if (mp_menu_show_message_box(ctx, 0, (s32)text_get(0x1B9E), 20, 0, 0, 0.6f, 0) == 16)
                     result = 0;
                 else finished = 0;
             }
@@ -81,42 +82,42 @@ s32 func_L00_0070C718__pal(s32 index, s32 retry)
         s32 *output = &out;
         s32 complete;
         do {
-            result = mp_account_sign_in(((Session *)D_002234A4)->account, entry, text, output);
+            result = mp_account_sign_in(((Session *)mp_session_pal)->account, entry, text, output);
             complete = 1;
             if (result) {
-                Session *s = D_002234A4;
+                Session *s = mp_session_pal;
                 func_L00_007819A8(s->f68);
                 func_L00_0077CCD8((s32)s->f68, 10);
-                func_L00_0076CA60(s->profile, 1);
+                mp_clan_refresh(s->profile, 1);
                 func_L00_007665A0(s->service);
-                func_L00_00776038(s->f4C);
+                mp_ignore_request(s->f4C);
                 func_L00_007092B0();
                 func_L00_0070A5F8();
-                func_L00_00711260();
-                func_L00_005C9B98(index, 0);
+                mp_lobby_state_clear();
+                mp_profile_apply_settings(index, 0);
             } else if (D_L00_00220A98) {
                 const char *title;
-                switch (((Session *)D_002234A4)->account->status) {
+                switch (((Session *)mp_session_pal)->account->status) {
                 case -998:
-                    mp_menu_show_message_box(ctx, 0, (s32)func_0045E850(0x12D5), 4, 0, 0, 0.6f, 0);
-                    if (retry && mp_menu_show_message_box(ctx, 0, (s32)func_0045E850(0xF61), 3, 0, 0, 0.6f, 0) == 1) {
-                        if (func_L00_0070CB28(entry, text)) complete = 0;
+                    mp_menu_show_message_box(ctx, 0, (s32)text_get(0x12D5), 4, 0, 0, 0.6f, 0);
+                    if (retry && mp_menu_show_message_box(ctx, 0, (s32)text_get(0xF61), 3, 0, 0, 0.6f, 0) == 1) {
+                        if (mp_account_register_with_retry(entry, text)) complete = 0;
                     }
                     break;
                 case -978:
-                    mp_menu_show_message_box(ctx, 0, (s32)func_0045E850(0x1CA9), 4, 0, 0, 0.6f, 0);
+                    mp_menu_show_message_box(ctx, 0, (s32)text_get(0x1CA9), 4, 0, 0, 0.6f, 0);
                     break;
                 case -997:
-                    mp_menu_show_message_box(ctx, 0, (s32)func_0045E850(0x12D6), 4, 0, 0, 0.6f, 0);
+                    mp_menu_show_message_box(ctx, 0, (s32)text_get(0x12D6), 4, 0, 0, 0.6f, 0);
                     break;
                 case -972:
                 case -953:
-                    title = func_0045E850(0x12CF);
-                    mp_menu_show_message_box(ctx, (s32)title, (s32)func_0045E850(0x38BC), 4, 0, 0, 0.6f, 0);
+                    title = text_get(0x12CF);
+                    mp_menu_show_message_box(ctx, (s32)title, (s32)text_get(0x38BC), 4, 0, 0, 0.6f, 0);
                     break;
                 default:
-                    title = func_0045E850(0x2ED6);
-                    mp_menu_show_message_box(ctx, (s32)title, (s32)func_0045E850(0xF78), 4, 0, 0, 0.6f, 0);
+                    title = text_get(0x2ED6);
+                    mp_menu_show_message_box(ctx, (s32)title, (s32)text_get(0xF78), 4, 0, 0, 0.6f, 0);
                 }
             }
         } while (!complete);

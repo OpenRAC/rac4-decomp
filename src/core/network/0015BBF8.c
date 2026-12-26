@@ -2,7 +2,7 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern void func_0015A078(void *);
+extern void vu0_dma_send_chain_and_wait(void *);
 extern void voice_chat_update(void);
 extern s32 D_0010F1E0[];
 extern s32 D_001170D0[];
@@ -17,8 +17,8 @@ void func_0015BBF8(void) {
     }
 
     if (s0[0x225] != 0) {
-        func_0015A078(D_0010F1E0);
-        func_0015A078(D_001170D0);
+        vu0_dma_send_chain_and_wait(D_0010F1E0);
+        vu0_dma_send_chain_and_wait(D_001170D0);
         s0[0x225] = 0;
     }
 }

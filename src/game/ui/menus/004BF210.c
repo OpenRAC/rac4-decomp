@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 
 typedef struct Record {
     u8 unknown00[0x3C];
@@ -6,7 +7,7 @@ typedef struct Record {
     s32 current;
 } Record;
 
-extern Record *func_0054A998(s32 type);
+extern Record *challenge_def_get(s32 type);
 
 /* Gives the words at +0x40 and +0x3C of the challenge record for cup index 0 to 4, or 0 and -1
    for other indices. */
@@ -37,7 +38,7 @@ void func_004BF210(s32 cup, s32 *current, s32 *previous)
         break;
     }
     if (cup != -1) {
-        record = func_0054A998(cup);
+        record = challenge_def_get(cup);
         *current = record->current;
         *previous = record->previous;
     }

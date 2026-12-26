@@ -2,7 +2,7 @@
 #include "names/game.h"
 
 void omega_mod_remove(char *, s32, s32);
-s32 func_00549BD8(char *, s32);
+s32 omega_mod_is_unlocked(char *, s32);
 /* Fits an omega mod to a weapon after returning the one already there. Mod 0 just clears the
    slot; returns 0 for a mod that is not unlocked. */
 s32 omega_mod_equip(char *inventory, s32 weapon, s32 mod) {
@@ -10,7 +10,7 @@ s32 omega_mod_equip(char *inventory, s32 weapon, s32 mod) {
         return 0;
     }
     omega_mod_remove(inventory, weapon, 1);
-    if (func_00549BD8(inventory, mod) != 0 || mod == 0) {
+    if (omega_mod_is_unlocked(inventory, mod) != 0 || mod == 0) {
         ((u8 *)(weapon * 0x44 + (s32)inventory))[0xA3C] = mod;
         return 1;
     }

@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern void func_L00_005EE5E8(s32, void *);
-extern void func_00470990(s32, s32, s32, s32);
-extern void func_004709A8(s32, s32 *, s32 *, s32 *);
-extern void func_L00_006B1260(u8 *);
+extern void moby_update_tint_level(s32, void *);
+extern void moby_set_rgb_pal(s32, s32, s32, s32);
+extern void moby_get_rgb(s32, s32 *, s32 *, s32 *);
+extern void hero_sync_part_colors(u8 *);
 
 // While in state 0x7F/0x90/0x81 for under 25 frames, save the object's +0x38 and flash its colour; restore it afterwards.
 void hero_update_state_flash(u8 *hero) {
@@ -22,7 +23,7 @@ void hero_update_state_flash(u8 *hero) {
             *(s64 *)(hero + 0x2DE0) = *(s64 *)(*(s32 *)(hero + 0x2EF0) + 0x38);
             *(s32 *)(hero + 0x2DE8) = 1;
         }
-        func_004709A8(*(s32 *)(hero + 0x2EF0), &r, &g, &b);
+        moby_get_rgb(*(s32 *)(hero + 0x2EF0), &r, &g, &b);
         if (*(s32 *)(hero + 0x370) % 4 < 3) {
             r = 0;
             g = 0;
@@ -32,11 +33,11 @@ void hero_update_state_flash(u8 *hero) {
             g = 0x90;
             b = 0xF0;
         }
-        func_00470990(*(s32 *)(hero + 0x2EF0), r, g, b);
-        func_L00_006B1260(hero);
+        moby_set_rgb_pal(*(s32 *)(hero + 0x2EF0), r, g, b);
+        hero_sync_part_colors(hero);
     } else if (*(s32 *)(hero + 0x2DE8) != 0) {
         *(s64 *)(*(s32 *)(hero + 0x2EF0) + 0x38) = *(s64 *)(hero + 0x2DE0);
         *(s32 *)(hero + 0x2DE8) = 0;
     }
-    func_L00_005EE5E8(*(s32 *)(hero + 0x2EF0), hero + 0x2EBC);
+    moby_update_tint_level(*(s32 *)(hero + 0x2EF0), hero + 0x2EBC);
 }

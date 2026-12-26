@@ -3,13 +3,14 @@
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 extern s32 dme_send_app(s32 kind, void *obj, s32 c, s32 e, s32 f, s32 g);
 extern s32 D_0021218C[];
 typedef struct { s16 x[9]; } Rec;
-typedef struct { s32 x[5]; } T20;
-typedef struct { s16 x[5]; } T10;
-typedef struct { s32 x[10]; } T40;
+typedef struct { s32 x[5]; } FiveWords;
+typedef struct { s16 x[5]; } FiveHalves;
+typedef struct { s32 x[10]; } TenWords;
 
 typedef struct {
     s32 f0;
@@ -19,7 +20,7 @@ typedef struct {
     u8 fC;
     u8 pD[0xA8 - 0xD];
     Rec rec[4][10];
-} Type1;
+} MatchStats;
 
 typedef struct {
     u8 b;
@@ -27,70 +28,70 @@ typedef struct {
 } Type2;
 
 typedef struct {
-    T40 a;
-    T20 c[12];
-    T10 d[6];
-    T40 e;
-    T40 p17C;
-    T40 f;
-    T20 g;
-    T20 h;
+    TenWords a;
+    FiveWords c[12];
+    FiveHalves d[6];
+    TenWords e;
+    TenWords p17C;
+    TenWords f;
+    FiveWords g;
+    FiveWords h;
     u8 p1F4[0xEC];
     Type2 *f2E0;
-} Type3;
+} MatchStatTables;
 
 typedef struct {
     u8 p0[8];
-    s32 f8;
+    s32 connection;
     u8 pC[0x194 - 0xC];
     u8 f194;
     u8 p195[0x258 - 0x195];
     s32 f258;
     u8 p25C[0x7F8 - 0x25C];
     u8 f7F8;
-} Type4;
+} OnlineSessionState;
 
 typedef struct {
     u8 p0[4];
-    s32 f4;
-    s32 f8;
-    u8 fC;
-    u8 fD;
+    s32 time_limit_ms;
+    s32 start_time;
+    u8 state;
+    u8 match_team_count;
     u8 pE[0x22 - 0xE];
     u8 f22[8];
     u8 p2A[2];
-    s32 f2C;
-    s32 f30;
+    s32 winning_team;
+    s32 winning_player;
     s32 f34;
     Rec rec[4][10];
-    T40 a;
-    T20 c[12];
-    T10 d[6];
-    T40 e;
-    T40 f;
-    T20 g;
-    T20 h;
+    TenWords a;
+    FiveWords c[12];
+    FiveHalves d[6];
+    TenWords e;
+    TenWords f;
+    FiveWords g;
+    FiveWords h;
     u8 p4D4[0x4E8 - 0x4D4];
-} Type5;
+} MatchStateMessage;
 
-extern Type1 match_stats;
-extern Type3 D_003549A8;
-extern Type4 D_001721E0;
+extern MatchStats match_stats;
+extern MatchStatTables D_003549A8;
+extern OnlineSessionState online_session_state_pal;
 
 /* When this console is the host, packs the match counters and result tables into a 0x4E8-byte
    block and sends it to a client (-1 for all). */
 void match_send_state(s32 client) {
-    Type5 buf;
+    MatchStateMessage buf;
     Rec (*s)[10];
     s32 i;
 
-    buf.f2C = -1;
-    buf.fC = match_stats.f8;
-    buf.fD = match_stats.fC;
-    buf.f4 = match_stats.f0;
-    buf.f8 = match_stats.f4;
-    buf.f30 = -1;
-    D_001721E0.f194 = 0;
+    buf.winning_team = -1;
+    buf.state = match_stats.f8;
+    buf.match_team_count = match_stats.fC;
+    buf.time_limit_ms = match_stats.f0;
+    buf.start_time = match_stats.f4;
+    buf.winning_player = -1;
+    online_session_state_pal.f194 = 0;
     buf.f34 = 0;
     s = match_stats.rec;
     for (i = 0; i < 9; i++) {
@@ -125,7 +126,7 @@ void match_send_state(s32 client) {
     for (i = 0; i < 8; i++) {
         buf.f22[i] = D_003549A8.f2E0[i + 0x20].b;
     }
-    if (D_001721E0.f258 == 0) {
-        dme_send_app(D_001721E0.f7F8 | 0x40, (void *)D_001721E0.f8, client, D_0021218C[0], 0x4E8, (s32)&buf);
+    if (online_session_state_pal.f258 == 0) {
+        dme_send_app(online_session_state_pal.f7F8 | 0x40, (void *)online_session_state_pal.connection, client, D_0021218C[0], 0x4E8, (s32)&buf);
     }
 }

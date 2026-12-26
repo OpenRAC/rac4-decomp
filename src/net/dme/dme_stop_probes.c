@@ -4,19 +4,19 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type2 Type2;
-struct Type2 {
-    u8 f0;
+typedef struct DmeDiscoveryProbe DmeDiscoveryProbe;
+struct DmeDiscoveryProbe {
+    u8 state;
     char _p1[0x3];
-    NetAddressWords f4;
+    NetAddressWords address;
     char _pC[0x10];
-    void (*f1C)(s32, u8 *, s32);
+    void (*callback)(s32, u8 *, s32);
 };
 
-extern s32 func_01EA8D80(void);
+extern s32 rt_discovery_close(void);
 extern s32 dme_map_transport_error(s32);
 extern void libc_memset(void *, s32, s32);
-extern Type2 dme_discovery_probes[];
+extern DmeDiscoveryProbe dme_discovery_probes[];
 extern s32 dme_discovery_active[];
 
 /* Fails every outstanding discovery probe with error 14, stops discovery and clears the probe
@@ -27,22 +27,22 @@ s32 dme_stop_probes(void)
     u32 i;
 
     for (i = 0; i < 0x100; i++) {
-        Type2 *probe = &dme_discovery_probes[i];
-        if (probe->f0 == 1 || probe->f0 == 2) {
-            probe->f0 = 4;
+        DmeDiscoveryProbe *probe = &dme_discovery_probes[i];
+        if (probe->state == 1 || probe->state == 2) {
+            probe->state = 4;
         }
-        if (probe->f0 == 4) {
-            func_01EA8C38(address, probe->f4);
-            if (probe->f1C != NULL) {
-                probe->f1C(0xE, address, 0);
-                probe->f1C = NULL;
+        if (probe->state == 4) {
+            rt_address_format(address, probe->address);
+            if (probe->callback != NULL) {
+                probe->callback(0xE, address, 0);
+                probe->callback = NULL;
             }
-            probe->f0 = 0;
+            probe->state = 0;
         }
     }
 
     if (dme_discovery_active[0] != 0) {
-        s32 error = dme_map_transport_error(func_01EA8D80());
+        s32 error = dme_map_transport_error(rt_discovery_close());
         if (error != 0) {
             return error;
         }

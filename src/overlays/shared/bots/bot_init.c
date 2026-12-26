@@ -39,7 +39,7 @@ typedef struct {
     s32 flags;
 } Sub3F0;
 
-extern u64 D_L01_00398160[], D_L01_00398420[];
+extern u64 bot_anim_sets[], D_L01_00398420[];
 extern s32 current_level, current_mission;
 extern u8 *moby_spawn(s32, s32);
 extern void moby_update_bounds(u8 *);
@@ -48,15 +48,15 @@ extern s32 rand_below(s32);
  * to the lookup routines that also accept floating-point inputs. */
 extern void func_L00_00710C48(u8 *);
 extern void func_00484098(u8 *);
-extern s32 func_L01_005B4CC8(u8 *, u8 *, s32, f32);
-extern s32 func_00488870(u8 *, f32, f32, f32, f32);
-extern s32 func_004888E0(u8 *, f32, f32, f32, f32, f32, f32, f32);
-extern s32 func_00488980(u8 *, f32, f32, f32);
-extern void func_004844E0(u8 *, u64 *, u64 *);
-extern void func_L01_005B0B70(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 moby_motion_attach_partner(u8 *, u8 *, s32, f32);
+extern s32 moby_motion_set_collision_size(u8 *, f32, f32, f32, f32);
+extern s32 moby_motion_set_speed_params(u8 *, f32, f32, f32, f32, f32, f32, f32);
+extern s32 moby_motion_set_turn_rates(u8 *, f32, f32, f32);
+extern void moby_motion_set_anim_sets(u8 *, u64 *, u64 *);
+extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_00569EA0(void *);
-extern void func_L01_00459978(u8 *);
-extern void func_L01_00459870(u8 *, s32);
+extern void bot_respawn(u8 *);
+extern void bot_die(u8 *, s32);
 
 /* Sets up a bot: creates and places its second moby, sets up its movement, animation, health and
    collision data, and spawns it or puts it in the dead state. */
@@ -89,15 +89,15 @@ void bot_init(u8 *moby)
     two = 2.0f;
     func_L00_00710C48(*held_slot);
     func_00484098(moby);
-    func_L01_005B4CC8(moby, *held_slot, 0, 3.1415927f);
-    func_00488870(moby, 1.0f, half, two, 6.0f);
-    func_004888E0(moby, 0.00166666671f, 0.00555555569f, 0.0500000045f, 0.116666675f, 0.0666666701f, 0.0666666701f, 0.183333337f);
-    func_00488980(moby, 0.00349065871f, 0.00349065871f, 0.209439531f);
+    moby_motion_attach_partner(moby, *held_slot, 0, 3.1415927f);
+    moby_motion_set_collision_size(moby, 1.0f, half, two, 6.0f);
+    moby_motion_set_speed_params(moby, 0.00166666671f, 0.00555555569f, 0.0500000045f, 0.116666675f, 0.0666666701f, 0.0666666701f, 0.183333337f);
+    moby_motion_set_turn_rates(moby, 0.00349065871f, 0.00349065871f, 0.209439531f);
     s50 = (Sub50 *)(vars + 0x50);
     s50->x10 = half;
     s50->x14 = half;
     *(s32 *)(vars + 0x50) |= 0x302;
-    func_004844E0(moby, D_L01_00398160, D_L01_00398420);
+    moby_motion_set_anim_sets(moby, bot_anim_sets, D_L01_00398420);
     s310 = (Sub310 *)(vars + 0x310);
     s310->x44 = 2.25f;
     s310->x1C = 0x403;
@@ -120,14 +120,14 @@ void bot_init(u8 *moby)
     for (i = 0; i < 6; i++) {
         if (health->values[i] == 0) health->values[i] = 4;
     }
-    func_L01_005B0B70(moby, 28, 8, 2, 4, 0xFFFF, 0xFFFF, -1, 9);
+    moby_reaction_vars_setup(moby, 28, 8, 2, 4, 0xFFFF, 0xFFFF, -1, 9);
     s200[0x11] = 1;
     s3F0->x4 = 1.0f;
     s3F0->flags |= 4;
     *(u16 *)(moby + 0x36) |= 0x10;
     func_L01_00569EA0(s438);
-    if (vars[0x458] && vars[0x459]) func_L01_00459978(moby);
-    else func_L01_00459870(moby, 1);
+    if (vars[0x458] && vars[0x459]) bot_respawn(moby);
+    else bot_die(moby, 1);
     if ((current_level == 1 || current_level == 21) && current_mission == 20)
         *(u16 *)(moby + 0x32) = 0x100;
 }

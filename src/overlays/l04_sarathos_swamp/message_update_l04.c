@@ -1,0 +1,212 @@
+/* Adapted from the PAL subtitle update in merged src/pal/game/ui/hud/message_update.c.
+ * Regional NTSC-U uses eight duration ticks per character rather than the PAL rate. */
+#include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/level_04.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
+typedef struct MessageRecord {
+    u16 play_count;
+    u8 pad2[2];
+    u32 last_played_time;
+    u32 level_mask;
+} MessageRecord;
+
+extern MessageRecord message_records[];
+extern u8 *hero_list[];
+enum { PLAYER_SLOT_COUNT = 10 };
+
+typedef struct {
+    s32 mode, age, id, index, line, record, field18;
+    u32 handle;
+    s16 wait, duration, delay;
+    u8 active, pending;
+} State;
+
+typedef struct {
+    s32 id : 16;
+    s32 record : 14;
+    s32 rank : 2;
+    void *source;
+    f32 x, y, nearDist, farDist;
+} Event;
+
+typedef struct {
+    s16 tail, head, count, pad;
+    Event events[16];
+} Queue;
+
+typedef struct {
+    char *text;
+    s16 id, normal, single, special;
+    u16 sound, pad;
+} Message;
+
+typedef struct {
+    u8 pad0[4];
+    u8 sound, text;
+    u8 pad6[0xA2];
+    u8 layout;
+} Options;
+
+typedef struct {
+    s32 kind;
+    u8 pad[0x18];
+} Slot;
+
+extern State D_00247820[];
+extern Queue message_event_queue;
+extern Options game_settings;
+extern s32 game_state, current_level;
+extern u32 play_time_frames;
+
+extern Message *D_00222624;
+extern Slot D_003AEFB8[];
+
+extern s32 timer_tick_short(s16 *);
+extern void message_stop_voice(void);
+extern void message_set_mode(s32);
+extern u32 message_queue_next_index(void);
+extern s32 message_index_find(s32);
+extern void message_queue_pop(void);
+extern s32 func_0045E020(s32);
+extern s32 help_log_add(s32);
+extern void sound_stream_find_sectors(s32, s32, s32, s32 *, s32 *, s32);
+extern u32 voice_stream_play(s32, s32, s32, void *, u32);
+extern s32 sound_stream_set_xy(f32, f32, void *, u32);
+extern s32 sound_stream_set_distance_range(s32, s32, f32, f32);
+extern s32 libc_strlen(char *);
+extern s32 message_queue_is_empty(void);
+extern s32 prompt_claim(s32, s32, s32);
+extern s32 message_skip_is_requested(void);
+extern s32 message_playback_is_finished(void);
+extern void message_cancel_current(void);
+extern void message_clear_pending(void);
+
+/* Counts one more occurrence of a message record and stores the time and current level in it. */
+static inline void updateRecord(s32 record) {
+    MessageRecord *base = message_records;
+    MessageRecord *rec = base + record;
+    u32 current;
+
+    if (rec->play_count <= 0xFFFE) rec->play_count++;
+    current = play_time_frames;
+    if (rec->last_played_time < current) rec->last_played_time = current;
+    rec->level_mask = rec->level_mask | (1 << ((current_level - 1) % 20)) | 0x80000000;
+}
+
+
+extern s32 is_multiplayer, local_play_mode;
+extern u8 *hero_list[];
+extern s32 D_002227F8;
+
+/* Process the next frontend message and its sound and subtitle timers. */
+void message_update_l04(void)
+{
+    if (!D_00247820[0].active) {
+        if (timer_tick_short(&D_00247820[0].wait)) {
+            D_00247820[0].active = 1;
+        }
+        return;
+    }
+    if (game_state != 0 && game_state != 4) return;
+    if (!game_settings.sound) message_stop_voice();
+    D_00247820[0].age++;
+    switch (D_00247820[0].mode) {
+    case 0:
+        if (D_00247820[0].pending) {
+            message_set_mode(2);
+            return;
+        }
+        while (!message_queue_is_empty()) {
+            s32 index = message_queue_next_index();
+            if (message_event_queue.events[index].id == -1 || (D_00247820[0].index = message_index_find(message_event_queue.events[index].id)) == -1) {
+                message_queue_pop();
+                continue;
+            }
+
+            D_00247820[0].id = message_event_queue.events[index].id;
+            D_00247820[0].record = message_event_queue.events[index].record;
+            D_00247820[0].line = -1;
+            if (!game_settings.layout && D_00222624[D_00247820[0].index].single != -1) {
+                D_00247820[0].line = message_index_find(D_00222624[D_00247820[0].index].single);
+                if (func_0045E020(message_event_queue.events[index].id)) {
+                    help_log_add(message_event_queue.events[index].id);
+                } else if (D_00247820[0].line != -1) {
+                    help_log_add(D_00222624[D_00247820[0].index].single);
+                }
+            }
+            if (D_00247820[0].line == -1 && is_multiplayer == 0 && local_play_mode == 1 && D_00222624[D_00247820[0].index].special != -1) {
+                D_00247820[0].line = message_index_find(D_00222624[D_00247820[0].index].special);
+                if (func_0045E020(message_event_queue.events[index].id)) {
+                    help_log_add(message_event_queue.events[index].id);
+                } else if (D_00247820[0].line != -1) {
+                    help_log_add(D_00222624[D_00247820[0].index].special);
+                }
+            }
+            if (D_00247820[0].line == -1 && D_00222624[D_00247820[0].index].normal != -1) {
+                D_00247820[0].line = message_index_find(D_00222624[D_00247820[0].index].normal);
+                if (func_0045E020(message_event_queue.events[index].id)) {
+                    help_log_add(message_event_queue.events[index].id);
+                } else if (D_00247820[0].line != -1) {
+                    help_log_add(D_00222624[D_00247820[0].index].normal);
+                }
+            }
+            if (D_00247820[0].line != -1) {
+                s32 i;
+                u8 *player;
+                for (i = 0, player = hero_list[0]; i < PLAYER_SLOT_COUNT; player = hero_list[++i]) {
+                    if (player) {
+                        s32 kind = D_003AEFB8[*(s32 *)(player + 0x2F10)].kind;
+                        if (kind && kind != 17) break;
+                    }
+                }
+            }
+            message_stop_voice();
+            if (game_settings.sound) {
+                u16 sound = D_00222624[D_00247820[0].index].sound;
+                if ((s16)sound != -1 &&
+                    (D_00222624[D_00247820[0].index].id != 0x3337 || game_settings.layout)) {
+                    s32 id = sound & 0x7FFF;
+                    u32 flag = ((u32)sound << 16) >> 31;
+                    void *source = message_event_queue.events[index].source;
+                    s32 available, size;
+
+                    sound_stream_find_sectors((s32)&D_002227F8, id, 2, &available, &size, 0);
+                    if (available) {
+                        D_00247820[0].handle = voice_stream_play((s32)&D_002227F8, id, 2, source, flag);
+                        if (D_00247820[0].handle != 0xFFFFFFFFu && source) {
+                            sound_stream_set_xy(message_event_queue.events[index].x, message_event_queue.events[index].y, &D_002227F8, D_00247820[0].handle);
+                            sound_stream_set_distance_range((s32)&D_002227F8, D_00247820[0].handle, message_event_queue.events[index].nearDist, message_event_queue.events[index].farDist);
+                        }
+                    }
+                }
+            }
+            if (D_00247820[0].record >= 0) {
+                updateRecord(D_00247820[0].record);
+            }
+            message_queue_pop();
+            if ((game_settings.text && D_00247820[0].line != -1) || D_00247820[0].handle != 0xFFFFFFFFu) {
+                if (D_00247820[0].line != -1) {
+                    u32 length = libc_strlen(D_00222624[D_00247820[0].line].text);
+                    D_00247820[0].duration = length << 3;
+                }
+                message_set_mode(1);
+                return;
+            }
+        }
+        break;
+    case 1:
+        if (D_00247820[0].line != -1) prompt_claim(0, 17, 0);
+        if (message_skip_is_requested() || message_playback_is_finished()) message_cancel_current();
+        break;
+    case 2:
+        if (!D_00247820[0].pending || timer_tick_short(&D_00247820[0].delay)) {
+            message_set_mode(0);
+            message_clear_pending();
+        }
+        break;
+    }
+}
+

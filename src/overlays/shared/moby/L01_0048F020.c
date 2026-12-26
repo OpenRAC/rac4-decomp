@@ -1,16 +1,16 @@
 #include "common.h"
 
 /* The first argument is unused; retail reads the following two from a1/a2. */
-typedef struct S_arg1 S_arg1;
-typedef struct S_arg1_174 S_arg1_174;
-struct S_arg1_174 {
+typedef struct CarrierVars CarrierVars;
+typedef struct CarrierSettings CarrierSettings;
+struct CarrierSettings {
     char _p0[0x78];
     f32 f78;
 };
-struct S_arg1 {
+struct CarrierVars {
     char _p0[0x170];
     s32 body;
-    S_arg1_174 *f174;
+    CarrierSettings *settings;
     char _p178[0xC];
     s32 play_state;
 };
@@ -22,7 +22,7 @@ s32 func_L00_0066D220(s32, s32, s32);
 /* A nonzero third argument sets the play state at +0x184 to 2. Otherwise, from state 0 or 3 it
    sets 1 and passes the converted value at +0x78 of the linked entry to func_L00_0066D220 when
    it is above -1. */
-void func_L01_0048F020(s32 unused0, S_arg1 *pvars, s32 stop) {
+void func_L01_0048F020(s32 unused0, CarrierVars *pvars, s32 stop) {
     f32 value;
     s32 play_state;
 
@@ -33,7 +33,7 @@ void func_L01_0048F020(s32 unused0, S_arg1 *pvars, s32 stop) {
     play_state = pvars->play_state;
     if ((play_state == 0) || (play_state == 3)) {
         pvars->play_state = 1;
-        value = pvars->f174->f78;
+        value = pvars->settings->f78;
         if (value > -1.0f) {
             func_L00_0066D220(func_131850(value), 0, pvars->body);
         }

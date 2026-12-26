@@ -70,21 +70,21 @@ typedef struct {
 
 typedef struct Moby {
     u8 pad00[0xA8];
-    void (*fA8)(struct Moby *);
+    void (*update_function)(struct Moby *);
     u8 padAC[0xBC - 0xAC];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0x100 - 0xBE];
 } Moby;
 
 extern s32 D_00171BAC[];
-extern u8 D_00171E75[];
-extern Save D_001719C8;
+extern u8 language_setting[];
+extern Save memcard_state_pal;
 extern u8 D_L00_0021DDB4;
 extern s32 *hero_count_ptr;
-extern Pad *D_0021DE54;
+extern Pad *first_player_pad;
 extern s32 current_level;
 extern s32 progressive_scan;
-extern s32 D_L00_0021DF08;
+extern s32 frontend_return_screen_l00;
 extern f32 D_0021EDE4[];
 extern s32 D_0021EE38;
 extern s32 is_online_game;
@@ -94,45 +94,45 @@ extern u8 D_0021EE99;
 extern u8 D_0021FC3D;
 extern f32 overlay_camera_focus[2];
 extern s32 occlusion_fallback_mode;
-extern s32 D_00221428;
+extern s32 occlusion_mode_full;
 extern u8 D_002214E0__pal;
 extern Moby *moby_array;
 extern Moby *moby_list_start;
-extern u8 D_00221620;
+extern u8 overlay_prompt_cancelled;
 extern Camera camera_position;
-extern vu0_q D_00229CE0[];
+extern vu0_q camera_view_axes[];
 extern Screen overlay_state;
 extern f32 D_003D0738[];
 
 extern void camera_update_all(void);
-extern void func_00449B28(s32, s32);
-extern void func_0045A100(void);
-extern void func_0045C798(f32 *, s32);
-extern void func_0045CB98(f32 *);
+extern void screen_fade_to_black(s32, s32);
+extern void video_mode_apply(void);
+extern void overlay_camera_turn_to_focus(f32 *, s32);
+extern void overlay_camera_roll(f32 *);
 extern void overlay_camera_move(vu0_q *);
 extern void overlay_clear_result(void);
-extern void func_0045CE08(s32);
-extern void func_0045CE28(void);
-extern void func_0045D968(void);
-extern const char *func_0045E850(s32);
+extern void overlay_default_callback(s32);
+extern void overlay_voice_done(void);
+extern void message_update(void);
+extern const char *text_get(s32);
 extern void memcard_screen_set_state(s32);
-extern s32 func_00466450(void);
-extern void func_00466640(s32);
-extern s32 func_004666C8(s32);
-extern void func_00466758(s32);
-extern void func_00466A20(void);
+extern s32 memcard_screen_get_state_pal(void);
+extern void memcard_request_clear(s32);
+extern s32 memcard_request_pending(s32);
+extern void memcard_screen_set_reply(s32);
+extern void savegame_load_default(void);
 extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_00477680__pal(vu0_q *, f32 *);
+extern void matrix_get_euler_angles_pal(vu0_q *, f32 *);
 extern void func_0047FE90(s32);
-extern void func_0047FEB0(s32, s32, s32, s32, s32);
-extern s32 func_004800B0(s32, s32);
+extern void game_state_request(s32, s32, s32, s32, s32);
+extern s32 game_state_request_previous(s32, s32);
 extern s32 func_00496F60(void);
 extern void gui_sources_update(void);
-extern void func_00497580__pal(s32);
-extern void func_0049F4C8(s32, const char *, void (*)(s32), s32, s32, s32, s32, f32);
-extern s32 func_0049FD48(s32);
-extern s32 func_004E17B8(void);
-extern void func_004E3138(s32, s32, s32);
+extern void gui_update(s32);
+extern void ui_message_box_open(s32, const char *, void (*)(s32), s32, s32, s32, s32, f32);
+extern s32 ui_message_box_is_buttonless(s32);
+extern s32 sound_update(void);
+extern void sound_play_by_index(s32, s32, s32);
 extern void func_004E6478(void);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern vu0_q quat_nlerp_shortest(vu0_q, vu0_q, f32);
@@ -258,7 +258,7 @@ static __inline__ void store_turn(vu0_q *m, vu0_q turn) {
 void overlay_update(void) {
     s32 i;
 
-    func_004E17B8();
+    sound_update();
     occlusion_fallback_mode = overlay_state.f94;
     if (overlay_state.f44 != 0) {
         overlay_state.f44--;
@@ -268,21 +268,21 @@ void overlay_update(void) {
     }
     switch (overlay_state.mode) {
     case 2:
-        if (D_001719C8.f1C4 != 15 && D_001719C8.f1C4 != 16 && D_001719C8.f1CC != 15 && func_0049FD48(4)) {
-            f32 time = D_003D0738[D_00171E75[0]];
+        if (memcard_state_pal.f1C4 != 15 && memcard_state_pal.f1C4 != 16 && memcard_state_pal.f1CC != 15 && ui_message_box_is_buttonless(4)) {
+            f32 time = D_003D0738[language_setting[0]];
 
-            func_0049F4C8(4, func_0045E850(0x3464), func_0045CE08, 2, 0, 0, 1, time);
+            ui_message_box_open(4, text_get(0x3464), overlay_default_callback, 2, 0, 0, 1, time);
         }
         func_00506B70__pal(4);
         gui_sources_update();
-        func_00497580__pal(4);
+        gui_update(4);
         break;
     case 4:
         if (++overlay_state.f5C > 25 && overlay_state.f60 != 0) {
             overlay_state.f60--;
         }
         if (overlay_state.f60 == 0) {
-            if (D_0021DE54->f1A4 & 0x40) {
+            if (first_player_pad->f1A4 & 0x40) {
                 D_00171BAC[0] = 0;
                 func_004E6478();
             }
@@ -296,35 +296,35 @@ void overlay_update(void) {
             }
             break;
         case 1:
-            if (D_0021DE54->f1A4 & 0x10) {
-                func_004800B0(0, 0);
-            } else if (D_0021DE54->f1A4 & 0x40) {
-                func_00449B28(4, 0);
+            if (first_player_pad->f1A4 & 0x10) {
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->f1A4 & 0x40) {
+                screen_fade_to_black(4, 0);
                 overlay_state.step = 2;
                 overlay_state.f5C = 500;
-                D_00221620 = 0;
+                overlay_prompt_cancelled = 0;
             }
             break;
         case 2:
             if (overlay_state.f5C == 0 || --overlay_state.f5C == 0) {
-                D_00221620 = 1;
+                overlay_prompt_cancelled = 1;
                 overlay_state.step = 3;
-            } else if (D_0021DE54->f1A4 & 0x10) {
-                func_00449B28(4, 0);
-                D_00221620 = 1;
-                func_004800B0(0, 0);
-            } else if (D_0021DE54->f1A4 & 0x40) {
-                D_00221620 = 0;
-                func_004800B0(0, 0);
+            } else if (first_player_pad->f1A4 & 0x10) {
+                screen_fade_to_black(4, 0);
+                overlay_prompt_cancelled = 1;
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->f1A4 & 0x40) {
+                overlay_prompt_cancelled = 0;
+                game_state_request_previous(0, 0);
             }
             break;
         case 3:
-            if (D_0021DE54->f1A4 & 0x40) {
-                func_004800B0(0, 0);
+            if (first_player_pad->f1A4 & 0x40) {
+                game_state_request_previous(0, 0);
             }
             break;
         default:
-            func_004800B0(0, 0);
+            game_state_request_previous(0, 0);
             break;
         }
         break;
@@ -332,73 +332,73 @@ void overlay_update(void) {
         if (++overlay_state.f5C > 25 && overlay_state.f60 != 0) {
             overlay_state.f60--;
         }
-        switch (func_00466450()) {
+        switch (memcard_screen_get_state_pal()) {
         case 3:
-            if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x40)) {
+            if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
                 overlay_state.answer = 2;
-                func_004800B0(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         case 8:
-            if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x20)) {
-                func_00466758(1);
+            if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x20)) {
+                memcard_screen_set_reply(1);
                 overlay_state.answer = 2;
-            } else if (overlay_state.f44 == 0 && (D_0021DE54->f1A4 & 0x10)) {
+            } else if (overlay_state.f44 == 0 && (first_player_pad->f1A4 & 0x10)) {
                 if (D_0021EE99) {
                     overlay_state.answer = 2;
                     func_004E6478();
                 } else {
-                    func_00466758(2);
+                    memcard_screen_set_reply(2);
                     if (!func_00496F60()) {
-                        func_00466640(1);
+                        memcard_request_clear(1);
                     }
-                    func_00466640(3);
+                    memcard_request_clear(3);
                     overlay_state.answer = 1;
                     if (D_0021EE98 == 0) {
                         if (is_online_game == 1) {
-                            func_004800B0(6, 0);
+                            game_state_request_previous(6, 0);
                         } else {
-                            func_004800B0(0, 0);
+                            game_state_request_previous(0, 0);
                         }
                     }
                 }
             }
             break;
         case 15:
-            if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x20)) {
-                func_00466758(1);
+            if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x20)) {
+                memcard_screen_set_reply(1);
                 overlay_state.answer = 2;
-            } else if (overlay_state.f44 == 0 && (D_0021DE54->f1A4 & 0x10)) {
+            } else if (overlay_state.f44 == 0 && (first_player_pad->f1A4 & 0x10)) {
                 if (D_0021EE99) {
                     overlay_state.answer = 2;
                     func_004E6478();
                 } else {
-                    func_00466758(2);
-                    func_00466640(0);
+                    memcard_screen_set_reply(2);
+                    memcard_request_clear(0);
                     overlay_state.answer = 1;
                     if (D_0021EE98 == 0) {
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             }
             break;
         case 31:
-            if (D_0021DE54->f1A4 & 0x20) {
-                func_00466758(1);
-            } else if (D_0021DE54->f1A4 & 0x10) {
-                func_00466758(2);
-                func_00466640(0);
+            if (first_player_pad->f1A4 & 0x20) {
+                memcard_screen_set_reply(1);
+            } else if (first_player_pad->f1A4 & 0x10) {
+                memcard_screen_set_reply(2);
+                memcard_request_clear(0);
             }
             break;
         case 22:
-            if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x40)) {
-                func_00466640(0);
-                func_00466758(3);
+            if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
+                memcard_request_clear(0);
+                memcard_screen_set_reply(3);
                 overlay_state.answer = 2;
                 if (D_0021EE98) {
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 } else {
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
@@ -407,43 +407,43 @@ void overlay_update(void) {
         case 24:
             if (overlay_state.f68 > 0) {
                 if (--overlay_state.f68 <= 0) {
-                    if (D_001719C8.f8 == 2) {
-                        if (D_001719C8.f10 == 0 || (D_001719C8.f10 == -1 && (D_001719C8.f10 = 0) == 0)) {
+                    if (memcard_state_pal.f8 == 2) {
+                        if (memcard_state_pal.f10 == 0 || (memcard_state_pal.f10 == -1 && (memcard_state_pal.f10 = 0) == 0)) {
                             memcard_screen_set_state(11);
-                            func_004800B0(0, 0);
-                        } else if (D_001719C8.f10 == -2) {
+                            game_state_request_previous(0, 0);
+                        } else if (memcard_state_pal.f10 == -2) {
                             memcard_screen_set_state(7);
-                            func_004800B0(0, 0);
+                            game_state_request_previous(0, 0);
                         } else {
                             memcard_screen_set_state(14);
-                            func_004800B0(0, 0);
+                            game_state_request_previous(0, 0);
                         }
                     } else {
                         overlay_state.answer = 2;
                         func_004E6478();
                     }
                 }
-            } else if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x40)) {
+            } else if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
                 if (D_0021EE99) {
                     overlay_state.f68 = 12;
                 } else {
-                    func_00466640(0);
-                    func_00466758(3);
+                    memcard_request_clear(0);
+                    memcard_screen_set_reply(3);
                     overlay_state.answer = 2;
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
         case 1:
         case 18:
-            if (!func_004666C8(1) && !func_004666C8(3)) {
-                func_004800B0(0, 0);
+            if (!memcard_request_pending(1) && !memcard_request_pending(3)) {
+                game_state_request_previous(0, 0);
             }
             break;
         case 14:
             if (is_online_game == 1) {
                 if (!D_0021FC3D) {
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             } else if (!D_002214E0__pal) {
                 break;
@@ -452,46 +452,46 @@ void overlay_update(void) {
         case 5:
         case 7:
             if (overlay_state.f60 == 0) {
-                s32 buttons = D_0021DE54->f1A4;
+                s32 buttons = first_player_pad->f1A4;
 
                 if (is_online_game == 0 ? buttons & 0x10 : buttons & 0x40) {
-                    func_00466640(0);
+                    memcard_request_clear(0);
                     overlay_state.answer = 1;
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
         case 21:
             if (D_0021EE98 && !D_002214E0__pal) {
                 if (overlay_state.f60 == 0) {
-                    if (D_0021DE54->f1A4 & 0x40) {
-                        func_00466A20();
-                        func_00466640(0);
+                    if (first_player_pad->f1A4 & 0x40) {
+                        savegame_load_default();
+                        memcard_request_clear(0);
                         overlay_state.answer = 2;
                         func_004E6478();
-                    } else if (is_online_game == 0 && (D_0021DE54->f1A4 & 0x10)) {
-                        func_00466640(0);
+                    } else if (is_online_game == 0 && (first_player_pad->f1A4 & 0x10)) {
+                        memcard_request_clear(0);
                         overlay_state.answer = 1;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             } else if (D_0021EE99) {
-                if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x40)) {
+                if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
                     overlay_state.answer = 2;
                     func_004E6478();
                 }
             } else if (overlay_state.f60 == 0) {
-                s32 buttons = D_0021DE54->f1A4;
+                s32 buttons = first_player_pad->f1A4;
 
                 if (is_online_game == 0 ? buttons & 0x10 : buttons & 0x40) {
                     if (is_online_game == 1) {
-                        func_00466640(0);
+                        memcard_request_clear(0);
                         overlay_state.answer = 2;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     } else {
-                        func_00466640(0);
+                        memcard_request_clear(0);
                         overlay_state.answer = 1;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             }
@@ -499,69 +499,69 @@ void overlay_update(void) {
         case 26:
         case 27:
             if (overlay_state.f60 == 0) {
-                if (D_0021DE54->f1A4 & 0x40) {
-                    func_00466A20();
-                    func_00466640(0);
-                    func_00466758(3);
+                if (first_player_pad->f1A4 & 0x40) {
+                    savegame_load_default();
+                    memcard_request_clear(0);
+                    memcard_screen_set_reply(3);
                     overlay_state.answer = 2;
                     func_004E6478();
-                } else if (D_0021DE54->f1A4 & 0x10) {
-                    func_00466758(3);
+                } else if (first_player_pad->f1A4 & 0x10) {
+                    memcard_screen_set_reply(3);
                     overlay_state.answer = 1;
-                    func_004800B0(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
         case 6:
             if (D_0021EE98) {
                 if (!D_002214E0__pal) {
-                    if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x40)) {
-                        func_00466A20();
+                    if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
+                        savegame_load_default();
                         overlay_state.answer = 2;
-                        func_00466640(0);
+                        memcard_request_clear(0);
                         func_004E6478();
                     }
-                    if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x10)) {
-                        func_00466640(0);
+                    if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x10)) {
+                        memcard_request_clear(0);
                         overlay_state.answer = 1;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 } else if (overlay_state.f60 == 0) {
-                    s32 buttons = D_0021DE54->f1A4;
+                    s32 buttons = first_player_pad->f1A4;
 
                     if (is_online_game == 1 ? buttons & 0x10 : buttons & 0x40) {
-                        func_00466640(0);
+                        memcard_request_clear(0);
                         overlay_state.answer = 1;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             } else if (D_0021EE99) {
-                if (overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x20)) {
+                if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x20)) {
                     overlay_state.answer = 2;
                     func_004E6478();
                 }
             } else {
                 if (overlay_state.f60 == 0) {
-                    s32 buttons = D_0021DE54->f1A4;
+                    s32 buttons = first_player_pad->f1A4;
 
                     if (is_online_game == 0 ? buttons & 0x10 : buttons & 0x20) {
-                        func_00466640(0);
+                        memcard_request_clear(0);
                         overlay_state.answer = 1;
-                        func_004800B0(0, 0);
+                        game_state_request_previous(0, 0);
                         break;
                     }
                 }
-                if (is_online_game == 1 && overlay_state.f60 == 0 && (D_0021DE54->f1A4 & 0x10)) {
-                    func_00466640(0);
+                if (is_online_game == 1 && overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x10)) {
+                    memcard_request_clear(0);
                     overlay_state.answer = 1;
-                    func_004800B0(0, 0);
-                    D_L00_0021DF08 = 7;
+                    game_state_request_previous(0, 0);
+                    frontend_return_screen_l00 = 7;
                 }
             }
             break;
         case 11:
-            if (!func_004666C8(1) && !func_004666C8(3)) {
-                func_004800B0(0, 0);
+            if (!memcard_request_pending(1) && !memcard_request_pending(3)) {
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -594,7 +594,7 @@ void overlay_update(void) {
             math_approach_accel(&distance, &overlay_state.f6C, D_0021EDB4, 0.060000002f, 0.060000002f, 6.0000005f);
             middle = (vu0_q *)overlay_camera_focus;
             camera_position.position = vu0_add_xyz(vu0_resize_own(away, distance), *middle);
-            func_0045C798(&overlay_state.f70, 0);
+            overlay_camera_turn_to_focus(&overlay_state.f70, 0);
             if (D_0021EDB4 <= distance) {
                 overlay_state.step = 2;
             }
@@ -604,18 +604,18 @@ void overlay_update(void) {
             if (current_level != 11) {
                 occlusion_fallback_mode = 3;
             }
-            if (D_0021DE54->f148 != 0.0f || D_0021DE54->f14C != 0.0f) {
-                f32 side = D_0021DE54->f148;
+            if (first_player_pad->f148 != 0.0f || first_player_pad->f14C != 0.0f) {
+                f32 side = first_player_pad->f148;
                 vu0_q move;
 
-                move = vu0_join(vu0_pair_mixed(0, side), vu0_load_pair(D_0021DE54->f14C, D_0021EDE4[0]));
-                move = vu0_turn(move, D_00229CE0);
+                move = vu0_join(vu0_pair_mixed(0, side), vu0_load_pair(first_player_pad->f14C, D_0021EDE4[0]));
+                move = vu0_turn(move, camera_view_axes);
                 set_length(&move, 1.0f);
                 move = vu0_scale_xyz(move, vu0_float_x(-D_0021EDB4 * (D_0021EDB8 * 0.017453292f * 0.020000001f)));
                 overlay_camera_move(&move);
             }
-            func_0045C798(&overlay_state.f70, 1);
-            func_0045CB98(D_0021DE54->f100);
+            overlay_camera_turn_to_focus(&overlay_state.f70, 1);
+            overlay_camera_roll(first_player_pad->f100);
             break;
         case 3: {
             vu0_q m[4];
@@ -645,14 +645,14 @@ void overlay_update(void) {
                 vu0_q unit = vector_limit_length(move, step);
 
                 move = unit;
-                move = vu0_turn(move, D_00229CE0);
+                move = vu0_turn(move, camera_view_axes);
             }
             overlay_camera_move(&move);
-            func_0045C798(&overlay_state.f70, 1);
+            overlay_camera_turn_to_focus(&overlay_state.f70, 1);
             if (is_shorter(move, step)) {
-                D_00221428 = 2;
+                occlusion_mode_full = 2;
                 copy(&overlay_state.f20.position, &camera_position.position);
-                func_00477680__pal(camera_position.m, overlay_state.f20.angle);
+                matrix_get_euler_angles_pal(camera_position.m, overlay_state.f20.angle);
                 overlay_state.step = 4;
             }
             break;
@@ -669,12 +669,12 @@ void overlay_update(void) {
                 store_turn(camera_position.m, turn);
             }
             if (overlay_state.f6C >= 1.0f) {
-                func_004800B0(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
         overlay_state.f7E = 1;
-        if ((D_0021DE54->f1A4 & 0x500) && overlay_state.step == 2) {
+        if ((first_player_pad->f1A4 & 0x500) && overlay_state.step == 2) {
             overlay_state.step = 3;
             overlay_state.f6C = 0.0f;
             overlay_state.f70 = 0.0f;
@@ -683,8 +683,8 @@ void overlay_update(void) {
             Moby *moby;
 
             for (moby = moby_array; moby < moby_list_start; moby++) {
-                if (moby->fBC == 0xD3D && moby->fA8 != NULL) {
-                    moby->fA8(moby);
+                if (moby->class_id == 0xD3D && moby->update_function != NULL) {
+                    moby->update_function(moby);
                 }
             }
         }
@@ -696,7 +696,7 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 2:
-            func_0047FEB0(3, 2, overlay_state.f54, 0, 0);
+            game_state_request(3, 2, overlay_state.f54, 0, 0);
             func_0047FE90(3);
             overlay_state.step++;
             break;
@@ -711,12 +711,12 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 1:
-            if (D_0021DE54->f1C4 & overlay_state.f8C) {
+            if (first_player_pad->f1C4 & overlay_state.f8C) {
                 overlay_state.answer = 2;
-                func_004800B0(0, 0);
-            } else if (D_0021DE54->f1C4 & overlay_state.f90) {
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->f1C4 & overlay_state.f90) {
                 overlay_state.answer = 1;
-                func_004800B0(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -728,10 +728,10 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 1:
-            if (D_0021DE54->f1C4 & overlay_state.f8C) {
+            if (first_player_pad->f1C4 & overlay_state.f8C) {
                 overlay_state.answer = 2;
-                func_004E3138(0x12, 0, 0);
-                func_004800B0(0, 0);
+                sound_play_by_index(0x12, 0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -743,17 +743,17 @@ void overlay_update(void) {
             overlay_state.step++;
             if (progressive_scan != 0) {
                 progressive_scan = progressive_scan == 0;
-                func_0045A100();
-                func_004800B0(overlay_state.f54, 0);
+                video_mode_apply();
+                game_state_request_previous(overlay_state.f54, 0);
             }
             break;
         case 1:
-            if (D_0021DE54->f1C4 & 0x40) {
+            if (first_player_pad->f1C4 & 0x40) {
                 overlay_state.answer = 2;
                 overlay_state.step++;
-            } else if (D_0021DE54->f1C0 & 0x10) {
+            } else if (first_player_pad->f1C0 & 0x10) {
                 overlay_state.answer = 1;
-                func_004800B0(overlay_state.f54, 0);
+                game_state_request_previous(overlay_state.f54, 0);
             }
             break;
         case 2:
@@ -762,12 +762,12 @@ void overlay_update(void) {
             overlay_state.step++;
             overlay_state.answer = 0;
             progressive_scan = progressive_scan == 0;
-            func_0045A100();
+            video_mode_apply();
             break;
         case 3:
-            if (D_0021DE54->f1C4 & 0x20) {
+            if (first_player_pad->f1C4 & 0x20) {
                 overlay_state.answer = 2;
-            } else if (D_0021DE54->f1C4 & 0x10) {
+            } else if (first_player_pad->f1C4 & 0x10) {
                 overlay_state.answer = 1;
             }
             if (--overlay_state.f5C <= 0 || overlay_state.answer != 0) {
@@ -779,7 +779,7 @@ void overlay_update(void) {
             case 0:
             case 1:
                 progressive_scan = progressive_scan == 0;
-                func_0045A100();
+                video_mode_apply();
                 break;
             case 2:
                 break;
@@ -787,17 +787,17 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 5:
-            func_004800B0(overlay_state.f54, 0);
+            game_state_request_previous(overlay_state.f54, 0);
             break;
         }
         break;
     case 13:
         overlay_state.f7E = 1;
-        func_0045D968();
+        message_update();
         for (i = 0; i < *hero_count_ptr; i++) {
-            func_00497580__pal(i);
+            gui_update(i);
         }
-        func_00497580__pal(4);
+        gui_update(4);
         break;
     case 15:
         if (is_online_game == 0 && D_0021EE58 == 0) {
@@ -810,11 +810,11 @@ void overlay_update(void) {
         break;
     case 16:
         for (i = 0; i < *hero_count_ptr; i++) {
-            func_00497580__pal(i);
+            gui_update(i);
         }
-        func_00497580__pal(4);
+        gui_update(4);
         if (overlay_state.f98 == 0x582 && D_L00_0021DDB4) {
-            func_0045CE28();
+            overlay_voice_done();
         }
         break;
     }

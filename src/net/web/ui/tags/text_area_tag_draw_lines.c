@@ -2,19 +2,20 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s16 start;
     s16 end;
     s32 f4;
     s32 f8;
-} Span_EFAB00;
+} TextAreaLine;
 
-typedef struct Font_EFAB00 Font_EFAB00;
-struct Font_EFAB00 {
+typedef struct WebRenderer WebRenderer;
+struct WebRenderer {
     struct {
         u8 pad0[0x10];
-        void (*draw)(Font_EFAB00 *, s32, s32, char *, s32, s32, s32, s32, f32, f32);
+        void (*draw)(WebRenderer *, s32, s32, char *, s32, s32, s32, s32, f32, f32);
     } *vt;
 };
 
@@ -22,67 +23,67 @@ typedef struct {
     u8 pad0[4];
     s32 f4;
     u8 pad8[0x10];
-    f32 f18;
-    f32 f1C;
+    f32 x;
+    f32 y;
     u8 pad20[0x94];
-    char *fB4;
+    char *text;
     u8 padB8[0x38];
-    s32 fF0;
+    s32 first_visible_line;
     u8 padF4[8];
-    s32 fFC;
+    s32 visible_line_count;
     u8 pad100[0x18];
-    Span_EFAB00 *f118;
+    TextAreaLine *lines;
     u8 pad11C[0x28];
     s32 f144;
     u8 pad148[0x1C];
-    f32 f164;
+    f32 line_height;
     u8 pad168[4];
-    f32 f16C;
-    f32 f170;
-} Text_EFAB00;
+    f32 text_offset_x;
+    f32 text_offset_y;
+} TextAreaTag;
 
-extern char D_0019D240[];
+extern char str_text_area_tag_cpp[];
 
 extern void assert_fail(char *, s32);
 extern void *libc_memset(void *, s32, s32);
 extern void *libc_memcpy(void *, void *, s32);
 
 /* Draws the visible lines of a text area, stopping at the first unused line. */
-void text_area_tag_draw_lines(Text_EFAB00 *tag, Font_EFAB00 *drawer) {
+void text_area_tag_draw_lines(TextAreaTag *tag, WebRenderer *drawer) {
     char buf[0x80];
     s32 i;
     u32 len;
     s32 base;
     s32 sentinel;
-    Span_EFAB00 *spans;
+    TextAreaLine *spans;
 
     i = 0;
-    if (i >= tag->fFC) return;
-    base = tag->fF0;
+    if (i >= tag->visible_line_count) return;
+    base = tag->first_visible_line;
     sentinel = -1;
-    spans = tag->f118;
+    spans = tag->lines;
     goto check;
     do {
-        len = tag->f118[tag->fF0 + i].end - tag->f118[tag->fF0 + i].start;
+        len = tag->lines[tag->first_visible_line + i].end - tag->lines[tag->first_visible_line + i].start;
         if (len >= 0x80) {
-            assert_fail(D_0019D240, 0x55B);
+            assert_fail(str_text_area_tag_cpp, 0x55B);
         }
         if ((s32)len > 0) {
             libc_memset(buf, 0, 0x80);
-            libc_memcpy(buf, tag->fB4 + tag->f118[tag->fF0 + i].start, len);
+            libc_memcpy(buf, tag->text + tag->lines[tag->first_visible_line + i].start, len);
             buf[len] = 0;
             {
-                f32 y = tag->f1C + i * tag->f164 + tag->f170;
-                f32 x = tag->f18 + tag->f16C;
-                drawer->vt->draw(drawer, tag->f4, tag->f118[tag->fF0 + i].f8, buf, len, tag->f144, 0, 0,
+                f32 y = tag->y + i * tag->line_height + tag->text_offset_y;
+                f32 x = tag->x + tag->text_offset_x;
+                drawer->vt->draw(drawer, tag->f4, tag->lines[tag->first_visible_line + i].f8, buf, len, tag->f144, 0, 0,
                               x, y);
             }
         }
         i++;
-        if (i >= tag->fFC) break;
-        base = tag->fF0;
+        if (i >= tag->visible_line_count) break;
+        base = tag->first_visible_line;
         sentinel = -1;
-        spans = tag->f118;
+        spans = tag->lines;
         base += i;
 check:
         ;

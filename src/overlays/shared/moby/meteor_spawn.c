@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_11.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -54,9 +55,9 @@ typedef struct {
 
 extern s32 *hero_count_ptr;
 extern u8 D_00222528[4];
-extern vu0_q D_0022CCA0[4];
+extern vu0_q camera_view_axes[4];
 extern Player D_0022CD40[];
-extern Style D_L11_0039C928[1];
+extern Style meteor_trail_style[1];
 extern Moby *moby_spawn(s32, s32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
@@ -170,8 +171,8 @@ Moby *meteor_spawn(void) {
     far = 1.05f - near * near;
     near = 1.0f - near * near;
     moby->position = D_0022CD40[rand_below(*hero_count_ptr)].position;
-    heading = math_atan2(vec_x(D_0022CCA0[0]), vec_y(D_0022CCA0[0]));
-    t = vu0_lane_z(D_0022CCA0[0]);
+    heading = math_atan2(vec_x(camera_view_axes[0]), vec_y(camera_view_axes[0]));
+    t = vu0_lane_z(camera_view_axes[0]);
     if (t > 0.8f) {
         far = near * 200.0f;
         spread = 3.14159274f;
@@ -209,7 +210,7 @@ Moby *meteor_spawn(void) {
     euler_moby(moby, moby->angle);
     moby->angle[2] = rand_angle();
     vars->f60 = 0.0f;
-    func_00452CB8(D_00222528, moby->position, &vars->trail, D_L11_0039C928, vars->points, 0x18, vars->f240);
+    func_00452CB8(D_00222528, moby->position, &vars->trail, meteor_trail_style, vars->points, 0x18, vars->f240);
     moby_set_state(moby, 1, -1);
     return moby;
 }

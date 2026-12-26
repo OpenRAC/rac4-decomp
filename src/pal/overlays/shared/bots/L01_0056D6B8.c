@@ -1,47 +1,47 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-typedef struct Type1 {
-    f32 f0[8];
-    f32 f20[8];
-    f32 f40[8];
-    f32 f60[8];
-    u16 f80[8];
-    u8 f90;
-    u8 f91;
-} Type1;
+typedef struct CellList {
+    f32 x[8];
+    f32 y[8];
+    f32 z[8];
+    f32 scores[8];
+    u16 cells[8];
+    u8 capacity;
+    u8 count;
+} CellList;
 
-typedef struct Type2 {
-    u8 f0[0x10];
-} Type2;
+typedef struct GroupCenter {
+    u8 position[0x10];
+} GroupCenter;
 
-typedef struct Type3 {
+typedef struct Encounter {
     u8 pad0[0x180];
-    Type2 f180[4];
-    u8 f1C0;
-} Type3;
+    GroupCenter group_centers[4];
+    u8 group_count;
+} Encounter;
 
-typedef struct Record {
+typedef struct TacticalCell {
     u8 pad0[0xA];
-    u16 fA;
+    u16 kind_3_value;
     u8 padC[2];
-    u16 fE;
+    u16 kind_5_value;
     u8 pad10[8];
-    u16 f18;
+    u16 kind_6_value;
     u8 pad1A[6];
-    u32 f20;
+    u32 packed_position;
     u8 pad24[0xC];
-} Record;
+} TacticalCell;
 
-extern Record D_24F120[];
-extern s32 func_L01_00576530(s32, f32 *, void *, s32 *);
-extern s32 func_L01_0056BF38(Type1 *, f32, f32, f32);
-extern s32 cell_list_insert(Type1 *, u16, f32, f32, f32, f32);
+extern TacticalCell D_24F120[];
+extern s32 tactical_cell_get_mark_level(s32, f32 *, void *, s32 *);
+extern s32 cell_list_remove_weaker_nearby(CellList *, f32, f32, f32);
+extern s32 cell_list_insert(CellList *, u16, f32, f32, f32, f32);
 
-/* For each id of ids except 0x801, sums the func_L01_00576530 values over source->f180 minus the fA/fE/f18 fields of
+/* For each id of ids except 0x801, sums the `tactical_cell_get_mark_level` values over source->f180 minus the fA/fE/f18 fields of
  * record D_24F120[id] (all scaled by 0.00195); if positive, inserts the unpacked record position into list when
- * func_L01_0056BF38 accepts it. */
-void func_L01_0056D6B8(Type1 *list, Type3 *source, u16 *ids, s32 count)
+ * `cell_list_remove_weaker_nearby` accepts it. */
+void func_L01_0056D6B8(CellList *list, Encounter *source, u16 *ids, s32 count)
 {
     s32 i;
     s32 j;
@@ -60,19 +60,19 @@ void func_L01_0056D6B8(Type1 *list, Type3 *source, u16 *ids, s32 count)
             continue;
         }
         weight = 0.0f;
-        for (j = 0; j < source->f1C0; j++) {
-            func_L01_00576530(id, &value, &source->f180[j], NULL);
+        for (j = 0; j < source->group_count; j++) {
+            tactical_cell_get_mark_level(id, &value, &source->group_centers[j], NULL);
             weight += value * 0.00195f;
         }
-        weight += (f32)D_24F120[id].fE * -0.00195f;
-        weight += (f32)D_24F120[id].f18 * -0.00195f;
-        weight += (f32)D_24F120[id].fA * -0.00195f;
+        weight += (f32)D_24F120[id].kind_5_value * -0.00195f;
+        weight += (f32)D_24F120[id].kind_6_value * -0.00195f;
+        weight += (f32)D_24F120[id].kind_3_value * -0.00195f;
         if (weight <= 0.0f) {
             continue;
         }
-        x = ((f32)(D_24F120[id].f20 & 0x1FF) - 0.5f) * 2.0f;
-        y = ((f32)(D_24F120[id].f20 >> 9) - 0.5f) * 2.0f;
-        if (func_L01_0056BF38(list, x, y, weight)) {
+        x = ((f32)(D_24F120[id].packed_position & 0x1FF) - 0.5f) * 2.0f;
+        y = ((f32)(D_24F120[id].packed_position >> 9) - 0.5f) * 2.0f;
+        if (cell_list_remove_weaker_nearby(list, x, y, weight)) {
             cell_list_insert(list, id, weight, x, y, 0.0f);
         }
     }

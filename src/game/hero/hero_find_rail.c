@@ -18,7 +18,7 @@ typedef struct {
 
 extern Rail *grind_rails;
 extern s32 grind_rail_count;
-extern s32 func_00495FB8(u8 *, vu0_q *, vu0_q *, s32 *, f32 *, s32, f32, f32, f32);
+extern s32 path_project_point(u8 *, vu0_q *, vu0_q *, s32 *, f32 *, s32, f32, f32, f32);
 extern s32 coll_test_line(void *, void *, s32, s32, s32);
 
 /* The length of d. The sum and the root go to saved. */
@@ -85,7 +85,7 @@ s32 hero_find_rail(u8 *hero, vu0_q from, s32 *out_spline, vu0_q *out_point, s32 
         if (outside) {
             continue;
         }
-        if (!func_00495FB8(rail->spline, &from, out_point, &segment, &t, rail->kind, 12.0f, 10.0f, 0.0f)) {
+        if (!path_project_point(rail->spline, &from, out_point, &segment, &t, rail->kind, 12.0f, 10.0f, 0.0f)) {
             continue;
         }
         horizontal = 0.9f;

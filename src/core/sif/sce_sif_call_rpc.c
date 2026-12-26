@@ -2,22 +2,23 @@
 #include "common.h"
 #include "cpu.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 serial; } PacketHeader_122258;
+typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 serial; } RpcPacketHeader;
 typedef struct {
     u8 pad0[0x10];
     u32 flags;
     void *self;
     s32 serial;
     u8 pad1C[0x40 - 0x1C];
-} RpcPacket_001221B0;
+} RpcPacket;
 typedef struct {
     s32 nextId;
-    RpcPacket_001221B0 *packets;
+    RpcPacket *packets;
     s32 capacity;
 } RpcPacketPool;
 extern void sif_rpc_free_packet_core();
-extern s32 func_00126BB0();
+extern s32 delete_sema();
 extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
 typedef struct {
     void *packet;
@@ -29,7 +30,7 @@ typedef struct {
     void *callback;
     void *argument;
     s32 server;
-} RpcClient_122810;
+} RpcClient;
 typedef struct {
     u8 pad[0x14];
     void *paddr;
@@ -41,7 +42,7 @@ typedef struct {
     s32 receiveSize;
     s32 replyMode;
     s32 server;
-} CallPacket_122810;
+} RpcCallPacket;
 typedef struct {
     s32 attr;
     s32 option;
@@ -49,24 +50,24 @@ typedef struct {
     s32 maximum;
     s32 numWaitThreads;
     void *name;
-} SemaphoreParams_122810;
-extern u8 D_001A7AC0[];
-extern char D_00193008[];
-extern RpcPacket_001221B0 *get_available_rpc_packet_core(RpcPacketPool *);
-extern void func_00129CE0(void *, s32);
-extern s32 func_00126BA0(SemaphoreParams_122810 *);
-extern s32 func_00126BB0(s32);
-extern s32 func_00126BE0(s32);
+} SemaphoreParams;
+extern u8 sif_rpc_packet_pool[];
+extern char str_sce_sifrpc_call[];
+extern RpcPacket *get_available_rpc_packet_core(RpcPacketPool *);
+extern void sif_write_back_dcache(void *, s32);
+extern s32 create_sema(SemaphoreParams *);
+extern s32 delete_sema(s32);
+extern s32 wait_sema(s32);
 
 /* sce_sif_call_rpc: Send function and sendSize bytes to the server bound to client. Supply
  * receive and receiveSize for the reply and an optional callback with argument. Return zero
  * or -1 for no packet, -2 for send failure or -3 for no semaphore. */
-s32 sce_sif_call_rpc(RpcClient_122810 *client, s32 function, s32 mode, void *send, s32 sendSize, void *receive, s32 receiveSize,
+s32 sce_sif_call_rpc(RpcClient *client, s32 function, s32 mode, void *send, s32 sendSize, void *receive, s32 receiveSize,
                   void *callback, void *argument) {
-    CallPacket_122810 *packet;
-    SemaphoreParams_122810 semaphore;
+    RpcCallPacket *packet;
+    SemaphoreParams semaphore;
 
-    packet = get_available_rpc_packet_core(D_001A7AC0);
+    packet = get_available_rpc_packet_core(sif_rpc_packet_pool);
     if (packet == 0) {
         return -1;
     }
@@ -85,13 +86,13 @@ s32 sce_sif_call_rpc(RpcClient_122810 *client, s32 function, s32 mode, void *sen
     /* Mode bit 1 lets the caller handle cache synchronization. */
     if (!(mode & 2)) {
         if (send == receive) {
-            func_00129CE0(send, sendSize < receiveSize ? receiveSize : sendSize);
+            sif_write_back_dcache(send, sendSize < receiveSize ? receiveSize : sendSize);
         } else {
             if (sendSize > 0) {
-                func_00129CE0(send, sendSize);
+                sif_write_back_dcache(send, sendSize);
             }
             if (receiveSize > 0) {
-                func_00129CE0(receive, receiveSize);
+                sif_write_back_dcache(receive, receiveSize);
             }
         }
     }
@@ -106,24 +107,24 @@ s32 sce_sif_call_rpc(RpcClient_122810 *client, s32 function, s32 mode, void *sen
         if (sceSifSendCmd(0x8000000A, (s32)packet, 0x40, (s32)send, client->buffer, sendSize) != 0) {
             return 0;
         }
-        sif_rpc_free_packet_core((PacketHeader_122258 *)packet);
+        sif_rpc_free_packet_core((RpcPacketHeader *)packet);
         return -2;
     }
     semaphore.initial = 0;
     semaphore.option = 1;
-    semaphore.name = D_00193008;
-    client->semaphore = func_00126BA0(&semaphore);
+    semaphore.name = str_sce_sifrpc_call;
+    client->semaphore = create_sema(&semaphore);
     if (client->semaphore < 0) {
-        sif_rpc_free_packet_core((PacketHeader_122258 *)packet);
+        sif_rpc_free_packet_core((RpcPacketHeader *)packet);
         return -3;
     }
     packet->replyMode = 1;
     if (sceSifSendCmd(0x8000000A, (s32)packet, 0x40, (s32)send, client->buffer, sendSize) == 0) {
-        func_00126BB0(client->semaphore);
-        sif_rpc_free_packet_core((PacketHeader_122258 *)packet);
+        delete_sema(client->semaphore);
+        sif_rpc_free_packet_core((RpcPacketHeader *)packet);
         return -2;
     }
-    func_00126BE0(client->semaphore);
-    func_00126BB0(client->semaphore);
+    wait_sema(client->semaphore);
+    delete_sema(client->semaphore);
     return 0;
 }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
@@ -9,19 +10,19 @@ typedef struct {
     u8 pad00[0x70];
     u8 *f70;
     u8 pad74[0x20];
-    s32 f94;
+    s32 player_index;
 } Camera;
 
 typedef struct {
     u8 pad00[0x24C];
-    f32 f24C;
+    f32 radius_scale;
     f32 f250;
-    f32 f254;
-} Zoom;
+    f32 radius_step;
+} CameraFollowData;
 
 typedef struct {
     u8 pad00[0x70];
-    Zoom *f70;
+    CameraFollowData *f70;
 } Moby;
 
 typedef struct {
@@ -32,8 +33,8 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x50];
-    vu0_q f50;
-} LookPoint;
+    vu0_q pivot;
+} CameraLookPoint;
 
 typedef struct {
     vu0_q q;
@@ -42,26 +43,26 @@ typedef struct {
 typedef struct {
     vu0_q f0;
     vu0_q f10;
-} Hit;
+} CollisionContact;
 
 typedef struct {
-    vu0_q f0;
+    vu0_q offset;
     u8 pad10[0x1C];
-    f32 f2C;
-} Arm;
+    f32 distance;
+} CameraArm;
 
 typedef struct {
     u8 pad00[0x30];
-    f32 f30;
-} Sweep;
+    f32 shortening;
+} CameraSweep;
 
 extern Hero player_records[];
-extern s32 D_002220E8[2];
+extern s32 camera_arm_blocked_flags[2];
 extern vu0_q coll_hit_point[2];
 
-f32 func_00495B90(vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
-s32 func_004420A0(vu0_q *, s32, s32, f32);
-void func_L00_0058CAF0(Camera *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32, f32);
+f32 segment_nearest_point_with_height(vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
+s32 coll_sphere_push(vu0_q *, s32, s32, f32);
+void camera_wall_push_offset(Camera *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32, f32);
 
 /* The distance between two points. */
 static __inline__ f32 distance(const vu0_q *a, const vu0_q *b) {
@@ -95,16 +96,16 @@ static __inline__ void touch(void *p) {
 s32 camera_push_away_from_walls(Camera *camera, vu0_q *position, s32 index, f32 length, f32 radius) {
     Vector contact, closest, end, correction, start, extra;
     vu0_q pushed, delta;
-    Hero *hero = &player_records[camera->f94];
-    Zoom *zoom = (*(Moby **)((u8 *)player_records + camera->f94 * 0x470 - 0x100))->f70;
+    Hero *hero = &player_records[camera->player_index];
+    CameraFollowData *zoom = (*(Moby **)((u8 *)player_records + camera->player_index * 0x470 - 0x100))->f70;
     u8 *follow = camera->f70;
-    LookPoint *point = (LookPoint *)(follow + 0x60);
-    register Arm *arm __asm__("$23") = (Arm *)(follow + 0x180); /* FAKEMATCH: a pin; arm and sweep tie in global-alloc but for one insn of life, and sweep would get $s7. */
-    Sweep *sweep = (Sweep *)(follow + 0x210);
+    CameraLookPoint *point = (CameraLookPoint *)(follow + 0x60);
+    register CameraArm *arm __asm__("$23") = (CameraArm *)(follow + 0x180); /* FAKEMATCH: a pin; arm and sweep tie in global-alloc but for one insn of life, and sweep would get $s7. */
+    CameraSweep *sweep = (CameraSweep *)(follow + 0x210);
     f32 widest, gap, limit, far, span;
     s32 moved = 0;
 
-    widest = zoom->f254 * zoom->f24C * (zoom->f250 - 1.0f) + 0.35f;
+    widest = zoom->radius_step * zoom->radius_scale * (zoom->f250 - 1.0f) + 0.35f;
     touch(&contact);
     touch(&closest);
     touch(&end);
@@ -112,35 +113,35 @@ s32 camera_push_away_from_walls(Camera *camera, vu0_q *position, s32 index, f32 
     start.q = *position;
     put(&contact.q, coll_hit_point);
     pushed = coll_hit_point[1];
-    end.q = vu0_add_xyz(point->f50, arm->f0);
-    gap = func_00495B90(&closest.q, &contact.q, &point->f50, &end.q, 0.0f);
-    far = distance(&point->f50, &closest.q);
-    span = far / (arm->f2C - sweep->f30);
+    end.q = vu0_add_xyz(point->pivot, arm->offset);
+    gap = segment_nearest_point_with_height(&closest.q, &contact.q, &point->pivot, &end.q, 0.0f);
+    far = distance(&point->pivot, &closest.q);
+    span = far / (arm->distance - sweep->shortening);
     limit = ((widest - 0.35f) * span + 0.35f) * 0.75f;
     if (gap < limit) {
-        func_L00_0058CAF0(camera, &correction.q, &closest.q, &contact.q, &start.q, limit - gap, length);
+        camera_wall_push_offset(camera, &correction.q, &closest.q, &contact.q, &start.q, limit - gap, length);
         moved = 1;
         *position = pushed;
-        if (func_004420A0(position, D_002220E8[camera->f94], hero->fF0, radius) != 0) {
+        if (coll_sphere_push(position, camera_arm_blocked_flags[camera->player_index], hero->fF0, radius) != 0) {
             delta = vu0_sub_xyz(start.q, *position);
             contact.q = vu0_add_xyz(coll_hit_point[0], delta);
-            gap = func_00495B90(&closest.q, &contact.q, &point->f50, &end.q, 0.0f);
-            far = distance(&point->f50, &closest.q);
-            span = far / (arm->f2C - sweep->f30);
+            gap = segment_nearest_point_with_height(&closest.q, &contact.q, &point->pivot, &end.q, 0.0f);
+            far = distance(&point->pivot, &closest.q);
+            span = far / (arm->distance - sweep->shortening);
             limit = ((widest - 0.35f) * span + 0.35f) * 0.75f;
             if (gap < limit) {
-                func_L00_0058CAF0(camera, &extra.q, &closest.q, &contact.q, &start.q, limit - gap, length);
+                camera_wall_push_offset(camera, &extra.q, &closest.q, &contact.q, &start.q, limit - gap, length);
                 add(&correction.q, &correction.q, &extra.q);
                 put(position, &coll_hit_point[1]);
-                if (func_004420A0(position, D_002220E8[camera->f94], hero->fF0, radius) != 0) {
+                if (coll_sphere_push(position, camera_arm_blocked_flags[camera->player_index], hero->fF0, radius) != 0) {
                     delta = vu0_sub_xyz(start.q, *position);
                     contact.q = vu0_add_xyz(coll_hit_point[0], delta);
-                    gap = func_00495B90(&closest.q, &contact.q, &point->f50, &end.q, 0.0f);
-                    far = distance(&point->f50, &closest.q);
-                    span = far / (arm->f2C - sweep->f30);
+                    gap = segment_nearest_point_with_height(&closest.q, &contact.q, &point->pivot, &end.q, 0.0f);
+                    far = distance(&point->pivot, &closest.q);
+                    span = far / (arm->distance - sweep->shortening);
                     limit = ((widest - 0.35f) * span + 0.35f) * 0.75f;
                     if (gap < limit) {
-                        func_L00_0058CAF0(camera, &extra.q, &closest.q, &contact.q, &start.q, limit - gap, length);
+                        camera_wall_push_offset(camera, &extra.q, &closest.q, &contact.q, &start.q, limit - gap, length);
                         add(&correction.q, &correction.q, &extra.q);
                     }
                 }

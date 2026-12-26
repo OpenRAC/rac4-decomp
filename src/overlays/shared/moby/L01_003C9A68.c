@@ -1,11 +1,12 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
 #include "names/game.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 #define FIELD(base, type, offset) (*(type *)((u8 *)(base) + (offset)))
 void *moby_spawn(s32, s32);
-void func_0047B9B8(void *, s32);
-void func_L01_003C9930(void *);
+void moby_copy_placement(void *, s32);
+void tip_marker_init(void *);
 void func_L01_003C9CF0(void *);
 extern s32 current_level;
 extern s16 D_003BAB60[];
@@ -33,7 +34,7 @@ void *func_L01_003C9A68(s32 number, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 seco
         return 0;
     }
     vars = FIELD(moby, void *, 0xAC);
-    func_0047B9B8(moby, 0);
+    moby_copy_placement(moby, 0);
     FIELD(vars, s32, 0x6C) = number;
     FIELD(vars, u8, 0x71) = arg1;
     FIELD(vars, u8, 0x72) = arg2;
@@ -53,7 +54,7 @@ void *func_L01_003C9A68(s32 number, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 seco
         FIELD(vars, void *, 0x84) = second;
         if (second) {
             vars = FIELD(second, void *, 0xAC);
-            func_0047B9B8(second, 0);
+            moby_copy_placement(second, 0);
             FIELD(vars, u8, 0x70) = 1;
             FIELD(vars, void *, 0x84) = 0;
             FIELD(vars, u8, 0x7F) = 0;
@@ -63,7 +64,7 @@ void *func_L01_003C9A68(s32 number, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 seco
             FIELD(vars, s32, 0x6C) = second_number;
         }
     }
-    func_L01_003C9930(moby);
+    tip_marker_init(moby);
     func_L01_003C9CF0(moby);
     return moby;
 }

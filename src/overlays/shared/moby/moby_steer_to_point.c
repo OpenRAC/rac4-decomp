@@ -12,10 +12,10 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Vars *fAC;
-} Object;
+    Vars *vars;
+} SteeredMoby;
 
 static __inline__ vu0_q length_first(vu0_q v) {
     vu0_q saved[2];
@@ -61,14 +61,14 @@ static __inline__ vu0_q limit(vu0_q v, f32 size) {
 }
 
 /* Steers the velocity towards a point, changing it by a limited amount, and moves the object. */
-void moby_steer_to_point(Object *moby, vu0_q target, f32 speed, f32 max_change) {
-    Vars *vars = moby->fAC;
-    vu0_q to_target = vu0_sub_xyz(target, moby->f10);
+void moby_steer_to_point(SteeredMoby *moby, vu0_q target, f32 speed, f32 max_change) {
+    Vars *vars = moby->vars;
+    vu0_q to_target = vu0_sub_xyz(target, moby->position);
     vu0_q wanted = set_length(to_target, speed);
     vu0_q delta = vu0_sub_xyz(wanted, vars->velocity);
     vu0_q clamped_delta = limit(delta, max_change);
 
-    moby->f10 = vu0_add_xyz(moby->f10, vars->velocity);
+    moby->position = vu0_add_xyz(moby->position, vars->velocity);
     vars->velocity = vu0_add_xyz(vars->velocity, clamped_delta);
     vu0_store_x(&vars->speed, length_in_place(vars->velocity));
 }

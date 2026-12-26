@@ -1,17 +1,17 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-extern void func_L01_005B00B8(f32, f32);
+extern void moby_launch_forward(f32, f32);
 extern void moby_jump_sync_anim(f32, f32, f32);
 extern void func_00474368(u8 *, s32, s32);
 
-// By arg1: 0 calls func_L01_005B00B8(0.08, 0.16) (each one ulp above: (1/15) * 1.2 and
+// By arg1: 0 calls `moby_launch_forward`(0.08, 0.16) (each one ulp above: (1/15) * 1.2 and
 // (2/15) * 1.2 in single precision), 1 calls `moby_jump_sync_anim`(10.0f, 20.0f, 32.0f), 4 calls
 // func_00474368 with the object's byte at +0x68. Returns 1.
 s32 func_L01_004C37E8(u8 *arg0, s32 arg1) {
     switch (arg1) {
     case 0:
-        func_L01_005B00B8(0.080000006f, 0.16000001f);
+        moby_launch_forward(0.080000006f, 0.16000001f);
         break;
     case 1:
         moby_jump_sync_anim(10.0f, 20.0f, 32.0f);

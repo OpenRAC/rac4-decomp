@@ -12,10 +12,10 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x8C];
-    SparkVars *fAC;
-} Spark;
+    SparkVars *vars;
+} SparkMoby;
 
 extern s32 D_002239D0;
 extern vu0_q quaternion_half_turn_between(void *, vu0_q, vu0_q, s32);
@@ -24,8 +24,8 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern u32 color_mix(u32, u32, f32);
 extern s32 color_cycle_get(s32);
-extern void func_004534A0(vu0_q *, vu0_q *, vu0_q *);
-extern void func_L01_00446848(vu0_q, vu0_q, s32, u32, f32, f32, f32, f32, f32, f32);
+extern void quat_multiply(vu0_q *, vu0_q *, vu0_q *);
+extern void ring_effect_spawn(vu0_q, vu0_q, s32, u32, f32, f32, f32, f32, f32, f32);
 
 /* Sets turn to the given quaternion and quat to that of a turn by angle around a unit axis. */
 static __inline__ void set_turns(vu0_q *turn, vu0_q first, vu0_q *quat, vu0_q axis, f32 angle) {
@@ -34,8 +34,8 @@ static __inline__ void set_turns(vu0_q *turn, vu0_q first, vu0_q *quat, vu0_q ax
 }
 
 /* Throws five sparks in random directions around the hit surface. */
-void func_L01_003E9EB8(Spark *spark) {
-    SparkVars *vars = spark->fAC;
+void func_L01_003E9EB8(SparkMoby *spark) {
+    SparkVars *vars = spark->vars;
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -52,7 +52,7 @@ void func_L01_003E9EB8(Spark *spark) {
 
         half = vu0_const_x(0x3F000000);
         vu0_sin_cos(angle, pair, vf15);
-        position = vu0_add_xyz(vu0_scale_xyz(vu0_join(vu0_pair_floats(pair[0], pair[1]), zero), half), spark->f10);
+        position = vu0_add_xyz(vu0_scale_xyz(vu0_join(vu0_pair_floats(pair[0], pair[1]), zero), half), spark->position);
         life = rand_int(10, 10);
         tint = color_mix(0x20103080, 0x20208080, rand_range(0.0f, 1.0f));
         size = rand_range(0.5f, 0.5f);
@@ -66,7 +66,7 @@ void func_L01_003E9EB8(Spark *spark) {
         }
         set_turns(&turn, quaternion_half_turn_between(&D_002239D0, vars->normal, vu0_join(zero, vu0_pair_const(0x3F800000, 0)), 1),
                   &quat, vars->normal, angle);
-        func_004534A0(&velocity, &turn, &quat);
-        func_L01_00446848(position, velocity, life, tint, size, speed, spin, scale, grow, fade);
+        quat_multiply(&velocity, &turn, &quat);
+        ring_effect_spawn(position, velocity, life, tint, size, speed, spin, scale, grow, fade);
     }
 }

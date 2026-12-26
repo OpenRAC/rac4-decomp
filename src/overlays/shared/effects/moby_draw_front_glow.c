@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,7 +12,7 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222268[2];
-extern void func_00450970(void *, vu0_q *, s32, f32, f32, s32, s32, s32, s32, s32, s32);
+extern void draw_screen_warp_disc(void *, vu0_q *, s32, f32, f32, s32, s32, s32, s32, s32, s32);
 
 static __inline__ vu0_q add_x_xyz(vu0_q v, vu0_q x) {
     __asm__("vaddx.xyz %0, %0, %1x" : "+j"(v) : "j"(x));
@@ -43,5 +44,5 @@ void moby_draw_front_glow(Moby *moby, f32 strength) {
     rows[1] = front;
     rows[2] = up;
     rows[3] = back;
-    func_00450970(D_00222268, m, 0x20, strength * 0.5f + 0.25f, 0.0f, 0x808080, 0x7F808080, 0x80808080, 0x80808080, 0x4D, -1);
+    draw_screen_warp_disc(D_00222268, m, 0x20, strength * 0.5f + 0.25f, 0.0f, 0x808080, 0x7F808080, 0x80808080, 0x80808080, 0x4D, -1);
 }

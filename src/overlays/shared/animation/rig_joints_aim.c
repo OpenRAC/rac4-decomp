@@ -72,8 +72,8 @@ extern f32 math_atan2(f32, f32);
 extern void moby_joint_world_position(void *, s32, vu0_q *);
 extern void matrix_get_euler_angles(vu0_q *, vu0_q *);
 extern void rig_joint_angles_clamp(Moby *, Vars *, Joint *, vu0_q *);
-extern s32 func_L01_0056B748(void *);
-extern void func_L01_00591C58(Moby *, s32);
+extern s32 spawn_wave_is_finished(void *);
+extern void moby_set_mode_level(Moby *, s32);
 extern void joint_layer_update(void *, Layer *, s32, f32, f32);
 extern s32 func_L01_005A2F40(Moby *, vu0_q *);
 
@@ -197,8 +197,8 @@ void rig_joints_aim(Moby *moby, Vars *vars) {
     if (moby->mode == 3) {
         wait_again(vars, settings);
     } else if (timer_tick(&vars->delay) != 0 && moby->mode != 2
-               && (vars->driven == 0 || vars->driver == NULL || func_L01_0056B748(vars->driver) != 0 || moby->state == 4)) {
-        func_L01_00591C58(moby, 2);
+               && (vars->driven == 0 || vars->driver == NULL || spawn_wave_is_finished(vars->driver) != 0 || moby->state == 4)) {
+        moby_set_mode_level(moby, 2);
     }
     distance = length_xy(to_aim);
     if (distance < settings->recoil * 0.5f + settings->distance) {

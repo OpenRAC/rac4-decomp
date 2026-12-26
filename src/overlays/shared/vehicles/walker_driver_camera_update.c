@@ -23,12 +23,12 @@ typedef struct {
     f32 v[3];
 } Angles;
 
-extern vu0_q D_003AB820[3];
-extern vu0_q D_003AB850[3];
-vu0_q *walker_driver_camera_offsets = D_003AB820;
-vu0_q *walker_driver_camera_backs = D_003AB850;
+extern vu0_q walker_driver_view_offsets[3];
+extern vu0_q walker_driver_camera_back_vectors[3];
+vu0_q *walker_driver_camera_offsets = walker_driver_view_offsets;
+vu0_q *walker_driver_camera_backs = walker_driver_camera_back_vectors;
 f32 walker_driver_camera_pitches[3] = {0.34906584f, 0.2443461f, 0.17453292f};
-f32 D_00222460[3] = {0.2443461f, 0.13962634f, 0.2617994f};
+f32 walker_driver_camera_pitch_offsets[3] = {0.2443461f, 0.13962634f, 0.2617994f};
 
 extern s32 func_L00_006A9E60(void);
 extern f32 lerp_float(f32, f32, f32);
@@ -85,7 +85,7 @@ void walker_driver_camera_update(Moby *moby, Vars *vars) {
     if (vars->look_pitch < 0.0f) {
         blend = vars->look_pitch / -0.52359879f;
         if (func_L00_006A9E60()) {
-            pitch_offset = lerp_float(D_00222460[1], D_00222460[0], blend);
+            pitch_offset = lerp_float(walker_driver_camera_pitch_offsets[1], walker_driver_camera_pitch_offsets[0], blend);
         } else {
             pitch_offset = lerp_float(walker_driver_camera_pitches[1], walker_driver_camera_pitches[0], blend);
         }
@@ -94,7 +94,7 @@ void walker_driver_camera_update(Moby *moby, Vars *vars) {
     } else {
         blend = vars->look_pitch / 0.52359879f;
         if (func_L00_006A9E60()) {
-            pitch_offset = lerp_float(D_00222460[1], D_00222460[2], blend);
+            pitch_offset = lerp_float(walker_driver_camera_pitch_offsets[1], walker_driver_camera_pitch_offsets[2], blend);
         } else {
             pitch_offset = lerp_float(walker_driver_camera_pitches[1], walker_driver_camera_pitches[2], blend);
         }

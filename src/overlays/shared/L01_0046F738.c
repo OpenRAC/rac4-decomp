@@ -6,7 +6,7 @@
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern f32 water_surface_height(vu0_q, vu0_q *);
-extern u8 *func_00492B90(vu0_q *pos, f32 *vel, s32 arg2, f32 scale, f32 height);
+extern u8 *particle_spawn_over_floor(vu0_q *pos, f32 *vel, s32 arg2, f32 scale, f32 height);
 
 typedef struct {
     u8 pad0[0x10];
@@ -27,6 +27,6 @@ void func_L01_0046F738(Type1 *obj)
         height = water_surface_height(obj->f10, &vel);
         __asm__("qmtc2 %1, %0" : "=j"(scale) : "r"(0x3E800000)); /* 0.25f */
         __asm__("vmulx.xyz %0, %1, %2x" : "=j"(vel) : "0"(*dir), "j"(scale));
-        func_00492B90(&obj->f10, (f32 *)&vel, 0x88A0A0A0, rand_range(0.05f, 0.1f) * 210000.0f, height);
+        particle_spawn_over_floor(&obj->f10, (f32 *)&vel, 0x88A0A0A0, rand_range(0.05f, 0.1f) * 210000.0f, height);
     }
 }

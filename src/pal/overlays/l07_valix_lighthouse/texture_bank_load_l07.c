@@ -1,7 +1,8 @@
 #include "pal/texture_bank.h"
+#include "names/pal/level_07.h"
 #include "names/pal/levels.h"
 
-extern u64 D_L07_002663E0[];
+extern u64 texture_bank_gs_registers[];
 u8 D_L07_0021EA00[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
 /* Loads texture bank id into slot 0 or 1 (which), uploading every image and storing its GS
@@ -25,9 +26,9 @@ void texture_bank_load_l07(s32 id, s32 which)
         TexImage *img = (TexImage *)((u8 *)bundle + *offp);
         u64 tex0 = upload_texture_bank_image(gs, img, tbp, &cbp, &offp);
         out[i] = tex0;
-        ((Regs *)D_L07_002663E0)[i].tex0 = tex0;
-        D_L07_002663E0[i * 3 + 1] = 0xFFA0000000E0;
-        D_L07_002663E0[i * 3 + 2] = 0x40000400004000;
+        ((Regs *)texture_bank_gs_registers)[i].tex0 = tex0;
+        texture_bank_gs_registers[i * 3 + 1] = 0xFFA0000000E0;
+        texture_bank_gs_registers[i * 3 + 2] = 0x40000400004000;
         tbp += img->width * img->height * 4;
         i++;
     }

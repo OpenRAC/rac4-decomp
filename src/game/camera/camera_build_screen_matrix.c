@@ -12,7 +12,7 @@ typedef struct {
 
 extern vu0_q camera_position[];
 extern ScreenTransform screen_transform;
-extern f32 D_00237460[];
+extern f32 view_focal_scale[];
 
 /* A vector whose x, y and z are 0; its w is what the register held, as on the disc. */
 static __inline__ vu0_q clear_xyz(void) {
@@ -82,7 +82,7 @@ void camera_build_screen_matrix(void) {
     ((f32 *)&m[3])[3] = 1.0f;
     transform_rows(m, m, camera_position - 16);
     zw_pair = vu0_pair_const(0, 0x3F800000);
-    scale_rows(m, m, vu0_join(vu0_load_pair(D_00237460[0], D_00237460[0]), zw_pair));
+    scale_rows(m, m, vu0_join(vu0_load_pair(view_focal_scale[0], view_focal_scale[0]), zw_pair));
     middle = screen_transform.middle;
     move_rows(m, vu0_join(vu0_quad_floats(vec_x(middle), vec_y(middle)), vu0_pair_const(0, 0)));
     size = screen_transform.scale;

@@ -3,10 +3,10 @@
 #include "vu0.h"
 #include "names/game.h"
 
-extern void func_004EDD90(void *, void *, s32);
+extern void platform_carry_point(void *, void *, s32);
 extern void particle_free(void *);
 
-// Adds the vector at +0x30 to the vectors at +0x10 and +0x20 (xyz lanes), runs func_004EDD90 on
+// Adds the vector at +0x30 to the vectors at +0x10 and +0x20 (xyz lanes), runs `platform_carry_point` on
 // both, subtracts the float at +0x3C (as an integer, shifted into the top byte) from the word at +0x4,
 // copies the result to +0xC and calls `particle_free` when it goes negative.
 void func_L00_0060BF78(u8 *arg0) {
@@ -19,8 +19,8 @@ void func_L00_0060BF78(u8 *arg0) {
     __asm__("vadd.xyz %0, %1, %2" : "=j"(second) : "0"(*(vu0_q *)(arg0 + 0x20)), "j"(step));
     *(vu0_q *)(arg0 + 0x10) = first;
     *(vu0_q *)(arg0 + 0x20) = second;
-    func_004EDD90(arg0 + 0x10, arg0 + 0x10, 0);
-    func_004EDD90(arg0 + 0x20, arg0 + 0x20, 0);
+    platform_carry_point(arg0 + 0x10, arg0 + 0x10, 0);
+    platform_carry_point(arg0 + 0x20, arg0 + 0x20, 0);
     color = *(s32 *)(arg0 + 4) - ((s32)*(f32 *)(arg0 + 0x3C) << 24);
     *(s32 *)(arg0 + 4) = color;
     *(s32 *)(arg0 + 0xC) = color;

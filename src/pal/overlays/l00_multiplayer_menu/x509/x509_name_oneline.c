@@ -33,8 +33,8 @@ typedef struct {
 } Entry;
 
 extern s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line);
-extern void *func_L00_00516F10(void);
-extern s32 func_L00_005174C0(void *, s32);
+extern void *buf_mem_new(void);
+extern s32 buf_mem_grow(void *, s32);
 extern void buf_mem_free(void *arg0);
 extern s32 obj_obj2nid(void *arg0);
 extern s32 obj_nid2sn(u32 index);
@@ -44,7 +44,7 @@ extern u32 libc_strlen(const char *string);
 extern void *libc_memcpy(void *dest, const void *source, u32 size);
 
 extern char hex_digits[];
-extern char D_004ACEC0[];
+extern char str_no_x509_name[];
 
 /* Formats a certificate name as /field=value text, escaping unprintable bytes as \x hex. Writes
    into buf up to len bytes, or into a growing buffer when buf is 0; returns 0 on allocation
@@ -62,13 +62,13 @@ char *X509_NAME_oneline(Name *name, char *buf, s32 buf_size)
     char name_text[80];
 
     if (name == NULL) {
-        return D_004ACEC0;
+        return str_no_x509_name;
     }
     if (buf == NULL) {
-        if ((grown = func_L00_00516F10()) == NULL) {
+        if ((grown = buf_mem_new()) == NULL) {
             goto err;
         }
-        if (!func_L00_005174C0(grown, 200)) {
+        if (!buf_mem_grow(grown, 200)) {
             goto err;
         }
         grown->data[0] = '\0';
@@ -120,7 +120,7 @@ char *X509_NAME_oneline(Name *name, char *buf, s32 buf_size)
         start = total;
         total += 1 + key_len + 1 + value_len;
         if (grown != NULL) {
-            if (!func_L00_005174C0(grown, total + 1)) {
+            if (!buf_mem_grow(grown, total + 1)) {
                 goto err;
             }
             p = &grown->data[start];

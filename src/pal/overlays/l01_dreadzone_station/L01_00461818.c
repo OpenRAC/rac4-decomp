@@ -64,18 +64,18 @@ typedef struct Moby Moby;
 
 typedef struct {
     u8 pad0[0x46];
-    u8 f46;
+    u8 kind;
 } MobyClass;
 
 /* wrench vars (moby 0xAC) */
 typedef struct {
     u8 pad0[0x40];
-    vu0_q f40;
+    vu0_q throw_velocity;
     u8 pad50[0x10];
     f32 f60;
     f32 f64;
     u8 pad68[4];
-    s32 f6C;
+    s32 return_timer;
     f32 f70;
     u16 f74;
     s16 f76;
@@ -87,27 +87,27 @@ typedef struct {
 
 struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0xC];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0xE];
-    f32 f44;
-    f32 f48;
+    f32 anim_frame;
+    f32 anim_speed;
     u8 pad4C[8];
-    u8 f54;
-    u8 f55;
+    u8 anim_id;
+    u8 anim_flags;
     u8 pad56[0xA];
-    u32 f60;
+    u32 tint_color;
     u8 pad64[0x2C];
-    s32 f90;
+    s32 owner;
     u8 pad94[0x18];
-    void *fAC;
+    void *pvars;
     u8 padB0[8];
-    Moby *fB8;
-    u16 fBC;
+    Moby *parent;
+    u16 class_id;
 };
 
 typedef struct Hero Hero;
@@ -119,49 +119,49 @@ typedef struct {
 
 struct Hero {
     u8 pad0[0x14];
-    HeroVtbl *f14;
+    HeroVtbl *methods;
     u8 pad18[8];
     vu0_q f20;
     u8 pad30[0x70];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[8];
-    f32 fB8;
+    f32 yaw;
     u8 padBC[0xD4];
     vu0_q f190;
     u8 pad1A0[0x1D0];
-    s32 f370;
+    s32 state_frames;
     u8 pad374[0x2CC];
-    f32 f640;
+    f32 anim_speed;
     u8 pad644[8];
     s32 f64C;
     u8 pad650[8];
-    f32 f658;
+    f32 anim_frame;
     u8 pad65C[0x1154];
-    vu0_q f17B0;
-    vu0_q f17C0;
-    vu0_q f17D0;
-    vu0_q f17E0;
+    vu0_q melee_hilt_position;
+    vu0_q melee_tip_position;
+    vu0_q previous_melee_hilt_position;
+    vu0_q previous_melee_tip_position;
     u8 pad17F0[0x5C];
-    s16 f184C;
-    s16 f184E;
+    s16 attack_index;
+    s16 swing_blocked;
     u8 pad1850[0xC];
     u16 f185C;
     u8 pad185E[0x922];
-    u8 f2180[0x150];
-    vu0_q f22D0;
+    u8 wrench_afterimages[0x150];
+    vu0_q wrench_catch_position;
     u8 pad22E0[0x2A];
-    u8 f230A;
+    u8 weapon_busy;
     u8 pad230B;
     u8 f230C;
     u8 pad230D[7];
-    s32 f2314;
-    s32 f2318;
+    s32 weapon_equip_state;
+    s32 weapon_id;
     u8 pad231C[0x2B0];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[4];
-    s32 f25D4;
+    s32 state_type;
     u8 pad25D8[0x10C];
-    s32 f26E4;
+    s32 inventory;
 };
 
 /* melee attack table row */
@@ -172,7 +172,7 @@ typedef struct {
     s32 f1C;
     s32 f20;
     u8 pad24[8];
-} AttackRow;
+} WrenchAttackRow;
 
 /* the hit description passed to the damage calls */
 typedef struct {
@@ -183,7 +183,7 @@ typedef struct {
     u8 f19;
     u16 f1A;
     s32 pad1C[5];
-} HitInfo;
+} WrenchHitRecord;
 
 /* collision query result */
 typedef struct {
@@ -191,15 +191,15 @@ typedef struct {
     Moby *x18;
     s32 x1C;
     vu0_q x20;
-} CollResult;
+} TraceResult;
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 type;
+    u8 flags;
+    u8 texture;
+    u8 blend_mode;
     u8 pad4[6];
-    s16 fA;
+    s16 life;
 } Particle;
 
 typedef struct {
@@ -216,9 +216,9 @@ extern u8 D_0021DEC0[8];
 extern u8 *D_0021E078;
 extern u8 D_L01_00222B9C;
 extern u8 *D_L01_00298A58[];
-extern CollResult D_L01_00242440;
+extern TraceResult D_L01_00242440;
 extern Moby *D_L01_00247900[];
-extern AttackRow D_L01_003B0398[];
+extern WrenchAttackRow D_L01_003B0398[];
 extern s16 D_L01_00398738[];
 extern Hero *func_00512138(s32);
 extern void func_0046C6B0(Moby *);
@@ -253,12 +253,12 @@ extern void func_L01_00461420(Moby *, Hero *);
 extern void func_00474E58(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
 extern s32 func_0051C2B0(Hero *, f32);
 extern f32 func_005499E0(s32, s32, s32, s32);
-extern void func_00474B88(HitInfo *, Moby *, s32, f32, vu0_q);
+extern void func_00474B88(WrenchHitRecord *, Moby *, s32, f32, vu0_q);
 extern void func_L01_0059EFC8(Moby *, vu0_q, f32, f32, f32);
-extern s32 func_L01_00593360(vu0_q, vu0_q, vu0_q, vu0_q, Moby *, HitInfo *, s32);
+extern s32 func_L01_00593360(vu0_q, vu0_q, vu0_q, vu0_q, Moby *, WrenchHitRecord *, s32);
 extern s32 func_L01_0045FF38(void);
 extern s32 func_L01_0045FEE8(void);
-extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Moby *, HitInfo *);
+extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Moby *, WrenchHitRecord *);
 extern void func_00479BB8(void *, s32);
 extern void func_004E0E88(void *, Moby *, s32);
 extern void func_L01_0059A898(Moby *, f32, f32, f32);
@@ -363,21 +363,21 @@ static __inline__ void ground_below(f32 *out, const vu0_q *point) {
 }
 
 static __inline__ void find_vars(WrenchVars **vars, Moby *wrench) {
-    *vars = wrench->fAC;
+    *vars = wrench->pvars;
 }
 
 /* the row of the hero's current swing */
-static __inline__ void find_row(AttackRow **row, Hero *hero) {
-    *row = &D_L01_003B0398[hero->f184C];
+static __inline__ void find_row(WrenchAttackRow **row, Hero *hero) {
+    *row = &D_L01_003B0398[hero->attack_index];
 }
 
 /* the wrench's level, and its blast radius for a damage */
 static __inline__ void read_level(s32 *level, Hero *hero) {
-    *level = func_005492C0(hero->f26E4, 1);
+    *level = func_005492C0(hero->inventory, 1);
 }
 
 static __inline__ void read_radius(f32 *radius, Hero *hero, s32 kind, s32 damage) {
-    *radius = func_005499E0(hero->f26E4, 1, kind, damage);
+    *radius = func_005499E0(hero->inventory, 1, kind, damage);
 }
 
 /* a reach that grows by a fifth with each level */
@@ -430,7 +430,7 @@ static __inline__ vu0_q up_axis(void) {
    return. */
 void func_L01_00461818(Moby *wrench)
 {
-    Hero *hero = func_00512138(wrench->f90);
+    Hero *hero = func_00512138(wrench->owner);
     WrenchVars *pv;
     s32 vf15;
 
@@ -446,7 +446,7 @@ void func_L01_00461818(Moby *wrench)
             HERO_MOBY(0x2FCC) = o;
             if (o != 0) {
                 func_0047C2F0(o, wrench);
-                *(Hero **)HERO_MOBY(0x2FCC)->fAC = hero;
+                *(Hero **)HERO_MOBY(0x2FCC)->pvars = hero;
             }
         }
     }
@@ -456,7 +456,7 @@ void func_L01_00461818(Moby *wrench)
     if (D_L01_00398738[0] == 0) {
         func_L01_004622C0(wrench);
     }
-    switch (wrench->f20) {
+    switch (wrench->state) {
     case 0: {
         s32 can_hit;
         s32 hit;
@@ -465,21 +465,21 @@ void func_L01_00461818(Moby *wrench)
         f32 len;
         s32 st;
         vu0_q *hilt;
-        AttackRow *row;
+        WrenchAttackRow *row;
         s32 level;
         Vector line;
         vu0_q reach;
 
-        wrench->fB8 = HERO_HELD;
-        st = hero->f25CC;
+        wrench->parent = HERO_HELD;
+        st = hero->state;
         if (st == 1 || st == 0x1D) {
-            if ((HERO_HELD->f34 & 1) && HERO_U8(0x266D) != 0) {
-                func_L01_00539B70(hero->f14->f4C(hero), wrench, 0xFF917267, 0, 0x5B, -1, 4, 1.0f, 0.0f, 90.0f,
+            if ((HERO_HELD->mode_flags & 1) && HERO_U8(0x266D) != 0) {
+                func_L01_00539B70(hero->methods->f4C(hero), wrench, 0xFF917267, 0, 0x5B, -1, 4, 1.0f, 0.0f, 90.0f,
                                   0.5f, 0.5f, 40.0f, 40.0f);
             }
         }
         read_level(&level, hero);
-        if ((HERO_HELD == 0 || ((u8)HERO_HELD->f34 ^ 1) & 1) && D_0021DE3C == 0) {
+        if ((HERO_HELD == 0 || ((u8)HERO_HELD->mode_flags ^ 1) & 1) && D_0021DE3C == 0) {
             if (HERO_MOBY(0x2FCC) != 0) {
                 if (level >= 3 && HERO_S32(0x2EF4) == 0) {
                     vu0_q pos, vel, dir, offset;
@@ -521,8 +521,8 @@ void func_L01_00461818(Moby *wrench)
                         Particle *p = func_00492E68(&pos, n, &dir, func_00472E70(0x40, 0x50) | 0x404000, 0, 0.0f,
                                                     0.99f, 0.995f, s);
                         if (p != 0) {
-                            p->f3 = func_00472E40(2) != 0 ? 0x44 : 0x48;
-                            p->fA = 2;
+                            p->blend_mode = func_00472E40(2) != 0 ? 0x44 : 0x48;
+                            p->life = 2;
                         }
                     }
                 }
@@ -558,96 +558,96 @@ void func_L01_00461818(Moby *wrench)
                         Particle *p = func_00492E68(&pos, n, &dir, func_00472E70(0x40, 0x50) | 0x404000, 0, 0.0f,
                                                     0.99f, 0.995f, s);
                         if (p != 0) {
-                            p->f3 = func_00472E40(2) != 0 ? 0x44 : 0x48;
-                            p->fA = 2;
+                            p->blend_mode = func_00472E40(2) != 0 ? 0x44 : 0x48;
+                            p->life = 2;
                         }
                     }
                 }
             }
         }
-        if (hero->f25CC == 0x37) {
+        if (hero->state == 0x37) {
             pv->f70 = 0.0f;
         }
         if (pv != 0 && pv->f70 != 0.0f) {
             func_00449A28(&D_L01_00222B9C, func_L01_0045F968, wrench);
         } else {
-            wrench->f60 = 0x80909090;
-            wrench->f34 |= 0x10;
+            wrench->tint_color = 0x80909090;
+            wrench->mode_flags |= 0x10;
         }
         {
-            if (wrench->f54 != 0) {
-                if (wrench->f54 == 0xE) {
-                    if (wrench->f55 & 2) {
+            if (wrench->anim_id != 0) {
+                if (wrench->anim_id == 0xE) {
+                    if (wrench->anim_flags & 2) {
                         func_00474148(wrench, 1, 4, 0.0f);
                     }
                     return;
                 }
                 if (HERO_U8(0x2668) != 0) {
-                    if ((u8)(wrench->f54 - 0xF) >= 2) {
+                    if ((u8)(wrench->anim_id - 0xF) >= 2) {
                         func_00474148(wrench, 0xF, 3, 0.0f);
                         return;
                     }
-                    if (wrench->f54 == 0xF && (wrench->f55 & 2)) {
+                    if (wrench->anim_id == 0xF && (wrench->anim_flags & 2)) {
                         func_00474148(wrench, 0x10, 4, 0.0f);
                     }
                     return;
                 }
-                if ((u8)(wrench->f54 - 0xF) < 2) {
+                if ((u8)(wrench->anim_id - 0xF) < 2) {
                     func_00474148(wrench, 0xE, 2, 0.0f);
                     return;
                 }
             }
         }
-        if ((wrench->f55 & 2) && hero->f25CC != 0x37 && hero->f25D4 != 0x22 && wrench->f54 != 1) {
+        if ((wrench->anim_flags & 2) && hero->state != 0x37 && hero->state_type != 0x22 && wrench->anim_id != 1) {
             func_00474148(wrench, 1, 4, 0.0f);
         }
-        if (wrench->f54 == 6) {
+        if (wrench->anim_id == 6) {
             func_004740D0(wrench, 1, 0.0f);
         }
         func_L01_00461100(wrench);
         {
-            s32 st = hero->f25CC;
+            s32 st = hero->state;
             if (st != 0x13 && st != 0x20 && st != 0x2A && st != 0x6F && st != 0x14) {
-                if (wrench->f54 >= 3) {
-                    if (wrench->f54 < 6) {
+                if (wrench->anim_id >= 3) {
+                    if (wrench->anim_id < 6) {
                         func_00474148(wrench, 1, 3, 0.0f);
                     }
                 }
             }
         }
-        wrench->f48 = hero->f640;
-        if (hero->f25D4 != 6) {
+        wrench->anim_speed = hero->anim_speed;
+        if (hero->state_type != 6) {
             pv->f7C = -1;
         }
         find_row(&row, hero);
-        if (hero->f25D4 != 6 && hero->f25CC != 0x2A) {
+        if (hero->state_type != 6 && hero->state != 0x2A) {
             return;
         }
         can_hit = 1;
-        if (hero->f64C != 0 || hero->f658 < (f32)row->f1C || (f32)row->f20 < hero->f658) {
+        if (hero->f64C != 0 || hero->anim_frame < (f32)row->f1C || (f32)row->f20 < hero->anim_frame) {
             can_hit = 0;
         }
         hit = 0;
         {
-            if (pv->f7C != HERO_HELD->f54 || (HERO_HELD->f54 == 0x2B && 24.0f <= hero->f658 && hero->f658 < 25.0f)) {
-                if (HERO_HELD->f54 == 0x28) {
-                    s32 x = 0.0f <= hero->f658;
+            if (pv->f7C != HERO_HELD->anim_id || (HERO_HELD->anim_id == 0x2B && 24.0f <= hero->anim_frame && hero->anim_frame < 25.0f)) {
+                if (HERO_HELD->anim_id == 0x28) {
+                    s32 x = 0.0f <= hero->anim_frame;
                     hit = x;
-                } else if (HERO_HELD->f54 == 0x29) {
-                    s32 x = 0.0f <= hero->f658;
+                } else if (HERO_HELD->anim_id == 0x29) {
+                    s32 x = 0.0f <= hero->anim_frame;
                     hit = x;
-                } else if (HERO_HELD->f54 == 0x2A && 12.0f < HERO_HELD->f44) {
-                    s32 x = 12.0f <= hero->f658;
+                } else if (HERO_HELD->anim_id == 0x2A && 12.0f < HERO_HELD->anim_frame) {
+                    s32 x = 12.0f <= hero->anim_frame;
                     hit = x;
-                } else if (HERO_HELD->f54 == 0x2B && 24.0f <= hero->f658 && hero->f370 >= 0x16) {
-                    s32 x = 24.0f <= hero->f658;
+                } else if (HERO_HELD->anim_id == 0x2B && 24.0f <= hero->anim_frame && hero->state_frames >= 0x16) {
+                    s32 x = 24.0f <= hero->anim_frame;
                     hit = x;
                 }
             }
         }
         {
             Moby *held = HERO_HELD;
-            if (held->f54 == 0x2A && 12.0f <= held->f44 && held->f44 < 13.0f) {
+            if (held->anim_id == 0x2A && 12.0f <= held->anim_frame && held->anim_frame < 13.0f) {
                 hit = 1;
             }
         }
@@ -656,34 +656,34 @@ void func_L01_00461818(Moby *wrench)
             pv->f7C = pv->f74;
             pv->f7F = 0;
         }
-        pv->f7C = HERO_HELD->f54;
-        yaw = hero->fB8;
+        pv->f7C = HERO_HELD->anim_id;
+        yaw = hero->yaw;
         d = 0.0f;
-        hilt = &hero->f17B0;
-        hero->f17E0 = hero->f17C0;
-        hero->f17D0 = hero->f17B0;
-        func_0046D258(wrench, 1, &hero->f17C0);
+        hilt = &hero->melee_hilt_position;
+        hero->previous_melee_tip_position = hero->melee_tip_position;
+        hero->previous_melee_hilt_position = hero->melee_hilt_position;
+        func_0046D258(wrench, 1, &hero->melee_tip_position);
         func_0046D258(HERO_HELD, 0, hilt);
-        if (hero->f25CC == 0x13 || hero->f25CC == 0x6F || hero->f25CC == 0x2A) {
-            yaw_to(&yaw, &hero->fA0, &hero->f17C0);
-            if (D_L01_003B0398[hero->f184C].f4 == 1) {
+        if (hero->state == 0x13 || hero->state == 0x6F || hero->state == 0x2A) {
+            yaw_to(&yaw, &hero->position, &hero->melee_tip_position);
+            if (D_L01_003B0398[hero->attack_index].f4 == 1) {
                 turn_by(&yaw, -1.5707964f);
             } else {
                 turn_by(&yaw, 1.5707964f);
             }
         }
-        line.q = between(hero->f17B0, hero->f17C0);
+        line.q = between(hero->melee_hilt_position, hero->melee_tip_position);
         len = length_of(&line.q) + 0.17f;
         reach = line.q;
         line.q = resized(reach, len);
         {
             s32 st;
-            if (hero->f25D4 != 0xF && (st = hero->f25CC) != 0x6F && st != 0x14) {
+            if (hero->state_type != 0xF && (st = hero->state) != 0x6F && st != 0x14) {
                 {
                     f32 way;
 
-                    yaw_to(&way, &hero->fA0, &hero->f17C0);
-                    d = func_00454410(hero->fB8, way);
+                    yaw_to(&way, &hero->position, &hero->melee_tip_position);
+                    d = func_00454410(hero->yaw, way);
                 }
                 if (1.5707964f < d) {
                     can_hit = 0;
@@ -691,22 +691,22 @@ void func_L01_00461818(Moby *wrench)
                 func_L01_00460408(hero, &line.q);
             }
         }
-        hero->f17C0 = vu0_add_xyz(hero->f17B0, line.q);
-        if (hero->f25CC != 0x2A && hero->f25CC != 0x6F && d < 1.2217305f && hero->f370 >= 0x9) {
+        hero->melee_tip_position = vu0_add_xyz(hero->melee_hilt_position, line.q);
+        if (hero->state != 0x2A && hero->state != 0x6F && d < 1.2217305f && hero->state_frames >= 0x9) {
             vu0_q start, end, offset;
             f32 ang;
 
-            start = hero->fA0;
+            start = hero->position;
             move_up(hero, &start, -0.5f);
-            yaw_to(&ang, &hero->fA0, &hero->f17C0);
-            end = hero->fA0;
+            yaw_to(&ang, &hero->position, &hero->melee_tip_position);
+            end = hero->position;
             move_up(hero, &end, -0.5f);
             aim_to(&offset, ang, 1.4f);
             func_L01_00460408(hero, &offset);
             end = vu0_add_xyz(end, offset);
-            if (hero->f184E == 0 && is_blocked(&start, &end) && is_solid()) {
+            if (hero->swing_blocked == 0 && is_blocked(&start, &end) && is_solid()) {
                 if (D_L01_00242440.x18 == 0 || func_L01_00596DE8(D_L01_00242440.x18) != 0) {
-                    hero->f184E = 1;
+                    hero->swing_blocked = 1;
                     func_004E2EF0(2, 0, wrench);
                     func_L01_00461420(wrench, hero);
                     if (D_L01_00242440.x18 != 0) {
@@ -725,10 +725,10 @@ void func_L01_00461818(Moby *wrench)
                 }
             }
         }
-        if (hero->f25CC == 0x14 && func_0051C2B0(hero, 28.0f) != 0) {
+        if (hero->state == 0x14 && func_0051C2B0(hero, 28.0f) != 0) {
             vu0_q a, b;
             func_004E2EF0(2, 0, wrench);
-            set_vec(&a, &hero->f17C0);
+            set_vec(&a, &hero->melee_tip_position);
             set_vec(&b, &a);
             func_005253B8(-0.7f, hero, &a, &a);
             func_005253B8(0.9f, hero, &b, &b);
@@ -740,7 +740,7 @@ void func_L01_00461818(Moby *wrench)
             return;
         }
         {
-        HitInfo info;
+        WrenchHitRecord info;
         {
             f32 damage = HERO_F32(0x2FB0);
             f32 radius;
@@ -758,7 +758,7 @@ void func_L01_00461818(Moby *wrench)
             dmg = (s32)damage;
             k = 1.0f;
             read_radius(&radius, hero, 0, dmg);
-            if (hero->f25CC == 0x14) {
+            if (hero->state == 0x14) {
                 read_radius(&radius, hero, 1, dmg);
                 k = 1.55f;
             }
@@ -774,12 +774,12 @@ void func_L01_00461818(Moby *wrench)
             info.v = vu0_set_z(info.v, vu0_const_x(0x3F800000));
             info.v = vu0_set_w(info.v, vu0_w_bits(0x45AFDF66));
             info.f18 = 0;
-            if (D_L01_0021E8A4 == 1 && hero->f25CC == 0x14) {
+            if (D_L01_0021E8A4 == 1 && hero->state == 0x14) {
                 info.f19 = 3;
             } else {
                 info.f19 = 2;
             }
-            info.f1A = wrench->fBC;
+            info.f1A = wrench->class_id;
             if (D_0021DEBD != 0) {
                 info.f14 |= 0x400;
             }
@@ -787,10 +787,10 @@ void func_L01_00461818(Moby *wrench)
                 func_L01_0059EFC8(HERO_HELD, 0, 1.0f, 0.0f, 1.0f);
             }
         }
-        if (func_L01_00593360(hero->f17B0, hero->f17C0, hero->f17D0, hero->f17E0, HERO_HELD, &info, 5) != 0
-            && D_L01_00242440.x18 != 0 && !is_shielded() && hero->f184E == 0) {
-            if (D_L01_00242440.x18 == 0 || D_L01_00242440.x18->f24 == 0 || D_L01_00242440.x18->f24->f46 != 0x14) {
-                hero->f184E = 1;
+        if (func_L01_00593360(hero->melee_hilt_position, hero->melee_tip_position, hero->previous_melee_hilt_position, hero->previous_melee_tip_position, HERO_HELD, &info, 5) != 0
+            && D_L01_00242440.x18 != 0 && !is_shielded() && hero->swing_blocked == 0) {
+            if (D_L01_00242440.x18 == 0 || D_L01_00242440.x18->class_data == 0 || D_L01_00242440.x18->class_data->kind != 0x14) {
+                hero->swing_blocked = 1;
                 func_004E2EF0(func_L01_0045FEE8(), 0, wrench);
                 func_L01_00461420(wrench, hero);
             }
@@ -800,15 +800,15 @@ void func_L01_00461818(Moby *wrench)
             vu0_q seg;
             f32 radius;
 
-            seg = vu0_sub_xyz(hero->f17C0, hero->f17B0);
+            seg = vu0_sub_xyz(hero->melee_tip_position, hero->melee_hilt_position);
             len = length_of(&seg) - 0.085f;
             seg = vu0_resize_at(&seg, len);
-            tip.q = vu0_add_xyz(seg, hero->f17B0);
+            tip.q = vu0_add_xyz(seg, hero->melee_hilt_position);
             radius = 0.75f;
-            if (hero->f25D4 == 0xF) {
+            if (hero->state_type == 0xF) {
                 radius = 0.7f;
             }
-            if (hero->f25CC == 0x14) {
+            if (hero->state == 0x14) {
                 radius = 1.75f;
             }
             if (func_L00_005A81B0(&tip.q, radius, 0, HERO_HELD, &info) == 0) {
@@ -816,16 +816,16 @@ void func_L01_00461818(Moby *wrench)
             }
         }
         }
-        if (D_L01_00247900[0] != 0 && D_L01_00247900[0]->f24 != 0 && D_L01_00247900[0]->f24->f46 == 0x12) {
+        if (D_L01_00247900[0] != 0 && D_L01_00247900[0]->class_data != 0 && D_L01_00247900[0]->class_data->kind == 0x12) {
             return;
         }
         if (is_shielded()) {
             return;
         }
-        if (hero->f184E != 0) {
+        if (hero->swing_blocked != 0) {
             return;
         }
-        hero->f184E = 1;
+        hero->swing_blocked = 1;
         func_004E2EF0(func_L01_0045FEE8(), 0, wrench);
         func_L01_00461420(wrench, hero);
         break;
@@ -835,20 +835,20 @@ void func_L01_00461818(Moby *wrench)
         vu0_q saved;
         s32 hit;
 
-        func_00479BB8(hero->f2180, 0);
-        wrench->fB8 = HERO_HELD;
+        func_00479BB8(hero->wrench_afterimages, 0);
+        wrench->parent = HERO_HELD;
         hero->f230C = 2;
-        if (wrench->f20 == 0xA) {
+        if (wrench->state == 0xA) {
             func_004E0E88((u8 *)hero + 0x2D34, HERO_HELD, 0xB);
         }
         func_L01_0059A898(wrench, 0.0f, 0.0f, 0.4886922f);
-        if (hero->f184E != 0 && func_00453CE8(&pv->f6C) != 0) {
-            hero->f184E = 0;
+        if (hero->swing_blocked != 0 && func_00453CE8(&pv->return_timer) != 0) {
+            hero->swing_blocked = 0;
         }
         if (HERO_U8(0x2659) == 0) {
             f32 ground, z;
-            ground_below(&ground, &wrench->f10);
-            height_of(&z, &wrench->f10);
+            ground_below(&ground, &wrench->position);
+            height_of(&z, &wrench->position);
             if (z - ground < 0.8f) {
                 s32 below;
                 ground += 0.55f;
@@ -859,26 +859,26 @@ void func_L01_00461818(Moby *wrench)
                 }
             }
         }
-        saved = wrench->f10;
-        if (wrench->f20 == 0xA) {
+        saved = wrench->position;
+        if (wrench->state == 0xA) {
             vu0_q v;
             s32 close;
 
             drift_of(&v, &hero->f190);
-            add_to(&wrench->f10, &v);
-            v = vu0_resize_copy(pv->f40, pv->f60);
-            wrench->f10 = vu0_add_xyz(wrench->f10, v);
+            add_to(&wrench->position, &v);
+            v = vu0_resize_copy(pv->throw_velocity, pv->f60);
+            wrench->position = vu0_add_xyz(wrench->position, v);
             pv->f64 += 0.00136f;
             func_L01_00594AE8(&pv->f60, 0.0f, pv->f64);
             if (pv->f60 == 0.0f) {
-                wrench->f20 = 0xB;
+                wrench->state = 0xB;
             }
             close = 0;
-            if (hero->f25CC == 0x31 || hero->f25CC == 0x64 || hero->f25CC == 0x66) {
+            if (hero->state == 0x31 || hero->state == 0x64 || hero->state == 0x66) {
                 close = 1;
             }
             if (close) {
-                wrench->f20 = 0xB;
+                wrench->state = 0xB;
             }
         } else {
             vu0_q v;
@@ -889,13 +889,13 @@ void func_L01_00461818(Moby *wrench)
 
             drift_of(&step, &hero->f190);
             reached = 0;
-            add_to(&wrench->f10, &step);
+            add_to(&wrench->position, &step);
             func_L01_00460400(wrench);
-            diff_of(&v, &hero->f22D0, &wrench->f10);
+            diff_of(&v, &hero->wrench_catch_position, &wrench->position);
             pv->f64 += 0.00036f;
             pv->f60 += pv->f64;
             dist = length_of(&v);
-            if (dist / pv->f60 < 4.0f && wrench->f54 != 1) {
+            if (dist / pv->f60 < 4.0f && wrench->anim_id != 1) {
                 func_00474148(wrench, 1, 4, 0.0f);
             }
             if (dist <= pv->f60) {
@@ -904,9 +904,9 @@ void func_L01_00461818(Moby *wrench)
             }
             way = v;
             step = resized(way, pv->f60);
-            add_to(&wrench->f10, &step);
+            add_to(&wrench->position, &step);
             close = 0;
-            if (hero->f25CC == 0x31 || hero->f25CC == 0x64 || hero->f25CC == 0x66 || 32.0f < dist) {
+            if (hero->state == 0x31 || hero->state == 0x64 || hero->state == 0x66 || 32.0f < dist) {
                 close = 1;
             }
             if (reached || close) {
@@ -922,32 +922,32 @@ void func_L01_00461818(Moby *wrench)
                     func_004E2A48(HERO_S32(0x2D34));
                     HERO_S32(0x2D34) = -1;
                 }
-                func_00479E28(hero->f2180);
-                hero->f230A = 0;
-                wrench->f20 = 0;
+                func_00479E28(hero->wrench_afterimages);
+                hero->weapon_busy = 0;
+                wrench->state = 0;
             }
         }
         hit = 0;
-        if (is_blocked(&saved, &wrench->f10) && is_solid()) {
+        if (is_blocked(&saved, &wrench->position) && is_solid()) {
             if (D_L01_00242440.x18 == 0 || func_00478000(D_L01_00242440.x18) == 0) {
                 hit = D_L01_00242440.x1C != 0;
             }
         }
         if (hit || pv->f76 != 0) {
             pv->f76 = 0;
-            if (hero->f184E == 0) {
-                pv->f6C = 0x19;
-                hero->f184E = 1;
+            if (hero->swing_blocked == 0) {
+                pv->return_timer = 0x19;
+                hero->swing_blocked = 1;
                 func_004E2EF0(2, 0, wrench);
             }
-            if (wrench->f20 == 0xA) {
+            if (wrench->state == 0xA) {
                 func_L01_00461420(wrench, hero);
                 pv->f60 *= 0.5f;
-                wrench->f20 = 0xB;
+                wrench->state = 0xB;
             }
         }
         {
-        HitInfo info;
+        WrenchHitRecord info;
         {
             f32 damage = HERO_F32(0x2FB0);
             f32 k;
@@ -962,12 +962,12 @@ void func_L01_00461818(Moby *wrench)
                 damage *= 4.0f;
             }
             k = 1.2f;
-            if (wrench->f20 == 0xB) {
+            if (wrench->state == 0xB) {
                 k = -0.37f;
             }
             {
                 vu0_q moved;
-                moved = vu0_resize_copy(pv->f40, k);
+                moved = vu0_resize_copy(pv->throw_velocity, k);
                 set_vec(&dir, &moved);
             }
             read_radius(&radius, hero, 0, (s32)damage);
@@ -1001,23 +1001,23 @@ void func_L01_00461818(Moby *wrench)
                     return;
                 }
             }
-            if (hero->f184E != 0) {
+            if (hero->swing_blocked != 0) {
                 return;
             }
             if (D_L01_00242440.x18 == 0) {
                 return;
             }
-            if (D_L01_00242440.x18->f24 != 0 && D_L01_00242440.x18->f24->f46 == 0x14) {
+            if (D_L01_00242440.x18->class_data != 0 && D_L01_00242440.x18->class_data->kind == 0x14) {
                 return;
             }
             rec = func_00476F70(D_L01_00242440.x18);
             if (rec != 0 && rec->f24 != 0 && rec->f18 == wrench) {
                 return;
             }
-            middle = func_00475FC0(point, D_L01_00242440.x18->f10, 0.5f);
+            middle = func_00475FC0(point, D_L01_00242440.x18->position, 0.5f);
             func_L01_00461260(&middle, 5);
-            pv->f6C = 0x19;
-            hero->f184E = 1;
+            pv->return_timer = 0x19;
+            hero->swing_blocked = 1;
             func_004E2EF0(func_L01_0045FEE8(), 0, wrench);
         }
         }

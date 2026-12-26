@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
-extern u8 *func_0047D4E8(void);
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern u8 *squad_get(void);
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s16 D_0024AD4C[];
 extern s32 game_frame_count;
 
@@ -11,11 +13,11 @@ extern s32 game_frame_count;
 void func_L01_0050BF28(u8 *arg)
 {
     u8 *state = *(u8 **)(arg + 0xAC);
-    u8 *input = func_0047D4E8();
+    u8 *input = squad_get();
     s32 selection;
     s32 message;
 
-    if (D_0021E824 || D_0021E828 || !input[3] || D_0024AD4C[0]) {
+    if (multiplayer_match_mode || coop_campaign_active || !input[3] || D_0024AD4C[0]) {
         return;
     }
     if ((++*(s32 *)(state + 0x820) & 1) == 0) {

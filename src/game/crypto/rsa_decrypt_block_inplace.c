@@ -24,7 +24,7 @@ typedef struct {
 
 extern s32 alg_vt8_call_checked_b(void *, s32, s32 *, s32, s32, s32, s32, s32);
 extern s32 alg_vtC_call_checked_b(void *, s32, s32 *, s32, s32, s32);
-extern void *func_00403330(void *, void *, u32);
+extern void *mem_copy_checked(void *, void *, u32);
 
 /* Like rsa_decrypt_block, but takes the last input from buf and writes the recovered message
    back to it. */
@@ -39,7 +39,7 @@ s32 rsa_decrypt_block_inplace(RsaObject *rsa, void *buf, u32 *length, u32 max_le
     if (error != 0) {
         return error;
     }
-    func_00403330((void *)rsa->buffer, buf, block_length);
+    mem_copy_checked((void *)rsa->buffer, buf, block_length);
     error = alg_vtC_call_checked_b(rsa, 0, &m, 0, 0, a5);
     if (error != 0) {
         return error;
@@ -56,6 +56,6 @@ s32 rsa_decrypt_block_inplace(RsaObject *rsa, void *buf, u32 *length, u32 max_le
     if (message.length > max_length) {
         return 0x218;
     }
-    func_00403330(buf, (void *)message.data, message.length);
+    mem_copy_checked(buf, (void *)message.data, message.length);
     return 0;
 }

@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern u8 *func_0046C1F0(s32 classId, s32 flags);
+extern u8 *moby_spawn_pal(s32 classId, s32 flags);
 
 /* Spawns a moby of class 0x24F0 at the source's position and rotation, with the given matrix and
    settings in its pvars. Returns it, or 0. */
 u8 *func_00429F80(u8 *source, s32 value, u8 *matrix, s32 kind, s32 flag)
 {
-    u8 *moby = func_0046C1F0(0x24F0, 0x90);
+    u8 *moby = moby_spawn_pal(0x24F0, 0x90);
 
     if (moby != NULL) {
         u8 *vars;

@@ -7,28 +7,28 @@
 typedef struct {
     u8 pad0[0x60];
     u8 f60[0x50];
-    vu0_q fB0;
+    vu0_q pivot;
     u8 padC0[0x80];
     u8 *f140;
     u8 pad144[0x3C];
-    vu0_q f180;
+    vu0_q arm;
     u8 pad190[0x80];
-    u8 f210[0x30];
-} Follow;
+    u8 sweep[0x30];
+} CameraFollowData;
 
 typedef struct {
     u8 pad0[0x30];
-    f32 f30;
-    s16 f34;
+    f32 shortening;
+    s16 hold_timer;
     u8 pad36[2];
     s16 f38;
-} Sweep;
+} CameraSweep;
 
 typedef struct {
     u8 pad0[0x70];
-    Follow *f70;
+    CameraFollowData *follow_data;
     u8 pad74[0x20];
-    s32 f94;
+    s32 player_index;
 } Camera;
 
 extern u8 player_records[];
@@ -53,11 +53,11 @@ static __inline__ vu0_q resized(vu0_q v, f32 length) {
 /* Sets the camera's arm to reach a new end point and notes how much shorter it now is than it
    should be; it does not let the arm lengthen at once and keeps it at least 0.2 long. */
 s32 camera_arm_set_end(Camera *camera, vu0_q *end, s32 inside_shape, s32 pushed) {
-    Follow *follow = camera->f70;
-    u8 *hero = player_records + camera->f94 * 0x470;
-    vu0_q *arm = &follow->f180;
+    CameraFollowData *follow = camera->follow_data;
+    u8 *hero = player_records + camera->player_index * 0x470;
+    vu0_q *arm = &follow->arm;
     u8 *point = follow->f60;
-    Sweep *sweep = (Sweep *)follow->f210;
+    CameraSweep *sweep = (CameraSweep *)follow->sweep;
     vu0_q way;
     f32 before;
     f32 now;
@@ -66,17 +66,17 @@ s32 camera_arm_set_end(Camera *camera, vu0_q *end, s32 inside_shape, s32 pushed)
     way = vu0_sub_xyz(*end, *(vu0_q *)(point + 0x50));
     *arm = vu0_copy(way);
     if (sweep->f38 != 0) {
-        *arm = resized(*arm, ((f32 *)arm)[11] - sweep->f30);
+        *arm = resized(*arm, ((f32 *)arm)[11] - sweep->shortening);
         return pushed;
     }
     now = length_of(vu0_square(way));
     if (hero[0x12B] != 2 && __builtin_fabsf(*(f32 *)(*(u8 **)(hero + 0x134) + 0x100)) > 0.05f && pushed != 0) {
-        sweep->f34 = 0x884;
+        sweep->hold_timer = 0x884;
         now -= 0.075f;
     }
     if (inside_shape == 0 && *(s32 *)(hero + 0x104) != 2 && before < now) {
         *arm = vu0_scale_xyz(*arm, vu0_float_x(before / now));
-        sweep->f30 = ((f32 *)arm)[11] - before;
+        sweep->shortening = ((f32 *)arm)[11] - before;
         return pushed;
     }
     if (now < 0.2f) {
@@ -87,6 +87,6 @@ s32 camera_arm_set_end(Camera *camera, vu0_q *end, s32 inside_shape, s32 pushed)
         }
         now = 0.2f;
     }
-    sweep->f30 = ((f32 *)arm)[11] - now;
+    sweep->shortening = ((f32 *)arm)[11] - now;
     return 1;
 }

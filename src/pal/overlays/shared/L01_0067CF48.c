@@ -1,10 +1,12 @@
 #include "common.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 extern f32 D_L01_00222C88;
 extern f32 D_L01_00222C8C;
 extern s32 D_L01_0021E8A4;
-extern s32 D_L01_0021E8A8;
-extern f32 func_L01_0067CEA8(void *object);
+extern s32 coop_campaign_active_l01;
+extern f32 hero_get_nearest_distance(void *object);
 
 /* Updates the elapsed value of the player's record and returns a rating from 1 to 5, which drops
    as two load fractions, the mode and that value rise. */
@@ -27,7 +29,7 @@ s32 func_L01_0067CF48(void *object) {
         if (obj[0x266D] != 0) {
             *(f32 *)(obj + 0x2654) = 0.0f;
         } else {
-            *(f32 *)(obj + 0x2654) = func_L01_0067CEA8(link);
+            *(f32 *)(obj + 0x2654) = hero_get_nearest_distance(link);
         }
     }
 
@@ -47,7 +49,7 @@ s32 func_L01_0067CF48(void *object) {
         status--;
     }
     if (mode == 0) {
-        if (D_L01_0021E8A8 == 1) {
+        if (coop_campaign_active_l01 == 1) {
             status -= 2;
         }
     }

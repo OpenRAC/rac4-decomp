@@ -3,19 +3,20 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern char *libc_strcpy(char *, char *);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015A050(void);
+extern void net_run_wait_update_callback(void);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_1_47(s8 *arg0, s32 arg1, s32 arg2);
 extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
 extern u16 D_00221928[];
 extern s32 mp_session;
-extern u8 D_172160[];
-extern void func_0015D560();
+extern u8 online_session_state_short[];
+extern void net_forward_news_get_license_reply();
 
 /* Requests a license document and waits until all its parts arrive. Returns the assembled text,
    or null with menu error 0x5F or 0x60. */
@@ -36,8 +37,8 @@ u8 *mp_news_get_license(u8 *news, s32 policy_type) {
     *(s32 *)(news + 0x68) = 0;
     lobby[0] = 1;
     *(s32 *)(lobby + 8) = func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_47((s8 *)request, (s32)func_0015D560, 0));
-    net = D_172160;
+    net_set_last_result(net_send_request_1_47((s8 *)request, (s32)net_forward_news_get_license_reply, 0));
+    net = online_session_state_short;
     success = 1;
     while (news[0x60] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(net + 0x2C4) != 0) {
@@ -49,7 +50,7 @@ u8 *mp_news_get_license(u8 *news, s32 policy_type) {
             break;
         }
         lobby[0x1C] = 1;
-        func_0015A050();
+        net_run_wait_update_callback();
         lobby[0x1C] = 0;
         if (net_request_check_timeout(lobby, 1) == 0) {
             success = 0;

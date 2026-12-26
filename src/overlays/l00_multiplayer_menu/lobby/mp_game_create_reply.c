@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
-extern void func_00161118(s32 val);
-extern void func_00161330(u8 val);
+extern void net_game_set_world_id(s32 val);
+extern void net_set_game_creator(u8 val);
 extern u8 *mp_session;
 
 /* Reply callback for a game create request: on failure records an error code (0x35, 3 or 0x34),
@@ -50,8 +51,8 @@ void mp_game_create_reply(void *reply)
   }
   else
   {
-    func_00161118(*((s32 *) ((new_var2 = (u8 *) reply) + 0x1C)));
-    func_00161330(1);
+    net_game_set_world_id(*((s32 *) ((new_var2 = (u8 *) reply) + 0x1C)));
+    net_set_game_creator(1);
   }
   game[1] = 0;
 }

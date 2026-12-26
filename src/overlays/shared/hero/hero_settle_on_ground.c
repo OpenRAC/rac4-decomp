@@ -42,9 +42,9 @@ typedef struct {
     u8 free_fall;
 } Hero;
 
-extern f32 D_0021DDEC;
+extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
-extern f32 func_00524B88(Hero *, vu0_q *);
+extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern void vector_spring(vu0_q *, vu0_q *, f32 *, f32, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
@@ -91,7 +91,7 @@ void hero_settle_on_ground(Hero *hero) {
     if (hero->free_fall != 0) {
         if (hero->airtime == 0 && hero->gap < 0.0f) {
             f32 gap = fabs_asm(hero->gap);
-            f32 reach = fabs_asm(func_00524B88(hero, &hero->up)) + 0.01f;
+            f32 reach = fabs_asm(hero_get_point_height(hero, &hero->up)) + 0.01f;
 
             if (gap < reach) {
                 if (hero->anchored == 0 || (u8)beyond(hero)) {
@@ -99,8 +99,8 @@ void hero_settle_on_ground(Hero *hero) {
                     return;
                 }
             }
-            vector_spring(&hero->position, &hero->ground, &hero->speed, D_0021DDEC * 0.05f * hero->rate,
-                          D_0021DDEC * 0.21f * hero->rate, seconds_per_frame * 5.0f * hero->rate);
+            vector_spring(&hero->position, &hero->ground, &hero->speed, hero_motion_rate_scale * 0.05f * hero->rate,
+                          hero_motion_rate_scale * 0.21f * hero->rate, seconds_per_frame * 5.0f * hero->rate);
         } else {
             hero->speed = 0.0f;
         }
@@ -122,8 +122,8 @@ void hero_settle_on_ground(Hero *hero) {
                 hero->position = place;
             }
         }
-        game_spring((f32 *)&hero->position + 2, &hero->speed, hero->ground_height, D_0021DDEC * 0.05f * hero->rate,
-                      D_0021DDEC * 0.17f * hero->rate, seconds_per_frame * 5.0f * hero->rate);
+        game_spring((f32 *)&hero->position + 2, &hero->speed, hero->ground_height, hero_motion_rate_scale * 0.05f * hero->rate,
+                      hero_motion_rate_scale * 0.17f * hero->rate, seconds_per_frame * 5.0f * hero->rate);
     } else {
         hero->speed = 0.0f;
     }

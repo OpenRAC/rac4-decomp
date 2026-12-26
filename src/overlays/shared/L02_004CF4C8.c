@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/levels.h"
 
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 
 /* In state 0, sets the update distance to 0xFF, clears the pvars word at +4, raises the word at
    +0 to 1 if it is not positive, and enters state 1. */
@@ -19,6 +20,6 @@ void func_L02_004CF4C8(u8 *moby) {
             value = 1;
         }
         *(s32 *)pvars = value;
-        func_L01_00591BD8(moby, 1, -1);
+        moby_set_state_level(moby, 1, -1);
     }
 }

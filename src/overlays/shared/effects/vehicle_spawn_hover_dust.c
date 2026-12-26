@@ -39,12 +39,12 @@ typedef struct {
 } Player;
 
 s32 hover_dust_rise_time_min = 5;
-extern s32 D_002217D4[2];
-extern s32 D_002217D8[2];
+extern s32 vehicle_dust_stay_frames_min[2];
+extern s32 vehicle_dust_fall_frames_min[2];
 s32 hover_dust_rise_time_max = 10;
-extern s32 D_002217E4[2];
-extern s32 D_002217E8[2];
-extern Player D_00365EA0[];
+extern s32 vehicle_dust_stay_frames_max[2];
+extern s32 vehicle_dust_fall_frames_max[2];
+extern Player hero_pointer_list_l05[];
 extern s32 *hero_count_ptr;
 
 extern s32 lerp_int(s32, s32, f32);
@@ -52,7 +52,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern f32 lerp_float(f32, f32, f32);
-extern void func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 /* The vector of two pairs of lanes. */
 static __inline__ vu0_q pack(vu0_q xy, vu0_q zw) {
@@ -90,7 +90,7 @@ static __inline__ f32 nearest_player(vu0_q point) {
     Player *player;
     s32 i;
 
-    for (i = 0, player = &D_00365EA0[0]; i < *hero_count_ptr; player = &D_00365EA0[++i]) {
+    for (i = 0, player = &hero_pointer_list_l05[0]; i < *hero_count_ptr; player = &hero_pointer_list_l05[++i]) {
         f32 distance = distance2(player->position, point);
 
         if (distance < best) {
@@ -153,8 +153,8 @@ void vehicle_spawn_hover_dust(Moby *moby) {
         s32 vf15;
 
         rise = rand_int(hover_dust_rise_time_min, hover_dust_rise_time_max);
-        stay = (s32)(rand_range(D_002217D4[0], D_002217E4[0]) * strength) + 1;
-        fall = rand_int(D_002217D8[0], D_002217E8[0]);
+        stay = (s32)(rand_range(vehicle_dust_stay_frames_min[0], vehicle_dust_stay_frames_max[0]) * strength) + 1;
+        fall = rand_int(vehicle_dust_fall_frames_min[0], vehicle_dust_fall_frames_max[0]);
         angle = rand_angle();
         speed = lerp_float(0.05f, 0.125f, strength + rand_range(-0.1f, 0.1f));
         lanes = vu0_call_c60(angle, vf15);
@@ -169,6 +169,6 @@ void vehicle_spawn_hover_dust(Moby *moby) {
         size = lerp_float(0.0f, 1.5f, strength);
         size += rand_range(0.0f, 0.5f);
         drag = vu0_set_w(drag, vu0_w_float(size));
-        func_L00_006093E8(&ground_point, way, slowing, 0x50606870, 0x30A0C0C0, rise, stay, fall, 0x17);
+        particle_spawn_type2(&ground_point, way, slowing, 0x50606870, 0x30A0C0C0, rise, stay, fall, 0x17);
     }
 }

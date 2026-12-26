@@ -5,7 +5,7 @@
 extern void memcard_screen_set_state(s32);
 extern u8 memcard_state[];
 extern u8 D_0021EE19;
-extern s32 D_21DAE4;
+extern s32 memcard_request_flags_short;
 
 /* Calls `memcard_screen_set_state` with a code picked from the state at `memcard_state` and two flags. */
 void func_00464F28(void) {
@@ -14,7 +14,7 @@ void func_00464F28(void) {
         memcard_screen_set_state(4);
     } else if (p[4] != 0) {
         memcard_screen_set_state(5);
-    } else if (D_0021EE19 != 0 || (D_21DAE4 & 0x1A)) {
+    } else if (D_0021EE19 != 0 || (memcard_request_flags_short & 0x1A)) {
         memcard_screen_set_state(8);
     }
 }

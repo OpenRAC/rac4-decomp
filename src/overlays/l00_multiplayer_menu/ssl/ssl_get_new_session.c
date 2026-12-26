@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
@@ -32,16 +33,16 @@ typedef struct SslConnection {
     SslContext *ctx;
 } SslConnection;
 
-extern void *func_L00_00507498(void);
+extern void *ssl_session_new(void);
 extern unsigned long ssl_get_default_timeout(SslConnection *);
-extern void func_L00_00507938();
+extern void ssl_session_free();
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_00520E90(void);
-extern void func_L00_00520DC8(s32, void *, s32);
+extern s32 crypto_random_get_method(void);
+extern void crypto_random_bytes(s32, void *, s32);
 extern s32 crypto_lock(s32, s32, char *, s32);
 extern s32 lh_retrieve(void *, SslSession *);
 extern void libc_memcpy(void *, void *, s32);
-extern char D_004ACE68[];
+extern char str_ssl_sess_c[];
 
 /* Creates a new SSL session for a connection, replacing its old one, and sets the timeout. When
    asked for a session ID it draws random IDs until one is not in the context's cache. Returns 1,
@@ -53,7 +54,7 @@ s32 ssl_get_new_session(SslConnection *ssl, s32 wants_session_id)
     s32 x;
     s32 found;
 
-    session = func_L00_00507498();
+    session = ssl_session_new();
     if (session == 0) {
         return 0;
     }
@@ -64,7 +65,7 @@ s32 ssl_get_new_session(SslConnection *ssl, s32 wants_session_id)
         session->timeout = ssl_get_default_timeout(ssl);
     }
     if (ssl->session != 0) {
-        func_L00_00507938(ssl->session);
+        ssl_session_free(ssl->session);
         ssl->session = 0;
     }
     if (wants_session_id != 0) {
@@ -79,14 +80,14 @@ s32 ssl_get_new_session(SslConnection *ssl, s32 wants_session_id)
             session->session_id_length = 0x20;
         } else {
             ERR_put_error(0x14, 0xB5, 0x103, 0, 0);
-            func_L00_00507938(session);
+            ssl_session_free(session);
             return 0;
         }
         do {
-            func_L00_00520DC8(func_L00_00520E90(), session->session_id, session->session_id_length);
-            crypto_lock(5, 0xC, D_004ACE68, 0x87);
+            crypto_random_bytes(crypto_random_get_method(), session->session_id, session->session_id_length);
+            crypto_lock(5, 0xC, str_ssl_sess_c, 0x87);
             found = lh_retrieve(ssl->ctx->sessions, session);
-            crypto_lock(6, 0xC, D_004ACE68, 0x8A);
+            crypto_lock(6, 0xC, str_ssl_sess_c, 0x8A);
         } while (found != 0);
     } else {
         session->session_id_length = 0;

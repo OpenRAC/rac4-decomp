@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 typedef struct {
     vu0_q velocity;
@@ -23,12 +24,12 @@ typedef struct {
     vu0_q position;
     BrakingPuffVars f20;
 } BrakingPuffParticle;
-f32 D_0021ECD0 = 48.0f;
-f32 D_0021ECD4 = 1.0f;
-f32 D_0021ECC4 = 3.0f;
-f32 D_0021ECC0 = 1.0f;
-f32 D_0021ECA4 = 1.25f;
-f32 D_0021ECA0 = 0.25f;
+f32 braking_puff_deceleration = 48.0f;
+f32 braking_puff_rise_speed = 1.0f;
+f32 braking_puff_flagged_start_factor = 3.0f;
+f32 braking_puff_flagged_end_size = 1.0f;
+f32 braking_puff_start_size_factor = 1.25f;
+f32 braking_puff_end_size = 0.25f;
 extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 color_mix(s32, s32, f32);
 extern s32 timer_tick_short(s16 *);
@@ -60,17 +61,17 @@ void particle_update_braking_puff(BrakingPuffParticle *particle) {
     particle->angle += vars->spin;
     particle->position = vu0_add_xyz(particle->position, vars->velocity);
     neg_speed = -length(vars->velocity);
-    math_approach_accel(&vars->brake_rate, &neg_speed, 0.0f, 0.0f, D_0021ECD0 * 0.00027777778f, neg_speed);
+    math_approach_accel(&vars->brake_rate, &neg_speed, 0.0f, 0.0f, braking_puff_deceleration * 0.00027777778f, neg_speed);
     set_length(&vars->velocity, -neg_speed);
-    particle->position = vu0_add_z(particle->position, vu0_float_x(D_0021ECD4 * 0.016666668f));
+    particle->position = vu0_add_z(particle->position, vu0_float_x(braking_puff_rise_speed * 0.016666668f));
     life_fraction = (f32)particle->life / (f32)vars->duration;
     if (vars->flags & 1) {
-        f32 end = D_0021ECC0;
-        f32 start = D_0021ECC4 * scale;
+        f32 end = braking_puff_flagged_end_size;
+        f32 start = braking_puff_flagged_start_factor * scale;
         particle->size = ((end - start) * life_fraction + start) * 210000.0f;
     } else {
-        f32 end = D_0021ECA0;
-        f32 start = D_0021ECA4 * scale;
+        f32 end = braking_puff_end_size;
+        f32 start = braking_puff_start_size_factor * scale;
         particle->size = ((end - start) * life_fraction + start) * 210000.0f;
     }
     particle->color = color_mix(vars->end_color, vars->start_color, life_fraction);

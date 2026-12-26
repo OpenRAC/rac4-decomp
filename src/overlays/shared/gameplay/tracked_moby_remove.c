@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 s32 tracked_moby_slot_clear(s32, s32);
-extern s32 D_0039D300_[];
+extern s32 tracked_moby_ids_view[];
 #define D_0039D300 (D_0039D300_[0])
 
 /* Clears the slot that holds the id and returns 1; returns 0 when no slot of the 25 holds it. */

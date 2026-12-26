@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* Caller contract in src/pal/game/hero/00517B88.c. */
+/* Caller contract in src/pal/game/hero/hero_release_item_slot.c. */
 typedef struct Obj Obj;
 struct Obj {
     u8 pad[0x20];

@@ -36,8 +36,8 @@ typedef struct {
 } Axes;
 
 /* The direction the sheets face. */
-extern vu0_q D_00221AB0[];
-vu0_q *D_00221AC0 = D_00221AB0;
+extern vu0_q ground_sheet_normal_full[];
+vu0_q *ground_sheet_normal_ptr_full = ground_sheet_normal_full;
 
 /* The camera's place, the axes of every camera and the camera in use. */
 extern vu0_q camera_position[];
@@ -55,7 +55,7 @@ extern struct {
 } quad_colors;
 
 /* The corners of a unit square. */
-extern vu0_q D_003AC880[4];
+extern vu0_q unit_square_corners[4];
 
 /* The table of texture coordinates, 0x20 bytes an entry. */
 extern u8 strip_texcoord_sets[];
@@ -64,16 +64,16 @@ extern u8 strip_texcoord_sets[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 
 /* Sets the texture of a quad. */
-extern void func_0044DBE0(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
 
 /* Draws a quad. */
-extern void func_0044E158(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 
 /* Copies bytes. */
 extern void copy_aligned(void *, const void *, u32);
 
 /* A number that a player has for a kind of thing. */
-extern s32 func_005492C0(s32, s32);
+extern s32 weapon_get_level_pal(s32, s32);
 
 /* Two pairs of words as a quadword. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -103,7 +103,7 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z) {
 
 /* A corner of the sheet, turned and moved by a matrix. */
 static __inline__ void put_corner(vu0_q *out, s32 i, vu0_q *point, const vu0_q *matrix) {
-    *point = vu0_turn4(D_003AC880[i], matrix);
+    *point = vu0_turn4(unit_square_corners[i], matrix);
     out[i] = *point;
 }
 
@@ -123,8 +123,8 @@ static __inline__ void finish(s32 color) {
     set_colors(color);
     copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
     gs_set_blend_mode(&quad_corners, 1, 1, 1);
-    func_0044DBE0(&quad_corners, 0x29);
-    func_0044E158(&quad_corners, 1);
+    gs_set_texture_pal(&quad_corners, 0x29);
+    draw_buffers_submit_quad_pal(&quad_corners, 1);
 }
 
 /* Makes the matrix of a square sheet that faces a direction, turned about it by an angle. */
@@ -215,11 +215,11 @@ void growing_sheets_draw(Moby *moby, vu0_q place) {
             f32 grow;
             s32 color = 0xFF001FFF;
 
-            if (func_005492C0(vars->owner->player, 0xA) >= 9) {
+            if (weapon_get_level_pal(vars->owner->player, 0xA) >= 9) {
                 color = 0xFFFF1F00;
             }
             D_002204F8.n |= 1;
-            turn_sheet(up, turned, &place, D_00221AC0, time * 5.0f, vars->angle);
+            turn_sheet(up, turned, &place, ground_sheet_normal_ptr_full, time * 5.0f, vars->angle);
             for (i = 0; i < 4; i++) {
                 put_corner(quad_corners, i, up, turned);
             }
@@ -237,7 +237,7 @@ void growing_sheets_draw(Moby *moby, vu0_q place) {
             for (j = 0; j < 4; j++) {
                 const vu0_q *m = matrix;
 
-                put_at(&quad_corners[j], &D_003AC880[j], m);
+                put_at(&quad_corners[j], &unit_square_corners[j], m);
             }
             finish(color);
         }

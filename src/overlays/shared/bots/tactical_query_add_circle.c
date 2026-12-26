@@ -5,24 +5,24 @@
 
 typedef struct {
     u8 pad0[8];
-    u16 f8;
-    u16 fA;
-    u16 fC;
+    u16 buffer_index;
+    u16 cell_count;
+    u16 tag;
 } TacticalQuery;
 
 typedef struct {
     u8 pad0[0x2E];
-    u16 f2E;
+    u16 query_tag;
 } Cell;
 
 extern u16 tactical_query_cells[];
-extern u8 D_0024F120[];
+extern u8 tactical_cells[];
 
 s32 tactical_cell_find(u16 bucket, s32 key, u16 *found);
 
 static inline Cell *cell_at(u16 index)
 {
-    Cell *cells = (Cell *)D_0024F120;
+    Cell *cells = (Cell *)tactical_cells;
     return cells + index;
 }
 
@@ -48,7 +48,7 @@ s32 tactical_query_add_circle(TacticalQuery *query, f32 x, f32 y, f32 radius)
     colMax = (x + radius) * 0.5f + 0.5f;
     rowMax = (y + radius) * 0.5f + 0.5f;
     limit = radius * radius;
-    base = query->f8 << 10;
+    base = query->buffer_index << 10;
     if (rowMax > 0x200)
         rowMax = 0x200;
     if (rowMin < 0)
@@ -67,11 +67,11 @@ s32 tactical_query_add_circle(TacticalQuery *query, f32 x, f32 y, f32 radius)
             }
             key = col + (row << 9);
             if (tactical_cell_find((key & 0x3F) | (((u32)key >> 3) & 0xFC0), key, &found)) {
-                if (query->fC == 0xFFFF || cell_at(found)->f2E != query->fC) {
-                    tactical_query_cells[base + query->fA] = found;
-                    if (query->fC != 0xFFFF)
-                        cell_at(found)->f2E = query->fC;
-                    query->fA++;
+                if (query->tag == 0xFFFF || cell_at(found)->query_tag != query->tag) {
+                    tactical_query_cells[base + query->cell_count] = found;
+                    if (query->tag != 0xFFFF)
+                        cell_at(found)->query_tag = query->tag;
+                    query->cell_count++;
                 }
             }
         }

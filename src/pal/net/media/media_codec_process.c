@@ -20,7 +20,7 @@ typedef struct {
 } BufferedTransfer;
 
 extern void *libc_memcpy(void *to, const void *from, u32 count);
-extern void *func_0011A41C(void *to, const void *from, u32 count);
+extern void *libc_memmove(void *to, const void *from, u32 count);
 
 /* Runs `inputCount` bytes through a codec into `dst`, up to `capacity` bytes, buffering leftover
    input and output; a zero block size copies. Returns the bytes written. */
@@ -52,7 +52,7 @@ s32 media_codec_process(BufferedTransfer *codec, const u8 *src, s32 inputCount, 
                 capacity -= count;
                 produced += count;
                 if (codec->inputPending > 0)
-                    func_0011A41C(buffer, codec->input + count, codec->inputPending);
+                    libc_memmove(buffer, codec->input + count, codec->inputPending);
             } else {
                 if (inputCount <= 0)
                     break;
@@ -92,7 +92,7 @@ s32 media_codec_process(BufferedTransfer *codec, const u8 *src, s32 inputCount, 
             codec->outputPending -= count;
             produced += count;
             if (codec->outputPending > 0)
-                func_0011A41C(codec->output, codec->output + count, codec->outputPending);
+                libc_memmove(codec->output, codec->output + count, codec->outputPending);
         } else {
             s32 consumed = 0;
             while (codec->inputPending - consumed >= codec->inputBlockSize &&
@@ -106,7 +106,7 @@ s32 media_codec_process(BufferedTransfer *codec, const u8 *src, s32 inputCount, 
                 return produced;
             codec->inputPending -= consumed;
             if (codec->inputPending > 0)
-                func_0011A41C(codec->input, codec->input + consumed, codec->inputPending);
+                libc_memmove(codec->input, codec->input + consumed, codec->inputPending);
         }
     }
     return produced;

@@ -81,7 +81,7 @@ Each such file says so in a comment on its first lines (`C adapted from rac3-dec
 exact donor file, function and commit of every one are recorded in the maintainers' review notes. The text
 was then given this game's names and checked against this game's code.
 
-The PAL bit writer `src/pal/overlays/shared/L00_006FAC10.c` also used matching
+The PAL bit writer `src/pal/overlays/shared/bits_write.c` also used matching
 C from rac3-decomp as a reference. Its counterpart is
 [`func_L39_0066EC58`](https://github.com/OpenRAC/rac3-decomp/blob/d66fd79203489f73636921ae12aec3fbad935f1d/src/levels/shared/L39_0066EC58.c#L3-L48).
 The RAC4 implementation was checked against all 47 PAL level program images.
@@ -91,7 +91,7 @@ The C of 3 functions started from the matching C of equivalent functions in
 `1243c8ea`): `src/core/kernel/dma_wait_channel.c`, `src/core/kernel/dma_memclr.c`, `src/core/kernel/sce_dma_reset.c`. They were found the same way (opcode sequences), renamed and checked against this game's code;
 each file says so in its first-line comment (`C adapted from rac2-decomp func_XXXXXXXX`).
 
-The C of 5 functions (`src/core/system/00155908.c`, `src/game/ui/hud/0046D6A8.c`, `src/game/ui/hud/0049B5E0.c`, `src/game/weapons/004A7C50.c`,
+The C of 5 functions (`src/core/system/scf_sub_day.c`, `src/game/ui/hud/hud_moby_set_window.c`, `src/game/ui/hud/ui_rect_anim_get_rect.c`, `src/game/weapons/recent_weapons_clear.c`,
 `src/game/ui/menus/pause_menu_add_item.c`) started from the SCES_532.85 reconstruction of the same routines in OpenRAC/rac4-decomp pull
 request #43 (Shaar-games), and was then checked against this game's SCUS_974.65 bytes. Each file says so in its first-line
 comment.
@@ -285,8 +285,8 @@ This is the source's attribution/public-domain statement; it is not a BSD or GPL
 
 ### Sun fdlibm (`s_floor.c`, `e_fmod.c`, `e_sqrt.c`, `ef_log.c`)
 
-The PAL square root and logarithm reconstructions in `src/pal/core/math/00132BA8.c`
-and `src/pal/core/math/00133508.c` use the word-access patterns from `fdlibm.h`.
+The PAL square root and logarithm reconstructions in `src/pal/core/math/math_sqrt_double.c`
+and `src/pal/core/math/ieee754_logf.c` use the word-access patterns from `fdlibm.h`.
 The PAL sources `00132EB0.c`, `00133960.c` and `001341F0.c` adapt newlib's
 `ef_asin.c`, `ef_pow.c` and `ef_rem_pio2.c` respectively. Ian Lance Taylor
 (Cygnus Support) converted these routines to single precision. Their shared
@@ -309,7 +309,7 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | RAC4 source | Donor source | PAL / US donor |
 | --- | --- | --- |
 | `src/core/kernel/top_thread.c` | `src/boot_elf/core/11FA10.c` | `func_0011FA10` / `func_0011FA10` |
-| `src/core/kernel/00127878.c` | `src/boot_elf/core/11FA10.c` | `func_0011FAE8` / `func_0011FAE8` |
+| `src/core/kernel/top_thread_init.c` | `src/boot_elf/core/11FA10.c` | `func_0011FAE8` / `func_0011FAE8` |
 | `src/core/kernel/sce_tty_read.c` | `src/boot_elf/core/1200E0.c` | `func_001203F0` / `func_001203F0` |
 | `src/core/kernel/deci2_putchar.c` | `src/boot_elf/core/1205B8.c` | `func_001205B8` / `func_001205B8` |
 | `src/core/kernel/serial_putchar.c` | `src/boot_elf/core/120668.c` | `func_00120668` / `func_00120668` |
@@ -317,16 +317,16 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/core/libc/ksnprintf.c` | `src/boot_elf/core/121718.c` | `func_00121718` / `func_00121718` |
 | `src/core/libc/kprintf.c` | `src/boot_elf/core/121718.c` | `func_00121760` / `func_00121760` |
 | `src/core/libc/boot_serial_printf.c` | `src/boot_elf/core/121718.c` | `func_00121760` / `func_00121760` |
-| `src/core/sif/00129660.c` | `src/boot_elf/core/1218B8.c` | `func_001218B8` / `func_001218B8` |
+| `src/core/sif/sif_cmd_init.c` | `src/boot_elf/core/1218B8.c` | `func_001218B8` / `func_001218B8` |
 | `src/core/sif/sif_send_cmd_common.c` | `src/boot_elf/core/121C38.c` | `func_00121C38` / `func_00121C38` |
 | `src/core/sif/sif_rpc_request_call.c` | `src/boot_elf/core/122780.c` | `func_00122780` / `func_00122780` |
 | `src/core/sif/sce_sif_check_stat_rpc.c` | `src/boot_elf/core/122A10.c` | `func_00122A10` / `func_00122A10` |
 | `src/core/sif/fs_init_semaphores.c` | `src/boot_elf/core/122A68.c` | `func_00122A68` / `func_00122A68` |
 | `src/core/sif/fs_new_iob.c` | `src/boot_elf/core/122AE0.c` | `func_00122AE0` / `func_00122AE0` |
 | `src/core/sif/fs_call_sema_init.c` | `src/boot_elf/core/123080.c` | `func_00123080` / `func_00123080` |
-| `src/core/sif/0012B270.c` | `src/boot_elf/core/123368.c` | `func_00123368` / `func_00123368` |
+| `src/core/sif/fs_version_mismatch.c` | `src/boot_elf/core/123368.c` | `func_00123368` / `func_00123368` |
 | `src/core/sif/sce_sif_alloc_sys_memory.c` | `src/boot_elf/core/123B98.c` | `func_00123B98` / `func_00123B98` |
-| `src/core/sif/0012C438.c` | `src/boot_elf/core/123B98.c` | `func_00123C90` / `func_00123C90` |
+| `src/core/sif/sif_query_total_free_memory_size.c` | `src/boot_elf/core/123B98.c` | `func_00123C90` / `func_00123C90` |
 | `src/core/sif/lf_bind.c` | `src/boot_elf/core/123B98.c` | `func_00123D10` / `func_00123D10` |
 | `src/core/sif/lf_version_mismatch.c` | `src/boot_elf/core/123368.c` | `func_00123368` / `func_00123368` |
 | `src/core/sif/sif_request_iop_reset.c` | `src/boot_elf/core/124138.c` | `func_00124138` / `func_00124138` |
@@ -348,10 +348,10 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/core/kernel/insert_timer_alarm.c` | `src/boot_elf/core/1254B8.c` | `func_001254B8` / `func_001254B8` |
 | `src/core/kernel/remove_timer_alarm.c` | `src/boot_elf/core/125540.c` | `func_00125540` / `func_00125540` |
 | `src/core/kernel/alloc_counter.c` | `src/boot_elf/core/1258E8.c` | `func_001258E8` / `func_001258E8` |
-| `src/core/kernel/0012E548.c` | `src/boot_elf/core/1258E8.c` | `func_001259F0` / `func_001259F0` |
+| `src/core/kernel/timer_release.c` | `src/boot_elf/core/1258E8.c` | `func_001259F0` / `func_001259F0` |
 | `src/core/kernel/start_counter.c` | `src/boot_elf/core/1258E8.c` | `func_001259F0` / `func_001259F0` |
 | `src/core/kernel/set_counter_handler.c` | `src/boot_elf/core/125B68.c` | `func_00125B68` / `func_00125B68` |
-| `src/core/kernel/0012E978.c` | `src/boot_elf/core/125D18.c` | `func_00125D18` / `func_00125D18` |
+| `src/core/kernel/set_alarm.c` | `src/boot_elf/core/125D18.c` | `func_00125D18` / `func_00125D18` |
 | `src/core/kernel/i_set_alarm.c` | `src/boot_elf/core/125D18.c` | `func_00125E48` / `func_00125E48` |
 | `src/core/cdvd/cd_ncmd_callback.c` | `src/boot_elf/core/12AA78.c` | `func_0012AAE0` / `func_0012AAE0` |
 | `src/core/cdvd/cd_create_semaphores.c` | `src/boot_elf/core/12AC40.c` | `func_0012AC40` / `func_0012AC40` |
@@ -366,12 +366,12 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/core/gs/sce_gs_sync_v.c` | `src/boot_elf/core/12C4B0.c` | `func_0012C908` / `func_0012C908` |
 | `src/core/gs/sce_gs_exec_load_image.c` | `src/boot_elf/core/12CCC8.c` | `func_0012CCC8` / `func_0012CCC8` |
 | `src/core/gs/sce_gs_sync_vcallback.c` | `src/boot_elf/core/12CCC8.c` | `func_0012D4D8` / `func_0012D4D8` |
-| `src/core/save/0013A160.c` | `src/boot_elf/core/12DCA0.c` | `func_0012DCA0` / `func_0012DCA0` |
+| `src/core/save/mc_open.c` | `src/boot_elf/core/12DCA0.c` | `func_0012DCA0` / `func_0012DCA0` |
 | `src/core/save/mc_mkdir.c` | `src/boot_elf/core/12DDC8.c` | `func_0012DDC8` / `func_0012DDC8` |
 | `src/core/save/mc_get_info_complete.c` | `src/boot_elf/core/12E3A8.c` | `func_0012E3A8` / `func_0012E3A8` |
 | `src/core/save/mc_get_info.c` | `src/boot_elf/core/12E400.c` | `func_0012E400` / `func_0012E400` |
 | `src/core/save/mc_delete.c` | `src/boot_elf/core/12E6D8.c` | `func_0012E7A8` / `func_0012E7A8` |
-| `src/core/pad/0013AE98.c` | `src/boot_elf/core/12E9B0.c` | `func_0012E9D8` / `func_0012E9D8` |
+| `src/core/pad/mtap_set_buffer.c` | `src/boot_elf/core/12E9B0.c` | `func_0012E9D8` / `func_0012E9D8` |
 | `src/core/pad/mtap_port_open.c` | `src/boot_elf/core/12EB40.c` | `func_0012EB40` / `func_0012EB40` |
 | `src/core/pad/mtap_get_module_version.c` | `src/boot_elf/core/12EB40.c` | `func_0012EC28` / `func_0012EC28` |
 | `src/core/pad/pad_get_dma_data.c` | `src/boot_elf/core/12F2A0.c` | `func_0012F2A0` / `func_0012F2A0` |
@@ -381,7 +381,7 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/core/pad/pad_set_button_mask.c` | `src/boot_elf/core/12F728.c` | `func_0012FB68` / `func_0012FB68` |
 | `src/core/pad/pad_get_module_version.c` | `src/boot_elf/core/12FCE8.c` | `func_0012FCE8` / `func_0012FCE8` |
 | `src/core/mpeg/mpeg_dual_prime_vector.c` | `src/boot_elf/core/130210.c` | `func_00130210` / `func_00130210` |
-| `src/core/mpeg/0013CFE0.c` | `src/boot_elf/core/130AA0.c` | `func_00130AA0` / `func_00130AA0` |
+| `src/core/mpeg/mpeg_motion_comp_start.c` | `src/boot_elf/core/130AA0.c` | `func_00130AA0` / `func_00130AA0` |
 | `src/core/mpeg/mpeg_decode_picture_slices.c` | `src/boot_elf/core/131178.c` | `func_00131398` / `func_00131398` |
 | `src/core/mpeg/mpeg_decode_motion_vector.c` | `src/boot_elf/core/131178.c` | `func_00131908` / `func_00131908` |
 | `src/core/mpeg/mpeg_read_motion_vectors.c` | `src/boot_elf/core/131178.c` | `func_00131D30` / `func_00131D30` |
@@ -400,12 +400,12 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/core/mpeg/mpeg_extension_and_user_data.c` | `src/boot_elf/core/1349F8.c` | `func_001349F8` / `func_001349F8` |
 | `src/core/mpeg/mpeg_read_headers_until_picture.c` | `src/boot_elf/core/134C08.c` | `func_00134C08` / `func_00134C08` |
 | `src/core/mpeg/mpeg_sequence_display_extension.c` | `src/boot_elf/core/134D68.c` | `func_00134DB8` / `func_00134DB8` |
-| `src/core/mpeg/00141388.c` | `src/boot_elf/core/134D68.c` | `func_00134E48` / `func_00134E48` |
+| `src/core/mpeg/mpeg_copyright_extension.c` | `src/boot_elf/core/134D68.c` | `func_00134E48` / `func_00134E48` |
 | `src/core/mpeg/mpeg_picture_display_extension.c` | `src/boot_elf/core/134D68.c` | `func_00134EE0` / `func_00134EE0` |
 | `src/core/mpeg/mpeg_reset.c` | `src/boot_elf/core/135C60.c` | `func_00135C60` / `func_00135C60` |
 | `src/core/mpeg/mpeg_decode_or_skip.c` | `src/boot_elf/core/135CE0.c` | `func_00135E40` / `func_00135E40` |
 | `src/core/mpeg/mpeg_dec_picture.c` | `src/boot_elf/core/135F08.c` | `func_00135F08` / `func_00135F08` |
-| `src/core/mpeg/00142610.c` | `src/boot_elf/core/1360D0.c` | `func_001360D0` / `func_001360D0` |
+| `src/core/mpeg/mpeg_copy_picture.c` | `src/boot_elf/core/1360D0.c` | `func_001360D0` / `func_001360D0` |
 | `src/core/mpeg/mpeg_output_field_pair.c` | `src/boot_elf/core/136620.c` | `func_00136620` / `func_00136620` |
 | `src/core/mpeg/mpeg_skip_system_header.c` | `src/boot_elf/core/137450.c` | `func_00137450` / `func_00137450` |
 | `src/core/mpeg/mpeg_parse_pack_header.c` | `src/boot_elf/core/137450.c` | `func_00137620` / `func_00137620` |
@@ -434,29 +434,29 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/game/audio/music_remaining_time_callback.c` | `src/boot_elf/text/3A1558.c` | `func_003A2EE8` / `func_003A2DA8` |
 | `src/game/system/pad_reset_input.c` | `src/boot_elf/text/3A2FC0.c` | `func_003A30D8` / `func_003A2F98` |
 | `src/game/ui/hud/gui_sources_update.c` | `src/boot_elf/text/3B3408.c` | `func_003B3408` / `func_003B3268` |
-| `src/game/ui/hud/00496A08.c` | `src/boot_elf/text/3B3408.c` | `func_003B3408` / `func_003B3268` |
-| `src/game/ui/hud/00496A40.c` | `src/boot_elf/text/3B3408.c` | `func_003B3408` / `func_003B3268` |
-| `src/game/ui/hud/004978C0.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/hud/gui_run_deferred_calls.c` | `src/boot_elf/text/3B3408.c` | `func_003B3408` / `func_003B3268` |
+| `src/game/ui/hud/gui_run_deferred_calls_after_draw.c` | `src/boot_elf/text/3B3408.c` | `func_003B3408` / `func_003B3268` |
+| `src/game/ui/hud/weapon_menu_slot_get_weapon.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
 | `src/game/ui/hud/image_unpacker_update.c` | `src/boot_elf/text/3B3B08.c` | `func_003B4A40` / `func_003B4890` |
-| `src/game/ui/menus/004CE410.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
-| `src/game/ui/menus/004CE428.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
-| `src/game/ui/menus/004D2058.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
-| `src/game/ui/menus/004D2070.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
-| `src/game/ui/menus/004D2088.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/menus/tip_get_title_text_id.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/menus/tip_get_popup_id.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/menus/picture_list_get_title_text_id.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/menus/picture_list_get_text_id.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
+| `src/game/ui/menus/picture_list_get_picture_index.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
 | `src/game/render/gfx_install_dma_handlers.c` | `src/boot_elf/text/3A9408.c` | `func_003A9DF8` / `func_003A9CB0` |
-| `src/game/render/004E8298.c` | `src/boot_elf/text/3AA028.c` | `func_003AA028` / `func_003A9EE0` |
+| `src/game/render/dma_add_irq_tag.c` | `src/boot_elf/text/3AA028.c` | `func_003AA028` / `func_003A9EE0` |
 | `src/game/animation/004EE6E8.c` | `src/boot_elf/text/3AACC8.c` | `func_003AACC8` / `func_003AAB70` |
 | `src/game/math/hermite_interpolate.c` | `src/boot_elf/text/3AF658.c` | `func_003AF658` / `func_003AF4B8` |
 | `src/game/movie/audio_decoder_start.c` | `src/boot_elf/text/3B0400.c` | `func_003B04E8` / `func_003B0348` |
 | `src/game/movie/audio_decoder_end_put.c` | `src/boot_elf/text/3B0400.c` | `func_003B06A0` / `func_003B0500` |
 | `src/game/movie/audio_decoder_send.c` | `src/boot_elf/text/3B0400.c` | `func_003B07C0` / `func_003B0620` |
-| `src/game/movie/004EFD88.c` | `src/boot_elf/text/3B0400.c` | `func_003B0AE0` / `func_003B0940` |
-| `src/game/movie/004EFE28.c` | `src/boot_elf/text/3B0400.c` | `func_003B0B80` / `func_003B09E0` |
+| `src/game/movie/audio_decoder_send_block.c` | `src/boot_elf/text/3B0400.c` | `func_003B0AE0` / `func_003B0940` |
+| `src/game/movie/audio_decoder_send_pcm.c` | `src/boot_elf/text/3B0400.c` | `func_003B0B80` / `func_003B09E0` |
 | `src/game/movie/movie_audio_callback.c` | `src/boot_elf/text/3B13A8.c` | `func_003B14C0` / `func_003B1320` |
 | `src/game/movie/copy_two_spans.c` | `src/boot_elf/text/3B1590.c` | `func_003B1590` / `func_003B13F0` |
 | `src/game/movie/read_buffer_init.c` | `src/boot_elf/text/3B1590.c` | `func_003B16C0` / `func_003B1520` |
 | `src/game/movie/read_buffer_begin_put.c` | `src/boot_elf/text/3B1590.c` | `func_003B16E0` / `func_003B1540` |
-| `src/game/movie/004F0A08.c` | `src/boot_elf/text/3B1590.c` | `func_003B1750` / `func_003B15B0` |
+| `src/game/movie/read_buf_begin_get.c` | `src/boot_elf/text/3B1590.c` | `func_003B1750` / `func_003B15B0` |
 | `src/game/movie/read_buf_end_get.c` | `src/boot_elf/text/3B1590.c` | `func_003B1790` / `func_003B15F0` |
 | `src/game/movie/dma_ipu_from_set_chcr.c` | `src/boot_elf/text/3B1590.c` | `func_003B1930` / `func_003B1790` |
 | `src/game/movie/vi_buf_create.c` | `src/boot_elf/text/3B1590.c` | `func_003B1A38` / `func_003B1898` |
@@ -472,7 +472,7 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/game/movie/vo_buf_inc_count.c` | `src/boot_elf/text/3B2DB8.c` | `func_003B3038` / `func_003B2E98` |
 | `src/game/movie/vo_buf_get_tag.c` | `src/boot_elf/text/3B2DB8.c` | `func_003B30F8` / `func_003B2F58` |
 | `src/game/render/vram_reserve.c` | `src/boot_elf/text/3D6DD8.c` | `func_003D6DD8` / `func_003D6C70` |
-| `src/game/ui/gui/00500950.c` | `src/boot_elf/text/3E5C60.c` | `func_003E69F0` / `func_003E68A8` |
+| `src/game/ui/gui/gui_element_table_clear.c` | `src/boot_elf/text/3E5C60.c` | `func_003E69F0` / `func_003E68A8` |
 | `src/game/ui/gui/gui_manager_draw.c` | `src/boot_elf/text/3E6A58.c` | `func_003E6F70` / `func_003E6E28` |
 | `src/game/ui/gui/gui_manager_select_page.c` | `src/boot_elf/text/3E6A58.c` | `func_003E71C8` / `func_003E7080` |
 | `src/game/ui/gui/gui_sweep_step.c` | `src/boot_elf/text/3E6A58.c` | `func_003E72D0` / `func_003E7188` |
@@ -482,8 +482,8 @@ All entries below refer to OpenRAC/rac3-decomp commit `403f30a9561324342c8780296
 | `src/game/ui/gui/gui_text_box_create.c` | `src/boot_elf/text/3E7758.c` | `func_003E9710` / `func_003E95B0` |
 | `src/game/math/clamp_f32_in_place.c` | `src/boot_elf/text/3E5C60.c` | `func_003E5C78` / `func_003E5B30` |
 | `src/game/hero/hero_get_by_index.c` | `src/boot_elf/core/121860.c` | `func_00121890` / `func_00121890` |
-| `src/core/sif/0012C3C8.c` | `src/boot_elf/core/123B98.c` | `func_00123C90` / `func_00123C90` |
-| `src/core/sif/0012C888.c` | `src/boot_elf/core/123ED8.c` | `func_00123ED8` / `func_00123ED8` |
+| `src/core/sif/sif_query_max_free_memory_size.c` | `src/boot_elf/core/123B98.c` | `func_00123C90` / `func_00123C90` |
+| `src/core/sif/lf_stop_module.c` | `src/boot_elf/core/123ED8.c` | `func_00123ED8` / `func_00123ED8` |
 | `src/core/cdvd/cd_scmd_precheck.c` | `src/boot_elf/core/12AE20.c` | `func_0012AEA8` / `func_0012AEA8` |
 | `src/core/mpeg/set_ipu_to_dma_chcr.c` | `src/boot_elf/core/13A150.c` | `func_0013A190` / `func_0013A190` |
 | `src/core/mpeg/ipu_init_set_to_dma_chcr.c` | `src/boot_elf/core/13A150.c` | `func_0013A190` / `func_0013A190` |
@@ -513,11 +513,11 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/shared/L00_006F2370.c` | `src/levels/shared/L39_00662678.c` | `func_L39_00665CC0` | `cd0e7c20fd8a93116566ba2e024fa2f3536bd30c` |
 | `src/pal/overlays/l41_battledome_tower/L41_00411F80.c` | `src/levels/shared/L40_00420998.c` | `func_L40_004224F8` | `cd0e7c20fd8a93116566ba2e024fa2f3536bd30c` |
 | `src/pal/overlays/l41_battledome_tower/L41_00621CE8.c` | `src/levels/shared/L40_005416F0.c` | `func_L40_005416F0` | `cd0e7c20fd8a93116566ba2e024fa2f3536bd30c` |
-| `src/pal/game/crypto/003FE788.c` | `src/levels/39_multiplayer_menu/L39_004F5F38.c` | `func_L39_004F5F38` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/game/crypto/entry_list_find.c` | `src/levels/39_multiplayer_menu/L39_004F5F38.c` | `func_L39_004F5F38` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/crypto_error_normalise.c` | `src/levels/39_multiplayer_menu/L39_0050C9E8.c` | `func_L39_0050CA80` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/ber_read_header.c` | `src/levels/39_multiplayer_menu/L39_0050FDC8.c` | `func_L39_0050FDC8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/game/crypto/0040EA30.c` | `src/levels/39_multiplayer_menu/L39_00510CA0.c` | `func_L39_00510EB0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/game/crypto/0040ED08.c` | `src/levels/39_multiplayer_menu/L39_00511188.c` | `func_L39_00511188` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/game/crypto/bn_swap_words.c` | `src/levels/39_multiplayer_menu/L39_00510CA0.c` | `func_L39_00510EB0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/game/crypto/bigint_add_word.c` | `src/levels/39_multiplayer_menu/L39_00511188.c` | `func_L39_00511188` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/0040F138.c` | `src/levels/39_multiplayer_menu/L39_005115B8.c` | `func_L39_005115B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/animation/anim_track_sample_float4.c` | `src/frontbin/3AA9D8.c` | `func_003AAA00` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/ssl/ssl2_grow_read_buffer.c` | `src/levels/39_multiplayer_menu/L39_004C1F40.c` | `func_L39_004C2118` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
@@ -526,14 +526,14 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/l00_multiplayer_menu/crypto/evp_decode_block.c` | `src/levels/39_multiplayer_menu/L39_005047E8.c` | `func_L39_005047E8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00544E40.c` | `src/levels/39_multiplayer_menu/L39_00508B30.c` | `func_L39_00508B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005489E8.c` | `src/levels/39_multiplayer_menu/L39_0050C4B0.c` | `func_L39_0050C6D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00531BD0.c` | `src/levels/39_multiplayer_menu/L39_004F5880.c` | `func_L39_004F58D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00531D78.c` | `src/levels/39_multiplayer_menu/L39_004F5880.c` | `func_L39_004F5A78` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00531620.c` | `src/levels/39_multiplayer_menu/L39_004F5100.c` | `func_L39_004F5320` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00533630.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7320` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ecb_encrypt_blocks_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004F5880.c` | `func_L39_004F58D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ecb_decrypt_blocks.c` | `src/levels/39_multiplayer_menu/L39_004F5880.c` | `func_L39_004F5A78` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/cbc_decrypt_blocks.c` | `src/levels/39_multiplayer_menu/L39_004F5100.c` | `func_L39_004F5320` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/name_table_lookup.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7320` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_ssl_read.c` | `src/levels/39_multiplayer_menu/L39_004B9160.c` | `func_L39_004B9160` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/lobby/mp_lobby_relationship.c` | `src/levels/39_multiplayer_menu/L39_006DC228.c` | `func_L39_006DE548` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/shared/math/angle_wrap_pi.c` | `src/levels/shared/L02_0030FA80.c` | `func_L02_0030FB58` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l41_battledome_tower/L41_005D1780.c` | `src/levels/shared/L39_0061BED0.c` | `func_L39_0061BF68` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l41_battledome_tower/hero_get_player_slot.c` | `src/levels/shared/L39_0061BED0.c` | `func_L39_0061BF68` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/montgomery_constant.c` | `src/levels/39_multiplayer_menu/L39_00512EC0.c` | `func_L39_00512EC0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/bigint_mod_exp_small.c` | `src/levels/39_multiplayer_menu/L39_00511A50.c` | `func_L39_00512488`, `func_L39_00512510` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/bignum/bn_add_words.c` | `src/levels/39_multiplayer_menu/L39_004FCE30.c` | `func_L39_004FE020` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
@@ -543,38 +543,38 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/l00_multiplayer_menu/x509/d2i_asn1_type_bytes.c` | `src/levels/39_multiplayer_menu/L39_00509EA0.c` | `func_L39_00509EA0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/x509/d2i_asn1_integer.c` | `src/levels/39_multiplayer_menu/L39_004F8A78.c` | `func_L39_004F94F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/evp_bytes_to_key.c` | `src/levels/39_multiplayer_menu/L39_00504E00.c` | `func_L39_00504E00` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/bignum/L00_005477D0.c` | `src/levels/39_multiplayer_menu/L39_0050B2B8.c` | `func_L39_0050B4C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/bignum/bn_to_montgomery.c` | `src/levels/39_multiplayer_menu/L39_0050B2B8.c` | `func_L39_0050B4C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_004F8B98.c` | `src/levels/39_multiplayer_menu/L39_004BC4B0.c` | `func_L39_004BC898` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/ssl/L00_004FEF10.c` | `src/levels/39_multiplayer_menu/L39_004C2588.c` | `func_L39_004C2C10` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_004FAFF0.c` | `src/levels/39_multiplayer_menu/L39_004BECF0.c` | `func_L39_004BECF0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ssl/ssl3_get_cipher_by_char.c` | `src/levels/39_multiplayer_menu/L39_004C2588.c` | `func_L39_004C2C10` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_add_lock.c` | `src/levels/39_multiplayer_menu/L39_004BECF0.c` | `func_L39_004BECF0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_set_mem_functions.c` | `src/levels/39_multiplayer_menu/L39_004BEE70.c` | `func_L39_004BEE70` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/ssl/ssl3_get_certificate_request.c` | `src/levels/39_multiplayer_menu/L39_004C7CD0.c` | `func_L39_004C7CD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_reset_after_abort.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D5420` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_rpc_bind_menu.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/dnas/dnas_rpc_bind.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_rpc_bind_mp.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_0051CA48.c` | `src/levels/39_multiplayer_menu/L39_004DF158.c` | `func_L39_004E0748` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/add_hash.c` | `src/levels/39_multiplayer_menu/L39_004DF158.c` | `func_L39_004E0748` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_00531020.c` | `src/levels/39_multiplayer_menu/L39_004F4C98.c` | `func_L39_004F4D20` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D6F8.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D13F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050DE30.c` | `src/levels/39_multiplayer_menu/L39_004D1B30.c` | `func_L39_004D1B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055AC70.c` | `src/levels/39_multiplayer_menu/L39_004D1B30.c` | `func_L39_004D1B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_encrypt_blocks.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D13F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_decrypt_blocks_menu.c` | `src/levels/39_multiplayer_menu/L39_004D1B30.c` | `func_L39_004D1B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_decrypt_blocks_mp.c` | `src/levels/39_multiplayer_menu/L39_004D1B30.c` | `func_L39_004D1B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055C4E8.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D13F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055C7B0.c` | `src/levels/39_multiplayer_menu/L39_004D1B30.c` | `func_L39_004D1B30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005438E0.c` | `src/levels/39_multiplayer_menu/L39_005075D0.c` | `func_L39_005075D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/alg_record_size_and_convert.c` | `src/levels/39_multiplayer_menu/L39_005075D0.c` | `func_L39_005075D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005446F0.c` | `src/levels/39_multiplayer_menu/L39_00507878.c` | `func_L39_005083E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_receive_reply.c` | `src/levels/39_multiplayer_menu/L39_004D98F8.c` | `func_L39_004D98F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/bignum/L00_005392E0.c` | `src/levels/39_multiplayer_menu/L39_004FCE30.c` | `func_L39_004FCFD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00541818.c` | `src/levels/39_multiplayer_menu/L39_005051E0.c` | `func_L39_00505508` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/bignum/bn_mul.c` | `src/levels/39_multiplayer_menu/L39_004FCE30.c` | `func_L39_004FCFD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/rsa_unpad_type_two_sslv23.c` | `src/levels/39_multiplayer_menu/L39_005051E0.c` | `func_L39_00505508` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/script/script_vm_load_program.c` | `src/levels/39_multiplayer_menu/L39_00516238.c` | `func_L39_00516238` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00533AC0.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F77B0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas_memcmp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F77B0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/particles/particle_type_64_spawn.c` | `src/levels/shared/L39_005CE670.c` | `func_L39_005CE670` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/typed_entry_list_append.c` | `src/levels/39_multiplayer_menu/L39_0050CC90.c` | `func_L39_0050CC90` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/game/crypto/0040B040.c` | `src/levels/39_multiplayer_menu/L39_0050D3D8.c` | `func_L39_0050D4C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/game/crypto/ber_indefinite_length_scan.c` | `src/levels/39_multiplayer_menu/L39_0050D3D8.c` | `func_L39_0050D4C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/ber_decode_bit_string.c` | `src/levels/39_multiplayer_menu/L39_0050DBB0.c` | `func_L39_0050DC08` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/asn1_decode_value_simple.c` | `src/levels/39_multiplayer_menu/L39_0050F538.c` | `func_L39_0050F538` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/game/crypto/asn1_encode_ctx_free.c` | `src/levels/39_multiplayer_menu/L39_00510220.c` | `func_L39_005102E8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055AD40.c` | `src/levels/39_multiplayer_menu/L39_004D1C00.c` | `func_L39_004D1C00` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005456B8.c` | `src/levels/39_multiplayer_menu/L39_005090B8.c` | `func_L39_005093A8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_finish_decrypt_forward_mp.c` | `src/levels/39_multiplayer_menu/L39_004D1C00.c` | `func_L39_004D1C00` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rsa_public_op_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_005090B8.c` | `func_L39_005093A8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00545808.c` | `src/levels/39_multiplayer_menu/L39_005090B8.c` | `func_L39_005094F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/lobby/L00_00781988.c` | `src/levels/39_multiplayer_menu/L39_006DC228.c` | `func_L39_006DE2D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_rsa_public_encrypt.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC2D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
@@ -592,42 +592,42 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/shared/L00_00518160.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC0C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/shared/L00_00518160.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC0D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/shared/L00_00518160.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC118` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005184F0.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC1F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005184F0.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC310` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005184F0.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC430` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005184F0.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC550` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC670` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC790` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC838` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC8E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC938` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_rsa_public_encrypt_init.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC1F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_rsa_public_encrypt_init.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC310` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_rsa_public_encrypt_init.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC430` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_rsa_public_encrypt_init.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC550` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_create_des_ede3.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC670` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_create_des_ede3.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC790` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_create_des_ede3.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC838` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_create_des_ede3.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC8E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/crypto_create_des_ede3.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC938` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/L00_00565460.c` | `src/levels/39_multiplayer_menu/L39_004F88C8.c` | `func_L39_004F88C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/ssl/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB408` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/ssl/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB470` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/ssl/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB4D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ssl/ssl_get_not_after.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB408` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ssl/ssl_get_not_after.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB470` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ssl/ssl_get_not_after.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB4D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/dh_method_generate.c` | `src/levels/39_multiplayer_menu/L39_004E2440.c` | `func_L39_004E27B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00525F10.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9C10` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00525F10.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9CD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rc4_transform.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9C10` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rc4_transform.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9CD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/rsa_sign.c` | `src/levels/39_multiplayer_menu/L39_004ECE38.c` | `func_L39_004EEBC0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052DD90.c` | `src/levels/39_multiplayer_menu/L39_004F19E8.c` | `func_L39_004F1A90` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052EDD0.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052EDD0.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AE8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_object_free.c` | `src/levels/39_multiplayer_menu/L39_004F19E8.c` | `func_L39_004F1A90` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_get_version_field.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_get_version_field.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AE8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_block_info_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7968` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_00534BD8.c` | `src/levels/39_multiplayer_menu/L39_004F88C8.c` | `func_L39_004F88C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/crypto_process_buffer_128_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004F88C8.c` | `func_L39_004F88C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_block_info_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7968` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/L00_00530BB8.c` | `src/levels/39_multiplayer_menu/L39_004F48B8.c` | `func_L39_004F48B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDC08` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD5B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD658` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD6F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD7A8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD858` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD930` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD9F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDAF0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2178` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F21B0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2240` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto_algorithm_set_create_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004F48B8.c` | `func_L39_004F48B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDC08` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD5B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD658` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD6F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD7A8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD858` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD930` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD9F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDAF0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_digest.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2178` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_digest.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F21B0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_digest.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2240` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8148` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8690` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F87A0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
@@ -636,39 +636,39 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8360` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8420` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_run_word_chain_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F84E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7A20` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7E70` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7F30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8030` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7AF8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7B98` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/ssl/L00_004F8298.c` | `src/levels/39_multiplayer_menu/L39_004BBF98.c` | `func_L39_004BBF98` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7A20` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7E70` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7F30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8030` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7AF8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_apply_exit_operations_mp.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7B98` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/ssl/ssl_unpack_name_entry.c` | `src/levels/39_multiplayer_menu/L39_004BBF98.c` | `func_L39_004BBF98` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/ssl/ssl3_replace_temp_rsa.c` | `src/levels/39_multiplayer_menu/L39_004C2588.c` | `func_L39_004C2978` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/ssl/ssl3_replace_temp_rsa.c` | `src/levels/39_multiplayer_menu/L39_004C2588.c` | `func_L39_004C29F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/ssl/ssl3_replace_temp_rsa.c` | `src/levels/39_multiplayer_menu/L39_004C2588.c` | `func_L39_004C2D60` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D0FE8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D10D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1720` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1810` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1720` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_0050D2E8.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1810` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D0FE8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D0C78.c` | `func_L39_004D10D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1720` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1810` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1720` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_init_des_cbc_encrypt_mp_menu.c` | `src/levels/39_multiplayer_menu/L39_004D14C8.c` | `func_L39_004D1810` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/script/script_vm_op_navigate.c` | `src/levels/39_multiplayer_menu/L39_00516660.c` | `func_L39_00516660` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/script/script_vm_op_navigate.c` | `src/levels/39_multiplayer_menu/L39_00516838.c` | `func_L39_00516960` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/script/script_vm_op_navigate.c` | `src/levels/39_multiplayer_menu/L39_00516838.c` | `func_L39_00516BB8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/script/script_vm_op_navigate.c` | `src/levels/39_multiplayer_menu/L39_00516838.c` | `func_L39_00516DC8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_00565C40.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BE078` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_word_xor_rotr13_mp.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BE078` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/ber_write_header.c` | `src/levels/39_multiplayer_menu/L39_00518020.c` | `func_L39_00518020` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/ber_read_header_menu.c` | `src/levels/39_multiplayer_menu/L39_00518468.c` | `func_L39_00518468` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005202C0.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E3FC0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005202C0.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E4160` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005202C0.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E4218` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_00542940.c` | `src/levels/39_multiplayer_menu/L39_004F3390.c` | `func_L39_004F40C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/x509/L00_00546A20.c` | `src/levels/39_multiplayer_menu/L39_0050A5E8.c` | `func_L39_0050A710` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_00511E40.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D5B40` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rsa_public_decrypt_by_mode.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E3FC0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rsa_public_decrypt_by_mode.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E4160` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/rsa_public_decrypt_by_mode.c` | `src/levels/39_multiplayer_menu/L39_004E3B68.c` | `func_L39_004E4218` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/x509_algor_free.c` | `src/levels/39_multiplayer_menu/L39_004F3390.c` | `func_L39_004F40C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/x509/d2i_x509_name_entry.c` | `src/levels/39_multiplayer_menu/L39_0050A5E8.c` | `func_L39_0050A710` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_login_cancel_requested.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D5B40` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00548A30.c` | `src/levels/39_multiplayer_menu/L39_0050C4B0.c` | `func_L39_0050C6D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/crypto/L00_00548A30.c` | `src/levels/39_multiplayer_menu/L39_005075D0.c` | `func_L39_005075D0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/crypto/L00_005429D0.c` | `src/levels/39_multiplayer_menu/L39_005066C0.c` | `func_L39_005066C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
-| `src/pal/overlays/l00_multiplayer_menu/dnas/L00_004F74E8.c` | `src/levels/39_multiplayer_menu/L39_004B9C88.c` | `func_L39_004BB1E8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/crypto/compare_ptrptr_by_first_string.c` | `src/levels/39_multiplayer_menu/L39_005066C0.c` | `func_L39_005066C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/dnas/dnas_trace_io_data.c` | `src/levels/39_multiplayer_menu/L39_004B9C88.c` | `func_L39_004BB1E8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 
 ## Further PAL engine-family references
 
@@ -738,7 +738,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Public syscall ABI reference (`src/core/pad/00154240.c`)
+## Public syscall ABI reference (`src/core/pad/usb_input_rpc_end.c`)
 
 The declaration of `func_00126BD0` was checked against the single-argument
 `s32 iSignalSema(s32)` interface and syscall number -0x43 in the open-source
@@ -749,6 +749,6 @@ This is an ABI reference only; no implementation or header was imported.
 The RAC4 wrapper was reconstructed and verified against the retail program.
 
 The same public references establish the syscall interfaces used by
-`src/core/kernel/0012DA20.c`: a single signed status argument for exit, and no input
+`src/core/kernel/exit_program.c`: a single signed status argument for exit, and no input
 arguments for the memory-size query and TLB initialization. Only interface
 facts were used; no implementation or header was imported.

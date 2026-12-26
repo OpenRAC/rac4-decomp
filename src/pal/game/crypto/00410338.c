@@ -1,11 +1,11 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-typedef struct { s32 cap; s32 n; u64 *d; } S;
+typedef struct { s32 cap; s32 n; u64 *d; } BigNumber;
 
 /* Reads the next window of a number's bits from bit pos downwards: skips leading zero bits, takes up to
    width bits, drops trailing zero bits, and returns the bits consumed and the window value. */
-s32 func_00410338__pal(S *a, s32 pos, s32 width, s32 *len, s32 *val)
+s32 func_00410338__pal(BigNumber *a, s32 pos, s32 width, s32 *len, s32 *val)
 {
     u64 x;
     s32 idx;

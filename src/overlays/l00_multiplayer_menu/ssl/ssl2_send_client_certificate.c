@@ -8,12 +8,12 @@ typedef struct Type2 {
     s32 length;
     u8 *data;
 } Type2;
-typedef struct Type3 {
+typedef struct Ssl2State {
     u8 _00[0x90];
     s32 conn_id_length;
     u8 conn_id[16];
-} Type3;
-typedef struct Type4 {
+} Ssl2State;
+typedef struct Ssl2Connection {
     u8 _00[0x30];
     s32 state;
     u8 _34[0x3C - 0x34];
@@ -21,8 +21,8 @@ typedef struct Type4 {
     s32 init_num;
     s32 init_off;
     u8 _48[0x50 - 0x48];
-    Type3 *s2;
-} Type4;
+    Ssl2State *s2;
+} Ssl2Connection;
 typedef struct Type5 {
     u8 pad0[0x6C];
     s32 len;
@@ -42,10 +42,10 @@ typedef struct Type7 {
     Type5 *p;
 } Type7;
 
-typedef struct Type8 {
+typedef struct CertKeyPair {
     void *x509;
-    void *pkey;
-} Type8;
+    void *private_key;
+} CertKeyPair;
 typedef struct Type9 {
     s32 pad0;
     u8 *key;
@@ -59,7 +59,7 @@ typedef struct Type11 {
     s32 key_len;
     u8 key[1];
 } Type11;
-typedef struct Type12 {
+typedef struct SslContext {
     u8 pad0[0x80];
     void (*cb)(void *, s32, s32, void *);
     void *arg;
@@ -67,12 +67,12 @@ typedef struct Type12 {
     s32 (*client_cert_cb)(void *, void **, void **);
     u8 pade0[0x100 - 0xE0];
     void *md;
-} Type12;
+} SslContext;
 typedef struct Type13 {
     s32 pad0;
     u8 *data;
 } Type13;
-typedef struct Type14 {
+typedef struct SslConnection {
     u8 pad0[0x18];
     s32 rwstate;
     u8 pad1C[0x30 - 0x1C];
@@ -91,20 +91,20 @@ typedef struct Type14 {
     void (*msg_cb)(void *, s32, s32, void *);
     void *msg_arg;
     u8 padCC[0xDC - 0xCC];
-    Type12 *ctx;
+    SslContext *ctx;
     u8 padE0[0x128 - 0xE0];
     void *sign_ctx;
-} Type14;
+} SslConnection;
 
 struct Type7;
 extern s32 ssl2_read(struct Type7 *, u8 *, s32);
 extern s32 ssl2_partial_read(struct Type7 *, s32, s32);
 extern void ssl2_send_error(struct Type7 *, s32);
-extern s32 ssl_use_certificate(Type14 *, void *);
-extern s32 ssl_use_private_key(Type14 *, void *);
+extern s32 ssl_use_certificate(SslConnection *, void *);
+extern s32 ssl_use_private_key(SslConnection *, void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void ssl_dispatch_key_free(void *);
-extern s32 func_L00_00519490(void *, void *);
+extern s32 evp_digest_init(void *, void *);
 extern void evp_digest_update(void *, void *, s32);
 extern s32 ssl_dispatch_cert_encode(void *, u8 **);
 extern s32 evp_sign_final(void *, u8 *, u32 *, void *);
@@ -112,7 +112,7 @@ extern s32 evp_sign_final(void *, u8 *, u32 *, void *);
 /* Answers a certificate request: reads it, asks the callback for a certificate and key, and
    sends either a no-certificate error or a signed certificate message. Returns the write result
    or -1. */
-s32 ssl2_send_client_certificate(Type14 *ssl) {
+s32 ssl2_send_client_certificate(SslConnection *ssl) {
     u8 *buf = ssl->init_buf->data;
     u8 *challenge = buf + 2;
     s32 challenge_length = 0;
@@ -137,7 +137,7 @@ s32 ssl2_send_client_certificate(Type14 *ssl) {
             return -1;
         }
         challenge_length = i - 1;
-        if (ssl->cert == 0 || ((Type8 *)ssl->cert->key)->x509 == 0 || ((Type8 *)ssl->cert->key)->pkey == 0) {
+        if (ssl->cert == 0 || ((CertKeyPair *)ssl->cert->key)->x509 == 0 || ((CertKeyPair *)ssl->cert->key)->private_key == 0) {
             ssl->state = 0x1090;
         } else {
             ssl->state = 0x1052;
@@ -187,7 +187,7 @@ s32 ssl2_send_client_certificate(Type14 *ssl) {
     }
 
     if (ssl->state == 0x1051) {
-        i = ssl2_do_write((Type4 *)ssl);
+        i = ssl2_do_write((Ssl2Connection *)ssl);
         if (no_cert == 1) {
             if (ssl->msg_cb != 0) {
                 info_callback = ssl->msg_cb;
@@ -204,23 +204,23 @@ s32 ssl2_send_client_certificate(Type14 *ssl) {
     }
 
     if (ssl->state == 0x1052) {
-        if (func_L00_00519490(ssl->sign_ctx, ssl->ctx->md) == 0) {
+        if (evp_digest_init(ssl->sign_ctx, ssl->ctx->md) == 0) {
             return -1;
         }
         evp_digest_update(ssl->sign_ctx, ssl->s2->key, ssl->s2->key_len);
         evp_digest_update(ssl->sign_ctx, challenge, challenge_length);
         p = buf;
-        n = ssl_dispatch_cert_encode(((Type8 *)ssl->session->sess_cert->key)->x509, &p);
+        n = ssl_dispatch_cert_encode(((CertKeyPair *)ssl->session->sess_cert->key)->x509, &p);
         evp_digest_update(ssl->sign_ctx, buf, n);
         p = buf;
         body = p + 6;
         *(p++) = 8;
         *(p++) = 1;
-        n = ssl_dispatch_cert_encode(((Type8 *)ssl->cert->key)->x509, &body);
+        n = ssl_dispatch_cert_encode(((CertKeyPair *)ssl->cert->key)->x509, &body);
         p[0] = (n >> 8) & 0xff;
         p[1] = n & 0xff;
         p += 2;
-        if (evp_sign_final(ssl->sign_ctx, body, &n, ((Type8 *)ssl->cert->key)->pkey) <= 0) {
+        if (evp_sign_final(ssl->sign_ctx, body, &n, ((CertKeyPair *)ssl->cert->key)->private_key) <= 0) {
             goto fail;
         }
         p[0] = (n >> 8) & 0xff;
@@ -231,7 +231,7 @@ s32 ssl2_send_client_certificate(Type14 *ssl) {
         ssl->init_off = 0;
         ssl->state = 0x1053;
     }
-    return ssl2_do_write((Type4 *)ssl);
+    return ssl2_do_write((Ssl2Connection *)ssl);
 fail:
     return -1;
 }

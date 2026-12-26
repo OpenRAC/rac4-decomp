@@ -2,11 +2,12 @@
 /* C from the PAL source src/pal/game/network/guber_type7_update.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 #include "names/resident_data.h"
 
 extern u8 online_session_state[];
 s32 D_00220DE0 = 0;
-f32 D_00220DE4 = 0;
+f32 guber_control_hand_over_distance = 0;
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count;
 
@@ -73,8 +74,8 @@ void guber_type7_update(u8 *guber) {
     if (*(s32 *)(guber + 0x48) == closest || *(s32 *)(guber + 0x48) == -1 || closest == -1) {
         return;
     }
-    if (distances[1] > D_00220DE4) {
-        if (distances[0] < D_00220DE4 || distances[0] < distances[1] * 0.5f) {
+    if (distances[1] > guber_control_hand_over_distance) {
+        if (distances[0] < guber_control_hand_over_distance || distances[0] < distances[1] * 0.5f) {
             guber_type7_send_hand_over(guber, closest, guber[0x51], online_session_state[0x10]);
             *(s32 *)(guber + 0x4C) = *(s32 *)(guber + 0x48);
             *(s32 *)(guber + 0x48) = closest;

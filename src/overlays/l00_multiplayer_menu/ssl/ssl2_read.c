@@ -22,61 +22,61 @@ typedef struct {
     u8 *pad_data;           /* 0x60 */
     u8 pad64[0x74];
     u64 read_sequence;      /* 0xD8 */
-} Type2;
+} Ssl2State;
 
 typedef struct {
     u8 pad0[0x88];
     void (*cb)(void *, s32, void *);  /* 0x88 */
     void *cb_arg;                     /* 0x8C */
-} Type3;
+} SslContext;
 
-typedef struct Type4 {
+typedef struct SslConnection {
     u8 pad0[0x18];
     s32 rwstate;                    /* 0x18 */
     s32 in_handshake;               /* 0x1C */
-    s32 (*handshake_func)(struct Type4 *); /* 0x20 */
+    s32 (*handshake_func)(struct SslConnection *); /* 0x20 */
     u8 pad24[0x14];
     s32 rstate;                     /* 0x38 */
     u8 pad3C[0xC];
     u8 *packet;                     /* 0x48 */
     s32 packet_length;              /* 0x4C */
-    Type2 *s2;                /* 0x50 */
+    Ssl2State *s2;                /* 0x50 */
     u8 pad54[0x14];
     s32 mac_size;                   /* 0x68 */
     u8 pad6C[0x4];
     void *read_ctx;                 /* 0x70 */
     u8 pad74[0x58];
-    void (*msg_cb)(struct Type4 *, s32, void *); /* 0xCC */
+    void (*msg_cb)(struct SslConnection *, s32, void *); /* 0xCC */
     void *msg_cb_arg;               /* 0xD0 */
     u8 padD4[0x8];
-    Type3 *ctx;              /* 0xDC */
+    SslContext *ctx;              /* 0xDC */
     u8 padE0[0x28];
     s32 first_packet;               /* 0x108 */
     u8 pad10C[0x8];
     s32 max_len;                    /* 0x114 */
-} Type4;
+} SslConnection;
 
-extern s32 ssl2_setup_buffers(Type4 *);
-extern s32 SSL_state(Type4 *);
+extern s32 ssl2_setup_buffers(SslConnection *);
+extern s32 SSL_state(SslConnection *);
 extern int ssl2_grow_read_buffer(void *, int);
-extern s32 ssl2_read_n(Type4 *, s32, u32, s32);
-extern void func_L00_00526B18(Type4 *, s32);
-extern void ssl2_mac(Type4 *, u8 *, s32);
-extern u32 func_L00_0051A708(void *);
-extern s32 func_0011A2DC(void *, void *, s32);
-extern s32 *func_0011A1A0(void);
+extern s32 ssl2_read_n(SslConnection *, s32, u32, s32);
+extern void ssl2_enc(SslConnection *, s32);
+extern void ssl2_mac(SslConnection *, u8 *, s32);
+extern u32 evp_cipher_ctx_block_size(void *);
+extern s32 libc_memcmp(void *, void *, s32);
+extern s32 *libc_errno_ptr(void);
 extern void *libc_memcpy(void *, const void *, unsigned int);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 ssl2_read(Type4 *, u8 *, s32);
+extern s32 ssl2_read(SslConnection *, u8 *, s32);
 
 /* Returns up to len bytes of application data, reading, decrypting and checking the MAC of the
    next SSLv2 record when none is buffered. */
-s32 ssl2_read(Type4 *ssl, u8 *buf, s32 len) {
+s32 ssl2_read(SslConnection *ssl, u8 *buf, s32 len) {
     s32 ret, i;
     u32 mac_size = 0;
     u8 *p;
     u8 mac[32];
-    void (*cb)(Type4 *, s32, void *) = 0;
+    void (*cb)(SslConnection *, s32, void *) = 0;
     void *cb_arg = 0;
 
     if (ssl->s2->rbuf == 0) {
@@ -98,7 +98,7 @@ s32 ssl2_read(Type4 *ssl, u8 *buf, s32 len) {
             }
         }
     }
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     ssl->rwstate = 1;
     if (len <= 0)
         return len;
@@ -181,12 +181,12 @@ s32 ssl2_read(Type4 *ssl, u8 *buf, s32 len) {
         }
         ssl->s2->ract_data_length = ssl->s2->rlength;
         if (!ssl->s2->clear_text && ssl->s2->rlength >= mac_size) {
-            func_L00_00526B18(ssl, 0);
+            ssl2_enc(ssl, 0);
             ssl->s2->ract_data_length -= mac_size;
             ssl2_mac(ssl, mac, 0);
             ssl->s2->ract_data_length -= ssl->s2->padding;
-            if (func_0011A2DC(mac, ssl->s2->mac_data, mac_size) != 0
-                || ssl->s2->rlength % func_L00_0051A708(ssl->read_ctx) != 0) {
+            if (libc_memcmp(mac, ssl->s2->mac_data, mac_size) != 0
+                || ssl->s2->rlength % evp_cipher_ctx_block_size(ssl->read_ctx) != 0) {
                 ERR_put_error(0x14, 0x7D, 0x71, 0, 0);
                 return -1;
             }

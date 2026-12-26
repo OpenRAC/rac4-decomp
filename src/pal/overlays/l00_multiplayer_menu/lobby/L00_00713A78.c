@@ -1,8 +1,11 @@
 /* cflags: -O2 -G8 -Wuninitialized -Wa,-G0 -ffunction-sections */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
-extern int func_0045E850(int);
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
+extern int text_get(int);
 #include "pal/dialog_71d890.h"
 #include "pal/multiplayer_menu.h"
 #include "pal/multiplayer_confirmation.h"
@@ -22,10 +25,10 @@ int func_L00_00713A78(int a1) {
    if (mp_lobby_slots[0] != -1) ok = result;
 
    if (ok) {
-    int x = func_0045E850(13326);
-    int y = func_0045E850(13327);
-    func_L00_0071D890(ctx, x, y, 4, func_L00_0071DD50, 0, 0.6f, 0);
-    func_L00_00713698(0);
+    int x = text_get(13326);
+    int y = text_get(13327);
+    mp_menu_show_message_box_pal(ctx, x, y, 4, func_L00_0071DD50, 0, 0.6f, 0);
+    mp_lobby_leave(0);
 
    }
    result = 2;
@@ -36,16 +39,16 @@ int func_L00_00713A78(int a1) {
 
 extern s32 libc_sprintf(s8 *, s8 *, ...);
 #include "pal/request_761c88.h"
-extern int func_L00_0070D8B0(PalRequest761C88 *);
+extern int mp_message_send(PalRequest761C88 *);
 extern int D_00223510;
 
-extern int D_00220B54;
-extern int D_00220B58;
+extern int mp_current_game_world_id;
+extern int mp_current_game_id;
 #include "pal/profile_001721E0.h"
-extern char D_004BFB70[];
-extern char D_00221720[];
+extern char mp_lobby_game_invite_format[];
+extern char mp_game_invite_format[];
 /* Formats an online request and waits for completion or cancellation. */
-int func_L00_00761C88(void *arg0, int arg1) {
+int mp_lobby_send_game_invite(void *arg0, int arg1) {
     PalRequest761C88 request;
     int value, finished, result;
     void *context;
@@ -56,17 +59,17 @@ int func_L00_00761C88(void *arg0, int arg1) {
     value = -1;
     if (*((unsigned char *)arg0 + 0x298)) value = D_L00_00220B00;
     context = mp_menu_manager;
-    if (D_001721E0.region20.bytes[0x1BC]) {
-        libc_sprintf((s8 *)request.text_1b,(s8 *)D_004BFB70,D_00220B54,D_00220B58,value,D_001721E0.region20.bytes+0x1BC);
+    if (online_session_state_pal.region20.bytes[0x1BC]) {
+        libc_sprintf((s8 *)request.text_1b,(s8 *)mp_lobby_game_invite_format,mp_current_game_world_id,mp_current_game_id,value,online_session_state_pal.region20.bytes+0x1BC);
     } else {
-        libc_sprintf((s8 *)request.text_1b,(s8 *)D_00221720,D_00220B54,D_00220B58,value);
+        libc_sprintf((s8 *)request.text_1b,(s8 *)mp_game_invite_format,mp_current_game_world_id,mp_current_game_id,value);
     }
     result = 1;
     do {
-        finished = func_L00_0070D8B0(&request);
+        finished = mp_message_send(&request);
         if (finished) break;
-        first = func_0045E850(11990);
-        if (func_L00_0071D890(context, first, func_0045E850(13371), 24, func_L00_0071DD50, 0, 0.6f, 0)==16) {
+        first = text_get(11990);
+        if (mp_menu_show_message_box_pal(context, first, text_get(13371), 24, func_L00_0071DD50, 0, 0.6f, 0)==16) {
             result=0;
             finished=1;
         }

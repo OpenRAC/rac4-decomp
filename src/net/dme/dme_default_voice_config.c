@@ -3,9 +3,9 @@
 #include "names/core.h"
 #include "names/net.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
-    s32 f0;
+typedef struct DmeVoiceConfig DmeVoiceConfig;
+struct DmeVoiceConfig {
+    s32 version;
     char _p4[0x4];
     s32 f8;
     s32 fC;
@@ -13,19 +13,19 @@ struct Type1 {
     s32 f14;
     s32 f18;
     s32 f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
-    s32 f30;
-    s32 f34;
+    s32 input_channels;
+    s32 input_bits;
+    s32 input_sample_rate;
+    s32 output_channels;
+    s32 output_bits;
+    s32 output_sample_rate;
 };
 
 void libc_memset(void *, s32, s32);
 
 /* Fills a voice configuration with mono 16-bit input and output at 8 kHz. Returns 0, or 0x17 for
    null. */
-s32 dme_default_voice_config(Type1 *config) {
+s32 dme_default_voice_config(DmeVoiceConfig *config) {
     if (config == NULL) {
         return 0x17;
     }
@@ -35,13 +35,13 @@ s32 dme_default_voice_config(Type1 *config) {
     config->f10 = 0x9C4;
     config->f1C = 0;
     config->f14 = 0x2000;
-    config->f20 = 1;
-    config->f24 = 0x10;
-    config->f28 = 0x1F40;
-    config->f2C = 1;
+    config->input_channels = 1;
+    config->input_bits = 0x10;
+    config->input_sample_rate = 0x1F40;
+    config->output_channels = 1;
     config->f18 = 0x2000;
-    config->f30 = 0x10;
-    config->f34 = 0x1F40;
-    config->f0 = 1;
+    config->output_bits = 0x10;
+    config->output_sample_rate = 0x1F40;
+    config->version = 1;
     return 0;
 }

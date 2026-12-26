@@ -6,10 +6,10 @@
 
 extern u8 *D_00298A2C[];
 
-extern u8 *func_00490968(s32);
+extern u8 *particle_alloc(s32);
 extern void *local_hero_get(s32 arg0);
 
-// Takes a particle of type 0x3C from func_00490968 and fills it: position from pos, dir and arg7 in its vars,
+// Takes a particle of type 0x3C from `particle_alloc` and fills it: position from pos, dir and arg7 in its vars,
 // arg5 at vars +0x1C and, when arg5 is 1, pos minus the player position at +0x30; then colour, flags from arg6,
 // 0x48 at +3, scale * 210000 at +0xC, arg4 at +8, the byte D_00298A2C points to at +2 and count at +0xA.
 u8 *particle_spawn_type_3c(vu0_q pos, vu0_q dir, s32 colour, s32 lifetime, u8 arg4, s32 arg5, s32 arg6, s32 arg7, f32 scale)
@@ -18,7 +18,7 @@ u8 *particle_spawn_type_3c(vu0_q pos, vu0_q dir, s32 colour, s32 lifetime, u8 ar
     u8 *vars;
     vu0_q d;
 
-    p = func_00490968(0x3C);
+    p = particle_alloc(0x3C);
     if (p != NULL) {
         vars = p + 0x20;
         *(f32 *)(vars + 0) = vec_x(dir);

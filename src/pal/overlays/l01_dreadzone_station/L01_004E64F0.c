@@ -42,26 +42,26 @@ typedef struct {
     u8 f10;
     u8 pad11[0x1C - 0x11];
     Moby *owner;
-} Sound;
+} SoundVoice;
 
-extern s32 func_004E28D8(Moby *, s16);
-extern s32 func_004E2F98(s32, s32, Moby *, s32);
+extern s32 sound_is_playing_on_moby_pal(Moby *, s16);
+extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern Particle *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
-extern s32 func_00472E70(s32, s32);
-extern Sound *sound_from_handle(s16);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern Particle *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern s32 rand_int_pal(s32, s32);
+extern SoundVoice *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
-extern void func_0046C6B0(Moby *);
+extern void moby_delete_pal(Moby *);
 extern vu0_q camera_position;
 extern s32 D_00223AD0;
-extern u8 *D_00298A58[];
+extern u8 *particle_texture_table[];
 
 /* Burns a moby: keeps its sound, settles it on the ground, hurts what it touches and puffs smoke until it dies.
    The first lane of point is written before the vector is set, as on the disc: its w is what the stack held. */
@@ -79,8 +79,8 @@ void func_L01_004E64F0(Moby *moby) {
 
     moby->age++;
     vars = moby->vars;
-    if (moby->f67 && !func_004E28D8(moby, vars->sound))
-        vars->sound = func_004E2F98(39, 4, moby, 0x20BE);
+    if (moby->f67 && !sound_is_playing_on_moby_pal(moby, vars->sound))
+        vars->sound = sound_play_class_on_moby_pal(39, 4, moby, 0x20BE);
     sign = 1;
     radius = 0.75f;
     {
@@ -92,20 +92,20 @@ void func_L01_004E64F0(Moby *moby) {
     moby_damage_sphere(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
     here = moby->position;
     camera = camera_position;
-    heading = func_00454208(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
+    heading = math_atan2_pal(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
     for (i = 0; i < 1; i++) {
         sign = -sign;
-        first = vec_x(here) + func_00472F10(0.0f, 0.2625f);
+        first = vec_x(here) + rand_range_signed_pal(0.0f, 0.2625f);
         point = vu0_set_x(point, vu0_float_x(first));
-        rnd = vec_y(here) + func_00472F10(0.0f, 0.2625f);
+        rnd = vec_y(here) + rand_range_signed_pal(0.0f, 0.2625f);
         point = vu0_set_y(point, vu0_float_x(rnd));
-        rnd = vec_z(here) + func_00472F10(0.0f, 0.2625f);
+        rnd = vec_z(here) + rand_range_signed_pal(0.0f, 0.2625f);
         point = vu0_set_z(point, vu0_float_x(rnd));
-        speed = func_00472EB8(radius * 1.5f * (1.2f / 60.0f), radius * 15.0f * (1.2f / 60.0f));
-        tilt = func_00472F10(0.0f, 1.3962634f);
-        yaw = func_00454328(heading, func_00472F10(0.0f, 1.5707964f));
-        velocity = func_004FF8C0(&D_00223AD0, speed, yaw, tilt);
-        particle = func_00492E68(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
+        speed = rand_range_pal(radius * 1.5f * (1.2f / 60.0f), radius * 15.0f * (1.2f / 60.0f));
+        tilt = rand_range_signed_pal(0.0f, 1.3962634f);
+        yaw = angle_add_pal(heading, rand_range_signed_pal(0.0f, 1.5707964f));
+        velocity = vector_from_angles_pal(&D_00223AD0, speed, yaw, tilt);
+        particle = particle_spawn_drifting_smoke(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
                                  0x70804020, 0);
         if (particle) {
             u8 *data;
@@ -115,20 +115,20 @@ void func_L01_004E64F0(Moby *moby) {
             particle->style = 0x48;
             particle->count = 8;
             particle->layer = 100;
-            size = (func_00472E70(1, 10) * 5 + 2) / 6;
+            size = (rand_int_pal(1, 10) * 5 + 2) / 6;
             particle->spin = vu0_set_w(particle->spin, vu0_w_float(size));
             *(s32 *)(data + 4) = 3;
             data[0xA] = 0x7F;
             data[0xB] = ((u8 *)particle)[0xA];
-            particle->texture = D_00298A58[92][0];
+            particle->texture = particle_texture_table[92][0];
         }
     }
     if (moby->age >= 0x12D) {
-        Sound *sound = sound_from_handle(vars->sound);
+        SoundVoice *sound = sound_from_handle(vars->sound);
         if (sound && moby == sound->owner && sound->f10) {
             sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
     }
 }

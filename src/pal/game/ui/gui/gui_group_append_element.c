@@ -17,8 +17,8 @@ typedef struct {
     void *context;
 } Manager;
 extern Manager gui_manager[];
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, s32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, s32);
 extern u32 D_00220B50;
 static inline Object *resolve(s32 handle)
 {
@@ -28,11 +28,11 @@ static inline Object *resolve(s32 handle)
     if (gui_manager[0].context)
         m = gui_manager;
     else
-        m = func_00502150();
+        m = gui_manager_init();
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
-    obj = func_00501658(world, handle);
+    obj = gui_page_find_element(world, handle);
     if (obj && obj->vtable->supports(obj, D_00220B50))
         return obj;
     return 0;
@@ -53,7 +53,7 @@ static inline s32 attach(Object *obj, u32 value)
 /* Finds the element with this key in the current page and calls the append-child handler
    registered for its type. Returns the handler's result, or 0 when there is no such element or
    handler. */
-s32 func_00506E68(s32 handle, u32 value)
+s32 gui_group_append_element(s32 handle, u32 value)
 {
     s32 result = 0;
     Object *obj = resolve(handle);

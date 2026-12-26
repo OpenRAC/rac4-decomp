@@ -11,20 +11,20 @@ extern s32 net_send_message(s32, s32, s32, s32);
 
 typedef struct {
     u8 pad0[0x14];
-    u8 f14;
+    u8 name_terminator;
     u8 pad15[3];
     u32 f18;
-} Type1;
+} LobbyRequest;
 
 /* Sends the 40-byte request of class 1, type 0xD2 to the server and keeps callback and user_data
    for the reply. First writes zero at +0x14 to end a string in the request. A word of 100 or
    more in the request is reset to 0. Returns 0, -15 when the library is not ready, -16 without a
    server connection, or -5 when the send fails. */
-s32 net_send_request_1_d2(Type1 *request, s32 callback, s32 user_data)
+s32 net_send_request_1_d2(LobbyRequest *request, s32 callback, s32 user_data)
 {
     u32 count;
 
-    request->f14 = 0;
+    request->name_terminator = 0;
     if (net_lobby_state != 1) {
         return -15;
     }

@@ -74,13 +74,13 @@ typedef struct {
 } X509Name;
 
 extern void buf_mem_free(void *);
-extern void func_L00_00508310(MenuEntryArray *, MenuEntryRelease);
+extern void sk_pop_free(MenuEntryArray *, MenuEntryRelease);
 extern void X509_NAME_ENTRY_free(void *);
 
 /* Frees a distinguished name: its bytes buffer, its entries and the struct. */
 void X509_NAME_free(X509Name *name)
 {
     buf_mem_free(name->bytes);
-    func_L00_00508310(name->entries, X509_NAME_ENTRY_free);
+    sk_pop_free(name->entries, X509_NAME_ENTRY_free);
     crypto_free(name);
 }

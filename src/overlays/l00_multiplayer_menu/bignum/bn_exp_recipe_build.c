@@ -1,16 +1,17 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 /* Ported from rac3-decomp's func_L39_0050BD10 (src/levels/39_multiplayer_menu/L39_0050B2B8.c, GPL-3.0), the same code in both games. */
 
 typedef struct {
     unsigned long *d;
     s32 top;
-} BN_0050BD10;
-extern u8 *D_004A3920[];
+} BigNum;
+extern u8 *bn_exp_window_tables[];
 /* Writes the sliding window recipe (squaring counts and odd window values) for an exponent with
    the given window size, and returns its length in bytes. */
-s32 bn_exp_recipe_build(u8 *recipe, BN_0050BD10 *exponent, s32 window_bits) {
+s32 bn_exp_recipe_build(u8 *recipe, BigNum *exponent, s32 window_bits) {
     u8 *tab;
     s32 mask;
     u8 *p;
@@ -23,7 +24,7 @@ s32 bn_exp_recipe_build(u8 *recipe, BN_0050BD10 *exponent, s32 window_bits) {
     s32 ret;
     s32 n;
     if (window_bits > 6) window_bits = 6;
-    tab = D_004A3920[window_bits];
+    tab = bn_exp_window_tables[window_bits];
     mask = (1 << window_bits) - 1;
     bits = 0;
     next = 0;

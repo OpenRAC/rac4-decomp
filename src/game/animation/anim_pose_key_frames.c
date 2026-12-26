@@ -6,7 +6,7 @@ typedef struct {
     char gap[11];
     u8 *data;
 } AnimData;
-extern void func_004697C0(const void *, s32, u32), func_00469800(void), func_0046DC80(f32);
+extern void dma_to_spr(const void *, s32, u32), dma_to_spr_sync(void), anim_blend_key_frames(f32);
 /* Loads the two key frames around time frame of an animation into scratchpad and blends them,
    wrapping from the last frame to the first. */
 void anim_pose_key_frames(AnimData *anim, f32 frame)
@@ -23,14 +23,14 @@ void anim_pose_key_frames(AnimData *anim, f32 frame)
     first = d + (head + i) * 16;
     second = d + (j + head) * 16;
     if (head) {
-        func_004697C0(d, head, 0x2000);
-        func_00469800();
+        dma_to_spr(d, head, 0x2000);
+        dma_to_spr_sync();
     }
     if (size) {
-        func_004697C0(first, size, 0x3000);
-        func_00469800();
-        func_004697C0(second, size, 0x3800);
-        func_00469800();
+        dma_to_spr(first, size, 0x3000);
+        dma_to_spr_sync();
+        dma_to_spr(second, size, 0x3800);
+        dma_to_spr_sync();
     }
-    func_0046DC80(blend);
+    anim_blend_key_frames(blend);
 }

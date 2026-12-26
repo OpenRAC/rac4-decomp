@@ -3,8 +3,9 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-typedef struct { char pad[0x10]; s32 f10; s32 f14; } Global;
+typedef struct { char pad[0x10]; s32 error; s32 first_error; } MpLobby;
 typedef struct {
     char pad0[0x199];
     u8 list_pending;
@@ -20,15 +21,15 @@ extern s32 net_send_request_4_1f();
 void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern u16 default_message_header[];
-extern char D_0015D3F8[];
-Global *mp_session = 0;
+extern char mp_channel_list_reply[];
+MpLobby *mp_session = 0;
 
 /* Requests the channel list, up to the list capacity, unless a request is pending. Returns 0 and
    records a menu error if the send fails. */
 s32 mp_channel_request_list(Obj *channels) {
     u16 request[16];
     s32 result = 1;
-    Global *lobby;
+    MpLobby *lobby;
 
     lobby = mp_session;
     if (channels->list_pending == 0) {
@@ -37,11 +38,11 @@ s32 mp_channel_request_list(Obj *channels) {
         request[12] = channels->list_capacity;
         channels->list_pending = 1;
         channels->list_time = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-        net_set_last_result(net_send_request_4_1f(request, D_0015D3F8, 0));
+        net_set_last_result(net_send_request_4_1f(request, mp_channel_list_reply, 0));
         if (net_get_last_result() != 0) {
-            lobby->f10 = 0x52;
-            if (lobby->f14 == 0) {
-                lobby->f14 = 0x52;
+            lobby->error = 0x52;
+            if (lobby->first_error == 0) {
+                lobby->first_error = 0x52;
             }
             result = 0;
         }

@@ -2,40 +2,43 @@
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Ctx {
-    u8 x0;
+    u8 busy;
     u8 pad1[7];
-    s32 x8;
+    s32 request_time;
     u8 padC[4];
-    s32 x10;
-    s32 x14;
+    s32 error_code;
+    s32 first_error_code;
     u8 pad18[4];
-    u8 x1C;
+    u8 in_wait_update;
     u8 pad1D[0x47];
     char *x64;
 } Ctx;
 
 typedef struct Req {
-    u16 x0;
+    u16 message_id;
     u8 pad2[0x13];
     char x15[0x13];
-    s32 x28;
-    char x2C[0x20];
+    s32 member_id;
+    char member_name[0x20];
 } Req;
 
 #include "pal/l00_request_template.h"
 extern u8 D_0015CD78[];
 
 void libc_strcpy(void *, void *);
-void func_L00_005C2930(char *dst, char *src, s32 n);
+void text_to_utf8_n_mp_pal(char *dst, char *src, s32 n);
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
 s32 lobby_send_request_5c(void *, void *, s32);
-void func_0015A080(void);
-s32 func_L00_00779A28(Ctx *c, s32 a);
-s32 func_L00_0076CA60(u8 *p, s32 a);
+void net_run_wait_update_callback_pal(void);
+s32 net_request_check_timeout_pal(Ctx *c, s32 a);
+s32 mp_clan_refresh(u8 *p, s32 a);
 
 /* Sends a member id and name to the server to hand that player the clan leadership (probably)
    and waits for the reply, then reloads the clan. Returns 0 on failure. */
@@ -47,36 +50,36 @@ s32 func_L00_0076D250(u8 *clan, s32 member_id, char *member_name) {
     s32 v;
     char *name;
 
-    menu = D_002234A4;
+    menu = mp_session_pal;
     name = menu->x64;
-    request.x0 = D_L00_002218A0[0];
+    request.message_id = mp_clan_request_header[0];
     libc_strcpy(request.x15, name);
-    request.x28 = member_id;
-    func_L00_005C2930(request.x2C, member_name, 0x20);
+    request.member_id = member_id;
+    text_to_utf8_n_mp_pal(request.member_name, member_name, 0x20);
     clan[0x70] = 1;
-    menu->x0 = 1;
-    menu->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
+    menu->busy = 1;
+    menu->request_time = func_0012FEB0(timer_get_ticks(), 0x24000);
     net_set_last_result(lobby_send_request_5c(&request, D_0015CD78, 0));
-    g = (u8 *)&D_001721E0;
+    g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (clan[0x70] != 0) {
-        if (func_0015B558() != 0 || *(s32 *)(g + 0x2C4) != 0) {
-            menu->x10 = 0x16;
-            if (menu->x14 == 0) {
-                menu->x14 = 0x16;
+        if (net_set_last_result_pal() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+            menu->error_code = 0x16;
+            if (menu->first_error_code == 0) {
+                menu->first_error_code = 0x16;
             }
             ok = 0;
             break;
         }
-        menu->x1C = 1;
-        func_0015A080();
-        menu->x1C = 0;
-        if (func_L00_00779A28(menu, 1) == 0) {
+        menu->in_wait_update = 1;
+        net_run_wait_update_callback_pal();
+        menu->in_wait_update = 0;
+        if (net_request_check_timeout_pal(menu, 1) == 0) {
             ok = 0;
             break;
         }
     }
-    menu->x0 = 0;
+    menu->busy = 0;
     clan[0x70] = 0;
     if (ok != 0) {
         v = *(s32 *)(clan + 0x74);
@@ -87,14 +90,14 @@ s32 func_L00_0076D250(u8 *clan, s32 member_id, char *member_name) {
         } else {
             goto skip;
         }
-        menu->x10 = v;
-        if (menu->x14 == 0) {
-            menu->x14 = v;
+        menu->error_code = v;
+        if (menu->first_error_code == 0) {
+            menu->first_error_code = v;
         }
         ok = 0;
     skip:
         if (ok != 0) {
-            ok = func_L00_0076CA60(clan, 0);
+            ok = mp_clan_refresh(clan, 0);
         }
     }
     return ok;

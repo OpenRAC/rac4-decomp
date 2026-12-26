@@ -3,20 +3,20 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct Type1 {
+typedef struct Base64DecodeContext {
     s32 num;
     s32 length;
     u8 buffer[0x50];
     s32 line_num;
     s32 expect_newline;
-} Type1;
+} Base64DecodeContext;
 
 extern u8 base64_decode_table[];
 extern s32 evp_decode_block(s32, void *, s32);
 
 /* Feeds base64 text into the decoder, buffering up to 64 characters before decoding a block.
    Returns 0 at the end of data, 1 to continue and -1 on a bad character or over-long line. */
-s32 evp_decode_update(Type1 *ctx, s32 out, s32 *out_length, u8 *input, s32 length) {
+s32 evp_decode_update(Base64DecodeContext *ctx, s32 out, s32 *out_length, u8 *input, s32 length) {
     s32 seen = -1, count = 0, result = -1, total = 0, i, v, c, buffered, line_length, expect_newline;
     u8 *block;
 

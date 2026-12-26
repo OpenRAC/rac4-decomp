@@ -4,16 +4,16 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-typedef struct { s32 f0; s32 f4; s32 f8; } Frame;
+typedef struct { s32 length; s32 f4; s32 tag; } Asn1QueuedItem;
 
 typedef struct {
     s32 f0;
     u32 depth;
-    s32 f8;
-    Frame **frames;
+    s32 capacity;
+    Asn1QueuedItem **frames;
     s32 f10;
     s32 f14;
-    s32 f18;
+    s32 error_path;
 } Asn1EncodeCtx;
 
 typedef struct Asn1Item {
@@ -32,7 +32,7 @@ extern u8 ber_constructed_marker[];
 s32 asn1_encode_item(Asn1EncodeCtx *ctx, Asn1Item *item, void **values, s32 *error_path) {
     extern s32 ber_begin_constructed(Asn1EncodeCtx *, s32, Asn1Item *);
     extern s32 typed_entry_list_append(Asn1EncodeCtx *, s32, s32, void *, s32);
-    extern void func_0040A9D0(u32 *, Asn1Item *);
+    extern void ber_skip_element_tokens(u32 *, Asn1Item *);
     extern s32 asn1_path_append_index(s32, Asn1Item *, s32, s32, s32 *);
     extern void asn1_path_pop_component(s32 *);
     extern s32 ber_end_indefinite(Asn1EncodeCtx *);
@@ -59,12 +59,12 @@ s32 asn1_encode_item(Asn1EncodeCtx *ctx, Asn1Item *item, void **values, s32 *err
             tag = item->flags & 0x1FF;
             error = item->handler(ctx, tag, 0, values[item->slot_index]);
             if (error != 0) {
-                path = ctx->f18;
+                path = ctx->error_path;
                 asn1_path_pop_component(&path);
                 return asn1_path_append_index(error, item, path, -1, error_path);
             }
             if (depth < ctx->depth) {
-                if (ctx->frames[ctx->depth - 1]->f8 != 0x103) {
+                if (ctx->frames[ctx->depth - 1]->tag != 0x103) {
                     goto done;
                 }
                 ctx->depth--;
@@ -133,12 +133,12 @@ s32 asn1_encode_item(Asn1EncodeCtx *ctx, Asn1Item *item, void **values, s32 *err
                 d = ctx->depth;
                 error = item->handler(ctx, type, 0, values[item->slot_index]);
                 if (error != 0) {
-                    path = ctx->f18;
+                    path = ctx->error_path;
                     asn1_path_pop_component(&path);
                     return asn1_path_append_index(error, item, path, element_index, error_path);
                 }
-            } while (!(d < ctx->depth) || ctx->frames[ctx->depth - 1]->f8 != 0x103);
-            ctx->frames[ctx->depth - 1]->f0 = (flags == 0x431 || (flags & 0x3020) == 0x3020) ? (s32)(ber_constructed_marker + 1) : 0;
+            } while (!(d < ctx->depth) || ctx->frames[ctx->depth - 1]->tag != 0x103);
+            ctx->frames[ctx->depth - 1]->length = (flags == 0x431 || (flags & 0x3020) == 0x3020) ? (s32)(ber_constructed_marker + 1) : 0;
             break;
         }
         if (flags - 0x30 < 2 || (flags & 0x1000)) {
@@ -151,7 +151,7 @@ s32 asn1_encode_item(Asn1EncodeCtx *ctx, Asn1Item *item, void **values, s32 *err
                 if (error != 0) {
                     return asn1_path_append_index(error, item, path, -1, error_path);
                 }
-                func_0040A9D0(&entries, &item[i]);
+                ber_skip_element_tokens(&entries, &item[i]);
             }
             error = typed_entry_list_append(ctx, 0x103, 0, (flags == 0x31 || (flags & 0x3020) == 0x3020) ? ber_constructed_marker + 1 : 0, 0);
             if (error != 0) {
@@ -162,7 +162,7 @@ s32 asn1_encode_item(Asn1EncodeCtx *ctx, Asn1Item *item, void **values, s32 *err
     } while (0);
 done:
     if (depth == 0) {
-        if (ctx->depth != 0 && ctx->frames[ctx->depth - 1]->f8 == 0x103) {
+        if (ctx->depth != 0 && ctx->frames[ctx->depth - 1]->tag == 0x103) {
             error = ber_end_indefinite(ctx);
             if (error != 0) {
                 return asn1_path_append_index(error, item, path, -1, error_path);

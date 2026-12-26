@@ -2,13 +2,13 @@
 #include "net_session.h"
 #include "names/net.h"
 
-extern s32 func_01EC3460(void);
-extern s32 func_01EC3498(void);
+extern s32 net_session_lock(void);
+extern s32 net_session_unlock(void);
 
 /* Retrieves the two words stored in a state-8 record under the lock. */
 s32 func_01EC3E48(s32 id, u32 *out)
 {
-    s32 err = func_01EC3460();
+    s32 err = net_session_lock();
     s32 ret;
     NetSession *p;
     if (err != 0)
@@ -23,6 +23,6 @@ s32 func_01EC3E48(s32 id, u32 *out)
             out[1] = p->f84;
         }
     }
-    func_01EC3498();
+    net_session_unlock();
     return ret;
 }

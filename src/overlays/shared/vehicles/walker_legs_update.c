@@ -30,9 +30,9 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern void func_L01_004EF298(Moby *, Vars *, s32);
+extern void walker_legs_swing_arm(Moby *, Vars *, s32);
 extern s32 walker_leg_solve(Moby *, Vars *, s32, vu0_q *, vu0_q *);
-extern s32 func_L01_004F3128(Vars *, s32, s32 *);
+extern s32 walker_foot_above_deep_surface(Vars *, s32, s32 *);
 
 /* Turns a point by a moby's basis and adds its position. */
 static __inline__ vu0_q step_point(const vu0_q *v, Moby *moby) { return vu0_turn_point(*v, moby->basis, moby->position); }
@@ -47,12 +47,12 @@ void walker_legs_update(Moby *moby, Vars *vars) {
         vu0_q *foot;
         Limb *limb = &vars->limbs[i];
 
-        func_L01_004EF298(moby, vars, i);
+        walker_legs_swing_arm(moby, vars, i);
         foot = &vars->foot[i];
         place = step_point(foot - 9, moby);
         if (!(u8)walker_leg_solve(moby, vars, i, &place, foot)) {
             vars->foot_planted[i] = 0;
-            if (!func_L01_004F3128(vars, i, 0)) {
+            if (!walker_foot_above_deep_surface(vars, i, 0)) {
                 vars->surface[i] = -1;
             }
         }

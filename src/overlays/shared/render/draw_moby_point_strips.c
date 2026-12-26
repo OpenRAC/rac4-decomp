@@ -20,7 +20,7 @@ typedef struct {
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
-extern void func_L01_0054FF10(void *, vu0_q *, s32);
+extern void quad_draw_transformed(void *, vu0_q *, s32);
 extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
@@ -126,6 +126,6 @@ void draw_moby_point_strips(Moby *moby, const vu0_q *points, s32 count, u32 near
         const vu0_q *axes = moby->axes;
 
         m[3] = placed(points[i], moby->axes[0], axes, moby->position);
-        func_L01_0054FF10(&quad_corners, m, 1);
+        quad_draw_transformed(&quad_corners, m, 1);
     }
 }

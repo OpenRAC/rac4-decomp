@@ -1,4 +1,6 @@
 #include "pal/object_data.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     s32 f0;
@@ -7,16 +9,16 @@ typedef struct {
     u8 pad[3];
     s32 fC;
     u8 rest[0x30];
-} DrawRecord;
+} MineLinkDrawRecord;
 
-s32 D_0021E4E0[2] = { (s32)0x80805040, 0x40007EFF };
-s32 D_0021E4E8[2] = { 0x40803020, 0x20000080 };
+s32 mine_link_first_colors[2] = { (s32)0x80805040, 0x40007EFF };
+s32 mine_link_second_colors[2] = { 0x40803020, 0x20000080 };
 
-extern void func_00416EC8(DrawRecord *entry, const s32 *first, const s32 *second);
+extern void mine_effects_init(MineLinkDrawRecord *entry, const s32 *first, const s32 *second);
 
 /* Initialize the two draw records in the object's data block. */
 void func_00416F60__pal(PalObject *object)
 {
-    func_00416EC8((DrawRecord *)((u8 *)object->data + 0x170),
-                  D_0021E4E0, D_0021E4E8);
+    mine_effects_init((MineLinkDrawRecord *)((u8 *)object->data + 0x170),
+                  mine_link_first_colors, mine_link_second_colors);
 }

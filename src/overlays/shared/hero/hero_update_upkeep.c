@@ -16,7 +16,7 @@ typedef struct {
     s32 (*f3C)(Hero *, s32, s32, s32, s32);
     u8 pad40[0x4C - 0x40];
     s32 (*f4C)(Hero *);
-} HeroVt;
+} HeroMethods;
 
 typedef struct {
     u8 pad0[0x1C];
@@ -30,20 +30,20 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x24];
-    f32 f24;
+    f32 scale;
 } MobyClass;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q position;
     u8 pad20[0x23 - 0x20];
-    u8 f23;
-    MobyClass *f24;
+    u8 alpha;
+    MobyClass *class_data;
     u8 pad28[0x70 - 0x28];
     f32 scale;
     u16 f74;
     u8 pad76[0xB8 - 0x76];
-    Moby *fB8;
+    Moby *parent;
     s16 class_id;
     u8 padBE[0xC0 - 0xBE];
     vu0_q basis[3];
@@ -54,7 +54,7 @@ typedef struct {
     s32 f1A0;
     u8 pad1A4[0x1D4 - 0x1A4];
     s32 f1D4;
-} Sub2F00;
+} HeroPad;
 
 typedef struct {
     s32 w;
@@ -63,88 +63,88 @@ typedef struct {
 
 struct Hero {
     u8 pad0[0x14];
-    HeroVt * f14;
+    HeroMethods * methods;
     u8 pad18[0x8];
-    vu0_q f20[4];
+    vu0_q basis[4];
     u8 pad60[0x40];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x30];
     vu0_q fE0;
     vu0_q fF0;
     u8 pad100[0x10];
     vu0_q f110;
     u8 pad120[0x10];
-    vu0_q f130;
+    vu0_q velocity;
     u8 pad140[0x10];
     vu0_q motion;
     u8 pad160[0x50];
-    f32 f1B0;
+    f32 speed;
     u8 pad1B4[0x10];
     f32 f1C4;
     u8 pad1C8[0x18];
-    vu0_q f1E0;
+    vu0_q hit_position;
     u8 pad1F0[0x1C];
-    Moby * f20C;
+    Moby * hit_moby;
     u8 pad210[0x70];
-    vu0_q f280;
+    vu0_q ground_position;
     u8 pad290[0x3C];
-    f32 f2CC;
+    f32 height_above_ground;
     u8 pad2D0[0x1C];
     Moby * f2EC;
     s32 f2F0;
     u8 pad2F4[0xA];
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad300[0x70];
-    s32 f370;
+    s32 state_frames;
     s32 f374;
     s32 f378;
     s32 f37C;
     s32 f380;
-    s32 f384;
-    s16 f388;
+    s32 stick_idle_frames;
+    s16 ledge_grab_cooldown;
     s16 f38A;
-    s32 f38C;
-    s32 f390;
+    s32 anim_layer_frames;
+    s32 size_change_timer;
     s32 f394;
     s32 f398;
     s16 f39C;
-    s16 f39E;
-    s16 f3A0;
+    s16 piece_collision_skip_timer;
+    s16 no_collision_timer;
     s16 f3A2;
     u8 pad3A4[0x2];
     s16 f3A6;
     s16 f3A8;
-    s16 f3AA;
+    s16 swingshot_block_timer;
     s16 f3AC;
     s16 f3AE;
     s16 f3B0;
     u8 pad3B2[0x2];
-    s32 f3B4;
-    s16 f3B8;
-    s16 f3BA;
+    s32 frames_since_aim;
+    s16 item_switch_cooldown;
+    s16 input_lock_timer;
     s16 f3BC;
-    s16 f3BE;
-    s16 f3C0;
-    s16 f3C2;
+    s16 rumble_hold_timer;
+    s16 airborne_stuck_frames;
+    s16 swing_cooldown;
     s16 f3C4;
     s16 f3C6;
     s16 f3C8;
-    s16 f3CA;
+    s16 idle_event_cooldown;
     s16 f3CC;
     s16 f3CE;
-    s16 f3D0;
+    s16 edge_guard_timer;
     s16 f3D2;
     s16 f3D4;
     s16 f3D6;
     s16 f3D8;
-    s16 f3DA;
+    s16 hit_pause_timer;
     u8 pad3DC[0x4];
     s16 f3E0;
-    s16 f3E2;
+    s16 platform_turn_block_timer;
     u8 pad3E4[0x4];
-    s32 f3E8;
+    s32 vehicle_hit_cooldown;
     f32 weapon_cooldown;
-    s32 f3F0;
+    s32 alive_frames;
     s32 f3F4;
     u8 pad3F8[0x6];
     s16 f3FE;
@@ -152,22 +152,22 @@ struct Hero {
     s16 f402;
     s16 f404;
     s16 f406;
-    s16 f408;
-    s16 f40A;
+    s16 shield_timer;
+    s16 damage_boost_timer;
     u8 pad40C[0x4];
-    s16 f410;
-    s16 f412;
+    s16 reveal_timer;
+    s16 burn_timer;
     u8 pad414[0x4];
     s16 f418;
     u8 pad41A[0x2];
     s16 f41C;
     s16 explode_timer;
-    s16 f420;
-    s16 f422;
+    s16 invulnerable_timer;
+    s16 hit_immunity_timer;
     u8 pad424[0x1D0];
     s16 strafe_held;
     u8 pad5F6[0x14EA];
-    s32 f1AE0;
+    s32 view_mode;
     u8 pad1AE4[0xAE0];
     f32 time_step;
     u8 pad25C8[0x4];
@@ -175,27 +175,27 @@ struct Hero {
     u8 pad25D0[0x4];
     s32 state_type;
     u8 pad25D8[0x81];
-    u8 f2659;
+    u8 gravity_mode;
     u8 anim_layer_active;
     u8 pad265B[0x8];
-    u8 f2663;
+    u8 weapons_disabled;
     u8 pad2664[0x9];
     u8 is_local;
     u8 pad266E[0x4];
-    u8 f2672;
+    u8 probes_disabled;
     u8 pad2673[0x7D];
-    vu0_q f26F0[32];
+    vu0_q position_history[32];
     u8 pad28F0[0x388];
-    s32 f2C78;
-    s32 f2C7C;
+    s32 position_history_index;
+    s32 position_history_count;
     u8 pad2C80[0x104];
-    Timer16 f2D84[4];
+    Timer16 idle_event_cooldowns[4];
     u8 pad2DC4[0x5C];
-    f32 f2E20;
-    f32 f2E24;
-    f32 f2E28;
+    f32 health;
+    f32 pickup_radius;
+    f32 pickup_height;
     u8 pad2E2C[0x28];
-    s16 f2E54;
+    s16 dash_cooldown;
     u8 pad2E56[0x80];
     u8 f2ED6;
     u8 pad2ED7[0x9];
@@ -203,18 +203,18 @@ struct Hero {
     u8 pad2EE4[0xC];
     Moby * moby;
     u8 pad2EF4[0xC];
-    Sub2F00 * pad;
+    HeroPad * pad;
     u8 pad2F04[0xC];
     s32 player_index;
-    s32 f2F14;
+    s32 team;
     u8 pad2F18[0x34];
-    Moby * f2F4C;
+    Moby * last_vehicle_moby;
     u8 pad2F50[0x60];
-    f32 f2FB0;
+    f32 damage_multiplier;
     s32 f2FB4;
     u8 f2FB8;
     u8 pad2FB9[0x7];
-    f32 f2FC0;
+    f32 speed_scale;
     u8 f2FC4;
     u8 pad2FC5[0x4];
     u8 f2FC9;
@@ -225,8 +225,8 @@ typedef struct {
     u8 pad0[0x12];
     s16 f12;
     u8 pad14[0x1E - 0x14];
-    u8 f1E;
-} PlayerXp;
+    u8 multiplier_level;
+} PlayerProgress;
 
 typedef struct {
     u8 pad0[0x32];
@@ -234,7 +234,7 @@ typedef struct {
     u8 pad33[1];
     s8 f34;
     s8 f35;
-} Cfg;
+} MatchRules;
 
 typedef struct {
     u8 pad0[0x2F00];
@@ -243,11 +243,11 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2B0];
-    Moby *f2B0;
+    Moby *moby;
     u8 pad2B4[4];
-    Hero *f2B8;
+    Hero *driver;
     u8 pad2BC[0x2F0 - 0x2BC];
-    f32 f2F0;
+    f32 speed;
 } Vehicle;
 
 typedef struct {
@@ -257,64 +257,64 @@ typedef struct {
     f32 f18;
     u8 pad1C[0x88 - 0x1C];
     Vehicle *(*f88)(Moby *);
-} Hook;
+} VehicleMethods;
 
 extern s32 is_multiplayer;
-extern s32 D_0021E6B8;
+extern s32 is_offline_arena_level;
 extern s32 game_state;
 typedef struct { s32 v; } Word;
 extern Word game_frame_count;
 typedef struct { f32 rate; } Rate;
 extern Rate seconds_per_frame;
-extern Cfg *match_rules;
+extern MatchRules *match_rules;
 typedef struct { u8 pad0[4]; u8 f4; u8 pad5[3]; } Flags;
 extern Flags D_0021DE38;
-extern s32 D_001DFC60[];
-extern PlayerXp D_00171B40;
-typedef struct { u8 pad0[0xA8]; u8 fA8[8]; } Options;
-extern Options D_00171D38;
+extern s32 streamed_bank_state_full[];
+extern PlayerProgress player_progress;
+typedef struct { u8 pad0[0xA8]; u8 fA8[8]; } GameSettings;
+extern GameSettings game_settings;
 extern Player343 *hero_by_player[];
 extern s32 D_00222260;
 extern s32 D_00222290;
 typedef struct { u16 v; } Bits;
-Bits D_00220530 = {0x1002};
+Bits hero_moby_default_mode_bits = {0x1002};
 Moby *D_002204D0 = 0;
-s32 D_002204D4 = -1;
+s32 juggernaut_marker_sound_handle = -1;
 
-extern void func_L00_006C6600(Hero *);
+extern void hero_update_tilt(Hero *);
 extern void func_0047EB60(Moby *, s32);
-extern void func_L00_0061E7D8(s32, s32);
-extern void func_00461E08(s32);
-extern s32 func_0048F878(s32, s32, void *, s32);
-extern void func_L00_006D1E38(Hero *);
-extern s32 func_0048F808(s32);
+extern void hud_multiplier_set_level(s32, s32);
+extern void streamed_texture_bank_switch(s32);
+extern s32 pad_pressed_within(s32, s32, void *, s32);
+extern void xp_bar_refresh(Hero *);
+extern s32 pad_buttons_latest(s32);
 extern void func_L00_0061E448(s32, s32);
-extern void func_L00_0061E468(s32, s32);
+extern void ui_player_set_weapon_override_level(s32, s32);
 extern s32 timer_tick_short(s16 *);
 extern s32 timer_tick(s32 *);
-extern s32 func_004535A0(f32 *);
-extern s32 func_004908D0(s32, s32);
+extern s32 timer_tick_seconds(f32 *);
+extern s32 pad_button_remap_for_player(s32, s32);
 extern void sound_play_class_on_moby(s32, s32, Moby *, s32);
-extern void func_L00_006BBF80(Hero *);
-extern void func_0044EC80(void *, Moby *, vu0_q, s32, f32, s32, s32);
-extern void func_00523780(Hero *);
-extern void func_005239C8(Hero *);
-extern void func_L00_006AE118(Hero *);
-extern void func_L00_006AE158(Hero *);
-extern void func_L00_006AE198(Hero *);
-extern void func_004DFF28(s32 *, Moby *, s32);
-extern Obj510 *func_00510EE0(Moby *);
-extern Hook *class_vtable_get(s32, s32, s32);
+extern void hero_explode(Hero *);
+extern void moby_emit_burn_effects(void *, Moby *, vu0_q, s32, f32, s32, s32);
+extern void hero_hide_weapons(Hero *);
+extern void hero_show_weapons(Hero *);
+extern void hero_queue_effects_draw(Hero *);
+extern void hero_queue_overlay_draw(Hero *);
+extern void hero_queue_name_tag_draw(Hero *);
+extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
+extern Obj510 *moby_resolve_from_parents(Moby *);
+extern VehicleMethods *class_vtable_get(s32, s32, s32);
 extern void moby_damage_queue_hit(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern vu0_q moby_inverse_rotate_vector(Moby *, vu0_q, s32);
-extern void func_L00_006C8118(Hero *, Moby *, f32);
+extern void hero_cancel_speed_along_line(Hero *, Moby *, f32);
 extern void message_request_once(s32, s32, s32);
 extern s32 func_00515718(Hero *);
-extern f32 func_00524B88(Hero *, vu0_q *);
+extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern s32 func_L00_005A00F8(void);
-extern void func_00519958(Hero *, s32);
+extern void hero_kill(Hero *, s32);
 extern void hero_push_off_contact(Hero *);
-extern void func_005241C0(Hero *, vu0_q *, vu0_q *, f32);
+extern void hero_apply_gravity(Hero *, vu0_q *, vu0_q *, f32);
 
 typedef struct { u8 f; } Flag;
 
@@ -369,7 +369,7 @@ static __inline__ f32 length_sum(vu0_q v) {
 /* Whether the player on this machine drives the hero in a multiplayer game. */
 static __inline__ s32 is_local(Hero *hero) {
     s32 r = 0;
-    if (is_multiplayer == 1 && (u8)match_rules->f32 != 0 && hero->f2F14 == 1) {
+    if (is_multiplayer == 1 && (u8)match_rules->f32 != 0 && hero->team == 1) {
         r = 1;
     }
     return r;
@@ -381,66 +381,66 @@ void hero_update_upkeep(Hero *hero) {
     s32 press1;
     s32 i;
 
-    if (hero->f2672 == 0) {
-        func_L00_006C6600(hero);
+    if (hero->probes_disabled == 0) {
+        hero_update_tilt(hero);
     }
     if (is_multiplayer != 1) {
-        hero->moby->scale = hero->moby->f24->f24 * 1.2f;
+        hero->moby->scale = hero->moby->class_data->scale * 1.2f;
         if (hero->f418 != 0) {
             hero->moby->f74 = 0;
             hero->moby->f74 |= 0xFFE;
         } else {
             hero->moby->f74 = 0;
-            hero->moby->f74 |= D_00220530.v;
+            hero->moby->f74 |= hero_moby_default_mode_bits.v;
         }
         if (hero->player_index == 0) {
-            hero->f2F14 = 1;
+            hero->team = 1;
         }
-        func_0047EB60(hero->moby, hero->f2F14);
-        if (D_00171B40.f1E + 1 >= 2) {
-            func_L00_0061E7D8(hero->f14->f4C(hero), D_00171B40.f1E + 1);
+        func_0047EB60(hero->moby, hero->team);
+        if (player_progress.multiplier_level + 1 >= 2) {
+            hud_multiplier_set_level(hero->methods->f4C(hero), player_progress.multiplier_level + 1);
         }
-        if (D_0021DE38.f4 != 0 && D_001DFC60[0] != 0x10) {
-            func_00461E08(0x10);
+        if (D_0021DE38.f4 != 0 && streamed_bank_state_full[0] != 0x10) {
+            streamed_texture_bank_switch(0x10);
             hero->f2FCA = 1;
         }
-        if (D_0021DE38.f4 == 0 && D_001DFC60[0] == 0x10) {
-            func_00461E08(D_00171B40.f12);
+        if (D_0021DE38.f4 == 0 && streamed_bank_state_full[0] == 0x10) {
+            streamed_texture_bank_switch(player_progress.f12);
             hero->f2FCA = 0;
         }
     }
-    if (is_multiplayer == 0 && D_0021E6B8 == 1 && hero->f2FB8 != 0) {
-        if (func_0048F878(0x200, 0x1E, &press0, hero_by_player[0]->f2F00) != 0
-            && func_0048F878(0x200, 0x1E, &press1, hero_by_player[1]->f2F00) != 0) {
-            hero->f40A = 0x708;
-            hero->f2FB0 = 4.0f;
-            func_L00_006D1E38(hero);
-        } else if (func_0048F878(0x400, 0x1E, &press0, hero_by_player[0]->f2F00) != 0
-            && func_0048F878(0x400, 0x1E, &press1, hero_by_player[1]->f2F00) != 0) {
-            hero->f408 = 0x708;
+    if (is_multiplayer == 0 && is_offline_arena_level == 1 && hero->f2FB8 != 0) {
+        if (pad_pressed_within(0x200, 0x1E, &press0, hero_by_player[0]->f2F00) != 0
+            && pad_pressed_within(0x200, 0x1E, &press1, hero_by_player[1]->f2F00) != 0) {
+            hero->damage_boost_timer = 0x708;
+            hero->damage_multiplier = 4.0f;
+            xp_bar_refresh(hero);
+        } else if (pad_pressed_within(0x400, 0x1E, &press0, hero_by_player[0]->f2F00) != 0
+            && pad_pressed_within(0x400, 0x1E, &press1, hero_by_player[1]->f2F00) != 0) {
+            hero->shield_timer = 0x708;
             hero->f2FB4 = 3;
-            func_L00_006D1E38(hero);
+            xp_bar_refresh(hero);
         }
     }
-    hero->f370 += hero->time_step;
+    hero->state_frames += hero->time_step;
     hero->f374 += hero->time_step;
     hero->f378 += hero->time_step;
     hero->f37C += hero->time_step;
     if (hero->f2EE0 != 0) {
         s32 bit = 1;
-        if (D_00171D38.fA8[hero->player_index] != 0) {
+        if (game_settings.fA8[hero->player_index] != 0) {
         } else {
             bit = 4;
         }
-        if (!(func_0048F808((s32)hero->pad) & bit) || hero->state == 2) {
+        if (!(pad_buttons_latest((s32)hero->pad) & bit) || hero->state == 2) {
             timer_tick(&hero->f2EE0);
         } else if (hero->is_local != 0) {
             hero->f2EE0 = 5;
-            func_L00_0061E448(hero->f14->f4C(hero), 5);
+            func_L00_0061E448(hero->methods->f4C(hero), 5);
         }
     }
-    timer_tick_short(&hero->f3BA);
-    timer_tick_short(&hero->f3B8);
+    timer_tick_short(&hero->input_lock_timer);
+    timer_tick_short(&hero->item_switch_cooldown);
     timer_tick_short(&hero->f39C);
     timer_tick_short(&hero->f38A);
     timer_tick_short(&hero->f3B0);
@@ -448,118 +448,118 @@ void hero_update_upkeep(Hero *hero) {
     timer_tick_short(&hero->f3C6);
     timer_tick(&hero->f398);
     timer_tick_short(&hero->f3A8);
-    timer_tick_short(&hero->f388);
-    timer_tick_short(&hero->f3C2);
-    timer_tick_short(&hero->f3A0);
+    timer_tick_short(&hero->ledge_grab_cooldown);
+    timer_tick_short(&hero->swing_cooldown);
+    timer_tick_short(&hero->no_collision_timer);
     if (hero->weapon_cooldown < 0.015f) {
         hero->weapon_cooldown = 0.0f;
     }
-    func_004535A0(&hero->weapon_cooldown);
+    timer_tick_seconds(&hero->weapon_cooldown);
     timer_tick_short(&hero->f3BC);
-    timer_tick_short(&hero->f3CA);
+    timer_tick_short(&hero->idle_event_cooldown);
     timer_tick_short(&hero->f3D2);
     timer_tick_short(&hero->f3A6);
     timer_tick_short(&hero->f3CC);
-    timer_tick_short(&hero->f3D0);
-    timer_tick_short(&hero->f3AA);
+    timer_tick_short(&hero->edge_guard_timer);
+    timer_tick_short(&hero->swingshot_block_timer);
     timer_tick_short(&hero->f3C8);
     timer_tick_short(&hero->f3A2);
     timer_tick_short(&hero->f3D4);
-    timer_tick_short(&hero->f3BE);
+    timer_tick_short(&hero->rumble_hold_timer);
     timer_tick_short(&hero->f3D6);
     timer_tick_short(&hero->f3D8);
-    timer_tick_short(&hero->f3DA);
+    timer_tick_short(&hero->hit_pause_timer);
     timer_tick_short(&hero->f3AE);
-    timer_tick_short(&hero->f39E);
+    timer_tick_short(&hero->piece_collision_skip_timer);
     timer_tick_short(&hero->f3E0);
     timer_tick_short(&hero->f3AC);
-    timer_tick_short(&hero->f3E2);
+    timer_tick_short(&hero->platform_turn_block_timer);
     timer_tick(&hero->f3F4);
-    timer_tick(&hero->f3E8);
+    timer_tick(&hero->vehicle_hit_cooldown);
     timer_tick_short(&hero->f3FE);
     timer_tick_short(&hero->f402);
     timer_tick_short(&hero->f404);
     timer_tick_short(&hero->f406);
-    timer_tick_short(&hero->f412);
-    timer_tick(&hero->f390);
+    timer_tick_short(&hero->burn_timer);
+    timer_tick(&hero->size_change_timer);
     timer_tick(&hero->f394);
     timer_tick_short(&hero->f418);
-    timer_tick_short(&hero->f2E54);
+    timer_tick_short(&hero->dash_cooldown);
     timer_tick_short(&hero->f41C);
     if (hero->explode_timer != 0) {
         if (is_multiplayer == 1 && hero->explode_timer == 0x1E) {
             sound_play_class_on_moby(0x3C, 0, hero->moby, 0x251C);
         }
         if (timer_tick_short(&hero->explode_timer) != 0) {
-            func_L00_006BBF80(hero);
+            hero_explode(hero);
         }
     }
-    timer_tick_short(&hero->f420);
-    timer_tick_short(&hero->f422);
-    if (is_multiplayer == 1 && hero->anim_layer_active != 0 && hero->f422 != 0) {
-        hero->f422 = 0;
+    timer_tick_short(&hero->invulnerable_timer);
+    timer_tick_short(&hero->hit_immunity_timer);
+    if (is_multiplayer == 1 && hero->anim_layer_active != 0 && hero->hit_immunity_timer != 0) {
+        hero->hit_immunity_timer = 0;
     }
     if (hero->f2FC4 != 0 && hero->state_type != 0xF) {
-        func_L00_0061E468(hero->f14->f4C(hero), 0);
+        ui_player_set_weapon_override_level(hero->methods->f4C(hero), 0);
         hero->f2FC4 = 0;
     }
     if (hero->state == 0x66 || hero->state == 0x64) {
         hero->f404 = 0x19;
     }
-    if (is_multiplayer == 0 && D_0021E6B8 == 0 && hero->f390 == 0) {
-        hero->f2FC0 = 1.0f;
+    if (is_multiplayer == 0 && is_offline_arena_level == 0 && hero->size_change_timer == 0) {
+        hero->speed_scale = 1.0f;
         if (D_0021DE38.f4 != 0) {
-            hero->f2FC0 = 1.2f;
+            hero->speed_scale = 1.2f;
         }
     }
-    if (hero->f412 != 0) {
-        func_0044EC80(&D_00222260, hero->moby, *(vu0_q *)&D_00222290, 0xFFFF, 1.0f, 0, 0);
+    if (hero->burn_timer != 0) {
+        moby_emit_burn_effects(&D_00222260, hero->moby, *(vu0_q *)&D_00222290, 0xFFFF, 1.0f, 0, 0);
     }
-    if (timer_tick_short(&hero->f408) != 0) {
+    if (timer_tick_short(&hero->shield_timer) != 0) {
         hero->f2FB4 = 0;
     }
-    if (timer_tick_short(&hero->f40A) != 0) {
-        hero->f2FB0 = 1.0f;
+    if (timer_tick_short(&hero->damage_boost_timer) != 0) {
+        hero->damage_multiplier = 1.0f;
     }
     if (hero->state_type != 0x14 && hero->state != 0x7A) {
-        hero->f3F0 += hero->time_step;
+        hero->alive_frames += hero->time_step;
     } else {
-        hero->f3F0 = 0;
+        hero->alive_frames = 0;
     }
     if (game_state == 2) {
-        func_00523780(hero);
+        hero_hide_weapons(hero);
         hero->f2FC9 = 1;
-        hero->f2663 = 1;
+        hero->weapons_disabled = 1;
     }
     if (hero->f2FC9 != 0 && game_state != 2) {
         hero->f2FC9 = 0;
-        hero->f2663 = 0;
-        func_005239C8(hero);
+        hero->weapons_disabled = 0;
+        hero_show_weapons(hero);
     }
-    func_L00_006AE118(hero);
+    hero_queue_effects_draw(hero);
     if (is_multiplayer == 1) {
         Flag hit;
 
         hit.f = 0;
-        if (hero->f20C != 0 && hero->f20C->class_id == 0x1099 && vu0_lane_z(hero->f20C->position) < vu0_lane_z(hero->fA0)) {
+        if (hero->hit_moby != 0 && hero->hit_moby->class_id == 0x1099 && vu0_lane_z(hero->hit_moby->position) < vu0_lane_z(hero->position)) {
             hit.f = hero->state != 7;
         }
         if (hit.f) {
-            hero->f14->f3C(hero, 7, 1, 0, 1);
+            hero->methods->f3C(hero, 7, 1, 0, 1);
         }
         if (match_rules->f32 != 0) {
-            if (hero->f2F14 == 1 && hero->f2ED6 == 0) {
-                func_L00_006AE158(hero);
+            if (hero->team == 1 && hero->f2ED6 == 0) {
+                hero_queue_overlay_draw(hero);
                 if (D_002204D0 != 0) {
                     D_002204D0->position = hero->moby->position;
                 }
             }
             if (D_002204D0 != 0) {
-                func_004DFF28(&D_002204D4, D_002204D0, 1);
+                sound_keep_playing_on_moby(&juggernaut_marker_sound_handle, D_002204D0, 1);
             }
         }
-        func_L00_006AE198(hero);
-        if ((u8)match_rules->f32 != 0 && hero->f2F14 == 1) {
+        hero_queue_name_tag_draw(hero);
+        if ((u8)match_rules->f32 != 0 && hero->team == 1) {
             if (match_rules->f34 != 0) {
                 f32 speed;
                 s32 floor;
@@ -583,12 +583,12 @@ void hero_update_upkeep(Hero *hero) {
                 if (level >= 0x81) {
                     level = 0x80;
                 }
-                if (hero->moby->f23 < level) {
-                    hero->moby->f23 = level;
-                    hero->f410 = (s32)times(level * 0.0078125f, 180.0f);
+                if (hero->moby->alpha < level) {
+                    hero->moby->alpha = level;
+                    hero->reveal_timer = (s32)times(level * 0.0078125f, 180.0f);
                 } else {
-                    timer_tick_short(&hero->f410);
-                    level = ratio(hero->f410, 180.0f) * 128.0f;
+                    timer_tick_short(&hero->reveal_timer);
+                    level = ratio(hero->reveal_timer, 180.0f) * 128.0f;
                     if (speed > 0.01f && match_rules->f35 == 0) {
                         if (level <= 7) {
                             level = 8;
@@ -601,80 +601,80 @@ void hero_update_upkeep(Hero *hero) {
                     if (level >= 0x81) {
                         level = 0x80;
                     }
-                    hero->moby->f23 = level;
+                    hero->moby->alpha = level;
                 }
             } else {
-                hero->moby->f23 = 0x80;
+                hero->moby->alpha = 0x80;
             }
         }
     }
     if (hero->anim_layer_active != 0) {
-        hero->f38C += hero->time_step;
+        hero->anim_layer_frames += hero->time_step;
     } else {
-        hero->f38C = 0;
+        hero->anim_layer_frames = 0;
     }
-    if (!(hero->pad->f1A0 & func_004908D0(4, hero->player_index))) {
+    if (!(hero->pad->f1A0 & pad_button_remap_for_player(4, hero->player_index))) {
         hero->f3CE = 0;
     }
     if (hero->pad->f1D4 != 0) {
         hero->f380 = 0;
-        hero->f384 += hero->time_step;
+        hero->stick_idle_frames += hero->time_step;
     } else {
-        hero->f384 = 0;
+        hero->stick_idle_frames = 0;
         hero->f380 += hero->time_step;
     }
-    if (hero->f20C != 0 && (hero->f3E8 == 0 || hero->f2F4C != hero->f20C)) {
-        if (hero->f20C->class_id == 0x205E) {
+    if (hero->hit_moby != 0 && (hero->vehicle_hit_cooldown == 0 || hero->last_vehicle_moby != hero->hit_moby)) {
+        if (hero->hit_moby->class_id == 0x205E) {
             Moby *target;
             Obj510 *obj;
-            Hook *hook;
+            VehicleMethods *hook;
 
             if (hero->state == 0x37) {
-                hero->f14->f3C(hero, 0x16, 1, 0, 1);
+                hero->methods->f3C(hero, 0x16, 1, 0, 1);
             }
-            target = hero->f20C->fB8;
-            obj = func_00510EE0(target);
-            if (is_multiplayer == 1 && (hero->f3E8 == 0 || hero->f2F4C != target)
-                && (obj == 0 || obj->f14->f1C(obj, hero->f2F14) == 0)) {
+            target = hero->hit_moby->parent;
+            obj = moby_resolve_from_parents(target);
+            if (is_multiplayer == 1 && (hero->vehicle_hit_cooldown == 0 || hero->last_vehicle_moby != target)
+                && (obj == 0 || obj->f14->f1C(obj, hero->team) == 0)) {
                 hook = class_vtable_get(target->class_id, 0, 0x48);
-                if (hook != 0 && hook->f0(target, hero->f20C, hero) != 0) {
+                if (hook != 0 && hook->f0(target, hero->hit_moby, hero) != 0) {
                     Vehicle *veh;
                     Moby *what;
                     vu0_q dir;
 
-                    dir = vu0_set_z(vu0_sub_xyz(hero->fA0, target->position), vu0_const_x(0));
+                    dir = vu0_set_z(vu0_sub_xyz(hero->position, target->position), vu0_const_x(0));
                     dir = vu0_resize_at(&dir, scaled(seconds_per_frame.rate, 10.0f, hero->time_step));
                     dir = vu0_set_z(dir, vu0_float_x(scaled(seconds_per_frame.rate, 4.0f, hero->time_step)));
                     veh = class_vtable_get(target->class_id, 6, 0xD0)->f88(target);
-                    what = veh->f2B0;
-                    if (veh->f2B8 != 0) {
-                        what = veh->f2B8->moby;
+                    what = veh->moby;
+                    if (veh->driver != 0) {
+                        what = veh->driver->moby;
                     }
-                    if (is_multiplayer == 1 && (u8)match_rules->f32 != 0 && hero->f2F14 == is_multiplayer) {
-                        moby_damage_queue_hit(hero->moby, what, 50.0f, 1, hero->f1E0, dir);
-                    } else if (hero->f2F0 >= 0xB && hero->f2EC != hero->f20C && hero->f2EC != target) {
-                        hero->f3A0 = 2;
-                        moby_damage_queue_hit(hero->moby, what, 1000.0f, 8, hero->f1E0, dir);
+                    if (is_multiplayer == 1 && (u8)match_rules->f32 != 0 && hero->team == is_multiplayer) {
+                        moby_damage_queue_hit(hero->moby, what, 50.0f, 1, hero->hit_position, dir);
+                    } else if (hero->f2F0 >= 0xB && hero->f2EC != hero->hit_moby && hero->f2EC != target) {
+                        hero->no_collision_timer = 2;
+                        moby_damage_queue_hit(hero->moby, what, 1000.0f, 8, hero->hit_position, dir);
                     } else {
-                        moby_damage_queue_hit(hero->moby, what, 5.0f, 1, hero->f1E0, dir);
+                        moby_damage_queue_hit(hero->moby, what, 5.0f, 1, hero->hit_position, dir);
                     }
                 }
             }
         } else {
-            Hook *hook;
+            VehicleMethods *hook;
             Obj510 *obj;
 
-            hook = class_vtable_get(hero->f20C->class_id, 6, 0xD0);
+            hook = class_vtable_get(hero->hit_moby->class_id, 6, 0xD0);
             if (hook != 0) {
                 if (hero->state == 0x37) {
-                    hero->f14->f3C(hero, 0x16, 1, 0, 1);
+                    hero->methods->f3C(hero, 0x16, 1, 0, 1);
                 }
-                obj = func_00510EE0(hero->f20C);
-                if (is_multiplayer == 1 && (obj == 0 || obj->f14->f1C(obj, hero->f2F14) == 0)) {
+                obj = moby_resolve_from_parents(hero->hit_moby);
+                if (is_multiplayer == 1 && (obj == 0 || obj->f14->f1C(obj, hero->team) == 0)) {
                     if (hook->f14 > 0.0f) {
-                        Moby *target = hero->f20C;
+                        Moby *target = hero->hit_moby;
                         Vehicle *veh = hook->f88(target);
-                        f32 speed = veh != 0 ? fabs_asm(veh->f2F0) : 0.0f;
+                        f32 speed = veh != 0 ? fabs_asm(veh->speed) : 0.0f;
                         if (hook->f14 < speed) {
                             vu0_q side;
                             vu0_q dir;
@@ -682,7 +682,7 @@ void hero_update_upkeep(Hero *hero) {
                             s32 mine;
                             f32 amount;
 
-                            side = moby_inverse_rotate_vector(target, sub_from(target->position, hero->fA0), 0);
+                            side = moby_inverse_rotate_vector(target, sub_from(target->position, hero->position), 0);
                             if (vec_y(side) < 0.0f) {
                                 side = copy_xyz(side, vu0_pack(vu0_pair_const(0, 0xBF800000), vu0_pair_const(0, 0)));
                             } else {
@@ -692,58 +692,58 @@ void hero_update_upkeep(Hero *hero) {
                             side = vu0_resize_at(&side, scaled(seconds_per_frame.rate, 10.0f, hero->time_step));
                             dir = side;
                             dir = vu0_set_z(dir, vu0_float_x(scaled(seconds_per_frame.rate, 4.0f, hero->time_step)));
-                            what = veh->f2B0;
-                            if (veh->f2B8 != 0) {
-                                what = veh->f2B8->moby;
+                            what = veh->moby;
+                            if (veh->driver != 0) {
+                                what = veh->driver->moby;
                             }
                             mine = is_local(hero);
                             if (mine == 0) {
                                 if (hero->f2F0 >= 0xB && hero->f2EC != target) {
-                                    hero->f3A0 = 2;
-                                    moby_damage_queue_hit(hero->moby, what, 1000.0f, 8, hero->f1E0, dir);
+                                    hero->no_collision_timer = 2;
+                                    moby_damage_queue_hit(hero->moby, what, 1000.0f, 8, hero->hit_position, dir);
                                 } else {
                                     amount = MIN(speed / hook->f18, 1.0f) * 4.0f + 2.0f;
-                                    moby_damage_queue_hit(hero->moby, what, amount, 1, hero->f1E0, dir);
-                                    if (amount < hero->f2E20) {
-                                        func_L00_006C8118(hero, hero->f20C, 1.01f);
+                                    moby_damage_queue_hit(hero->moby, what, amount, 1, hero->hit_position, dir);
+                                    if (amount < hero->health) {
+                                        hero_cancel_speed_along_line(hero, hero->hit_moby, 1.01f);
                                     }
                                 }
                             } else {
                                 amount = MIN(speed / hook->f18, 1.0f) * 25.0f + 10.0f;
-                                moby_damage_queue_hit(hero->moby, what, amount, 1, hero->f1E0, dir);
-                                func_L00_006C8118(hero, hero->f20C, 1.25f);
+                                moby_damage_queue_hit(hero->moby, what, amount, 1, hero->hit_position, dir);
+                                hero_cancel_speed_along_line(hero, hero->hit_moby, 1.25f);
                             }
                         }
                     }
-                } else if (obj != 0 && obj->f14->f1C(obj, hero->f2F14) != 0) {
-                    func_L00_006C8118(hero, hero->f20C, 1.01f);
+                } else if (obj != 0 && obj->f14->f1C(obj, hero->team) != 0) {
+                    hero_cancel_speed_along_line(hero, hero->hit_moby, 1.01f);
                 }
             }
         }
     }
-    if (is_multiplayer == 1 && hero->is_local != 0 && hero->f2659 == is_multiplayer) {
+    if (is_multiplayer == 1 && hero->is_local != 0 && hero->gravity_mode == is_multiplayer) {
         message_request_once(0x2994, 0x30B, 2);
     }
-    if (hero->f2659 != 0 && hero->state_type == 0 && hero->f2F0 != 0) {
+    if (hero->gravity_mode != 0 && hero->state_type == 0 && hero->f2F0 != 0) {
         f32 limit = scaled(seconds_per_frame.rate, 0.1f, hero->time_step);
-        if (hero->f1B0 < limit && hero->f1C4 < limit) {
-            hero->fA0 = hero->f110;
+        if (hero->speed < limit && hero->f1C4 < limit) {
+            hero->position = hero->f110;
         }
     }
     if ((hero->strafe_held != 0
-         || (hero->f1AE0 == 1 && func_0048F878(0x28, 2, 0, (s32)hero->pad) != 0
+         || (hero->view_mode == 1 && pad_pressed_within(0x28, 2, 0, (s32)hero->pad) != 0
              && func_00515718(hero) != 1 && func_00515718(hero) != 0xF))
         && hero->state != 0x10) {
-        hero->f3B4 = 0;
+        hero->frames_since_aim = 0;
     } else {
-        hero->f3B4 += hero->time_step;
+        hero->frames_since_aim += hero->time_step;
     }
     for (i = 0; i < 4; i++) {
-        timer_tick(&hero->f2D84[i].w);
+        timer_tick(&hero->idle_event_cooldowns[i].w);
     }
     if (hero->state != 0x31 && hero->state != 0x18 && hero->state != 0x19 && hero->state != 0x1A
-        && hero->f2FE != 0 && func_00524B88(hero, &hero->f130) < -0.0001f) {
-        if (hero->f2C7C == 0x20 && func_L00_005A00F8() == 0) {
+        && hero->airborne_frames != 0 && hero_get_point_height(hero, &hero->velocity) < -0.0001f) {
+        if (hero->position_history_count == 0x20 && func_L00_005A00F8() == 0) {
             vu0_q sum;
             vu0_q step;
             s32 count = 8;
@@ -752,50 +752,50 @@ void hero_update_upkeep(Hero *hero) {
 
             sum = vu0_zero();
             for (j = 0; j < count; j++) {
-                s32 a = (hero->f2C78 - j + 31) % 32;
-                s32 b = (hero->f2C78 - j + 30) % 32;
+                s32 a = (hero->position_history_index - j + 31) % 32;
+                s32 b = (hero->position_history_index - j + 30) % 32;
                 step = sub_from(((vu0_q *)hero)[b + 0x26F], ((vu0_q *)hero)[a + 0x26F]);
                 sum = vu0_add_xyz(sum, step);
             }
             sum = vu0_scale_xyz(sum, vu0_float_x(1.0f / count));
             near = length_sum(sum) < seconds_per_frame.rate * hero->time_step;
             if ((u8)near) {
-                hero->f3C0++;
+                hero->airborne_stuck_frames++;
             } else {
-                hero->f3C0 = 0;
+                hero->airborne_stuck_frames = 0;
             }
         }
     } else {
-        hero->f3C0 = 0;
+        hero->airborne_stuck_frames = 0;
     }
-    if ((hero->state == 0x78 || hero->state_type == 2 || hero->state_type == 4) && hero->f3C0 >= 0xF1 && hero->is_local != 0) {
-        func_00519958(hero, 0);
+    if ((hero->state == 0x78 || hero->state_type == 2 || hero->state_type == 4) && hero->airborne_stuck_frames >= 0xF1 && hero->is_local != 0) {
+        hero_kill(hero, 0);
     }
     hero_push_off_contact(hero);
     {
         vu0_q p[1];
 
         hero->fF0 = vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F333333, 0));
-        p[0] = vu0_turn4(hero->fF0, hero->f20);
+        p[0] = vu0_turn4(hero->fF0, hero->basis);
         hero->fF0 = p[0];
-        hero->fF0 = vu0_add_xyz(hero->fF0, hero->fA0);
+        hero->fF0 = vu0_add_xyz(hero->fF0, hero->position);
     }
     if ((game_frame_count.v & 3) == 0) {
-        hero->f2E24 = 10.625f;
-        hero->f2E28 = 5.625f;
+        hero->pickup_radius = 10.625f;
+        hero->pickup_height = 5.625f;
     }
     if (hero->f41C != 0) {
-        hero->f2E24 = 127.5f;
-        hero->f2E28 = 67.5f;
+        hero->pickup_radius = 127.5f;
+        hero->pickup_height = 67.5f;
     }
-    if (hero->f2CC < 4.0f) {
-        hero->fE0 = hero->f280;
-        func_005241C0(hero, &hero->fE0, &hero->fE0, -0.6f);
+    if (hero->height_above_ground < 4.0f) {
+        hero->fE0 = hero->ground_position;
+        hero_apply_gravity(hero, &hero->fE0, &hero->fE0, -0.6f);
     } else {
         hero->fE0 = hero->fF0;
     }
-    if (vu0_lane_z(hero->fA0) < 1.0f) {
-        hero->f14->f3C(hero, 0x76, 1, 0, 1);
-        func_00519958(hero, 0);
+    if (vu0_lane_z(hero->position) < 1.0f) {
+        hero->methods->f3C(hero, 0x76, 1, 0, 1);
+        hero_kill(hero, 0);
     }
 }

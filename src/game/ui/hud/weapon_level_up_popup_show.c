@@ -8,7 +8,7 @@ extern const char weapon_level_up_format[];
 void *weapon_def_get(s32 arg0, s32 arg1);
 const char *text_get(s32 arg0);
 s32 libc_sprintf(char *, const char *, ...);
-void func_00547B08(const char *arg0, s32 arg1, s32 arg2);
+void hud_queue_message(const char *arg0, s32 arg1, s32 arg2);
 
 /* Shows a popup for a weapon level up, naming the weapon and printing the level plus one. */
 void weapon_level_up_popup_show(s32 weapon, s32 popup_slot, s32 duration, s32 level)
@@ -29,5 +29,5 @@ void weapon_level_up_popup_show(s32 weapon, s32 popup_slot, s32 duration, s32 le
     weapon_name = text_get(*(s16 *)(weapon_def + 8));
     title = text_get(title_text_id);
     libc_sprintf(message, format, weapon_name, title, level + 1);
-    func_00547B08(message, popup_slot, duration);
+    hud_queue_message(message, popup_slot, duration);
 }

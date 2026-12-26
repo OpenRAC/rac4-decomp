@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00501498(void *);
+extern void gui_id_base_reset(void *);
 /* Stores a screen's five callbacks (start, stop, update, pre-draw, post-draw), resets its state
    and returns it. */
 s32 gui_screen_init(s32 *screen, s32 on_start, s32 on_stop, s32 on_update, s32 on_pre_draw, s32 on_post_draw) {
@@ -12,6 +12,6 @@ s32 gui_screen_init(s32 *screen, s32 on_start, s32 on_stop, s32 on_update, s32 o
     screen[3] = on_update;
     screen[4] = on_pre_draw;
     screen[5] = on_post_draw;
-    func_00501498(screen);
+    gui_id_base_reset(screen);
     return (s32)screen;
 }

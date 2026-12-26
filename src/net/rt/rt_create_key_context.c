@@ -4,23 +4,23 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Node {
-    struct Node *next;
-    struct Node *prev;
+typedef struct KeyNode {
+    struct KeyNode *next;
+    struct KeyNode *prev;
     char _p8[8];
     s32 field10;
     s32 field14;
     s32 field18;
-} Node;
+} KeyNode;
 
 typedef struct {
-    Node *head;
+    KeyNode *head;
     u8 rest[0x100];
 } Glob;
 
 extern Glob *dme_key_store;
 extern void libc_memset(void *, s32, s32);
-extern Node *dme_find_key_node(s32 id);
+extern KeyNode *dme_find_key_node(s32 id);
 extern s32 dme_heap_alloc(s32 *out, s64 id);
 extern s32 rt_set_context_blocks(s32 arg0, s32 arg1);
 
@@ -28,15 +28,15 @@ extern s32 rt_set_context_blocks(s32 arg0, s32 arg1);
    blocks. Returns 0 (also when the id exists) or -1 on allocation failure. */
 s32 rt_create_key_context(s32 id, s32 value) {
     s32 new_block;
-    Node *node;
-    Node *head;
-    Node *tail;
+    KeyNode *node;
+    KeyNode *head;
+    KeyNode *tail;
 
     if (dme_find_key_node(id) != 0) {
         return 0;
     }
     dme_heap_alloc(&new_block, 0x30);
-    node = (Node *)new_block;
+    node = (KeyNode *)new_block;
     libc_memset(node, 0, 0x30);
     if (node == 0) {
         return -1;

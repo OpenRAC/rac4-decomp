@@ -5,8 +5,8 @@
 
 extern s32 net_lobby_state;
 extern s32 net_lobby_connection;
-extern s32 D_001BC958;
-extern s32 D_001BCB50;
+extern s32 net_msg_1_55_context_full;
+extern s32 net_msg_1_55_callback_full;
 extern s32 net_send_message(s32, s32, s32, void *);
 
 /* Sends lobby request 0x54 (0x4C bytes) from `request` and stores the callback and its argument.
@@ -22,7 +22,7 @@ s32 lobby_send_request_54(u8 *request, s32 callback, s32 user_data)
     if (net_lobby_connection == 0) {
         return -16;
     }
-    D_001BCB50 = callback;
-    D_001BC958 = user_data;
+    net_msg_1_55_callback_full = callback;
+    net_msg_1_55_context_full = user_data;
     return net_send_message(1, 0x54, 0x4C, request) == 0 ? 0 : -5;
 }

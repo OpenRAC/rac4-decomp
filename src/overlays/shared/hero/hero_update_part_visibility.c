@@ -5,7 +5,7 @@
 
 void hero_held_weapon_attach(void *, s32);
 s32 func_L00_006D10E0(void *);
-void func_L00_006F3EC0(void);
+void vehicle_disable_occlusion_for_view(void);
 extern s32 is_multiplayer;
 extern s32 *hero_count_ptr;
 extern s32 current_view;
@@ -134,5 +134,5 @@ void hero_update_part_visibility(void) {
             }
         }
     }
-    func_L00_006F3EC0();
+    vehicle_disable_occlusion_for_view();
 }

@@ -9,13 +9,13 @@ typedef struct {
     vu0_q velocity;
     u8 pad0140[0x1B4 - 0x140];
     f32 f1B4;
-    f32 f1B8;
+    f32 forward_speed;
     u8 pad01BC[0x226 - 0x1BC];
     u8 f226;
     u8 pad0227[0x2FA - 0x227];
     s16 f2FA;
     u8 pad02FC[0x5F4 - 0x2FC];
-    s16 f5F4;
+    s16 strafe_timer;
     u8 pad05F6[0x1780 - 0x5F6];
     f32 target_speed;
     f32 speed;
@@ -23,19 +23,19 @@ typedef struct {
     vu0_q direction;
     f32 heading;
     u8 pad17A4[0x1AE0 - 0x17A4];
-    s32 f1AE0;
+    s32 view_mode;
     u8 pad1AE4[0x1D94 - 0x1AE4];
-    s16 f1D94;
+    s16 jump_wall_ahead;
     u8 pad1D96[0x1E60 - 0x1D96];
-    vu0_q f1E60;
+    vu0_q push_velocity;
     u8 pad1E70[0x25C4 - 0x1E70];
     f32 scale;
     u8 pad25C8[0x25CC - 0x25C8];
     s32 state;
     u8 pad25D0[0x25D4 - 0x25D0];
-    s32 f25D4;
+    s32 state_type;
     u8 pad25D8[0x2659 - 0x25D8];
-    u8 f2659;
+    u8 gravity_mode;
     u8 pad265A[0x2F00 - 0x265A];
     s32 pad;
 } Hero;
@@ -43,10 +43,10 @@ typedef struct {
 extern f32 seconds_per_frame;
 
 extern f32 hero_dot_facing(Hero *, vu0_q);
-extern void func_00524BF0(Hero *, vu0_q *, vu0_q *, f32);
+extern void hero_set_point_height(Hero *, vu0_q *, vu0_q *, f32);
 extern f32 hero_get_ground_speed(Hero *, vu0_q *);
 extern void hero_set_ground_length(Hero *, vu0_q *, vu0_q *, f32);
-extern s32 func_0048F878(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 func_00515718(Hero *);
 
 /* The length of a vector on the ground plane. */
@@ -83,7 +83,7 @@ static __inline__ vu0_q flat(f32 angle, f32 length) {
 
 /* While strafing, and unless the state is 16, sets the speed to the value at 0x1B4. */
 static __inline__ void use_air_speed(Hero *hero) {
-    if (hero->f5F4 != 0 || (hero->f1AE0 == 1 && func_0048F878(40, 2, 0, hero->pad) != 0 && func_00515718(hero) != 1
+    if (hero->strafe_timer != 0 || (hero->view_mode == 1 && pad_pressed_within(40, 2, 0, hero->pad) != 0 && func_00515718(hero) != 1
                             && func_00515718(hero) != 15)) {
         if (hero->state != 16) hero->speed = hero->f1B4;
     }
@@ -93,13 +93,13 @@ static __inline__ void use_air_speed(Hero *hero) {
  * times that when he turns round. Under tilted gravity it works in the plane he stands on. */
 void hero_steer_velocity(Hero *hero, f32 max_change) {
     vu0_q goal, direction, current;
-    switch (hero->f2659) {
+    switch (hero->gravity_mode) {
     case 0: {
         f32 angle = hero->heading;
         f32 turn, speed, goal_length, length;
 
         speed = hero->target_speed;
-        if (hero->f25D4 == 4 && hero->f1D94 != 0 && hero->f226 != 0) {
+        if (hero->state_type == 4 && hero->jump_wall_ahead != 0 && hero->f226 != 0) {
             f32 step = seconds_per_frame * 5.0f;
 
             speed = step * hero->scale;
@@ -128,7 +128,7 @@ void hero_steer_velocity(Hero *hero, f32 max_change) {
         max_change *= turn;
         if (max_change < length_xy(goal)) goal = vu0_resize_xy(&goal, max_change);
         hero->velocity = vu0_add_xyz(hero->velocity, goal);
-        hero->speed = hero->f1B8 - hero_dot_facing(hero, hero->f1E60);
+        hero->speed = hero->forward_speed - hero_dot_facing(hero, hero->push_velocity);
         use_air_speed(hero);
         break;
     }
@@ -137,9 +137,9 @@ void hero_steer_velocity(Hero *hero, f32 max_change) {
         f32 turn, speed, goal_length, length;
         direction = hero->direction;
         speed = hero->target_speed;
-        func_00524BF0(hero, &goal, &direction, 0.0f);
+        hero_set_point_height(hero, &goal, &direction, 0.0f);
         goal = vu0_resize_at(&goal, speed);
-        func_00524BF0(hero, &current, &hero->velocity, 0.0f);
+        hero_set_point_height(hero, &current, &hero->velocity, 0.0f);
         turn = -dot_xyz(current, goal);
         goal_length = hero_get_ground_speed(hero, &goal);
         length = hero_get_ground_speed(hero, &hero->velocity);
@@ -154,11 +154,11 @@ void hero_steer_velocity(Hero *hero, f32 max_change) {
         turn = turn < 3.0f ? turn : 3.0f;
         turn = turn > 1.0f ? turn : 1.0f;
         goal = vu0_sub_xyz(goal, hero->velocity);
-        func_00524BF0(hero, &goal, &goal, 0.0f);
+        hero_set_point_height(hero, &goal, &goal, 0.0f);
         max_change *= turn;
         if (max_change < hero_get_ground_speed(hero, &goal)) hero_set_ground_length(hero, &goal, &goal, max_change);
         hero->velocity = vu0_add_xyz(hero->velocity, goal);
-        hero->speed = hero->f1B8;
+        hero->speed = hero->forward_speed;
         use_air_speed(hero);
         break;
     }

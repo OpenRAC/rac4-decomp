@@ -10,12 +10,12 @@ typedef struct {
 /* Mark the transfer records in the requested range active. */
 void func_01ECCE40__pal(Arg *arg0) {
     unsigned int i;
-    Ent *p;
+    NetStreamRecord *p;
 
     if (arg0 == 0) {
         return;
     }
-    if (arg0->f10 >= ((NetTransferRecordTable *)net_object_context)->f10C) {
+    if (arg0->f10 >= ((NetTransferRecordTable *)net_object_context)->stream_capacity) {
         return;
     }
     for (i = 0; i < arg0->f14; i++) {

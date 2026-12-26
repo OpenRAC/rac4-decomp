@@ -17,38 +17,38 @@ typedef struct {
 
 typedef struct {
     s32 flags;
-    s32 f4;
-    s32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s32 f1C;
-    f32 f20;
-    u8 f24;
+    s32 face_color;
+    s32 rim_color;
+    f32 face_distortion;
+    f32 rim_distortion;
+    f32 facing_bias;
+    f32 facing_gain;
+    s32 noise_id;
+    f32 phase_step;
+    u8 is_inside;
     u8 pad25[3];
-    s32 f28;
-    f32 f2C;
-    f32 f30;
-    s32 f34;
-    s32 f38;
+    s32 fade_rows;
+    f32 fade_rim_distortion;
+    f32 fade_face_distortion;
+    s32 fade_face_color;
+    s32 fade_rim_color;
 } ShellParams;
 
 /* Pointers to the vertex arrays. */
 typedef struct {
-    vu0_q *f0;
-    u32 *f4;
+    vu0_q *points;
+    u32 *colors;
 } Quads;
 
 typedef struct {
-    Vec2 *f0;
-    void *f4;
+    Vec2 *texcoords;
+    void *normals;
 } Coords;
 
-s32 D_0021E510 = -1;
-extern Quads D_00222250;
+s32 round_shell_texture_id = -1;
+extern Quads quad_draw_context_full;
 extern Coords D_00222258;
-extern vu0_q camera_position[];
+extern vu0_q camera_position_l00_menu[];
 extern s32 D_00223120;
 
 extern s32 color_mix(s32, s32, f32);
@@ -56,10 +56,10 @@ extern f32 lerp_float(f32, f32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_arrays_submit(void *, s32, const void *, const void *, const void *, s32, s32);
-extern void func_00448EA8(vu0_q, Vec2 *);
-extern void func_004963C8(void *, void *, s32);
+extern void view_project_point_to_screen(vu0_q, Vec2 *);
+extern void view_project_points(void *, void *, s32);
 extern f32 vector_angle_between(s32 *, vu0_q, vu0_q, s32);
-extern f32 func_L00_00695FD8(s32 *, s32, f32);
+extern f32 cyclic_curve_sample_table(s32 *, s32, f32);
 
 /* The dot product of a and b in x; saved keeps it. */
 static __inline__ vu0_q dot_xyz(vu0_q a, vu0_q b, vu0_q *saved) {
@@ -167,40 +167,40 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         return;
     }
     if (params->flags / 2 + 1 < row_count) {
-        fade_start_row = row_count - params->f28;
-        fade_rows = params->f28;
+        fade_start_row = row_count - params->fade_rows;
+        fade_rows = params->fade_rows;
         row_count = params->flags / 2 + 1;
     } else if (row_count == 0) {
         row_count = params->flags / 2 + 1;
-        fade_start_row = row_count - params->f28;
-        fade_rows = params->f28;
+        fade_start_row = row_count - params->fade_rows;
+        fade_rows = params->fade_rows;
     } else {
-        fade_start_row = row_count - params->f28;
-        fade_rows = params->f28;
+        fade_start_row = row_count - params->fade_rows;
+        fade_rows = params->fade_rows;
     }
-    inside = params->f24;
+    inside = params->is_inside;
     pole_row = params->flags / 2;
     vertex_count = (params->flags + 1) * 2;
     if (!(vertex_count < 0x97)) {
         return;
     }
-    normals = (vu0_q *)D_00222258.f4;
-    rim_color = params->f8;
-    face_color = params->f4;
+    normals = (vu0_q *)D_00222258.normals;
+    rim_color = params->rim_color;
+    face_color = params->face_color;
     texcoords = (Vec2 *)((u8 *)normals + ((params->flags + 1) << 5));
     rim_rgb = rim_color & 0xFFFFFF;
-    rim_distortion = params->f10;
-    face_distortion = params->fC;
+    rim_distortion = params->rim_distortion;
+    face_distortion = params->face_distortion;
     if (fade_rows != 0) {
         fade_rate = 1.0f / (f32)fade_rows;
         if (fade_start_row <= 0) {
             fade_amount = (f32)(-fade_start_row + 1) * fade_rate;
 
-            rim_color = color_mix(rim_color, params->f38, fade_amount);
+            rim_color = color_mix(rim_color, params->fade_rim_color, fade_amount);
             rim_rgb = rim_color & 0xFFFFFF;
-            face_color = color_mix(params->f4, params->f34, fade_amount);
-            rim_distortion = lerp_float(params->f10, params->f2C, fade_amount);
-            face_distortion = lerp_float(params->fC, params->f30, fade_amount);
+            face_color = color_mix(params->face_color, params->fade_face_color, fade_amount);
+            rim_distortion = lerp_float(params->rim_distortion, params->fade_rim_distortion, fade_amount);
+            face_distortion = lerp_float(params->face_distortion, params->fade_face_distortion, fade_amount);
         }
     } else {
         fade_rate = 0.0f;
@@ -208,10 +208,10 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
     angle_step = 6.2831853f / (f32)params->flags;
     noise_phase = time - (f32)(s32)time;
     time = noise_phase;
-    facing_bias = params->f14;
-    facing_gain = params->f18;
-    noise_id = params->f1C;
-    phase_step = params->f20;
+    facing_bias = params->facing_bias;
+    facing_gain = params->facing_gain;
+    noise_id = params->noise_id;
+    phase_step = params->phase_step;
     unit_to(&axis0, saved, transform[2]);
     q = axis_quat(axis0, angle_step * 0.5f, vf15);
     vu0_quat_rows_held(m0, q, acc);
@@ -220,9 +220,9 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
     q = axis_quat(axis1, angle_step * 0.5f, vf15);
     vu0_quat_rows_held(m1, q, acc);
     if (inside != 0) {
-        d = vu0_sub_xyz(transform[3], camera_position[0]);
+        d = vu0_sub_xyz(transform[3], camera_position_l00_menu[0]);
     } else {
-        d = vu0_sub_xyz(camera_position[0], transform[3]);
+        d = vu0_sub_xyz(camera_position_l00_menu[0], transform[3]);
     }
     axis2 = transform[2];
     vu0_normalize_sum_in(&axis2, saved, vu0_sum_acc(vu0_mul(axis2, axis2), vu0_ones(), acc));
@@ -241,13 +241,13 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
     vu0_quat_rows_held(m2, q, acc);
     saved[0] = vu0_turn4_row(dir, transform[0], transform[1], transform[2], transform[3], acc);
     dir = saved[0];
-    gs_set_blend_mode(&D_00222250, 2, 2, 1);
+    gs_set_blend_mode(&quad_draw_context_full, 2, 2, 1);
     pos = dir;
-    gs_set_texture(&D_00222250, D_0021E510);
+    gs_set_texture(&quad_draw_context_full, round_shell_texture_id);
     pos = vu0_add_xyz(pos, transform[3]);
-    func_00448EA8(pos, texcoords);
+    view_project_point_to_screen(pos, texcoords);
     unit_to(&axis4, saved, dir);
-    d = vu0_sub_xyz(pos, camera_position[0]);
+    d = vu0_sub_xyz(pos, camera_position_l00_menu[0]);
     v = axis4;
     distance = length_xyz(d, saved);
     d = scaled(d, 1.0f / distance);
@@ -261,8 +261,8 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         color = color_mix(rim_color, face_color, blend);
         distortion = lerp_float(rim_distortion, face_distortion, blend);
         distortion *= 1.0f / (distance + 1.0f);
-        texcoords->x += distortion * func_L00_00695FD8(&D_00223120, noise_id, noise_phase);
-        texcoords->y += distortion * func_L00_00695FD8(&D_00223120, noise_id, -noise_phase);
+        texcoords->x += distortion * cyclic_curve_sample_table(&D_00223120, noise_id, noise_phase);
+        texcoords->y += distortion * cyclic_curve_sample_table(&D_00223120, noise_id, -noise_phase);
         lo[0] = 0;
         hi[0] = vertex_count;
     } else {
@@ -271,9 +271,9 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         color = rim_rgb;
     }
     for (k = 0; k < vertex_count; k += 2) {
-        ((Quad *)D_00222250.f0)[k] = *(Quad *)&pos;
-        D_00222250.f4[k] = color;
-        D_00222258.f0[k] = *texcoords;
+        ((Quad *)quad_draw_context_full.points)[k] = *(Quad *)&pos;
+        quad_draw_context_full.colors[k] = color;
+        D_00222258.texcoords[k] = *texcoords;
     }
 
     for (i = 0, side = 0; i < row_count; i++) {
@@ -287,11 +287,11 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         if (!(i < fade_start_row)) {
             fade_amount = (f32)(i - fade_start_row + 1) * fade_rate;
 
-            rim_color = color_mix(params->f8, params->f38, fade_amount);
-            face_color = color_mix(params->f4, params->f34, fade_amount);
+            rim_color = color_mix(params->rim_color, params->fade_rim_color, fade_amount);
+            face_color = color_mix(params->face_color, params->fade_face_color, fade_amount);
             rim_rgb = rim_color & 0xFFFFFF;
-            rim_distortion = lerp_float(params->f10, params->f2C, fade_amount);
-            face_distortion = lerp_float(params->fC, params->f30, fade_amount);
+            rim_distortion = lerp_float(params->rim_distortion, params->fade_rim_distortion, fade_amount);
+            face_distortion = lerp_float(params->face_distortion, params->fade_face_distortion, fade_amount);
         }
         if (i == pole_row) {
             break;
@@ -302,12 +302,12 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
 
             unit_to(&axis5, saved, q);
             *normal = axis5;
-            D_00222250.f0[k] = vu0_add_xyz(q, transform[3]);
+            quad_draw_context_full.points[k] = vu0_add_xyz(q, transform[3]);
             q = vu0_turn_self(q, m0);
         }
-        func_004963C8(D_00222250.f0, texcoords, vertex_count);
+        view_project_points(quad_draw_context_full.points, texcoords, vertex_count);
         for (k = side; k < vertex_count - 2; k += 2) {
-            d = vu0_sub_xyz(D_00222250.f0[k], camera_position[0]);
+            d = vu0_sub_xyz(quad_draw_context_full.points[k], camera_position_l00_menu[0]);
             distance = length_xyz(d, saved);
             nd = scaled(d, 1.0f / distance);
             v = dot_xyz(normals[k], nd, saved);
@@ -317,24 +317,24 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
                 blend = (facing - facing_bias) * facing_gain;
                 blend = blend < 1.0f ? blend : 1.0f;
                 blend = blend > 0.0f ? blend : 0.0f;
-                D_00222250.f4[k] = color_mix(rim_color, face_color, blend);
+                quad_draw_context_full.colors[k] = color_mix(rim_color, face_color, blend);
                 distortion = lerp_float(rim_distortion, face_distortion, blend);
                 distortion *= 1.0f / (distance + 1.0f);
-                D_00222258.f0[k].x = texcoords[k].x + distortion * func_L00_00695FD8(&D_00223120, noise_id, noise_phase);
-                D_00222258.f0[k].y = texcoords[k].y + distortion * func_L00_00695FD8(&D_00223120, noise_id, -noise_phase);
+                D_00222258.texcoords[k].x = texcoords[k].x + distortion * cyclic_curve_sample_table(&D_00223120, noise_id, noise_phase);
+                D_00222258.texcoords[k].y = texcoords[k].y + distortion * cyclic_curve_sample_table(&D_00223120, noise_id, -noise_phase);
                 lo[side] = k < lo[side] ? k : lo[side];
                 hi[side] = hi[side] < k ? k : hi[side];
             } else {
-                D_00222250.f4[k] = rim_rgb;
-                D_00222258.f0[k] = texcoords[k];
+                quad_draw_context_full.colors[k] = rim_rgb;
+                D_00222258.texcoords[k] = texcoords[k];
             }
             noise_phase += phase_step;
         }
         wrap = lo[side];
         if (wrap == side) {
-            D_00222250.f0[k] = D_00222250.f0[side];
-            D_00222250.f4[k] = D_00222250.f4[side];
-            D_00222258.f0[k] = D_00222258.f0[side];
+            quad_draw_context_full.points[k] = quad_draw_context_full.points[side];
+            quad_draw_context_full.colors[k] = quad_draw_context_full.colors[side];
+            D_00222258.texcoords[k] = D_00222258.texcoords[side];
             hi[side] = hi[side] < k ? k : hi[side];
         }
         first = lo[1] < lo[0] ? lo[1] : lo[0];
@@ -345,7 +345,7 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
             first -= 2;
             first = -1 < first ? first : 0;
             if (!(end < vertex_count - 1)) end = vertex_count - 1;
-            draw_arrays_submit(&D_00222250, end - first + 1, &D_00222250.f0[first], &D_00222250.f4[first], &D_00222258.f0[first], 1, 1);
+            draw_arrays_submit(&quad_draw_context_full, end - first + 1, &quad_draw_context_full.points[first], &quad_draw_context_full.colors[first], &D_00222258.texcoords[first], 1, 1);
         }
     }
     if (i != pole_row) {
@@ -359,20 +359,20 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
     if (!(i < fade_start_row)) {
         fade_amount = (f32)(i - fade_start_row + 1) * fade_rate;
 
-        rim_color = color_mix(params->f8, params->f38, fade_amount);
-        face_color = color_mix(params->f4, params->f34, fade_amount);
+        rim_color = color_mix(params->rim_color, params->fade_rim_color, fade_amount);
+        face_color = color_mix(params->face_color, params->fade_face_color, fade_amount);
         rim_rgb = rim_color & 0xFFFFFF;
-        rim_distortion = lerp_float(params->f10, params->f2C, fade_amount);
-        face_distortion = lerp_float(params->fC, params->f30, fade_amount);
+        rim_distortion = lerp_float(params->rim_distortion, params->fade_rim_distortion, fade_amount);
+        face_distortion = lerp_float(params->face_distortion, params->fade_face_distortion, fade_amount);
     }
     dir = vu0_turn4_row(dir, m1[0], m1[1], m1[2], vu0_unit_r(), acc);
     {
     vu0_q pos2;
     pos2 = dir;
     pos2 = vu0_add_xyz(pos2, transform[3]);
-    func_00448EA8(pos2, texcoords);
+    view_project_point_to_screen(pos2, texcoords);
     unit_to(&axis6, saved, dir);
-    d = vu0_sub_xyz(pos2, camera_position[0]);
+    d = vu0_sub_xyz(pos2, camera_position_l00_menu[0]);
     v = axis6;
     distance = length_xyz(d, saved);
     d = scaled(d, 1.0f / distance);
@@ -386,8 +386,8 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         color = color_mix(rim_color, face_color, blend);
         distortion = lerp_float(rim_distortion, face_distortion, blend);
         distortion *= 1.0f / (distance + 1.0f);
-        texcoords->x += distortion * func_L00_00695FD8(&D_00223120, noise_id, noise_phase);
-        texcoords->y += distortion * func_L00_00695FD8(&D_00223120, noise_id, -noise_phase);
+        texcoords->x += distortion * cyclic_curve_sample_table(&D_00223120, noise_id, noise_phase);
+        texcoords->y += distortion * cyclic_curve_sample_table(&D_00223120, noise_id, -noise_phase);
         lo[side] = side;
         hi[side] = ~side & vertex_count;
     } else {
@@ -396,9 +396,9 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         color = rim_rgb;
     }
     for (k = side; k < vertex_count; k += 2) {
-        ((Quad *)D_00222250.f0)[k] = *(Quad *)&pos2;
-        D_00222250.f4[k] = color;
-        D_00222258.f0[k] = *texcoords;
+        ((Quad *)quad_draw_context_full.points)[k] = *(Quad *)&pos2;
+        quad_draw_context_full.colors[k] = color;
+        D_00222258.texcoords[k] = *texcoords;
     }
     }
     first = lo[1] < lo[0] ? lo[1] : lo[0];
@@ -409,6 +409,6 @@ void round_shell_draw(void *unused, vu0_q *transform, ShellParams *params, s32 r
         first -= 2;
         first = -1 < first ? first : 0;
         if (!(end < vertex_count - 1)) end = vertex_count - 1;
-        draw_arrays_submit(&D_00222250, end - first + 1, &D_00222250.f0[first], &D_00222250.f4[first], &D_00222258.f0[first], 1, 1);
+        draw_arrays_submit(&quad_draw_context_full, end - first + 1, &quad_draw_context_full.points[first], &quad_draw_context_full.colors[first], &D_00222258.texcoords[first], 1, 1);
     }
 }

@@ -5,8 +5,8 @@
 
 extern s32 net_lobby_state;
 extern s32 net_lobby_connection;
-extern s32 D_1BCB2C;
-extern s32 D_1BC934;
+extern s32 net_msg_1_f0_callback_short;
+extern s32 net_msg_1_f0_context_short;
 extern s32 net_send_message(s32, s32, s32, void *);
 
 /* Sends the 40-byte request of class 4, type 0x0F to the server and keeps callback and user_data
@@ -25,8 +25,8 @@ s32 net_send_request_4_0f(u8 *request, s32 callback, s32 user_data)
         return -16;
     }
     tmp = *(u32 *)(request + 0x18);
-    D_1BCB2C = callback;
-    D_1BC934 = user_data;
+    net_msg_1_f0_callback_short = callback;
+    net_msg_1_f0_context_short = user_data;
     if (tmp >= 0x64) {
         *(s32 *)(request + 0x18) = 0;
     }

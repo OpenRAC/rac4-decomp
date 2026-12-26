@@ -5,11 +5,11 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-s32 D_00220F00 = 0x17;
-f32 D_00220F04 = 1.0f;
+s32 ring_effect_texture_id = 0x17;
+f32 ring_effect_height_scale = 1.0f;
 extern s32 draw_camera;
 extern f32 math_atan2(f32, f32);
-extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
+extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 
 typedef struct {
     u8 pad0[0x10];
@@ -89,6 +89,6 @@ void ring_effect_draw(Moby *moby) {
     angle[3] = 1.0f;
     m[3] = moby->position;
     euler_basis(m, angle);
-    m[2] = vu0_scale_xyz(m[2], vu0_float_x(D_00220F04));
-    func_L00_005B7820(&draw_camera, m, D_00220F00, 0x80084010, 10, 0, vars->phase);
+    m[2] = vu0_scale_xyz(m[2], vu0_float_x(ring_effect_height_scale));
+    tube_draw(&draw_camera, m, ring_effect_texture_id, 0x80084010, 10, 0, vars->phase);
 }

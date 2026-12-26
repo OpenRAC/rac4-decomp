@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -9,11 +10,11 @@ typedef struct {
     vu0_q direction;
 } Object;
 
-extern void *func_00476690(void *);
+extern void *moby_get_damage_vars(void *);
 
 /* Resizes the way from a point to the object's aim point to a length; the result goes unused. */
 void func_L01_005A3348(Object *object, vu0_q point, f32 length) {
-    u8 *data = func_00476690(object);
+    u8 *data = moby_get_damage_vars(object);
     vu0_q aim;
 
     if (data) {

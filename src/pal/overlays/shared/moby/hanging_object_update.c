@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -44,34 +45,34 @@ typedef struct {
 typedef struct {
     u8 pad0[0xC];
     void (*fC)(Moby *);
-} Hook;
+} BlastHooks;
 
-extern Record D_002424C0[];
+extern Record damage_queue[];
 extern vu0_q D_00239880[];
 extern s32 D_L00_00222390[2];
 extern f32 D_002213EC;
 
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_0043FFF0(vu0_q *, vu0_q *, vu0_q *, f32, f32);
+extern s32 vector_bounce_off_surface(vu0_q *, vu0_q *, vu0_q *, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern f32 func_00454208(f32, f32);
-extern void func_0046C6B0(void *);
-extern void func_0046CAB8(Moby *, s32 *, s32 *);
-extern Hook *func_0046DD08(s32, s32, s32);
-extern f32 func_00472EB8(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
+extern void moby_delete_pal(void *);
+extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
+extern BlastHooks *class_vtable_get_pal(s32, s32, s32);
+extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(void *, s32, s32);
 extern Hit *moby_damage_get(Moby *, s32, s32);
-extern void func_004780F0(Moby *, vu0_q, s32, f32, f32);
-extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
-extern s32 func_004E2EF0(s32, s32, void *);
+extern void explosion_small_spawn(Moby *, vu0_q, s32, f32, f32);
+extern void moby_spawn_particles_pal(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
+extern s32 sound_play_moby_pal(s32, s32, void *);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern f32 hero_find_nearest(const vu0_q *, Target **);
-extern void func_L00_005F11F8(Moby *, f32 *, f32 *, f32, f32, f32);
-extern void func_L01_0042FA70(vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32, s32);
-extern f32 func_L01_00598CF0(f32, f32, f32);
-extern vu0_q func_L01_005A32E0(void *, vu0_q, f32, f32, f32);
-extern vu0_q func_L01_005A3798(void *, s32);
+extern void moby_position_sine_bob(Moby *, f32 *, f32 *, f32, f32, f32);
+extern void fire_burst_spawn_effects(vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32, s32);
+extern f32 angle_lerp(f32, f32, f32);
+extern vu0_q moby_local_to_world(void *, vu0_q, f32, f32, f32);
+extern vu0_q moby_get_gravity_direction(void *, s32);
 
 /* Whether a point lies outside the world. */
 static __inline__ s32 is_outside(vu0_q p) {
@@ -86,7 +87,7 @@ static __inline__ s32 is_outside(vu0_q p) {
 
 /* The angle from one point to another. */
 static __inline__ f32 heading(vu0_q to, vu0_q from) {
-    return func_00454208(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2_pal(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* The distance of two points on the ground. */
@@ -112,7 +113,7 @@ static __inline__ void sink(vu0_q *v, vu0_q amount) {
 }
 
 /* A hanging object that swings and faces its target; once hit it falls, trailing smoke, and blows up where it lands.
- * point is read before it is set, as on the disc: lq $a1, 0xD0($sp) in front of func_L01_005A32E0. */
+ * point is read before it is set, as on the disc: lq $a1, 0xD0($sp) in front of `moby_local_to_world`. */
 void hanging_object_update(Moby *moby) {
     Vars *vars = moby->vars;
     vu0_q point;
@@ -129,15 +130,15 @@ void hanging_object_update(Moby *moby) {
         Hit *hit;
         f32 distance;
 
-        func_L00_005F11F8(moby, &vars->swing, &vars->swing_speed, 0.45f, 0.030000001f, -1.0f);
+        moby_position_sine_bob(moby, &vars->swing, &vars->swing_speed, 0.45f, 0.030000001f, -1.0f);
         distance = hero_find_nearest(&moby->pos, &target);
         if (target != 0 && distance < 2500.0f) {
-            moby->angle[2] = func_L01_00598CF0(moby->angle[2], heading(target->pos, moby->pos) + 1.5707964f, 0.1f);
-            moby->angle[0] = func_L01_00598CF0(
+            moby->angle[2] = angle_lerp(moby->angle[2], heading(target->pos, moby->pos) + 1.5707964f, 0.1f);
+            moby->angle[0] = angle_lerp(
                 moby->angle[0],
-                -func_00454208(ground_distance(moby->pos, target->pos), vu0_lane_z(target->pos) - vu0_lane_z(moby->pos)), 0.1f);
+                -math_atan2_pal(ground_distance(moby->pos, target->pos), vu0_lane_z(target->pos) - vu0_lane_z(moby->pos)), 0.1f);
         }
-        if (moby->hit == 0xFF || (&D_002424C0[0] + moby->hit)->moby != moby) {
+        if (moby->hit == 0xFF || (&damage_queue[0] + moby->hit)->moby != moby) {
             hit = 0;
         } else {
             hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
@@ -149,20 +150,20 @@ void hanging_object_update(Moby *moby) {
 
             vars->velocity = hit->way;
             power = (f32)hit->power * 5.0f;
-            speed = func_00472EB8(power - power * 0.25f, power + power * 0.25f);
+            speed = rand_range_pal(power - power * 0.25f, power + power * 0.25f);
             way = vu0_resize_copy(hit->way, speed * 0.020000001f);
             vars->velocity = way;
             vars->velocity = vector_limit_length(way, 0.44000003f);
-            point = func_L01_005A32E0(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
-            func_004780F0(moby, point, -1, moby->scale * 12.0f, 13.0f);
-            func_004E2EF0(0, 0, moby);
+            point = moby_local_to_world(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+            explosion_small_spawn(moby, point, -1, moby->scale * 12.0f, 13.0f);
+            sound_play_moby_pal(0, 0, moby);
             func_00474368(moby, 2, -1);
         }
         break;
     }
     case 2:
         if (is_outside(moby->pos)) {
-            func_0046C6B0(moby);
+            moby_delete_pal(moby);
         } else {
             vu0_q ahead;
             vu0_q *pos = &moby->pos;
@@ -181,35 +182,35 @@ void hanging_object_update(Moby *moby) {
             if (D_002213EC < 0.9f) {
                 back = vu0_set_xyz(back, reversed(vars->velocity));
                 back = vu0_scale_xyz(back, vu0_const_x(0x3EB33333));
-                point = func_L01_005A32E0(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+                point = moby_local_to_world(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
                 {
-                    /* FAKEMATCH: sparks along the way back. A nested function, only so that point lives on the stack; the result of func_L01_005A32E0 goes straight into it. */
+                    /* FAKEMATCH: sparks along the way back. A nested function, only so that point lives on the stack; the result of `moby_local_to_world` goes straight into it. */
                     __inline__ void trail(vu0_q way, f32 size) {
-                        func_L01_0042FA70(point, way, -100000.0f, size, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
+                        fire_burst_spawn_effects(point, way, -100000.0f, size, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
                     }
 
                     trail(back, moby->scale * 25.0f);
                 }
             }
             if (coll_test_line(pos, &ahead, 0x82, 0, 0)) {
-                Hook *hook;
+                BlastHooks *hook;
 
-                func_0046CAB8(moby, &color, &other);
+                moby_get_bangle_mask(moby, &color, &other);
                 normal = D_00239880[0];
                 vu0_normalize(&normal);
                 way = vars->velocity;
-                up = func_L01_005A3798(moby, 1);
-                func_0043FFF0(&way, &normal, &up, 0.4f, 0.2f);
-                func_0047BFE0(moby, color, way, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
-                explosion_spawn(moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, (s16)func_00472EB8(2.0f, 4.0f),
+                up = moby_get_gravity_direction(moby, 1);
+                vector_bounce_off_surface(&way, &normal, &up, 0.4f, 0.2f);
+                moby_spawn_particles_pal(moby, color, way, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
+                explosion_spawn(moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, (s16)rand_range_pal(2.0f, 4.0f),
                               moby->scale * 13.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7,
                               0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, way);
-                hook = func_0046DD08(0x2682, 0, 0x28);
+                hook = class_vtable_get_pal(0x2682, 0, 0x28);
                 if (hook != 0 && hook->fC != 0) {
                     hook->fC(moby);
                 }
-                func_004E2EF0(1, 0, moby);
-                func_0046C6B0(moby);
+                sound_play_moby_pal(1, 0, moby);
+                moby_delete_pal(moby);
             } else {
                 moby->pos = next;
             }

@@ -11,33 +11,33 @@ typedef struct Moby Moby;
 
 typedef struct {
     u8 pad0[0x3C];
-    s32 (*f3C)(Hero *, s32, s32, s32, s32);
+    s32 (*set_state)(Hero *, s32, s32, s32, s32);
     u8 pad40[0x58 - 0x40];
-    s32 (*f58)(Hero *, s32);
+    s32 (*is_in_state)(Hero *, s32);
 } HeroVt;
 
 struct Hero {
     u8 pad0[0x14];
-    HeroVt *f14;
+    HeroVt *methods;
     u8 pad18[0xA0 - 0x18];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x3BA - 0xB0];
-    s16 f3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x25CC - 0x3BC];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2662 - 0x25D0];
     u8 f2662;
     u8 pad2663[0x2E20 - 0x2663];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0x2F14 - 0x2E24];
     s32 team;
 };
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 collision;
     u8 pad14[0x46 - 0x14];
-    u8 f46;
+    u8 kind;
 } MobyClass;
 
 typedef struct {
@@ -47,31 +47,31 @@ typedef struct {
 
 struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x24 - 0x21];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0x2C - 0x28];
-    u8 f2C;
+    u8 hit_slot;
     u8 pad2D[0x34 - 0x2D];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x67 - 0x36];
     u8 f67;
     u8 pad68[0x6A - 0x68];
-    u16 f6A;
+    u16 state_frames;
     u8 pad6C[0x98 - 0x6C];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
-    PadVars *fAC;
+    PadVars *pvars;
     u8 padB0[0xBC - 0xB0];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0xF0 - 0xBE];
     vu0_q fF0;
 };
 
 typedef struct {
     u8 pad0[8];
-    f32 f8;
+    f32 radius;
     u8 padC[0x2C - 0xC];
     f32 f2C;
     u8 pad30[0x8C - 0x30];
@@ -84,8 +84,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x20];
     vu0_q f20[(0x210 - 0x20) / 16];
-    vu0_q f210;
-    vu0_q f220;
+    vu0_q net_position;
+    vu0_q net_rotation;
     u8 pad230[0x270 - 0x230];
     vu0_q spawn_position;
     vu0_q spawn_rotation;
@@ -102,27 +102,27 @@ typedef struct {
     u8 pad2DC[0x2E8 - 0x2DC];
     f32 health;
     u8 pad2EC[0x2F8 - 0x2EC];
-    s32 f2F8;
-    u8 f2FC;
-    u8 f2FD;
+    s32 driver_claim_timer;
+    u8 driver_has_control;
+    u8 passenger_has_control;
     u8 f2FE;
     u8 pad2FF;
-    s32 f300;
+    s32 passenger_claim_timer;
     s32 f304;
     u8 pad308[0x30C - 0x308];
     s32 team;
     u8 pad310[0x320 - 0x310];
-    s32 f320;
+    s32 age_frames;
     Kind *vehicle_class;
     u8 pad328[0x330 - 0x328];
-    Moby *f330;
-    Moby *f334;
+    Moby *spawn_effect;
+    Moby *spawn_pad;
     u8 pad338[0x340 - 0x338];
 } Vehicle;
 
 typedef struct {
     u8 pad0[0x218];
-    s32 f218;
+    s32 network_time;
     u8 pad21C[0x250 - 0x21C];
     u8 f250;
     u8 pad251[3];
@@ -136,7 +136,7 @@ typedef struct {
     u8 f32;
 } Rules;
 
-extern Game D_001721E0;
+extern Game online_session_state_pal;
 extern Vehicle vehicle_list[];
 extern Hero *hero_by_player[];
 extern Moby *D_L01_00247900[];
@@ -148,42 +148,42 @@ extern vu0_q D_L00_00222390;
 extern s32 D_221280;
 
 extern void vehicle_boarding_update(u8 *);
-extern void func_L00_006F7D78(Vehicle *);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_00540958(Hero *);
-extern void func_00474E58(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
+extern void vehicle_sync_seat_occupants(Vehicle *);
+extern s32 timer_tick_pal(s32 *);
+extern s32 hero_vehicle_is_wrecked(Hero *);
+extern void moby_damage_queue_hit_pal(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern s32 func_00513820(Hero *);
-extern void func_L00_006F7A78(Vehicle *, s32);
-extern void func_0053E0A0(Vehicle *, u32, u16, s32);
+extern void vehicle_set_color(Vehicle *, s32);
+extern void vehicle_event_send(Vehicle *, u32, u16, s32);
 extern Moby *func_L00_005B6FD8(s32 *, Moby *, Moby *, s32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, s32);
-extern void *func_0046DD08(s32, s32, s32);
-extern void func_0054C578(vu0_q *, vu0_q *, s32);
-extern void func_00540998(Vehicle *);
+extern void *class_vtable_get_pal(s32, s32, s32);
+extern void vehicle_net_history_reset(vu0_q *, vu0_q *, s32);
+extern void vehicle_clear_moby_tint_pal(Vehicle *);
 extern void moby_set_tint(Moby *, s32, s32, s32);
 extern void moby_update_tint(Moby *, s32);
 extern void vehicle_update_damage(Vehicle *);
 extern void vehicle_net_move_update(Vehicle *, s32);
 extern void vehicle_seats_update(Vehicle *, u8 *);
 extern void func_L00_006F7C50(Vehicle *);
-extern void func_0053E800(Vehicle *, Hero *, s32, s32);
-extern void func_0053E310(Vehicle *, Hero *, s32, s32);
-extern void func_0051AA80(Hero *, s32);
+extern void vehicle_exit_driver(Vehicle *, Hero *, s32, s32);
+extern void vehicle_exit_passenger(Vehicle *, Hero *, s32, s32);
+extern void hero_kill(Hero *, s32);
 extern void vehicle_passenger_update(Hero *, s32);
 
 /* Whether the player is alive and in a state that lets him act. */
 #define CAN_ACT(h) \
-    (!((h)->f2E20 <= 0.0f) && \
-     (h)->f25CC != 0x39 && \
-     (h)->f25CC != 0x68 && \
-     (h)->f25CC != 0x6A && \
-     (h)->f25CC != 0x76 && \
-     (h)->f25CC != 0x7A && \
-     (h)->f25CC != 0x7B && \
-     (h)->f25CC != 0x7E && \
-     (h)->f25CC != 0x7F && \
-     (h)->f25CC != 0x94 && \
-     (h)->f25CC != 0x99 && \
+    (!((h)->health <= 0.0f) && \
+     (h)->state != 0x39 && \
+     (h)->state != 0x68 && \
+     (h)->state != 0x6A && \
+     (h)->state != 0x76 && \
+     (h)->state != 0x7A && \
+     (h)->state != 0x7B && \
+     (h)->state != 0x7E && \
+     (h)->state != 0x7F && \
+     (h)->state != 0x94 && \
+     (h)->state != 0x99 && \
      func_00540958(h) == 0)
 
 /* Whether the level is one that seats its players at once. */
@@ -207,8 +207,8 @@ static __inline__ f32 distance2(vu0_q a, vu0_q b) {
 
 /* Hides a wreck. */
 static __inline__ void hide(Vehicle *vehicle) {
-    vehicle->moby->f98 = 0;
-    vehicle->moby->f34 |= 0x41;
+    vehicle->moby->collision = 0;
+    vehicle->moby->mode_flags |= 0x41;
 }
 
 static __inline__ void set_mark(Hero *hero, s32 mark) {
@@ -218,7 +218,7 @@ static __inline__ void set_mark(Hero *hero, s32 mark) {
 /* Per-frame update of all vehicles: keeps riders in the seated state, colours by team, sends unused vehicles that strayed back after two minutes, brings wrecks back, runs damage, movement and seats, then updates every player. */
 void vehicles_update(void) {
     u8 seat_changed = 0;
-    s32 game_time = D_001721E0.f218;
+    s32 game_time = online_session_state_pal.network_time;
     Vehicle *vehicle;
     Kind *vehicle_class;
     Hero *hero, *rider;
@@ -231,44 +231,44 @@ void vehicles_update(void) {
         if (vehicle == 0 || vehicle->moby == 0) {
             continue;
         }
-        if (vehicle->moby->f20 == 0xFE) {
+        if (vehicle->moby->state == 0xFE) {
             continue;
         }
-        if (vehicle->moby->f20 == 0xFD) {
+        if (vehicle->moby->state == 0xFD) {
             continue;
         }
         vehicle_class = vehicle->vehicle_class;
-        vehicle->f320 = vehicle->f320 + 1 <= 100 ? vehicle->f320 + 1 : 100;
-        func_L00_006F7D78(vehicle);
-        if (vehicle->driver != 0 && (vehicle->f2FC == 0 || vehicle->moby->f67 == 0xB)) {
-            vehicle->driver->f3BA = 2;
+        vehicle->age_frames = vehicle->age_frames + 1 <= 100 ? vehicle->age_frames + 1 : 100;
+        vehicle_sync_seat_occupants(vehicle);
+        if (vehicle->driver != 0 && (vehicle->driver_has_control == 0 || vehicle->moby->f67 == 0xB)) {
+            vehicle->driver->input_lock_timer = 2;
         }
-        if (vehicle->passenger != 0 && (vehicle->f2FD == 0 || vehicle->moby->f67 == 0xB)) {
-            vehicle->passenger->f3BA = 2;
+        if (vehicle->passenger != 0 && (vehicle->passenger_has_control == 0 || vehicle->moby->f67 == 0xB)) {
+            vehicle->passenger->input_lock_timer = 2;
         }
-        if (vehicle->f320 > 60 && vehicle->health <= 0.0f && vehicle->f304 != 0 && vehicle->moby->f67 != 9 &&
+        if (vehicle->age_frames > 60 && vehicle->health <= 0.0f && vehicle->f304 != 0 && vehicle->moby->f67 != 9 &&
             vehicle->moby->f67 != 10 && vehicle->moby->f67 != 11 && vehicle->moby->f67 != 7 && vehicle->moby->f67 != 8) {
             if (vehicle->driver != 0) {
-                vehicle->driver->f3BA = 2;
+                vehicle->driver->input_lock_timer = 2;
             }
             if (vehicle->passenger != 0) {
-                vehicle->passenger->f3BA = 2;
+                vehicle->passenger->input_lock_timer = 2;
             }
         }
-        if (D_001721E0.f250 != 0) {
-            func_00453CE8(&vehicle->f2F8);
-            func_00453CE8(&vehicle->f300);
+        if (online_session_state_pal.f250 != 0) {
+            timer_tick_pal(&vehicle->driver_claim_timer);
+            timer_tick_pal(&vehicle->passenger_claim_timer);
         }
         vehicle->team = 10;
         if (is_arena()) {
-            if (vehicle->driver != 0 && vehicle->driver->f25CC != 0x31 && vehicle->moby->fBC != 0x10C2 && CAN_ACT(vehicle->driver)) {
-                vehicle->driver->f14->f3C(vehicle->driver, 0x31, 1, 0, 1);
+            if (vehicle->driver != 0 && vehicle->driver->state != 0x31 && vehicle->moby->class_id != 0x10C2 && CAN_ACT(vehicle->driver)) {
+                vehicle->driver->methods->set_state(vehicle->driver, 0x31, 1, 0, 1);
                 if (!(vehicle->flags & 0x4800000)) {
                     vehicle->driver->f2662 = 1;
                 }
             }
-            if (vehicle->passenger != 0 && vehicle->passenger->f25CC != 0x31 && CAN_ACT(vehicle->passenger)) {
-                vehicle->passenger->f14->f3C(vehicle->passenger, 0x31, 1, 0, 1);
+            if (vehicle->passenger != 0 && vehicle->passenger->state != 0x31 && CAN_ACT(vehicle->passenger)) {
+                vehicle->passenger->methods->set_state(vehicle->passenger, 0x31, 1, 0, 1);
                 if (!(vehicle->flags & 0x4000000)) {
                     vehicle->passenger->f2662 = 1;
                 }
@@ -281,16 +281,16 @@ void vehicles_update(void) {
             if (vehicle->health > 5.0f) {
                 amount = vehicle->health - 5.0f;
             }
-            func_00474E58(vehicle->moby, 0, amount, 0x801, vehicle->moby->f10, D_L00_00222390);
+            moby_damage_queue_hit_pal(vehicle->moby, 0, amount, 0x801, vehicle->moby->position, D_L00_00222390);
         }
         if (vehicle->driver != 0 || vehicle->passenger != 0) {
             if (is_multiplayer == 1) {
                 s32 team = vehicle->driver != 0 ? vehicle->driver->team : vehicle->passenger->team;
 
-                func_L00_006F7A78(vehicle, vehicle->driver != 0 ? func_00513820(vehicle->driver) : func_00513820(vehicle->passenger));
+                vehicle_set_color(vehicle, vehicle->driver != 0 ? func_00513820(vehicle->driver) : func_00513820(vehicle->passenger));
                 vehicle->team = team;
             } else {
-                func_L00_006F7A78(vehicle, 0);
+                vehicle_set_color(vehicle, 0);
                 vehicle->team = 0;
             }
             vehicle->idle_frames = 0;
@@ -298,40 +298,40 @@ void vehicles_update(void) {
             if (is_multiplayer == 1) {
                 if (vehicle->flags & 0x400) {
                     if (vehicle->flags & 0x100) {
-                        func_L00_006F7A78(vehicle, 0);
+                        vehicle_set_color(vehicle, 0);
                         vehicle->team = 0;
                     } else if (vehicle->flags & 0x200) {
-                        func_L00_006F7A78(vehicle, 1);
+                        vehicle_set_color(vehicle, 1);
                         vehicle->team = 1;
                     } else {
-                        func_L00_006F7A78(vehicle, 10);
+                        vehicle_set_color(vehicle, 10);
                     }
                 } else {
-                    func_L00_006F7A78(vehicle, 10);
+                    vehicle_set_color(vehicle, 10);
                 }
             } else {
-                func_L00_006F7A78(vehicle, 0);
-                if (vehicle->moby->fBC != 0x263E) {
+                vehicle_set_color(vehicle, 0);
+                if (vehicle->moby->class_id != 0x263E) {
                     vehicle->team = 0;
                 } else {
                     vehicle->team = 10;
                 }
             }
-            if (D_001721E0.f63C == 0 && vehicle->moby->f67 == 0 && is_multiplayer == 1 &&
-                distance2(vehicle->spawn_position, vehicle->moby->f10) > 10.0f) {
+            if (online_session_state_pal.f63C == 0 && vehicle->moby->f67 == 0 && is_multiplayer == 1 &&
+                distance2(vehicle->spawn_position, vehicle->moby->position) > 10.0f) {
                 if (++vehicle->idle_frames > 6000) {
                     vehicle->health = 0.0f;
-                    func_0053E0A0(vehicle, 0xFFFFFFFF, 6, D_001721E0.f254);
+                    vehicle_event_send(vehicle, 0xFFFFFFFF, 6, online_session_state_pal.f254);
                 }
             }
         }
         moby = vehicle->moby;
         if (moby->f67 == 7) {
-            func_00453CE8(&vehicle->respawn_timer);
+            timer_tick_pal(&vehicle->respawn_timer);
             if (vehicle->respawn_timer <= 0 && !(vehicle->flags & 0x20000000)) {
-                if (vehicle->f334 != 0 && vehicle->f330 == 0) {
-                    vehicle->f330 = func_L00_005B6FD8(&D_221280, vehicle->moby, vehicle->f334, vehicle->team);
-                    if (vehicle->f330 != 0) {
+                if (vehicle->spawn_pad != 0 && vehicle->spawn_effect == 0) {
+                    vehicle->spawn_effect = func_L00_005B6FD8(&D_221280, vehicle->moby, vehicle->spawn_pad, vehicle->team);
+                    if (vehicle->spawn_effect != 0) {
                         vehicle->respawn_timer = 200;
                         if (vehicle_class->f8C != 0) {
                             vehicle_class->f8C(vehicle->moby);
@@ -343,36 +343,36 @@ void vehicles_update(void) {
                 if (vehicle->respawn_timer <= 0) {
                     s32 hit = 0;
 
-                    if (vehicle->f330 == 0) {
+                    if (vehicle->spawn_effect == 0) {
                         if (is_multiplayer == 1) {
-                            hit = coll_test_sphere(&vehicle->spawn_position, vehicle_class->f8 + 1.5f, 1, vehicle->f334, 0);
+                            hit = coll_test_sphere(&vehicle->spawn_position, vehicle_class->radius + 1.5f, 1, vehicle->spawn_pad, 0);
                         } else {
-                            hit = coll_test_sphere(&vehicle->spawn_position, vehicle_class->f8 + 1.0f, 1, vehicle->f334, 0);
+                            hit = coll_test_sphere(&vehicle->spawn_position, vehicle_class->radius + 1.0f, 1, vehicle->spawn_pad, 0);
                         }
                     }
-                    if (hit == 0 || (hit == 1 && (func_0046DD08(D_L01_00247900[0]->fBC, 7, 12) != 0 ||
-                                                 (D_L01_00247900[0]->f24 != 0 &&
-                                                  (D_L01_00247900[0]->f24->f46 == 0 || D_L01_00247900[0]->f24->f46 == 0x16))))) {
-                        vehicle->moby->f10 = vehicle->spawn_position;
+                    if (hit == 0 || (hit == 1 && (class_vtable_get_pal(D_L01_00247900[0]->class_id, 7, 12) != 0 ||
+                                                 (D_L01_00247900[0]->class_data != 0 &&
+                                                  (D_L01_00247900[0]->class_data->kind == 0 || D_L01_00247900[0]->class_data->kind == 0x16))))) {
+                        vehicle->moby->position = vehicle->spawn_position;
                         vehicle->moby->fF0 = vehicle->spawn_rotation;
-                        vehicle->f210 = vehicle->spawn_position;
-                        vehicle->f220 = vehicle->spawn_rotation;
-                        vehicle->moby->f98 = vehicle->moby->f24->f10;
-                        vehicle->moby->f34 &= 0xFFBE;
+                        vehicle->net_position = vehicle->spawn_position;
+                        vehicle->net_rotation = vehicle->spawn_rotation;
+                        vehicle->moby->collision = vehicle->moby->class_data->collision;
+                        vehicle->moby->mode_flags &= 0xFFBE;
                         vehicle->moby->f67 = 0;
                         vehicle->f304 = 0;
-                        vehicle->moby->f2C = 0xFF;
-                        func_0054C578(vehicle->f20, &vehicle->moby->f10, D_001721E0.f218);
+                        vehicle->moby->hit_slot = 0xFF;
+                        vehicle_net_history_reset(vehicle->f20, &vehicle->moby->position, online_session_state_pal.network_time);
                         vehicle->flags |= 8;
-                        func_00540998(vehicle);
+                        vehicle_clear_moby_tint_pal(vehicle);
                         if (vehicle_class->f90 != 0) {
                             vehicle_class->f90(vehicle->moby);
                         }
                         if (vehicle->flags & 0x300) {
                             vehicle->flags |= 0x400;
                         }
-                        if (vehicle->f330 != 0) {
-                            moby_set_tint(vehicle->moby, 6, vehicle->f330->fAC->f1C, 0);
+                        if (vehicle->spawn_effect != 0) {
+                            moby_set_tint(vehicle->moby, 6, vehicle->spawn_effect->pvars->f1C, 0);
                             moby_update_tint(vehicle->moby, 0);
                         }
                     } else if (vehicle_class->f8C != 0) {
@@ -390,8 +390,8 @@ void vehicles_update(void) {
             if (vehicle_class->f8C != 0) {
                 vehicle_class->f8C(moby);
             } else {
-                moby->f98 = 0;
-                vehicle->moby->f34 |= 0x41;
+                moby->collision = 0;
+                vehicle->moby->mode_flags |= 0x41;
             }
         } else if (moby->f67 != 10) {
             vehicle_update_damage(vehicle);
@@ -410,34 +410,34 @@ void vehicles_update(void) {
             if (is_multiplayer == 1) {
                 wreck_frames = 50;
             }
-            if (wreck_frames >= moby->f6A) {
+            if (wreck_frames >= moby->state_frames) {
                 goto next;
             }
             moby->f67 = 7;
             vehicle->respawn_timer = vehicle->respawn_delay;
-            vehicle->moby->f6A = 0;
+            vehicle->moby->state_frames = 0;
             rider = vehicle->driver;
             if (rider != 0) {
                 hero = rider;
                 if (!(vehicle->flags & 0x4800000)) {
-                    if (hero->f14->f58(hero, 0x94)) {
-                        hero->f14->f3C(hero, 0x94, 0, 0, 0);
+                    if (hero->methods->is_in_state(hero, 0x94)) {
+                        hero->methods->set_state(hero, 0x94, 0, 0, 0);
                     } else {
-                        hero->f14->f3C(hero, 0x76, 0, 0, 0);
+                        hero->methods->set_state(hero, 0x76, 0, 0, 0);
                     }
                     set_mark(rider, 2);
                 }
-                func_0053E800(vehicle, rider, 0, 0);
+                vehicle_exit_driver(vehicle, rider, 0, 0);
                 if (!(vehicle->flags & 0x4800000)) {
-                    if (rider->f14->f58(rider, 0x94)) {
-                        func_0051AA80(rider, 0);
+                    if (rider->methods->is_in_state(rider, 0x94)) {
+                        hero_kill(rider, 0);
                         set_mark(rider, 2);
                     } else {
-                        rider->f14->f3C(rider, 0x76, 0, 0, 0);
+                        rider->methods->set_state(rider, 0x76, 0, 0, 0);
                         set_mark(rider, 2);
                     }
                     if (vehicle->f2FE != 0) {
-                        rider->fA0 = vu0_add_z(rider->fA0, vu0_float_x(vehicle_class->f2C * 0.9f));
+                        rider->position = vu0_add_z(rider->position, vu0_float_x(vehicle_class->f2C * 0.9f));
                         vehicle->f2FE = 0;
                     }
                 }
@@ -446,30 +446,30 @@ void vehicles_update(void) {
             if (rider != 0) {
                 hero = rider;
                 if (!(vehicle->flags & 0x4000000)) {
-                    if (hero->f14->f58(hero, 0x94)) {
-                        hero->f14->f3C(hero, 0x94, 0, 0, 0);
+                    if (hero->methods->is_in_state(hero, 0x94)) {
+                        hero->methods->set_state(hero, 0x94, 0, 0, 0);
                     } else {
-                        hero->f14->f3C(hero, 0x76, 0, 0, 0);
+                        hero->methods->set_state(hero, 0x76, 0, 0, 0);
                     }
                     set_mark(rider, 2);
                 }
-                func_0053E310(vehicle, rider, 0, 0);
+                vehicle_exit_passenger(vehicle, rider, 0, 0);
                 if (!(vehicle->flags & 0x4000000)) {
-                    if (rider->f14->f58(rider, 0x94)) {
-                        func_0051AA80(rider, 0);
+                    if (rider->methods->is_in_state(rider, 0x94)) {
+                        hero_kill(rider, 0);
                         set_mark(rider, 2);
                     } else {
-                        rider->f14->f3C(rider, 0x76, 0, 0, 0);
+                        rider->methods->set_state(rider, 0x76, 0, 0, 0);
                         set_mark(rider, 2);
                     }
                 }
             }
         }
     next:
-        if (vec_z(vehicle->moby->f10) <= 0.1f) {
-            vehicle->moby->f10 = vu0_set_z(vehicle->moby->f10, vu0_const_x(0x3DCCCCCD));
+        if (vec_z(vehicle->moby->position) <= 0.1f) {
+            vehicle->moby->position = vu0_set_z(vehicle->moby->position, vu0_const_x(0x3DCCCCCD));
         }
-        vehicle->moby->f6A++;
+        vehicle->moby->state_frames++;
     }
     for (k = 0, hero = hero_by_player[0]; k < 10; hero = hero_by_player[++k]) {
         if (hero != 0) {

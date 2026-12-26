@@ -29,9 +29,9 @@ typedef struct {
     vu0_q rotation;
 } Moby;
 
-extern Moby *func_0046C1F0(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern void func_00470990(Moby *, s32, s32, s32);
+extern Moby *moby_spawn_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern void moby_set_rgb_pal(Moby *, s32, s32, s32);
 extern void moby_update_bounds(Moby *);
 
 /* Spawns an explosion's dome: turned at random on all three axes, tinted, for life ticks. */
@@ -42,19 +42,19 @@ Moby *func_00414128__pal(f32 scale_factor, s32 owner, vu0_q *place, vu0_q *origi
     vu0_q rotation;
     f32 x, y, z;
 
-    moby = func_0046C1F0(0x70, 0x80);
+    moby = moby_spawn_pal(0x70, 0x80);
     if (moby != 0) {
         vars = moby->vars;
-        x = func_00472EB8(-3.1415927f, 3.1415927f);
-        y = func_00472EB8(-3.1415927f, 3.1415927f);
-        z = func_00472EB8(-3.1415927f, 3.1415927f);
+        x = rand_range_pal(-3.1415927f, 3.1415927f);
+        y = rand_range_pal(-3.1415927f, 3.1415927f);
+        z = rand_range_pal(-3.1415927f, 3.1415927f);
         rotation = vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
         moby->state = 0;
         moby->opacity = opacity;
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
         moby->drawn = 1;
-        func_00470990(moby, r, g, b);
+        moby_set_rgb_pal(moby, r, g, b);
         vars->scale = moby->scale * scale_factor;
         moby->scale = 0.0f;
         vars->owner = owner;

@@ -62,7 +62,7 @@ typedef struct {
 
 s32 ber_read_header(u32 *size, s32 *tag, s32 *tagEnd, MenuRecordPayload *payload, const u8 *record, u32 remaining);
 s32 ber_read_header(u32 *size, s32 *tag, s32 *tagEnd, MenuRecordPayload *payload, const u8 *record, u32 remaining);
-s32 func_0040AF58(s32 *moved, u8 *a, u32 n, u8 *b, u32 m);
+s32 der_find_set_insert_offset(s32 *moved, u8 *a, u32 n, u8 *b, u32 m);
 
 void ASN1_STRING_free(Asn1String *object);
 

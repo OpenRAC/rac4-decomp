@@ -3,12 +3,12 @@
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
-extern s32 D_002223C4;
+extern s32 frame_counter_full;
 extern s32 pulse_counts[2];
 extern s32 pulse_last_frames[2];
 
 extern f32 math_cos(f32);
-extern u32 func_00454480(u32, u32, f32);
+extern u32 color_mix_pal(u32, u32, f32);
 
 /* Returns a color blended between color_b and a by a pulse that runs on the frame counter: a triangle
    wave (mode 0), a sine to the fourth power (mode 1) or a fixed half. slot picks one of two
@@ -20,8 +20,8 @@ u32 ui_color_pulse_mp(u32 color_a, u32 color_b, s32 period, s32 slot, s32 reset,
     s32 m;
     f32 blend;
 
-    if (*last != D_002223C4) {
-        *last = D_002223C4;
+    if (*last != frame_counter_full) {
+        *last = frame_counter_full;
         (*count)++;
     }
     if (reset) {
@@ -46,5 +46,5 @@ u32 ui_color_pulse_mp(u32 color_a, u32 color_b, s32 period, s32 slot, s32 reset,
         blend = 0.5f;
         break;
     }
-    return func_00454480(color_b, color_a, blend);
+    return color_mix_pal(color_b, color_a, blend);
 }

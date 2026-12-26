@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "menu_packet_parser.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef void (*EventCallback)(void *);
@@ -28,26 +29,26 @@ typedef struct {
     EventCallback fD8;
 } EventCallbacks;
 
-extern EventCallbacks D_00466800;
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern EventCallbacks ssl_cert_event_callbacks;
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 
 #define REPORT_UNREGISTERED_CALLBACK(code) func_L00_004F89C8(26, (code), 14, NULL, 0)
 
 /* Frees a certificate through the installed certificate method. */
-void func_L00_004F7EA0(void *object)
+void ssl_dispatch_cert_free(void *object)
 {
-    if (D_00466800.f04 != NULL) {
-        D_00466800.f04(object);
+    if (ssl_cert_event_callbacks.f04 != NULL) {
+        ssl_cert_event_callbacks.f04(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x70);
     }
 }
 
 /* Takes a reference on a certificate through the installed certificate method. */
-void func_L00_004F7FC0(void *certificate)
+void ssl_dispatch_cert_retain(void *certificate)
 {
-    if (D_00466800.f18 != NULL) {
-        D_00466800.f18(certificate);
+    if (ssl_cert_event_callbacks.f18 != NULL) {
+        ssl_cert_event_callbacks.f18(certificate);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x88);
     }
@@ -56,8 +57,8 @@ void func_L00_004F7FC0(void *certificate)
 /* Frees a certificate name through the installed certificate method. */
 void ssl_dispatch_name_free(void *name)
 {
-    if (D_00466800.f40 != NULL) {
-        D_00466800.f40(name);
+    if (ssl_cert_event_callbacks.f40 != NULL) {
+        ssl_cert_event_callbacks.f40(name);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x7C);
     }
@@ -66,8 +67,8 @@ void ssl_dispatch_name_free(void *name)
 /* Initializes a store context through the installed certificate method. */
 void ssl_dispatch_store_ctx_init(void *object, u32 value, s32 argument, EventNotification notify)
 {
-    if (D_00466800.f84 != NULL) {
-        D_00466800.f84(object, value, argument, notify);
+    if (ssl_cert_event_callbacks.f84 != NULL) {
+        ssl_cert_event_callbacks.f84(object, value, argument, notify);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x8F);
     }
@@ -76,8 +77,8 @@ void ssl_dispatch_store_ctx_init(void *object, u32 value, s32 argument, EventNot
 /* Frees a store context through the installed certificate method. */
 void ssl_dispatch_store_ctx_free(void *object)
 {
-    if (D_00466800.f88 != NULL) {
-        D_00466800.f88(object);
+    if (ssl_cert_event_callbacks.f88 != NULL) {
+        ssl_cert_event_callbacks.f88(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x98);
     }
@@ -86,38 +87,38 @@ void ssl_dispatch_store_ctx_free(void *object)
 /* Cleans up a store context through the installed certificate method. */
 void ssl_dispatch_store_ctx_cleanup(void *object)
 {
-    if (D_00466800.f8C != NULL) {
-        D_00466800.f8C(object);
+    if (ssl_cert_event_callbacks.f8C != NULL) {
+        ssl_cert_event_callbacks.f8C(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x89);
     }
 }
 
 /* Frees a key through the installed certificate method. */
-void func_L00_004F8720(void *object)
+void ssl_dispatch_key_free(void *object)
 {
-    if (D_00466800.fCC != NULL) {
-        D_00466800.fCC(object);
+    if (ssl_cert_event_callbacks.fCC != NULL) {
+        ssl_cert_event_callbacks.fCC(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x86);
     }
 }
 
 /* Takes a reference on a key through the installed certificate method. */
-void func_L00_004F87B0(void *object)
+void ssl_dispatch_key_retain(void *object)
 {
-    if (D_00466800.fD8 != NULL) {
-        D_00466800.fD8(object);
+    if (ssl_cert_event_callbacks.fD8 != NULL) {
+        ssl_cert_event_callbacks.fD8(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x88);
     }
 }
 
 /* Frees a certificate store through the installed certificate method. */
-void func_L00_004F83D8(void *object)
+void ssl_dispatch_store_free(void *object)
 {
-    if (D_00466800.f70 != NULL) {
-        D_00466800.f70(object);
+    if (ssl_cert_event_callbacks.f70 != NULL) {
+        ssl_cert_event_callbacks.f70(object);
     } else {
         REPORT_UNREGISTERED_CALLBACK(0x92);
     }
@@ -125,19 +126,19 @@ void func_L00_004F83D8(void *object)
 
 /* Calls the installed store verification method and returns its result, or 0 when none is
    installed. */
-s32 func_L00_004F8420(void *object, s32 value)
+s32 ssl_dispatch_store_verify(void *object, s32 value)
 {
-    if (D_00466800.f7C == NULL) {
+    if (ssl_cert_event_callbacks.f7C == NULL) {
         return 0;
     }
-    return D_00466800.f7C(object, value);
+    return ssl_cert_event_callbacks.f7C(object, value);
 }
 
-MenuPacketParseObject *func_L00_004F81B8(MenuPacketParseObject **object, s32 *cursor, s64 length)
+MenuPacketParseObject *ssl_dispatch_name_decode(MenuPacketParseObject **object, s32 *cursor, s64 length)
 {
-    if (D_00466800.f50 == NULL) {
+    if (ssl_cert_event_callbacks.f50 == NULL) {
         REPORT_UNREGISTERED_CALLBACK(0x7D);
         return NULL;
     }
-    return D_00466800.f50(object, cursor, length);
+    return ssl_cert_event_callbacks.f50(object, cursor, length);
 }

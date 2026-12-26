@@ -2,7 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q points[32];
@@ -32,24 +34,24 @@ typedef struct {
     f32 angle[4];
 } Moby;
 
-f32 D_00222770 = 0.3f;
-f32 D_00222774 = 1.0f;
-s32 D_00222778 = 0x10806080;
-s32 D_0022277C = 0x10806060;
+f32 energy_orb_bolt_jitter_radius = 0.3f;
+f32 energy_orb_bolt_drift_speed = 1.0f;
+s32 energy_orb_spark_first_color = 0x10806080;
+s32 energy_orb_spark_second_color = 0x10806060;
 f32 D_00222780 = 2.0f;
-s32 D_00222784 = 0x18;
-s32 D_00222788 = 0x35;
-s32 D_0022278C[1] = { 0x14 };
-s32 D_002259FF[1] = { 0x50 };
+s32 energy_orb_spark_texture_id = 0x18;
+s32 energy_orb_spark_alternate_texture_id = 0x35;
+s32 energy_orb_bolt_min_frames[1] = { 0x14 };
+s32 energy_orb_bolt_max_frames[1] = { 0x50 };
 extern vu0_q camera_position;
 
-extern s32 func_00472E40(s32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00472F70(void);
-extern void func_00472FB8(vu0_q *, f32, f32);
-extern s32 func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern s32 rand_below_pal(s32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern void vector_random_in_shell(vu0_q *, f32, f32);
+extern s32 particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 /* A number of 60 Hz frames in 50 Hz frames. */
 static __inline__ s32 frames_50(s32 n) {
@@ -142,9 +144,9 @@ void func_L01_00503EE0(Moby *moby) {
 
     moby->position = vu0_set_w(moby->position, vu0_w_const(0x3F80));
     vars = moby->vars;
-    vars->timer = func_00472E70(frames_50(D_0022278C[0]), frames_50(D_002259FF[0]));
+    vars->timer = rand_int_pal(frames_50(energy_orb_bolt_min_frames[0]), frames_50(energy_orb_bolt_max_frames[0]));
     vars->life = vars->timer;
-    length = func_00472EB8(4.0f, 5.0f);
+    length = rand_range_pal(4.0f, 5.0f);
     construct(32);
     construct(32);
     for (i = 0; i < 32; i++) {
@@ -155,8 +157,8 @@ void func_L01_00503EE0(Moby *moby) {
             qzero_r(&points[i]);
             qzero_r(&velocities[i]);
         } else {
-            func_00472FB8(&points[i], 0.0f, D_00222770);
-            func_00472FB8(&velocities[i], 0.0f, D_00222774 * 0.020000001f);
+            vector_random_in_shell(&points[i], 0.0f, energy_orb_bolt_jitter_radius);
+            vector_random_in_shell(&velocities[i], 0.0f, energy_orb_bolt_drift_speed * 0.020000001f);
         }
         points[i] = raise(points[i], along);
         points[i] = vu0_set_w(points[i], vu0_w_const(0x3F80));
@@ -207,16 +209,16 @@ void func_L01_00503EE0(Moby *moby) {
             s32 start;
             s32 segment;
 
-            func_00472FB8(&direction, D_00222770, D_00222770);
-            start = (s32)func_00472EB8((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            vector_random_in_shell(&direction, energy_orb_bolt_jitter_radius, energy_orb_bolt_jitter_radius);
+            start = (s32)rand_range_pal((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             vars->fork_start[fork] = start;
             copy(&vars->strands[0].fork_points[0][fork], &vars->strands[0].points[start]);
             copy(&vars->strands[0].fork_velocities[0][fork], &vars->strands[0].velocities[start]);
             for (segment = 1; segment < 4; segment++) {
                 vu0_q jitter;
 
-                func_00472FB8(&jitter, 0.1f, 0.1f);
-                func_00472FB8(&vars->strands[0].fork_velocities[segment][fork], 0.0f, D_00222774 * 0.020000001f);
+                vector_random_in_shell(&jitter, 0.1f, 0.1f);
+                vector_random_in_shell(&vars->strands[0].fork_velocities[segment][fork], 0.0f, energy_orb_bolt_drift_speed * 0.020000001f);
                 *(vars->strands[0].fork_points[segment] + fork) = vu0_add_xyz(*(vars->strands[0].fork_points[segment - 1] + fork), direction);
                 *(vars->strands[0].fork_points[segment] + fork) = vu0_add_xyz(*(vars->strands[0].fork_points[segment] + fork), jitter);
             }
@@ -231,16 +233,16 @@ void func_L01_00503EE0(Moby *moby) {
             s32 start;
             s32 segment;
 
-            func_00472FB8(&direction, D_00222770, D_00222770);
-            start = (s32)func_00472EB8((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            vector_random_in_shell(&direction, energy_orb_bolt_jitter_radius, energy_orb_bolt_jitter_radius);
+            start = (s32)rand_range_pal((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             vars->fork_start[fork] = start;
             copy(&vars->strands[1].fork_points[0][fork], &vars->strands[1].points[start]);
             copy(&vars->strands[1].fork_velocities[0][fork], &vars->strands[1].velocities[start]);
             for (segment = 1; segment < 4; segment++) {
                 vu0_q jitter;
 
-                func_00472FB8(&jitter, 0.1f, 0.1f);
-                func_00472FB8(&vars->strands[1].fork_velocities[segment][fork], 0.0f, D_00222774 * 0.020000001f);
+                vector_random_in_shell(&jitter, 0.1f, 0.1f);
+                vector_random_in_shell(&vars->strands[1].fork_velocities[segment][fork], 0.0f, energy_orb_bolt_drift_speed * 0.020000001f);
                 *(vars->strands[1].fork_points[segment] + fork) = vu0_add_xyz(*(vars->strands[1].fork_points[segment - 1] + fork), direction);
                 *(vars->strands[1].fork_points[segment] + fork) = vu0_add_xyz(*(vars->strands[1].fork_points[segment] + fork), jitter);
             }
@@ -257,8 +259,8 @@ void func_L01_00503EE0(Moby *moby) {
 
             vars->strands[0].angle[2] = moby->angle[2];
             vars->strands[0].angle[1] = moby->angle[1];
-            vars->strands[0].angle[1] += func_00472F10(0.0f, 30.0f) * 0.017453292f;
-            vars->strands[0].angle[0] = func_00472F70();
+            vars->strands[0].angle[1] += rand_range_signed_pal(0.0f, 30.0f) * 0.017453292f;
+            vars->strands[0].angle[0] = rand_angle_pal();
             euler_matrix(matrix, vars->strands[0].angle);
             for (i = 0; i < 32; i += 8) {
                 vu0_q position;
@@ -268,9 +270,9 @@ void func_L01_00503EE0(Moby *moby) {
                 place(&position, *(vars->strands[0].points + i), matrix);
                 copy(&velocity, &vars->strands[0].velocities[i]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_00222780));
-                texture = func_00472E40(2) ? D_00222784 : D_00222788;
-                func_L00_0060C1A0(&position, &velocity, &velocity, D_00222778, D_0022277C, i >> 1, 0xF,
-                    frames_50(func_00472E40(10) + 20), texture);
+                texture = rand_below_pal(2) ? energy_orb_spark_texture_id : energy_orb_spark_alternate_texture_id;
+                particle_spawn_type2(&position, &velocity, &velocity, energy_orb_spark_first_color, energy_orb_spark_second_color, i >> 1, 0xF,
+                    frames_50(rand_below_pal(10) + 20), texture);
             }
             for (j = 0; j < 2; j++) {
                 vu0_q position;
@@ -279,9 +281,9 @@ void func_L01_00503EE0(Moby *moby) {
                 place(&position, *(vars->strands[0].fork_points[3] + j), matrix);
                 copy(&velocity, &vars->strands[0].fork_velocities[3][j]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_00222780));
-                func_00472E40(2);
-                func_L00_0060C1A0(&position, &velocity, &velocity, D_00222778, D_0022277C, vars->fork_start[j] >> 1, 0xF,
-                    frames_50(func_00472E40(10) + 20), D_00222788);
+                rand_below_pal(2);
+                particle_spawn_type2(&position, &velocity, &velocity, energy_orb_spark_first_color, energy_orb_spark_second_color, vars->fork_start[j] >> 1, 0xF,
+                    frames_50(rand_below_pal(10) + 20), energy_orb_spark_alternate_texture_id);
             }
         }
     }
@@ -295,8 +297,8 @@ void func_L01_00503EE0(Moby *moby) {
 
             vars->strands[1].angle[2] = moby->angle[2];
             vars->strands[1].angle[1] = moby->angle[1];
-            vars->strands[1].angle[1] += func_00472F10(0.0f, 30.0f) * 0.017453292f;
-            vars->strands[1].angle[0] = func_00472F70();
+            vars->strands[1].angle[1] += rand_range_signed_pal(0.0f, 30.0f) * 0.017453292f;
+            vars->strands[1].angle[0] = rand_angle_pal();
             euler_matrix(matrix, vars->strands[1].angle);
             for (i = 0; i < 32; i += 8) {
                 vu0_q position;
@@ -306,9 +308,9 @@ void func_L01_00503EE0(Moby *moby) {
                 place(&position, *(vars->strands[1].points + i), matrix);
                 copy(&velocity, &vars->strands[1].velocities[i]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_00222780));
-                texture = func_00472E40(2) ? D_00222784 : D_00222788;
-                func_L00_0060C1A0(&position, &velocity, &velocity, D_00222778, D_0022277C, i >> 1, 0xF,
-                    frames_50(func_00472E40(10) + 20), texture);
+                texture = rand_below_pal(2) ? energy_orb_spark_texture_id : energy_orb_spark_alternate_texture_id;
+                particle_spawn_type2(&position, &velocity, &velocity, energy_orb_spark_first_color, energy_orb_spark_second_color, i >> 1, 0xF,
+                    frames_50(rand_below_pal(10) + 20), texture);
             }
             for (j = 0; j < 2; j++) {
                 vu0_q position;
@@ -317,9 +319,9 @@ void func_L01_00503EE0(Moby *moby) {
                 place(&position, *(vars->strands[1].fork_points[3] + j), matrix);
                 copy(&velocity, &vars->strands[1].fork_velocities[3][j]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_00222780));
-                func_00472E40(2);
-                func_L00_0060C1A0(&position, &velocity, &velocity, D_00222778, D_0022277C, vars->fork_start[j] >> 1, 0xF,
-                    frames_50(func_00472E40(10) + 20), D_00222788);
+                rand_below_pal(2);
+                particle_spawn_type2(&position, &velocity, &velocity, energy_orb_spark_first_color, energy_orb_spark_second_color, vars->fork_start[j] >> 1, 0xF,
+                    frames_50(rand_below_pal(10) + 20), energy_orb_spark_alternate_texture_id);
             }
         }
     }

@@ -3,7 +3,7 @@
 #include "names/core.h"
 #include "names/game.h"
 
-extern s32 func_00127A08(s32);
+extern s32 kernel_delay_thread(s32);
 extern s32 sce_sif_call_rpc();
 
 /* retries `sce_sif_call_rpc` up to 100 times, waiting between failures */
@@ -22,7 +22,7 @@ s32 dnas_rpc_call(s32 client, s32 command, s32 a2, s32 a3, s32 t0, s32 t1, s32 t
             result = 0;
             break;
         }
-        if (func_00127A08(10000) < 0) {
+        if (kernel_delay_thread(10000) < 0) {
             result = -1;
             break;
         }

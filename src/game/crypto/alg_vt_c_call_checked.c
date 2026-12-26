@@ -9,9 +9,9 @@ typedef struct {
 
 typedef struct {
     char _p0[0x10];
-    Operations *f10;
+    Operations *algorithm;
     char _p14[0xC];
-    void *f20;
+    void *state;
 } Object;
 
 extern s32 crypto_error_to_status(s32);
@@ -20,7 +20,7 @@ extern s32 crypto_error_to_status(s32);
    translated error. */
 s32 alg_vtC_call_checked(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
-    s32 result = object->f10->fC(object->f20, arg1, arg2, arg3, arg5);
+    s32 result = object->algorithm->fC(object->state, arg1, arg2, arg3, arg5);
     if (result != 0) {
         return crypto_error_to_status(result);
     }

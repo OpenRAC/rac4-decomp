@@ -1,11 +1,12 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 /* C adapted from rac3 func_L39_004D7B38 (L39); names from relocations vs retail. */
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
 
-typedef struct S_004D7B38 {
+typedef struct DnasSession {
     u8 pad0[0x1069C];
     u8 *header_buffer; /* 1069C */
     s32 header_length; /* 106A0 */
@@ -22,14 +23,14 @@ typedef struct S_004D7B38 {
     s32 (*send)(u8 *, s32, s32); /* 10718 */
     u8 pad4[4];
     s32 (*disconnect)(void);   /* 10720 */
-} S_004D7B38;
+} DnasSession;
 
-extern S_004D7B38 dnas_session;
+extern DnasSession dnas_session;
 s32 dnas_build_request(s32 op, s32 arg1, s32 arg2);
-extern s32 func_L00_00511940(void);
+extern s32 dnas_login_cancel_requested(void);
 extern s32 dnas_random_menu(void);
-extern void func_00126BC0(s32);
-extern s32 func_00126BF0(s32);
+extern void signal_sema(s32);
+extern s32 poll_sema(s32);
 
 /* Builds a request, connects, sends header and body as one message and wipes the buffers.
    Returns the bytes sent, or a negative error, and disconnects on failure. */
@@ -45,12 +46,12 @@ s32 dnas_send_request(s32 op, s32 arg1, s32 arg2) {
     if (status < 0) {
         return status;
     }
-    if (func_L00_00511940() > 0) {
+    if (dnas_login_cancel_requested() > 0) {
         return -0x259;
     }
-    func_00126BC0(dnas_session.sema);
+    signal_sema(dnas_session.sema);
     status = dnas_session.connect();
-    func_00126BF0(dnas_session.sema);
+    poll_sema(dnas_session.sema);
     if (status >= 0) {
         d = dnas_session.send_buffer;
         s = dnas_session.header_buffer;
@@ -78,9 +79,9 @@ s32 dnas_send_request(s32 op, s32 arg1, s32 arg2) {
                 q[n] = (u32)((f32)dnas_random_menu() / 2147483520.0f * 256.0f);
             }
         }
-        func_00126BC0(dnas_session.sema);
+        signal_sema(dnas_session.sema);
         status = dnas_session.send(dnas_session.send_buffer, dnas_session.send_length, dnas_session.arg);
-        func_00126BF0(dnas_session.sema);
+        poll_sema(dnas_session.sema);
         if (status >= 0) {
             if (status != dnas_session.send_length) {
                 status = -0x6B;
@@ -117,8 +118,8 @@ s32 dnas_send_request(s32 op, s32 arg1, s32 arg2) {
             q[n] = (u32)((f32)dnas_random_menu() / 2147483520.0f * 256.0f);
         }
     }
-    func_00126BC0(dnas_session.sema);
+    signal_sema(dnas_session.sema);
     dnas_session.disconnect();
-    func_00126BF0(dnas_session.sema);
+    poll_sema(dnas_session.sema);
     return status;
 }

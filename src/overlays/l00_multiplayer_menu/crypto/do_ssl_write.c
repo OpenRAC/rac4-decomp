@@ -6,24 +6,24 @@
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C5C88). */
 typedef struct Type2 Type2;
-typedef struct Type3 {
+typedef struct Ssl2WriteState {
     u8 pad0[0x14];
-    s32 x14;
-    s32 x18;
-    s32 x1C;
-    s32 x20;
-    s32 x24;
+    s32 wpend_tot;
+    s32 wpend_buf;
+    s32 wpend_off;
+    s32 wpend_len;
+    s32 wpend_ret;
     u8 pad28[0x10];
-    s32 x38;
-} Type3;
-typedef struct Type4 {
+    s32 write_ptr;
+} Ssl2WriteState;
+typedef struct SslWriteView {
     u8 pad0[0x10];
-    s32 x10;
+    s32 write_bio;
     u8 pad14[4];
-    s32 x18;
+    s32 rwstate;
     u8 pad1C[0x34];
-    Type3 *p50;
-} Type4;
+    Ssl2WriteState *s2;
+} SslWriteView;
 
 typedef struct Ssl2State {
     /* 0x00 */ s32 three_byte_header;
@@ -61,9 +61,9 @@ typedef struct SslConnection {
 } SslConnection;
 
 extern void *libc_memcpy(void *, const void *, u32);
-extern u32 func_L00_0051A708(void *);
+extern u32 evp_cipher_ctx_block_size(void *);
 extern void ssl2_mac(SslConnection *, u8 *, s32);
-extern void func_L00_00526B18(SslConnection *, s32);
+extern void ssl2_enc(SslConnection *, s32);
 
 /* OpenSSL's do_ssl_write (s2_pkt.c) */
 s32 do_ssl_write(Type2 *ssl, s32 data, s32 data_len) {
@@ -75,7 +75,7 @@ s32 do_ssl_write(Type2 *ssl, s32 data, s32 data_len) {
 
     original_len = len;
     if (s->s2->wpend_len != 0) {
-        return ssl2_write_pending((Type4 *)s, (s32)buf, len);
+        return ssl2_write_pending((SslWriteView *)s, (s32)buf, len);
     }
     if (s->s2->clear_text) {
         mac_size = 0;
@@ -89,7 +89,7 @@ s32 do_ssl_write(Type2 *ssl, s32 data, s32 data_len) {
         padding_len = 0;
         s->s2->three_byte_header = 0;
     } else {
-        block_size = func_L00_0051A708(s->enc_ctx);
+        block_size = evp_cipher_ctx_block_size(s->enc_ctx);
         body_len = len + mac_size;
         if (body_len > s->max_record - 3 && !s->s2->escape) {
             if (body_len > s->max_record - 2) {
@@ -125,7 +125,7 @@ s32 do_ssl_write(Type2 *ssl, s32 data, s32 data_len) {
         s->s2->wact_data_length = len + padding_len;
         ssl2_mac(s, s->s2->mac_data, 1);
         s->s2->wlength += padding_len + mac_size;
-        func_L00_00526B18(s, 1);
+        ssl2_enc(s, 1);
     }
     s->s2->wpend_len = s->s2->wlength;
     if (s->s2->three_byte_header) {
@@ -151,5 +151,5 @@ s32 do_ssl_write(Type2 *ssl, s32 data, s32 data_len) {
     s->s2->wpend_buf = buf;
     s->s2->wpend_ret = len;
     s->s2->wpend_off = 0;
-    return ssl2_write_pending((Type4 *)s, (s32)buf, original_len);
+    return ssl2_write_pending((SslWriteView *)s, (s32)buf, original_len);
 }

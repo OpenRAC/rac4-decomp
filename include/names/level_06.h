@@ -2,6 +2,51 @@
 #ifndef NAMES_LEVEL_06_H
 #define NAMES_LEVEL_06_H
 
+#define is_multiplayer D_0021E694
+#define local_play_mode D_0021E698
+#define texture_bank_identity_order_l06 D_L06_0021E980
+#define cup_list_saved_selection_l06 D_0021F204
+#define cup_list_keep_selection_l06 D_0021F208
+#define cup_list_restore_saved_pending_l06 D_0021F209
+#define cup_list_restore_default_pending_l06 D_0021F20A
+#define cup_list_force_saved_pending_l06 D_0021F20B
 #define current_score_objective D_00222028
+#define score_objective_segment_values D_00222030
+#define quad_corners D_00222410
+#define quad_colors D_00222414
+#define quad_uvs_l06 D_00222418
+#define zero_vector D_00222450
+#define zero_vector_l06 D_L06_00222450
+#define message_table_l06 D_00222524
+#define moby_array D_00222614
+#define moby_array_short D_222614
+#define moby_array_l06 D_L06_00222614
+#define moby_group_last_index D_00222660
+#define moby_group_last_index_short D_222660
+#define moby_group_last_index_l06 D_L06_00222660
+#define level_cuboids D_002226A0
+#define message_voice_stream_l06 D_002226F8
+#define cup_list_gui_l06 D_00222AA0
+#define scripted_scene_l06 D_0023C000
+#define display_setup_clip_packet_l06 D_L06_0023C840
+#define damage_queue D_0023EDC0
+#define display_setup_image_packet_l06 D_L06_00240240
+#define message_playback_state_l06 D_00247760
+#define message_request_queue_l06 D_00247788
+#define texture_registers_l06 D_L06_002663E0
+#define moby_group_lists D_00288A20
+#define moby_group_lists_short D_288A20
+#define moby_group_lists_l06 D_L06_00288A20
+#define level_splines D_002940C0
+#define cup_list_screens_l06 D_0032FDD8
+#define cup_list_entries_l06 D_00330030
+#define hero_list D_00362B38
+#define hero_list_short D_362B38
+#define hero_list_l06 D_L06_00362B38
+#define selector8_interface_l06 D_003A4F20
+#define ring_target_ring_settings D_003A4F48
+#define score_objective_step_values D_003A4F70
+#define moby_front_glow_corners D_003A52E0
+#define quad_texcoord_sets D_003A5320
 
 #endif

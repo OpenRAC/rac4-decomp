@@ -15,16 +15,16 @@ typedef struct Moby {
     u8 pad36[0x31];
     u8 f67;
     u8 pad68[0x30];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x10];
-    struct Vars *vars;
+    struct CratePvars *vars;
     u8 padB0[0xC];
     s16 classId;
     u8 padBE[2];
     vu0_q basis[3];
 } Moby;
 
-typedef struct Vars {
+typedef struct CratePvars {
     u8 pad00[0x130];
     Moby *crate_above;
     Moby *crate_below;
@@ -34,7 +34,7 @@ typedef struct Vars {
     u8 f15E;
     u8 pad15F[0x31];
     Moby *platform;
-} Vars;
+} CratePvars;
 
 typedef struct {
     u8 pad00[0xE];
@@ -48,10 +48,10 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x20];
-    f32 f20;
+    f32 shake_amplitude;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
+    s32 shake_frames;
+    s32 shake_elapsed;
     u8 pad30[0x10];
     f32 f40;
     u8 pad44[4];
@@ -60,9 +60,9 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x40A];
-    s16 f40A;
+    s16 damage_boost_timer;
     u8 pad40C[0x2BA4];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Player;
 
 typedef struct {
@@ -70,32 +70,32 @@ typedef struct {
     void (*broken)(Moby *);
 } Hook;
 
-extern Texture *D_00298958[];
+extern Texture *particle_texture_table[];
 extern Player *hero_pointers[];
 extern Shake cameras;
 extern vu0_q camera_position;
 extern s32 D_00222B50[2];
 extern s32 D_002202CC[2];
 extern s32 game_frame_count;
-extern struct { s32 f21E824; s32 f21E828; } D_0021E824;
+extern struct { s32 f21E824; s32 f21E828; } multiplayer_match_mode;
 extern s32 D_00222D10;
-extern s32 D_00223B20;
+extern s32 crate_break_sound_frame;
 extern s32 D_00223B24;
 s32 recent_crate_break_weight[1] = {0};
 s32 crate_break_decay_frame[1] = {0};
-s32 D_00220F1C = 0x40808080;
+s32 crate_break_puff_color = 0x40808080;
 
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 func_004776D8(Moby *);
-extern void func_00478568(Moby *, Moby *, vu0_q *, vu0_q *);
-extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void platform_get_point_delta(Moby *, Moby *, vu0_q *, vu0_q *);
+extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern void big_blast_spawn(Moby *, vu0_q, vu0_q, f32, s32, s32);
-extern void func_L01_00594B18(s32 *, s32, s32);
-extern Particle *func_L01_005C2388(vu0_q *, s32, f32, f32, f32, f32, f32, s32);
+extern void int_move_toward(s32 *, s32, s32);
+extern Particle *particle_spawn_jittered_puff(vu0_q *, s32, f32, f32, f32, f32, f32, s32);
 
 static __inline__ vu0_q unit_of(vu0_q v) {
     vu0_q r = v;
@@ -111,7 +111,7 @@ typedef struct {
 /* Breaks a crate: plays its sound, removes it from its stack, throws dust and pieces, hides it,
    and lets it explode or start the class 0x1F8 effect. */
 void crate_break(Moby *crate, s32 explode) {
-    Vars *pvars = crate->vars;
+    CratePvars *pvars = crate->vars;
     vu0_q center;
     struct { vu0_q q; } offset;
     vu0_q toCamera;
@@ -127,13 +127,13 @@ void crate_break(Moby *crate, s32 explode) {
     s32 level;
     s32 i;
 
-    if (abs_asm(game_frame_count - D_00223B20) >= 2) {
+    if (abs_asm(game_frame_count - crate_break_sound_frame) >= 2) {
         if (crate->classId == 0x1FF) {
             sound_play_class_on_moby(1, 0, crate, 0x1FF);
         } else {
             sound_play_moby(0, 0, crate);
         }
-        D_00223B20 = game_frame_count;
+        crate_break_sound_frame = game_frame_count;
     }
     if (abs_asm(game_frame_count - D_00223B24) >= 2) {
         D_00223B24 = game_frame_count;
@@ -153,7 +153,7 @@ void crate_break(Moby *crate, s32 explode) {
     place = &center;
     lift = vu0_lit_x(0.3f);
     do {
-        Vars *v = stacked->vars;
+        CratePvars *v = stacked->vars;
 
         v->flags |= 0x20;
         stacked = v->crate_above;
@@ -162,15 +162,15 @@ void crate_break(Moby *crate, s32 explode) {
     center = crate->position;
     center = vu0_add_z(center, lift);
 
-    particle = func_L01_005C2388(place, 1, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f, D_00220F1C);
+    particle = particle_spawn_jittered_puff(place, 1, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f, crate_break_puff_color);
     if (particle != 0) {
-        particle->palette = D_00298958[0x61]->palette;
+        particle->palette = particle_texture_table[0x61]->palette;
     }
     for (i = 0; i < 5; i++) {
-        Particle *next = func_L01_005C2388(place, 1, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f, D_00220F1C);
+        Particle *next = particle_spawn_jittered_puff(place, 1, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f, crate_break_puff_color);
 
         if (next != 0) {
-            next->palette = D_00298958[0x61]->palette;
+            next->palette = particle_texture_table[0x61]->palette;
         }
     }
     /* FAKEMATCH: nothing reads the direction, and neither the test nor the load of the platform leaves code: a struct set in both
@@ -185,7 +185,7 @@ void crate_break(Moby *crate, s32 explode) {
         crate_break_decay_frame[0] = game_frame_count;
         recent_crate_break_weight[0] = 0;
     } else if (game_frame_count != crate_break_decay_frame[0]) {
-        func_L01_00594B18(recent_crate_break_weight, 0, elapsed >> 2);
+        int_move_toward(recent_crate_break_weight, 0, elapsed >> 2);
         crate_break_decay_frame[0] = game_frame_count;
     }
     if (D_00222D10 >= 0xFB && recent_crate_break_weight[0] < 5) {
@@ -235,15 +235,15 @@ void crate_break(Moby *crate, s32 explode) {
             *delta = 0;
 
             if (pvars->platform != 0 && D_002202CC[0] == 0) {
-                func_00478568(crate, pvars->platform, &crate->position, &offset.q);
+                platform_get_point_delta(crate, pvars->platform, &crate->position, &offset.q);
             }
-            func_0047B320(crate, pieces, offset.q, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
+            moby_break_into_pieces(crate, pieces, offset.q, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         }
     }
     crate->state = 3;
     crate->f67 = 0xF;
     crate->flags |= 1;
-    crate->f98 = 0;
+    crate->collision = 0;
     if (explode != 0) {
         pvars->f15E = 1;
         explosion_spawn(vu0_add_xyz(vu0_resize_copy(crate->basis[2], 0.5f), crate->position), 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0.0f, 2.0f,
@@ -255,17 +255,17 @@ void crate_break(Moby *crate, s32 explode) {
         big_blast_spawn(crate, crate->position, toCamera, 5.0f, 1, 1);
         cameras.f40 = 0.2f;
         cameras.f48 = 90;
-        cameras.f20 = 0.3f;
-        cameras.f28 = 60;
-        cameras.f2C = 0;
-        hero_pointers[0]->f40A = 1800;
-        hero_pointers[0]->f2FB0 = 4.0f;
-        if (D_0021E824.f21E824 == 0 && D_0021E824.f21E828 == 1) {
-            hero_pointers[1]->f40A = 1800;
-            hero_pointers[1]->f2FB0 = 4.0f;
+        cameras.shake_amplitude = 0.3f;
+        cameras.shake_frames = 60;
+        cameras.shake_elapsed = 0;
+        hero_pointers[0]->damage_boost_timer = 1800;
+        hero_pointers[0]->damage_multiplier = 4.0f;
+        if (multiplayer_match_mode.f21E824 == 0 && multiplayer_match_mode.f21E828 == 1) {
+            hero_pointers[1]->damage_boost_timer = 1800;
+            hero_pointers[1]->damage_multiplier = 4.0f;
         }
     }
-    if (D_0021E824.f21E824 == 0) {
+    if (multiplayer_match_mode.f21E824 == 0) {
         Hook *hook = class_vtable_get(0x2682, 0, 0x28);
 
         if (hook != 0 && hook->broken != 0) {

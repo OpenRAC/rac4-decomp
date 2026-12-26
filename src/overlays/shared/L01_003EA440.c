@@ -2,11 +2,13 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q pos;
     u8 pad10[0x48 - 0x10];
-    s32 f48;
+    s32 player;
 } GunVars;
 
 typedef struct {
@@ -15,11 +17,11 @@ typedef struct {
 } TextureType;
 
 extern u8 D_00222B50[8];
-extern TextureType D_00298958[];
-extern vu0_q func_L00_005EC1D0(f32, f32);
+extern TextureType particle_texture_table[];
+extern vu0_q vector_random_components_in_range(f32, f32);
 extern s32 rand_below(s32);
-extern s32 func_L01_00677E70(s32);
-extern u8 *func_00493888(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 player_update_effect_detail_rating(s32);
+extern u8 *particle_spawn_falling_flame(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns a gun's muzzle flames: nine pairs of particles stepping back along the barrel. */
 void func_L01_003EA440(u8 *gun) {
@@ -42,17 +44,17 @@ void func_L01_003EA440(u8 *gun) {
     step = *(vu0_q *)(frame + 0x20);
     step = vu0_scale_xyz(step, vu0_const_x(0xBD088889));
     count = 9;
-    if (vars->f48 != 0) {
-        count = func_L01_00677E70(vars->f48) * 2 - 1;
+    if (vars->player != 0) {
+        count = player_update_effect_detail_rating(vars->player) * 2 - 1;
     }
     for (i = 0; i < count; i++) {
-        noise = func_L00_005EC1D0(0.0f, 0.15f);
+        noise = vector_random_components_in_range(0.0f, 0.15f);
         jitter = vu0_add_xyz(pos[0], noise);
         spin = rand_below(0xFF);
-        func_00493888(&jitter, D_00222B50, 4, 0x808080, spin, 127, 127, size * 210000.0f, size * 210000.0f, 0.0f, 1);
-        flame = func_00493888(pos, D_00222B50, 4, 0x203080, spin, 16, 16, 262500.0f, 262500.0f, 0.0f, 1);
+        particle_spawn_falling_flame(&jitter, D_00222B50, 4, 0x808080, spin, 127, 127, size * 210000.0f, size * 210000.0f, 0.0f, 1);
+        flame = particle_spawn_falling_flame(pos, D_00222B50, 4, 0x203080, spin, 16, 16, 262500.0f, 262500.0f, 0.0f, 1);
         if (flame != 0) {
-            flame[2] = *D_00298958[0].texture;
+            flame[2] = *particle_texture_table[0].texture;
         }
         pos[0] = vu0_add_xyz(pos[0], step);
     }

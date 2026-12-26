@@ -4,16 +4,16 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 {
+typedef struct GameSettings {
     u8 pad0[0xA8];
-    u8 fA8[0x10];
-} Type1;
+    u8 camera_modes[0x10];
+} GameSettings;
 
-extern Type1 D_00171D38;
+extern GameSettings game_settings;
 extern s32 camera_invert_pitch[][10];
 extern s32 camera_invert_yaw[][10];
 
-extern void func_00476158(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+extern void math_velocity_approach_accel(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 extern f32 angle_add(f32, f32);
 extern void speed_clamp_to_braking_distance(f32 *, f32, f32);
 
@@ -42,7 +42,7 @@ u8 *vehicle_turret_aim_from_pad(void *arg0, u8 *arg1, u8 *hero, f32 *yaw, f32 *y
         stick_yaw -= *(f32 *)(pad + 0x108);
         stick_pitch += *(f32 *)(pad + 0x10C);
         idx = *(s32 *)(hero + 0x2F10);
-        k = D_00171D38.fA8[idx];
+        k = game_settings.camera_modes[idx];
         stick_yaw = stick_yaw < 1.0f ? stick_yaw : 1.0f;
         stick_yaw = stick_yaw > -1.0f ? stick_yaw : -1.0f;
         stick_pitch = stick_pitch < 1.0f ? stick_pitch : 1.0f;
@@ -58,7 +58,7 @@ u8 *vehicle_turret_aim_from_pad(void *arg0, u8 *arg1, u8 *hero, f32 *yaw, f32 *y
     if (tmp == 0.0f && __builtin_fabsf(*yaw_speed) < 0.0019392548128962517f) {
         *yaw_speed = 0.0f;
     } else {
-        func_00476158(yaw_speed, tmp, 0.0024240685161203146f, 0.0019392548128962517f, max_yaw_speed);
+        math_velocity_approach_accel(yaw_speed, tmp, 0.0024240685161203146f, 0.0019392548128962517f, max_yaw_speed);
     }
     *yaw = angle_add(*yaw, *yaw_speed);
     tmp = stick_pitch * max_pitch_speed;
@@ -70,7 +70,7 @@ u8 *vehicle_turret_aim_from_pad(void *arg0, u8 *arg1, u8 *hero, f32 *yaw, f32 *y
     if (tmp == 0.0f && __builtin_fabsf(*pitch_speed) < 0.024240685626864433f) {
         *pitch_speed = 0.0f;
     } else {
-        func_00476158(pitch_speed, tmp, 0.004848137032240629f, 0.024240685626864433f, max_pitch_speed);
+        math_velocity_approach_accel(pitch_speed, tmp, 0.004848137032240629f, 0.024240685626864433f, max_pitch_speed);
     }
     r = angle_add(*pitch, *pitch_speed);
     r = max_pitch < r ? max_pitch : r;

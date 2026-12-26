@@ -3,11 +3,11 @@
 #include "names/levels.h"
 
 extern s32 moby_array_short;
-extern s32 D_222D60;
-extern u16 *D_28BFE0[];
-extern void func_L01_0064EA50(unsigned char *object, s32 arg1);
+extern s32 moby_group_last_index_short;
+extern u16 *moby_group_lists_short[];
+extern void moby_call_switch_callback(unsigned char *object, s32 arg1);
 
-// Walks the u16 id list of slot group in D_28BFE0, calling func_L01_0064EA50 on each referenced object until a stop condition.
+// Walks the u16 id list of slot group in `moby_group_lists_short`, calling `moby_call_switch_callback` on each referenced object until a stop condition.
 void moby_group_for_each(s32 group, s32 arg1) {
     u16 *entry;
     s32 low;
@@ -17,8 +17,8 @@ void moby_group_for_each(s32 group, s32 arg1) {
         return;
     }
     low = group & 0xFF;
-    entry = D_28BFE0[group];
-    if (low == 0xFF || D_222D60 < group || entry == 0) {
+    entry = moby_group_lists_short[group];
+    if (low == 0xFF || moby_group_last_index_short < group || entry == 0) {
         return;
     }
     for (;;) {
@@ -26,12 +26,12 @@ void moby_group_for_each(s32 group, s32 arg1) {
         if (moby == 0) {
             return;
         }
-        func_L01_0064EA50(moby, arg1);
+        moby_call_switch_callback(moby, arg1);
         entry += 1;
-        if (low == 0xFF || D_222D60 < group || entry == 0) {
+        if (low == 0xFF || moby_group_last_index_short < group || entry == 0) {
             return;
         }
-        if ((s16)entry[-1] < 0 && entry != D_28BFE0[group]) {
+        if ((s16)entry[-1] < 0 && entry != moby_group_lists_short[group]) {
             return;
         }
     }

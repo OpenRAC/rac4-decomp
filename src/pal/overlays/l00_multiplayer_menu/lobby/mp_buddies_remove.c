@@ -2,8 +2,10 @@
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Ctx {
     u8 x0;
@@ -25,18 +27,18 @@ typedef struct Req {
     s32 x28;
 } Req;
 
-extern u16 D_00221890[];
+extern u16 mp_buddies_message_header[];
 extern u8 D_0015CCB0[];
 
 char *libc_strcpy(char *, char *);
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
 s32 net_send_request_1_41(void *, void *, s32);
-void func_0015B558(s32);
+void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);
-void func_0015A080(void);
-s32 func_L00_00779A28(Ctx *c, s32 a);
-s32 func_L00_0076BDE0(u8 *p);
+void net_run_wait_update_callback_pal(void);
+s32 net_request_check_timeout_pal(Ctx *c, s32 a);
+s32 mp_buddies_wait_request(u8 *p);
 s32 mp_buddies_request(u8 *p);
 
 /* Sends a remove-buddy request for the account id and waits for the reply; on success fetches
@@ -49,16 +51,16 @@ s32 mp_buddies_remove(u8 *buddies, s32 account_id) {
     s32 v;
     char *name;
 
-    c = D_002234A4;
+    c = mp_session_pal;
     name = c->x64;
-    r.x0 = D_00221890[0];
+    r.x0 = mp_buddies_message_header[0];
     libc_strcpy(r.x15, name);
     r.x28 = account_id;
     buddies[0x1C] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
-    func_0015B558(net_send_request_1_41(&r, D_0015CCB0, 0));
-    g = (u8 *)&D_001721E0;
+    net_set_last_result_pal(net_send_request_1_41(&r, D_0015CCB0, 0));
+    g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (buddies[0x1C] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
@@ -70,9 +72,9 @@ s32 mp_buddies_remove(u8 *buddies, s32 account_id) {
             break;
         }
         c->x1C = 1;
-        func_0015A080();
+        net_run_wait_update_callback_pal();
         c->x1C = 0;
-        if (func_L00_00779A28(c, 1) == 0) {
+        if (net_request_check_timeout_pal(c, 1) == 0) {
             ok = 0;
             break;
         }
@@ -90,7 +92,7 @@ s32 mp_buddies_remove(u8 *buddies, s32 account_id) {
             }
         }
         if (ok != 0) {
-            ok = func_L00_0076BDE0(buddies);
+            ok = mp_buddies_wait_request(buddies);
             if (ok != 0) {
                 ok = mp_buddies_request(buddies);
             }

@@ -1,7 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,7 +13,7 @@ typedef struct {
 } LevelPuffVars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -24,10 +26,10 @@ typedef struct {
     LevelPuffVars vars;
 } Particle;
 
-extern u8 *D_00276820[];
-extern Particle *func_00490968(s32);
+extern u8 *level_puff_particle_textures[];
+extern Particle *particle_alloc(s32);
 extern s32 rand_below(s32);
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 
@@ -46,7 +48,7 @@ static __inline__ void set_polar(vu0_q *v, f32 angle, f32 length) {
 }
 /* Spawns a grey puff drifting level in a random direction. */
 Particle *particle_spawn_level_puff(vu0_q *position, s32 color, f32 size, f32 rise) {
-    Particle *particle = func_00490968(0x42);
+    Particle *particle = particle_alloc(0x42);
 
     if (particle != 0) {
         LevelPuffVars *vars;
@@ -59,11 +61,11 @@ Particle *particle_spawn_level_puff(vu0_q *position, s32 color, f32 size, f32 ri
         particle->render = 0x48;
         particle->blend = 1;
         if (rand_below(0x100) & 1) {
-            particle->texture = D_00276820[0][0];
+            particle->texture = level_puff_particle_textures[0][0];
         } else {
-            particle->texture = D_00276820[0][1];
+            particle->texture = level_puff_particle_textures[0][1];
         }
-        particle->angle = func_001633D0();
+        particle->angle = random_next_int();
         vars = &particle->vars;
         particle->life = 4;
         particle->size = size * 210000.0f;

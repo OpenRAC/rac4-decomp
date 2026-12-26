@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x31];
@@ -16,9 +18,9 @@ typedef struct {
 
 extern f32 D_00222B8C;
 extern f32 D_00222B88;
-extern s32 D_0021E824;
-extern s32 D_0021E828;
-extern f32 func_L01_00677C40(Run *);
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
+extern f32 hero_get_nearest_distance(Run *);
 
 /* Updates the elapsed value of the player's record and returns a rating from 1 to 5, which drops
    as two load fractions, the mode and that value rise. */
@@ -33,7 +35,7 @@ s32 func_L01_00677CE0(Score *player) {
         if (player->skip_time) {
             *(s32 *)&player->time = 0;
         } else {
-            player->time = func_L01_00677C40(player->run);
+            player->time = hero_get_nearest_distance(player->run);
         }
     }
     rating = 5;
@@ -46,10 +48,10 @@ s32 func_L01_00677CE0(Score *player) {
     if (0.98f <= D_00222B8C) {
         rating--;
     }
-    if (D_0021E824 == 1) {
+    if (multiplayer_match_mode == 1) {
         rating--;
     }
-    if (D_0021E824 == 0 && D_0021E828 == 1) {
+    if (multiplayer_match_mode == 0 && coop_campaign_active == 1) {
         rating -= 2;
     }
     if (10.0f <= player->time) {

@@ -63,7 +63,7 @@ typedef struct {
     u8 pad04[0x3EC - 4];
     f32 cooldown;
     u8 pad3F0[0x22F0 - 0x3F0];
-    Object *weapon, *weapon_second;
+    Object *weapon_moby, *second_weapon_moby;
     u8 f22F8;
     u8 pad22F9[7];
     s32 flags, frame;
@@ -94,9 +94,9 @@ typedef struct {
     u8 *equipment;
     u8 pad26E8[0x2EF0 - 0x26E8];
     Object *parent;
-} Owner;
+} EquipmentHero;
 
-extern s32 D_L00_0022218C;
+extern s32 level_frame_count_l00;
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count;
 extern s32 is_multiplayer;
@@ -113,7 +113,7 @@ extern s32 func_L00_006BEC80(s32, Object *);
 
 /* Sets a new item moby's two level-of-detail bytes by whether the hero is local and the player
    count setting, and byte 16 when its model has the flag. */
-static inline void set_detail(Owner *p, Object *obj)
+static inline void set_detail(EquipmentHero *p, Object *obj)
 {
     if (!p->is_local || *hero_count_ptr >= 2) {
         obj->low = 0;
@@ -127,7 +127,7 @@ static inline void set_detail(Owner *p, Object *obj)
 
 /* Initializes a new weapon moby from its definition, stores it as the first or second weapon and
    works out the weapon's remaining cooldown in seconds. */
-static inline void setup(Owner *p, Object *obj, s32 id, Descriptor *def, s32 secondary)
+static inline void setup(EquipmentHero *p, Object *obj, s32 id, Descriptor *def, s32 secondary)
 {
     s32 frames_since_use;
     f32 seconds_left;
@@ -141,8 +141,8 @@ static inline void setup(Owner *p, Object *obj, s32 id, Descriptor *def, s32 sec
     obj->state |= 0x10;
     func_00549840(obj, def->fields.selector, weapon_get_level(p->equipment, def->fields.selector));
     set_detail(p, obj);
-    if (secondary) p->weapon_second = obj;
-    else p->weapon = obj;
+    if (secondary) p->second_weapon_moby = obj;
+    else p->weapon_moby = obj;
     p->f2308 = 0;
     p->mode = 2;
     frames_since_use = game_frame_count - func_L00_006FFE50(p->equipment, id);
@@ -177,13 +177,13 @@ static inline void setup(Owner *p, Object *obj, s32 id, Descriptor *def, s32 sec
    accessory outside multiplayer and two class 0x262D mobys; it also deletes a stale moby. */
 void hero_spawn_equipment_mobys(void *hero_ptr)
 {
-    Owner *hero = hero_ptr;
+    EquipmentHero *hero = hero_ptr;
     Descriptor desc;
     Object *obj;
     Pair *pair;
     s32 id;
 
-    if (!hero->weapon && D_L00_0022218C > hero->frame && (!hero->required || hero->required == hero->requested_weapon)) {
+    if (!hero->weapon_moby && level_frame_count_l00 > hero->frame && (!hero->required || hero->required == hero->requested_weapon)) {
         id = hero->requested_weapon;
         if (!id) {
             id = 1;
@@ -198,14 +198,14 @@ void hero_spawn_equipment_mobys(void *hero_ptr)
             obj = moby_spawn(desc.fields.classId, desc.fields.privateSize);
             if (obj) {
                 setup(hero, obj, id, &desc, 1);
-                pair = hero->weapon->pair;
-                pair->other = hero->weapon_second;
+                pair = hero->weapon_moby->pair;
+                pair->other = hero->second_weapon_moby;
                 pair->primary = 1;
-                pair = hero->weapon_second->pair;
-                pair->other = hero->weapon;
+                pair = hero->second_weapon_moby->pair;
+                pair->other = hero->weapon_moby;
                 pair->primary = 0;
             }
-            hero->weapon->paired = 1;
+            hero->weapon_moby->paired = 1;
         }
     }
     if (!hero->accessory) {
@@ -229,7 +229,7 @@ void hero_spawn_equipment_mobys(void *hero_ptr)
     {
         Object *current = NULL;
 
-        if (hero->mode == 2) current = hero->weapon;
+        if (hero->mode == 2) current = hero->weapon_moby;
         if (func_L00_006BEC80((s32)hero, current)) current->state |= 0x10;
     }
     hero->f2368 = 17;

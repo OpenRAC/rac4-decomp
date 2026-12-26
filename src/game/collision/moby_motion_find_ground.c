@@ -2,22 +2,23 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/game_data.h"
 #include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 collision;
 } Class;
 
 typedef struct {
     u8 pad0[0x24];
     Class *f24;
     u8 pad28[0x98 - 0x28];
-    s32 f98;
-} Object;
+    s32 collision;
+} Moby;
 
 typedef struct {
-    s32 f0;
+    s32 flags;
     u8 pad4[0xC];
     f32 f10;
     f32 f14;
@@ -28,41 +29,41 @@ typedef struct {
     u8 pad33[3];
     u16 f36;
     u8 pad38[0x54 - 0x38];
-    Object *f54;
+    Moby *ground_moby;
     u8 pad58[4];
-    Object *f5C;
+    Moby *f5C;
     u8 pad60[0x78 - 0x60];
-    f32 f78;
+    f32 radius;
     u8 pad7C[0xE0 - 0x7C];
-    f32 fE0;
-    f32 fE4;
-    s32 fE8;
-    s32 fEC;
+    f32 ground_slope;
+    f32 ground_height;
+    s32 ground_surface;
+    s32 ground_frame;
     u8 padF0[4];
     s32 fF4;
     f32 fF8;
     s32 fFC;
     u8 pad100[0x40];
-    vu0_q f140;
+    vu0_q ground_normal;
     u8 pad150[0x20];
-    vu0_q f170;
-    vu0_q f180;
-} Ground;
+    vu0_q hit_point;
+    vu0_q hit_normal;
+} MobyMotion;
 
 typedef struct {
     u8 pad0[0x18];
-    Object *f18;
+    Moby *moby;
     u8 pad1C[4];
-    vu0_q f20;
+    vu0_q point;
     u8 pad30[0x10];
-    vu0_q f40;
-} Hit;
+    vu0_q normal;
+} CollisionHit;
 
-extern Hit D_00239740;
+extern CollisionHit coll_hit;
 extern s32 game_frame_count;
-extern s32 func_00483368(void *);
+extern s32 moby_get_jump_state(void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_00445488(void);
+extern s32 collision_hit_material(void);
 extern f32 math_atan2(f32, f32);
 
 static __inline__ f32 length_xy(vu0_q v) {
@@ -76,15 +77,15 @@ static __inline__ f32 slope(vu0_q normal) {
 }
 
 static __inline__ vu0_q *hit_point(void) {
-    return &D_00239740.f20;
+    return &coll_hit.point;
 }
 
 static __inline__ vu0_q *hit_normal(void) {
-    return &D_00239740.f40;
+    return &coll_hit.normal;
 }
 
-static __inline__ Object *hit_object(void) {
-    return D_00239740.f18;
+static __inline__ Moby *hit_object(void) {
+    return coll_hit.moby;
 }
 
 static __inline__ vu0_q up_axis(void) {
@@ -95,11 +96,11 @@ static __inline__ vu0_q up_axis(void) {
 }
 
 /* Keeps the height, object and slope of the last hit. */
-static __inline__ void set_ground(Ground *m) {
-    m->fE4 = vu0_lane_z(*hit_point());
-    m->f54 = hit_object();
-    m->fE0 = slope(*hit_normal());
-    m->f140 = *hit_normal();
+static __inline__ void set_ground(MobyMotion *m) {
+    m->ground_height = vu0_lane_z(*hit_point());
+    m->ground_moby = hit_object();
+    m->ground_slope = slope(*hit_normal());
+    m->ground_normal = *hit_normal();
 }
 
 static __inline__ f32 clamp(f32 x, f32 low, f32 high) {
@@ -108,10 +109,10 @@ static __inline__ f32 clamp(f32 x, f32 low, f32 high) {
 }
 
 /* Keeps the last hit and how deep it lies in the reach around the point: 1 at its centre, 0 at its edge. */
-static __inline__ void set_depth(Ground *m, f32 z, vu0_q *pos) {
-    m->fF8 = 1.0f - fabs_asm(z - (vu0_lane_z(*pos) + m->f78)) / m->f78;
-    m->f180 = *hit_normal();
-    m->f170 = *hit_point();
+static __inline__ void set_depth(MobyMotion *m, f32 z, vu0_q *pos) {
+    m->fF8 = 1.0f - fabs_asm(z - (vu0_lane_z(*pos) + m->radius)) / m->radius;
+    m->hit_normal = *hit_normal();
+    m->hit_point = *hit_point();
     m->fF8 = clamp(m->fF8, 0.0f, 1.0f);
 }
 
@@ -121,7 +122,7 @@ static __inline__ s32 pick(s32 mask, s32 kind) {
 }
 
 /* Finds the ground, or the liquid over it, below a point and stores its height, slope and object. */
-void moby_motion_find_ground(void *moby, Ground *motion, vu0_q *pos, f32 height) {
+void moby_motion_find_ground(void *moby, MobyMotion *motion, vu0_q *pos, f32 height) {
     vu0_q start, end;
     s32 mask;
     s32 solid;
@@ -129,7 +130,7 @@ void moby_motion_find_ground(void *moby, Ground *motion, vu0_q *pos, f32 height)
     start = *pos;
     start = vu0_add_z(start, vu0_float_x(motion->f10 + 0.1f));
     if (height <= 0.0f) {
-        if (motion->fF4 > 0 || func_00483368(moby)) {
+        if (motion->fF4 > 0 || moby_get_jump_state(moby)) {
             height = motion->f14 + 16.0f;
         } else {
             height = motion->f14 + 2.0f;
@@ -139,63 +140,63 @@ void moby_motion_find_ground(void *moby, Ground *motion, vu0_q *pos, f32 height)
     end = vu0_sub_z(end, vu0_float_x(height));
     mask = 4;
     if (motion->f32 >= 3) {
-        if (motion->f0 & 0x4000) {
+        if (motion->flags & 0x4000) {
             mask |= 0x10;
         }
-    } else if (motion->f0 & 0x2000) {
+    } else if (motion->flags & 0x2000) {
         mask |= 0x10;
     }
-    if (motion->f0 & 0x200) {
+    if (motion->flags & 0x200) {
         mask |= 2;
     }
     solid = 0;
     if (motion->f5C != 0) {
-        solid = motion->f5C->f98 != 0;
+        solid = motion->f5C->collision != 0;
     }
     if (solid) {
-        motion->f5C->f98 = 0;
+        motion->f5C->collision = 0;
     }
     motion->f36++;
-    motion->f54 = 0;
-    motion->fE8 = -1;
+    motion->ground_moby = 0;
+    motion->ground_surface = -1;
     motion->fF8 = 0.0f;
     if (coll_test_line(&start, &end, mask, moby, 0)) {
-        s32 kind = func_00445488();
+        s32 kind = collision_hit_material();
 
-        motion->fE8 = kind;
-        if ((motion->f0 & 0x1000) && kind >= 0 && ((motion->f1C >> kind) & 1)) {
+        motion->ground_surface = kind;
+        if ((motion->flags & 0x1000) && kind >= 0 && ((motion->f1C >> kind) & 1)) {
             motion->fFC = kind;
             set_depth(motion, vu0_lane_z(*hit_point()), pos);
             motion->f36++;
             if (coll_test_line(&start, &end, pick(mask | 0x20, kind), moby, 0)) {
                 set_ground(motion);
             } else {
-                motion->f54 = 0;
-                motion->fE0 = 0.0f;
-                motion->fE4 = vu0_load_f((f32 *)&motion->f170 + 2) - 0.2f;
-                motion->f140 = up_axis();
+                motion->ground_moby = 0;
+                motion->ground_slope = 0.0f;
+                motion->ground_height = vu0_load_f((f32 *)&motion->hit_point + 2) - 0.2f;
+                motion->ground_normal = up_axis();
             }
-        } else if (motion->fE8 == 14) {
+        } else if (motion->ground_surface == 14) {
             set_ground(motion);
-            motion->fFC = motion->fE8;
-            set_depth(motion, motion->fE4 + 0.2f, pos);
-            motion->f170 = vu0_add_z(motion->f170, vu0_const_x(0x3E4CCCCD));
+            motion->fFC = motion->ground_surface;
+            set_depth(motion, motion->ground_height + 0.2f, pos);
+            motion->hit_point = vu0_add_z(motion->hit_point, vu0_const_x(0x3E4CCCCD));
         } else {
             set_ground(motion);
             motion->fFC = -1;
             motion->fF8 = 0.0f;
         }
     } else {
-        motion->f140 = 0;
-        motion->fE4 = 0.0f;
-        motion->f54 = 0;
-        motion->fE8 = -1;
+        motion->ground_normal = 0;
+        motion->ground_height = 0.0f;
+        motion->ground_moby = 0;
+        motion->ground_surface = -1;
         motion->fFC = -1;
-        motion->fE0 = 0.0f;
+        motion->ground_slope = 0.0f;
         motion->fF8 = 0.0f;
     }
     if (solid) {
-        motion->f5C->f98 = motion->f5C->f24->f10;
+        motion->f5C->collision = motion->f5C->f24->collision;
     }
-    motion->fEC = game_frame_count;
+    motion->ground_frame = game_frame_count;
 }

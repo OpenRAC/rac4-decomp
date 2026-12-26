@@ -14,13 +14,13 @@ typedef struct {
     u8 *q;
     u8 **pp;
     s32 line;
-} Type1;
+} Asn1DecodeContext;
 
 extern void ERR_put_error(int, int, int, int, int);
-extern void *func_L00_0052FE48(void);
+extern void *X509_SIG_new(void);
 extern void X509_SIG_free(void *);
-extern s32 asn1_Finish(Type1 *);
-extern s32 func_L00_005360B8(Type1 *, s64 *);
+extern s32 asn1_Finish(Asn1DecodeContext *);
+extern s32 asn1_GetSequence(Asn1DecodeContext *, s64 *);
 extern void asn1_add_error(u8 *, s32);
 extern void *d2i_ASN1_OCTET_STRING(void *, u8 **, s64);
 extern void *d2i_X509_ALGOR(void *, u8 **, s64);
@@ -28,7 +28,7 @@ extern void *d2i_X509_ALGOR(void *, u8 **, s64);
 /* Decodes a DER record of algorithm and digest OCTET STRING into *out or a new object. Returns the
    object, or null after reporting an error. */
 void *d2i_X509_SIG(void **out, u8 **pp, s64 length) {
-    Type1 c;
+    Asn1DecodeContext c;
     void **sig;
 
     c.pp = pp;
@@ -36,13 +36,13 @@ void *d2i_X509_SIG(void **out, u8 **pp, s64 length) {
     c.error = 4;
     if (out != NULL && *out != NULL) {
         sig = *out;
-    } else if ((sig = func_L00_0052FE48()) == NULL) {
+    } else if ((sig = X509_SIG_new()) == NULL) {
         c.line = 0x29;
         goto err;
     }
     c.p = *pp;
     c.max = (length == 0) ? 0 : c.p + length;
-    if (!func_L00_005360B8(&c, &length)) {
+    if (!asn1_GetSequence(&c, &length)) {
         c.line = 0x2C;
         goto err;
     }

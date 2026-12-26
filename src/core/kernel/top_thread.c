@@ -5,22 +5,22 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    u8 f0;
+    u8 kind;
     u8 id;
 } ThreadRequest;
 
 typedef struct {
-    s32 x0;
+    s32 read_index;
     s32 x4;
     ThreadRequest ent[0x200];
 } ThreadRequestQueue;
 
 extern s32 top_thread_sema;
-extern char D_00192D50[];
-extern s32 func_00126BE0(s32);
-extern void func_00126AD0(s32);
-extern void func_00126A50(s32);
-extern void func_00126B10(s32);
+extern char str_internel_error_in_libkernl_a[];
+extern s32 wait_sema(s32);
+extern void wakeup_thread(s32);
+extern void rotate_thread_ready_queue(s32);
+extern void suspend_thread(s32);
 extern void boot_serial_printf(const char *, ...);
 
 /* Service thread loop: waits on a semaphore, takes the next request from a 512-entry ring and
@@ -30,21 +30,21 @@ void top_thread(ThreadRequestQueue *queue) {
     s32 i;
 
     while (1) {
-        func_00126BE0(top_thread_sema);
-        i = queue->x0 & 0x1FF;
-        queue->x0 = i + 1;
-        switch (queue->ent[i].f0) {
+        wait_sema(top_thread_sema);
+        i = queue->read_index & 0x1FF;
+        queue->read_index = i + 1;
+        switch (queue->ent[i].kind) {
         case 0:
-            func_00126AD0(queue->ent[i].id);
+            wakeup_thread(queue->ent[i].id);
             break;
         case 1:
-            func_00126A50(queue->ent[i].id);
+            rotate_thread_ready_queue(queue->ent[i].id);
             break;
         case 2:
-            func_00126B10(queue->ent[i].id);
+            suspend_thread(queue->ent[i].id);
             break;
         default:
-            boot_serial_printf(D_00192D50);
+            boot_serial_printf(str_internel_error_in_libkernl_a);
             break;
         }
     }

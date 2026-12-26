@@ -3,28 +3,29 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x47];
     u8 f67;
     u8 pad68[0x44];
-    struct Vars *fAC;
+    struct SquadBotVars *pvars;
     u8 padB0[0xC];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[0x12];
     vu0_q fD0;
     u8 padE0[0x18];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
-typedef struct Vars {
+typedef struct SquadBotVars {
     u8 pad0[0x6C4];
     Moby *f6C4;
     u8 pad6C8[0x18];
     vu0_q f6E0;
-} Vars;
+} SquadBotVars;
 
 typedef struct {
     u8 pad0[0x18];
@@ -43,16 +44,16 @@ extern Hit trace_result;
 extern f32 math_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern Info *func_0048F440(Moby *);
+extern Info *moby_get_target_info(Moby *);
 
 /* Where the object goes to stand behind its target: beside it, on the ground there.
    A target that stands on another object is replaced by that one. */
-void func_L01_004A5B20(Moby *moby, Moby **target, vu0_q *out) {
-    Vars *vars = moby->fAC;
+void squad_bot_find_spot_behind_target(Moby *moby, Moby **target, vu0_q *out) {
+    SquadBotVars *vars = moby->pvars;
     s32 tries;
 
     if (*target == NULL) {
-        *out = moby->f10;
+        *out = moby->position;
         return;
     }
     tries = 1;
@@ -66,24 +67,24 @@ void func_L01_004A5B20(Moby *moby, Moby **target, vu0_q *out) {
         Moby *other;
         Info *info;
 
-        *out = vu0_sub_xyz((*target)->f10, vars->f6E0);
+        *out = vu0_sub_xyz((*target)->position, vars->f6E0);
         *out = vu0_set_z(*out, vu0_const_x(0x3F000000));
         distance = 2.2f;
-        if (vars->f6C4->fBC == 0x2639) {
+        if (vars->f6C4->class_id == 0x2639) {
             distance = 3.2f;
         }
         step = vu0_resize_xy(out, distance);
-        *out = vu0_add_xyz((*target)->f10, step);
+        *out = vu0_add_xyz((*target)->position, step);
         other = *target;
-        if (other->fBC == 0x2073) {
-            f32 angle = math_atan2(vec_x(*out) - vec_x(other->f10), vec_y(*out) - vec_y(other->f10));
+        if (other->class_id == 0x2073) {
+            f32 angle = math_atan2(vec_x(*out) - vec_x(other->position), vec_y(*out) - vec_y(other->position));
 
-            if (angle_sub(other->fF8, angle) > 0.0f) {
+            if (angle_sub(other->yaw, angle) > 0.0f) {
                 step = vu0_scale_xyz(vu0_neg_xyz((*target)->fD0), vu0_lit_x(2.2f));
             } else {
                 step = vu0_scale_xyz((*target)->fD0, vu0_lit_x(2.2f));
             }
-            *out = vu0_add_xyz((*target)->f10, step);
+            *out = vu0_add_xyz((*target)->position, step);
         }
         low = *out;
         high = *out;
@@ -97,7 +98,7 @@ void func_L01_004A5B20(Moby *moby, Moby **target, vu0_q *out) {
         if (trace_result.f18 == NULL || tries >= 4) {
             return;
         }
-        info = func_0048F440(trace_result.f18);
+        info = moby_get_target_info(trace_result.f18);
         if (info == NULL || info->f8 != 1 || trace_result.f18->f67) {
             return;
         }

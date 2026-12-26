@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -22,14 +23,14 @@ typedef union {
     u8 bytes[8];
 } Flags;
 
-extern s32 func_0011A2DC(void *, void *, s32);
+extern s32 libc_memcmp(void *, void *, s32);
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern s32 func_0051A708(s32);
 extern void func_00540840(s32, u8 *, u8 *, s32);
 extern s32 func_00540E70(s32);
 extern void ERR_put_error(int, int, int, int, int);
 extern void ssl3_send_alert(void *, s32, s32);
-extern u8 D_004AF9B8[];
+extern u8 tls1_zero_sequence_bytes[];
 
 /* Encrypts or decrypts the current record in place, adding block padding when sending and
    checking and removing it when receiving. Returns 0 after sending an alert for bad padding. */
@@ -88,7 +89,7 @@ s32 tls1_enc(u8 *ssl, s32 is_send) {
             want = pad;
             pad++;
             if (*(u64 *)(ssl + 0x100) & 0x200) {
-                if (func_0011A2DC(*(u8 **)(ssl + 0x54) + 0xC, D_004AF9B8, 8) == 0 && !(last & 1)) {
+                if (libc_memcmp(*(u8 **)(ssl + 0x54) + 0xC, tls1_zero_sequence_bytes, 8) == 0 && !(last & 1)) {
                     (*(Flags **)(ssl + 0x54))->flags |= 8;
                 }
                 if ((*(Flags **)(ssl + 0x54))->flags & 8) {

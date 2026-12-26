@@ -1,15 +1,17 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
-extern s64 (*D_L00_00498E20)(void);
-extern s32 func_00127360(void);
+extern s64 (*crypto_id_callback)(void);
+extern s32 libc_glue_getpid(void);
 
 /* Returns the thread id from the installed callback, or from the platform default. */
 /* Use the registered key provider when available. */
 s64 crypto_thread_id(void)
 {
-    if (D_L00_00498E20 == NULL)
-        return func_00127360();
-    return D_L00_00498E20();
+    if (crypto_id_callback == NULL)
+        return libc_glue_getpid();
+    return crypto_id_callback();
 }

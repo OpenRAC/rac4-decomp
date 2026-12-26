@@ -14,7 +14,7 @@ typedef struct mc {
 
 extern void libc_malloc_lock(s32);
 extern void libc_malloc_unlock(s32);
-extern void *func_00124F98(s32, u32);
+extern void *libc_malloc_r(s32, u32);
 extern void libc_free_r(s32, void *);
 extern u64 func_00130480(u64, u64);
 
@@ -37,13 +37,13 @@ void *libc_memalign_r(s32 reent_ptr, u32 alignment, u32 bytes) {
     long remainder_size;
 
     if (alignment <= 16) {
-        return func_00124F98(reent_ptr, bytes);
+        return libc_malloc_r(reent_ptr, bytes);
     }
     if (alignment < 16) {
         alignment = 16;
     }
     nb = (bytes + 19 < 31) ? 16 : ((bytes + 19) & ~15);
-    m = (char *)func_00124F98(reent_ptr, nb + alignment + 16);
+    m = (char *)libc_malloc_r(reent_ptr, nb + alignment + 16);
     if (m == 0) {
         return 0;
     }

@@ -19,8 +19,8 @@ typedef struct {
 } Manager;
 extern Manager gui_manager[];
 extern u32 D_00220B50;
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, u32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, u32);
 typedef s32 (*Callback)(Object *, s32, s32, s32, s32);
 extern Callback gui_handlers_find_rect(void *, u32);
 static inline Manager *getManager(void)
@@ -28,7 +28,7 @@ static inline Manager *getManager(void)
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_00502150();
+    return gui_manager_init();
 }
 static inline Object *valid(Object *p)
 {
@@ -43,7 +43,7 @@ static inline Object *getTyped(u32 id)
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_00501658(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 extern char gui_get_rect_handlers[];
 static inline Callback handler(u32 kind)
@@ -53,7 +53,7 @@ static inline Callback handler(u32 kind)
 /* Finds the element with this key in the current page and calls the rectangle query handler
    registered for its type. Returns the handler's result, or 0 when there is no such element or
    handler. */
-s32 func_005061B0(u32 key, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+s32 gui_element_get_rect(u32 key, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     s32 result = 0;
     Object *element = getTyped(key);

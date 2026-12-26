@@ -1,14 +1,15 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 extern u32 moby_array_short;
-extern u32 D_222D2C;
+extern u32 moby_array_end_short;
 extern void *func_L00_005DEBD0(s32, s32, s32);
 extern void func_00585D88(void *);
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 
-/* Adds each entry from `moby_array_short` up to D_222D2C that passes the func_L00_005DEBD0 test to the list at +0x6C, then runs two calls. */
+/* Adds each entry from `moby_array_short` up to `moby_array_end_short` that passes the func_L00_005DEBD0 test to the list at +0x6C, then runs two calls. */
 void func_L01_004D9120(u8 *arg0)
 {
     u8 *obj;
@@ -21,15 +22,15 @@ void func_L01_004D9120(u8 *arg0)
     *(s32 *)(obj + 0x8C) = 0;
     list = (u32)(obj + 0x6C);
     cur = moby_array_short;
-    if (cur < D_222D2C) {
+    if (cur < moby_array_end_short) {
         for (;;) {
             if (func_L00_005DEBD0(*(s16 *)(cur + 0xBC), 5, 0x10) != 0) {
                 n = *(s32 *)(obj + 0x8C);
                 *(u32 *)(list + (n << 2)) = cur;
                 *(s32 *)(obj + 0x8C) = n + 1;
-                lim = D_222D2C;
+                lim = moby_array_end_short;
             } else {
-                lim = D_222D2C;
+                lim = moby_array_end_short;
             }
             cur += 0x100;
             if (!(cur < lim)) {
@@ -38,5 +39,5 @@ void func_L01_004D9120(u8 *arg0)
         }
     }
     func_00585D88(arg0);
-    func_L01_00591BD8(arg0, 1, -1);
+    moby_set_state_level(arg0, 1, -1);
 }

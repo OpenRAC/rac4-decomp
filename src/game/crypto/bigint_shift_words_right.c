@@ -2,7 +2,7 @@
 #include "names/game.h"
 /* Ported from rac3-decomp's func_L39_00515030 (src/levels/39_multiplayer_menu/L39_005103A0.c, GPL-3.0), the same code in both games. */
 
-extern s32 func_00403358(void *, void *, s32);
+extern s32 mem_move_checked(void *, void *, s32);
 typedef struct { s32 capacity; s32 count; long *words; } BigInt;
 /* Drops the lowest words of a big number, as many as shift; if none remain it becomes the single
    word 0. */
@@ -22,6 +22,6 @@ s32 bigint_shift_words_right(s32 shift, BigInt *number) {
         return 0;
     }
     d = number->words;
-    func_00403358(d, (u8 *) d + i, bytes);
+    mem_move_checked(d, (u8 *) d + i, bytes);
     return 0;
 }

@@ -7,11 +7,11 @@
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver_mp_menu(s32, s32, s32, u32);
 
-extern s32 func_L00_0050E628(s32, u8 *, u8 *, u8 *);
-extern s32 func_L00_0050F208(u8 *, u8 *);
-extern s32 func_L00_0050DDB8(s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L00_0050F478(u8 *, u8 *, u8 *, u32 *);
-extern s32 func_L00_005346D8(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
+extern s32 dnas_read_challenge_data(s32, u8 *, u8 *, u8 *);
+extern s32 dnas_digest_report(u8 *, u8 *);
+extern s32 dnas_triple_cbc_decrypt_three_keys(s32, s32, s32, s32, s32, s32, s32);
+extern s32 dnas_read_protected_record(u8 *, u8 *, u8 *, u32 *);
+extern s32 crypto_process_buffer_128_mp_menu(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
 extern s32 dnas_random_menu(void);
 
 /* Reads the challenge data, derives keys from the report, signs the input digest with a
@@ -34,23 +34,23 @@ s32 dnas_build_challenge_reply(u8 *input, u8 *report, u8 *challenge, u8 *respons
     DNAS_BEGIN(func_L00_0050E8F8, 0, func_L00_005336A0);
     public_key = challenge + 0x20;
     wrapped_key = challenge + 0xA0;
-    if (func_L00_0050E628(0x10000, input, challenge, nonce) < 0) {
+    if (dnas_read_challenge_data(0x10000, input, challenge, nonce) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L00_0050F208(report, key) < 0) {
+    if (dnas_digest_report(report, key) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L00_0050DDB8((s32)wrapped_key, (s32)key, (s32)(key + 8), (s32)(key + 16), (s32)key2, (s32)(key + 24), 4) < 0) {
+    if (dnas_triple_cbc_decrypt_three_keys((s32)wrapped_key, (s32)key, (s32)(key + 8), (s32)(key + 16), (s32)key2, (s32)(key + 24), 4) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L00_0050F478(input, key2, plain, &len) < 0) {
+    if (dnas_read_protected_record(input, key2, plain, &len) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L00_005346D8(public_key, 0x80, plain, len, encrypted, 0x80, &len2) < 0) {
+    if (crypto_process_buffer_128_mp_menu(public_key, 0x80, plain, len, encrypted, 0x80, &len2) < 0) {
         ret = -1;
         goto wipe;
     }

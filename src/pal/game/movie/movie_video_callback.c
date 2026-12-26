@@ -13,11 +13,11 @@ typedef struct {
     u64 first, second;
 } Block;
 extern Stream *video_decoder;
-extern char D_003D3210[];
+extern char str_pts_buffer_overflow[];
 extern void video_dec_begin_put(Stream *, u8 **, s32 *, u8 **, s32 *);
 extern s32 copy_two_spans(u8 *, s32, u8 *, s32, const u8 *, s32, const u8 *, s32);
 extern s32 video_dec_put_time_stamp(Stream *, u64, u64, const u8 *, s32);
-extern void func_004F0708(const char *);
+extern void movie_report_error(const char *);
 extern void video_dec_end_put(Stream *, s32);
 /* Stream callback for video: copies a demuxed video block into the decoder's input buffer and
    queues its time stamps. Returns whether anything was copied. */
@@ -39,7 +39,7 @@ s32 movie_video_callback(s32 unused, Block *block, const u8 *buffer)
                            (u8 *)(((u32)second & 0x0FFFFFFF) | 0x20000000), secondSize, source, first_part, buffer, second_part);
     if (copied > 0) {
         if (!video_dec_put_time_stamp(video_decoder, block->first, block->second, first, copied))
-            func_004F0708(D_003D3210);
+            movie_report_error(str_pts_buffer_overflow);
     }
     video_dec_end_put(video_decoder, copied);
     return copied > 0;

@@ -3,7 +3,7 @@
 #include "names/resident_data.h"
 
 extern s32 D_0021E814_[];
-extern s32 D_0021DDB4_[];
+extern s32 game_state_view[];
 #define D_0021E814 (D_0021E814_[0])
 #define D_0021DDB4 (D_0021DDB4_[0])
 

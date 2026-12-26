@@ -9,9 +9,10 @@
     python3 tools/names.py --source-map            # TSV: every function, its name, its file, before and now
     python3 tools/names.py --address-view DIR      # src/ as the compiler sees it, addresses for names, in DIR
 
-config/names.tsv has a row for each named symbol of the NTSC-U disc. config/pal/names.tsv ties a PAL symbol to the
-NTSC-U symbol whose name it shares. The C includes one header of include/names/ for each part of the game it takes
-names from; there a name is a macro for the address the linker knows, so a name never changes the object.
+config/names.tsv has a row for each named symbol of the NTSC-U disc, and one with a symbol X__pal for what only the PAL
+disc has. config/pal/names.tsv ties a PAL symbol to the row whose name it shares. The C includes one header of
+include/names/ for each part of the game it takes names from; there a name is a macro for the address the linker
+knows, so a name never changes the object.
 """
 from __future__ import annotations
 import collections
@@ -119,7 +120,8 @@ def parts(version):
     out = collections.defaultdict(dict)
     if version == "us":
         for (program, symbol), name in names.items():
-            out[part_of(symbol, program)][symbol] = name
+            if not (symbol.startswith("func_") and symbol.endswith("__pal")):      # a function of the PAL disc alone
+                out[part_of(symbol, program)][symbol] = name
     else:
         for r in pal_table():
             name = names.get((r["us_program"], r["us_symbol"]))
@@ -187,6 +189,15 @@ def unnamed():
     return {line.split("#")[0].strip() for line in path.read_text().splitlines()} - {""} if path.exists() else set()
 
 
+def data_there(source, text):
+    """The addresses of the game's functions that an overlay file declares as data: the overlay lies over the game's
+    code, so they are not those functions."""
+    if not source.removeprefix("src/").removeprefix("pal/").startswith("overlays/"):
+        return set()
+    found = re.findall(r"^[ \t]*extern\b[^;(){}]*\b(func_00[0-9A-F]{6}(?:__pal)?)[ \t]*(?:\[[^\]]*\][ \t]*)*;", text, re.M)
+    return {symbol for symbol in found if address(symbol) >= 0x21E180}
+
+
 def named(source, text):
     """TEXT, the plain text of the file SOURCE, with the names the tables have for it."""
     if source in unnamed():
@@ -194,11 +205,11 @@ def named(source, text):
     version = "pal" if source.startswith("src/pal/") else "us"
     prefix, table = "pal/" if version == "pal" else "", parts(version)
     split, used, found = pieces(text), set(), {}
-    own = data_program(source, "D_00220000")
+    own, data = data_program(source, "D_00220000"), data_there(source, text)
     for kind, piece in split:
         if kind == "other":
             continue
-        for symbol in set(SYMBOL.findall(piece)):
+        for symbol in set(SYMBOL.findall(piece)) - data:
             program = data_program(source, symbol) if symbol[0] == "D" else ""
             if program not in ("", "resident", own):
                 continue             # another program's data: its names may be ours for something else

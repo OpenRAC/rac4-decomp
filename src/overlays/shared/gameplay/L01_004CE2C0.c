@@ -2,7 +2,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/levels.h"
-extern int func_0047BDC0(vu0_q, f32, f32 *);
+extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern void joint_layer_update(u8 *, u8 *, s32, f32, f32);
 extern f32 angle_sub(f32, f32);
 
@@ -13,7 +13,7 @@ void func_L01_004CE2C0(u8 *moby)
     s32 i;
     u8 *pvars;
     vu0_q radius = vu0_w_const(0x4060);
-    if (func_0047BDC0(vu0_set_w(*(vu0_q *)(moby+0x10), radius), 16.0f, NULL) == -1)
+    if (camera_test_sphere(vu0_set_w(*(vu0_q *)(moby+0x10), radius), 16.0f, NULL) == -1)
         return;
     pvars = *(u8 **)(moby+0xAC);
     if (*(u8 **)(pvars+12))

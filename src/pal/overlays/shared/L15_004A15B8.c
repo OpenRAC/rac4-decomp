@@ -1,13 +1,14 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_15.h"
 
 typedef struct Obj Obj;
 extern void moby_delete(Obj *);
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 extern void moby_set_state(Obj *, u8, s32);
 extern u8 *D_L15_00222794;
-extern u8 *D_L15_002942C0[];
+extern u8 *level_splines_l15[];
 
 /* If both handles are live, initialize timing and set the heading from their positions. */
 void func_L15_004A15B8(u8 *obj)
@@ -43,11 +44,11 @@ void func_L15_004A15B8(u8 *obj)
     }
     which = *(s32 *)(state + 0x190);
     slot = *(s32 *)(state + 0x194);
-    there = D_L15_002942C0[which];
+    there = level_splines_l15[which];
     here = (u8 *)((u32)D_L15_00222794 + ((u32)slot << 8));
     a = *(vu0_q *)(here + 0x10);
     b = *(vu0_q *)(there + 0x10);
-    *(f32 *)(state + 0x198) = func_00454208(vec_x(b) - vec_x(a), vec_y(b) - vec_y(a));
+    *(f32 *)(state + 0x198) = math_atan2_pal(vec_x(b) - vec_x(a), vec_y(b) - vec_y(a));
     *(u32 *)(state + 0x1A8) = 0xFFFFFFFF;
     moby_set_state((Obj *)obj, 1, -1);
 }

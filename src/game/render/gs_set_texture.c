@@ -18,21 +18,21 @@ typedef struct {
     u64 key48;
 } State;
 extern State gs_state_cache;
-extern u64 func_00448F98(s32 texture, s32 mode);
-extern void func_004E7990(s32 reg, u64 value, s32 retained_mode);
+extern u64 texture_cache_get_tex0(s32 texture, s32 mode);
+extern void gs_add_register_write(s32 reg, u64 value, s32 retained_mode);
 /* Sets the texture register for a texture number, queuing it only when the cached value changes. */
 void gs_set_texture(void *context, s32 texture)
 {
     u64 key;
     if (gs_state_cache.enabled == 0) {
-        func_004E7990(6, func_00448F98(texture, 1), 0);
+        gs_add_register_write(6, texture_cache_get_tex0(texture, 1), 0);
         return;
     }
     if (gs_state_cache.texture != texture) {
-        key = func_00448F98(texture, 1);
+        key = texture_cache_get_tex0(texture, 1);
         if (gs_state_cache.tex0_reg != key) {
             gs_state_cache.tex0_reg = key;
-            func_004E7990(6, key, 1);
+            gs_add_register_write(6, key, 1);
         }
         gs_state_cache.texture = texture;
     }

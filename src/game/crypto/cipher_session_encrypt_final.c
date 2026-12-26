@@ -4,10 +4,10 @@
 
 typedef struct {
     u8 f0[0x10];
-    u8 f10[0x38];
-    s32 f48;
+    u8 cipher_slot[0x38];
+    s32 key_algorithm;
     u8 f4C[0xC];
-    s32 f58;
+    s32 key_state;
     u8 f5C[8];
     u32 padding_mode;
     u8 f68[4];
@@ -38,7 +38,7 @@ s32 cipher_session_encrypt_final(CipherSession *session, s32 output, s32 *output
         for (i = session->buffered_length; i < session->block_size; i++) {
             session->block_buffer[i] = pad_length;
         }
-        r = alg_cipher_slot_update(session->f10, session->f48, session->f58, output, output_length, session->block_buffer, session->block_size, a5);
+        r = alg_cipher_slot_update(session->cipher_slot, session->key_algorithm, session->key_state, output, output_length, session->block_buffer, session->block_size, a5);
         if (r != 0) return r;
         session->buffered_length = 0;
         break;
@@ -48,5 +48,5 @@ s32 cipher_session_encrypt_final(CipherSession *session, s32 output, s32 *output
     default:
         return 0x217;
     }
-    return alg_cipher_slot_finish(session->f10, session->f48, session->f58);
+    return alg_cipher_slot_finish(session->cipher_slot, session->key_algorithm, session->key_state);
 }

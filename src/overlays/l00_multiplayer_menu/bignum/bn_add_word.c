@@ -4,11 +4,11 @@
 
 typedef union {
     u64 v;
-    u32 w[2];
-} Type2;
+    u32 halves[2];
+} BnWord;
 
 typedef struct {
-    Type2 *words;
+    BnWord *words;
     s32 word_count;
     s32 capacity;
     s32 negative;

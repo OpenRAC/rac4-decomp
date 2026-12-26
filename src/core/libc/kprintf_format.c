@@ -2,11 +2,12 @@
 /* C adapted from OpenRAC/rac3-decomp func_00127D98. */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef s32 (*Out)(s32, s32 *, s32);
 extern s32 printf_float_exponent(Out out, s32 a1, s32 *a2, double value);
-extern char D_00192E50[];
-extern char D_00192E68[];
+extern char kprintf_hex_digits_lower[];
+extern char kprintf_hex_digits_upper[];
 
 /* Minimal printf engine: formats fmt with the arguments at ap, sending each character (and a
    final 0) to the put callback. Handles flags, width, precision and d i u o x X e f s c p.
@@ -109,7 +110,7 @@ s32 kprintf_format(Out put, s32 cookie, s32 remaining, const char *fmt, char *ap
                 len = ep - cp;
                 break;
             case 'x':
-                tab = D_00192E50;
+                tab = kprintf_hex_digits_lower;
                 if (flags & 0x10) {
                     prefix[0] = '0';
                     prefix[1] = 'x';
@@ -117,7 +118,7 @@ s32 kprintf_format(Out put, s32 cookie, s32 remaining, const char *fmt, char *ap
                 }
                 goto hex;
             case 'X':
-                tab = D_00192E68;
+                tab = kprintf_hex_digits_upper;
                 if (flags & 0x10) {
                     prefix[0] = '0';
                     prefix[1] = 'X';
@@ -253,7 +254,7 @@ s32 kprintf_format(Out put, s32 cookie, s32 remaining, const char *fmt, char *ap
                 break;
             case 'p':
                 n = (ap += 8, *(u32 *)(ap - 8));
-                tab = D_00192E50;
+                tab = kprintf_hex_digits_lower;
                 cp = ep;
                 if (n == 0) {
                     if (!(flags & 0x20) || precision != 0) {

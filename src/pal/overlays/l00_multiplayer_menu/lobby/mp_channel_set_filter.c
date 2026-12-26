@@ -2,7 +2,10 @@
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
+#include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Ctx {
     u8 x0;
@@ -31,11 +34,11 @@ extern u8 D_0015D430[];
 
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
-s32 func_01ED8278(void *, void *, s32);
-void func_0015B558(s32);
+s32 net_send_request_4_12(void *, void *, s32);
+void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);
-void func_0015A080(void);
-s32 func_L00_00779A28(Ctx *c, s32 a);
+void net_run_wait_update_callback_pal(void);
+s32 net_request_check_timeout_pal(Ctx *c, s32 a);
 
 /* Sends a channel list filter (enable flag and four fields) and waits for the answer. Returns 0
    and records menu error 0x50 on failure, timeout or a refused status. */
@@ -50,7 +53,7 @@ s32 mp_channel_set_filter(u8 *channels, s32 flag, s32 field1, s32 field2, s32 fi
     r.x1C = field2;
     r.x20 = field3;
     r.x24 = field4;
-    c = D_002234A4;
+    c = mp_session_pal;
     if (flag != 0) {
         r.x28 = 1;
     } else {
@@ -60,8 +63,8 @@ s32 mp_channel_set_filter(u8 *channels, s32 flag, s32 field1, s32 field2, s32 fi
     channels[0xE4] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
-    func_0015B558(func_01ED8278(&r, D_0015D430, 0));
-    g = (u8 *)&D_001721E0;
+    net_set_last_result_pal(net_send_request_4_12(&r, D_0015D430, 0));
+    g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (channels[0xE4] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
@@ -73,9 +76,9 @@ s32 mp_channel_set_filter(u8 *channels, s32 flag, s32 field1, s32 field2, s32 fi
             break;
         }
         c->x1C = 1;
-        func_0015A080();
+        net_run_wait_update_callback_pal();
         c->x1C = 0;
-        if (func_L00_00779A28(c, 1) == 0) {
+        if (net_request_check_timeout_pal(c, 1) == 0) {
             ok = 0;
             break;
         }

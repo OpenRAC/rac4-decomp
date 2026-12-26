@@ -6,14 +6,14 @@
 typedef struct E_004C4CA8 E_004C4CA8;
 struct E_004C4CA8 {
     E_004C4CA8 *f0;
-    E_004C4CA8 *f4;
-    E_004C4CA8 *f8;
+    E_004C4CA8 *mac_context;
+    E_004C4CA8 *cipher_context;
 };
 typedef struct {
     char _p0[0x68];
     E_004C4CA8 f68;
     E_004C4CA8 f74;
-    void (*f80)(void *);
+    void (*hmac_free)(void *);
 } Type1;
 extern void evp_cipher_ctx_free(void *);
 /* Frees the read and write cipher contexts and compression state of the connection. */
@@ -23,13 +23,13 @@ void ssl_clear_cipher_contexts(Type1 *ssl) {
     contexts[0] = &ssl->f68;
     contexts[1] = &ssl->f74;
     for (i = 0; i < 2; i++) {
-        if (contexts[i]->f8 != 0) {
-            evp_cipher_ctx_free(contexts[i]->f8);
-            contexts[i]->f8 = 0;
+        if (contexts[i]->cipher_context != 0) {
+            evp_cipher_ctx_free(contexts[i]->cipher_context);
+            contexts[i]->cipher_context = 0;
         }
-        if (contexts[i]->f4 != 0) {
-            ssl->f80(contexts[i]->f4);
-            contexts[i]->f4 = 0;
+        if (contexts[i]->mac_context != 0) {
+            ssl->hmac_free(contexts[i]->mac_context);
+            contexts[i]->mac_context = 0;
             contexts[i]->f0 = 0;
         }
     }

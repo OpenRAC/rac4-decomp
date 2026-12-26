@@ -1,13 +1,15 @@
 #include "common.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
-s32 func_L01_00633030(s32 arg0);
-extern u8 D_0020FF20[];
+s32 unlock_flags_grant(s32 arg0);
+extern u8 vendor_vehicle_unlocked_flags[];
 
-/* Sets the byte for the given index in D_0020FF20 to 1; index 8 also sets bit 0 of flag entry
+/* Sets the byte for the given index in `vendor_vehicle_unlocked_flags` to 1; index 8 also sets bit 0 of flag entry
    0x10. */
 void func_L01_00633070(s32 index) {
-    D_0020FF20[index] = 1;
+    vendor_vehicle_unlocked_flags[index] = 1;
     if (index == 8) {
-        func_L01_00633030(0x10);
+        unlock_flags_grant(0x10);
     }
 }

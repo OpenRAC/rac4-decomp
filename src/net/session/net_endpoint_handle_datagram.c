@@ -2,23 +2,23 @@
 #include "common.h"
 #include "names/net.h"
 #include "names/resident_data.h"
-typedef struct { u8 bytes[8]; } A8;
+typedef struct { u8 bytes[8]; } NetAddress;
 
 typedef struct { u8 pad[0x5C]; u8 *data; } Context;
 typedef struct { u8 pad[0x34]; u8 state[0x2C]; s32 id; u8 pad64[0x10]; s32 key; } Peer;
 typedef struct { u8 pad[0x40]; s32 (*verify)(s32, s32, u32, u8 *, u16); } Ops;
 
 extern Ops *net_callbacks;
-extern s32 func_01EA8BA0(A8);
-extern Peer *func_01EC1AF0(Context *, u8 *, A8, void *);
-extern s32 func_01EC14B8(Peer *, u8 *, u32, u16 *);
+extern s32 rt_address_is_empty(NetAddress);
+extern Peer *net_endpoint_find_connection(Context *, u8 *, NetAddress, void *);
+extern s32 net_conn_handle_acks(Peer *, u8 *, u32, u16 *);
 extern void net_clock_read(void *);
-extern s32 func_01EC13E8(Peer *);
-extern s32 func_01EC1310(Context *, u8 *, Peer *);
-extern s32 func_01EC0FA8(Context *, Peer **, u8 *, A8, void *);
-extern s32 func_01EC19D0(Context *, u8 *, A8, void *);
-extern s32 func_01EC1438(Context *, u8 *, Peer *);
-extern s32 func_01EC1670(Context *, u8 *, Peer *, s32);
+extern s32 net_conn_reset(Peer *);
+extern s32 net_conn_handle_close_request(Context *, u8 *, Peer *);
+extern s32 net_endpoint_accept_handshake(Context *, Peer **, u8 *, NetAddress, void *);
+extern s32 net_endpoint_queue_datagram(Context *, u8 *, NetAddress, void *);
+extern s32 net_conn_check_empty_message(Context *, u8 *, Peer *);
+extern s32 net_conn_queue_received_packet(Context *, u8 *, Peer *, s32);
 extern s32 net_connection_on_handshake(Context *, Peer *, u8 *, u8 *, void *);
 
 static inline void read16(u16 *dst, const u8 *p, u16 mask)
@@ -41,7 +41,7 @@ static inline void getBlock(u8 *p, u16 *n, u8 **block, u8 **payload)
 /* Handles one received datagram: finds its connection, processes the acknowledgments, then walks
    the messages in it, verifying checksums and handing handshake and data messages on. Returns
    0xD2F5 for a malformed one. */
-s32 net_endpoint_handle_datagram(Context *endpoint, A8 address, void *port, u32 datagram_size) {
+s32 net_endpoint_handle_datagram(Context *endpoint, NetAddress address, void *port, u32 datagram_size) {
     u16 extra;
     u16 len;
     u16 flags;
@@ -66,15 +66,15 @@ s32 net_endpoint_handle_datagram(Context *endpoint, A8 address, void *port, u32 
     connection = 0;
     special = 0;
     same = 0;
-    if (func_01EA8BA0(address)) return 2;
+    if (rt_address_is_empty(address)) return 2;
     if (!port) return 2;
     data = endpoint->data;
     pos = 2;
-    connection = func_01EC1AF0(endpoint, data, address, port);
+    connection = net_endpoint_find_connection(endpoint, data, address, port);
     if (connection) {
         if (*(u16 *)data & 0x4000) {
             extra = 0;
-            err = func_01EC14B8(connection, data + 2, datagram_size - 2, &extra);
+            err = net_conn_handle_acks(connection, data + 2, datagram_size - 2, &extra);
             if (err) return err;
             pos += extra;
         }
@@ -87,25 +87,25 @@ s32 net_endpoint_handle_datagram(Context *endpoint, A8 address, void *port, u32 
     read16(&len, p, 0x7FF);
     if (connection) {
         if (*(u16 *)data & 0x1000) {
-            err = func_01EC13E8(connection);
+            err = net_conn_reset(connection);
             if (err) return err;
         }
         if (*(u16 *)data & 0x2000) {
-            err = func_01EC1310(endpoint, p, connection);
+            err = net_conn_handle_close_request(endpoint, p, connection);
             if (err) return err;
         }
     }
     if (*(u16 *)data & 0x8000) {
         if (!connection) {
             if (*(u16 *)data & 0x800) {
-                err = func_01EC0FA8(endpoint, &connection, data, address, port);
+                err = net_endpoint_accept_handshake(endpoint, &connection, data, address, port);
                 if (err) return err;
                 if (connection) {
                     process = 1;
                     special = 1;
                 }
             } else if ((*(u16 *)data & 0x3FF) == 0x1C3) {
-                err = func_01EC19D0(endpoint, first, address, port);
+                err = net_endpoint_queue_datagram(endpoint, first, address, port);
                 if (err) return err;
             }
         } else {
@@ -120,7 +120,7 @@ s32 net_endpoint_handle_datagram(Context *endpoint, A8 address, void *port, u32 
                 process = 1;
                 special = 1;
             } else if (!len) {
-                err = func_01EC1438(endpoint, data, connection);
+                err = net_conn_check_empty_message(endpoint, data, connection);
                 if (err) return err;
             } else {
                 process = 1;
@@ -157,7 +157,7 @@ s32 net_endpoint_handle_datagram(Context *endpoint, A8 address, void *port, u32 
             }
             if (net_callbacks->verify(-1, connection->key, checksum, block, len)) { status = 0xD2F5; break; }
         }
-        if (!special) status = func_01EC1670(endpoint, p, connection, same);
+        if (!special) status = net_conn_queue_received_packet(endpoint, p, connection, same);
         else status = net_connection_on_handshake(endpoint, connection, data, p, port);
     }
     return status;

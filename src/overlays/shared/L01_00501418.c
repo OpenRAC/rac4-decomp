@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct Type2 {
     char pad0[0x20];
@@ -18,7 +19,7 @@ typedef struct Type1 {
 } Type1;
 
 int func_00596F28(Type2 *);
-int func_L01_005014F8(Type1 *, Type2 *);
+int moby_shares_line_to_target(Type1 *, Type2 *);
 extern Type2 *D_0028D220[];
 extern Type2 *D_00222D38;
 
@@ -33,7 +34,7 @@ void func_L01_00501418(Type1 *moby) {
     if (target != 0) {
         if (target->f20 == 0xFE) goto clear;
         if (target->f20 == 0xFD) goto clear;
-        if (!func_L01_005014F8(moby, target)) {
+        if (!moby_shares_line_to_target(moby, target)) {
         clear:
             vars->f1FC = 0;
         }
@@ -46,7 +47,7 @@ void func_L01_00501418(Type1 *moby) {
     if (candidate != 0) {
         do {
             if ((candidate->f28 != 0 || candidate == D_00222D38) && func_00596F28(candidate)) {
-                if (func_L01_005014F8(moby, candidate)) {
+                if (moby_shares_line_to_target(moby, candidate)) {
                     vars->f1FC = candidate;
                     break;
                 }

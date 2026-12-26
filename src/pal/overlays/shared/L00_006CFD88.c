@@ -31,12 +31,12 @@ typedef struct {
 } Player;
 
 extern u8 D_0022057A;
-extern void func_0046F008(void *);
+extern void gui_moby_animate_and_draw(void *);
 extern f32 func_0046C940(void *);
 extern void moby_update_pose(void *);
 extern void func_L00_006CBE80(u8 *player);
 
-// Copies frame, scale * rate and angle into the player's moby, runs func_0046F008 on it and reads them
+// Copies frame, scale * rate and angle into the player's moby, runs `gui_moby_animate_and_draw` on it and reads them
 // back, stores the new progress from func_0046C940 and its increase (or half the scale), then calls
 // `moby_update_pose` on the moby unless busy and locked are 0, D_0022057A is set and target is negative.
 void func_L00_006CFD88(Player *player) {
@@ -47,7 +47,7 @@ void func_L00_006CFD88(Player *player) {
     moby->frame = player->frame;
     moby->scale = player->scale * player->rate;
     moby->angle = player->angle;
-    func_0046F008(moby);
+    gui_moby_animate_and_draw(moby);
     player->frame = moby->frame;
     player->scale = moby->scale / player->rate;
     player->angle = moby->angle;

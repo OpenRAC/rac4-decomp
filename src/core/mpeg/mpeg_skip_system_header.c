@@ -9,18 +9,18 @@ typedef struct {
     u64 pos;
     u32 x10;
     u8 *ptr;
-    s32 f18;
-    u8 *f1C;
+    s32 bits_in_buffer;
+    u8 *ring_start;
     u8 *end;
 } MpegBitReader;
 
 static __inline__ void var1(MpegBitReader *bs, s32 n) {
     bs->buf <<= n;
-    bs->f18 -= n;
-    while (bs->f18 <= 56) {
-        bs->buf |= (u64)*bs->ptr++ << (56 - bs->f18);
-        if (bs->ptr >= bs->end) bs->ptr = bs->f1C;
-        bs->f18 += 8;
+    bs->bits_in_buffer -= n;
+    while (bs->bits_in_buffer <= 56) {
+        bs->buf |= (u64)*bs->ptr++ << (56 - bs->bits_in_buffer);
+        if (bs->ptr >= bs->end) bs->ptr = bs->ring_start;
+        bs->bits_in_buffer += 8;
     }
     bs->pos += n;
 }

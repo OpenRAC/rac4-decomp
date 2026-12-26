@@ -7,7 +7,7 @@ extern s32 script_vm_set_host_callback(u8 *a0, s32 a1);
 extern s32 script_vm_load_program(void *, MenuLookupSpec *);
 extern void script_vm_free(void *);
 extern void script_vm_reset(void *arg0);
-extern s32 func_L00_005523E0();
+extern s32 script_vm_parse_input();
 extern s32 script_vm_run(void *, s32);
 extern void script_query_node(void);
 
@@ -27,7 +27,7 @@ s32 pem_like_decode_run(void *vm, MenuLookupSpec *spec, s32 host_arg, s32 data, 
         p = vm;
     }
     if (spec == 0 || (status = script_vm_load_program(p, spec)) == 0) {
-        status = func_L00_005523E0(p, data, data_length, used);
+        status = script_vm_parse_input(p, data, data_length, used);
         if (status == 0) {
             status = script_vm_run(p, host_arg);
         }

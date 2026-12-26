@@ -1,0 +1,11 @@
+/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division */
+/* Ported from rac3-decomp's func_L39_006E0B18 (src/levels/39_multiplayer_menu/L39_006E0B18.c, GPL-3.0), the same code in both games. */
+#include "common.h"
+#include "names/levels.h"
+
+extern void evp_pkey_new();
+
+/* Passes the call on to evp_pkey_new. The arguments stay in their registers. */
+void evp_pkey_new_forward(void) {
+    evp_pkey_new();
+}

@@ -35,7 +35,7 @@ typedef struct {
     s32 data;
 } FILE_;
 
-extern s32 func_00122A28(FILE_ *, s32, s32);
+extern s32 libc_vfprintf(FILE_ *, s32, s32);
 extern s32 libc_impure_ptr_view[];
 
 s32 libc_vsprintf(u8 *str, s32 fmt, s32 ap) {
@@ -46,7 +46,7 @@ s32 libc_vsprintf(u8 *str, s32 fmt, s32 ap) {
     f.bfbase = f.p = str;
     f.bfsize = f.w = 0x7FFFFFFF;
     f.data = libc_impure_ptr_view[0];
-    ret = func_00122A28(&f, fmt, ap);
+    ret = libc_vfprintf(&f, fmt, ap);
     *f.p = 0;
     return ret;
 }

@@ -4,7 +4,7 @@
 #include "names/core.h"
 #include "names/levels.h"
 
-typedef struct S_004F8A78 { s32 length; s32 type; u8 *data; long flags; } S_004F8A78;
+typedef struct Asn1String { s32 length; s32 type; u8 *data; long flags; } Asn1String;
 
 extern s32 ASN1_object_size(s32, s32, s32);
 

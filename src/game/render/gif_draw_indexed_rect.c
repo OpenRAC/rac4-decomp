@@ -3,8 +3,9 @@
 #include "stack_args.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
-extern s32 D_001DFCF0[];
+extern s32 vram_layout[];
 extern void gif_add_textured_rect_strips(u64 **, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void gif_draw_indexed_rect(u64 **cursor, s32 texture, s32 width, s32 height, s32 x0, s32 y0, s32 x1, s32 y1, s32 flags, s32 palette) STACK_ARGS;
@@ -44,7 +45,7 @@ void gif_draw_indexed_rect(u64 **cursor, s32 texture, s32 width, s32 height, s32
     *(*cursor)++ = 0x4D;
     *(*cursor)++ = 0x50802;
     *(*cursor)++ = 0x48;
-    *(*cursor)++ = (u64)((D_001DFCF0[2] >> 13) | 0x31000000) | (1ULL << 32);
+    *(*cursor)++ = (u64)((vram_layout[2] >> 13) | 0x31000000) | (1ULL << 32);
     *(*cursor)++ = 0x4F;
     *(*cursor)++ = 5;
     *(*cursor)++ = 9;
@@ -57,7 +58,7 @@ void gif_draw_indexed_rect(u64 **cursor, s32 texture, s32 width, s32 height, s32
     *(*cursor)++ = 0xE;
     *(*cursor)++ = 0;
     *(*cursor)++ = 0x3F;
-    *(*cursor)++ = (D_001DFCF0[2] >> 13) | 0x31000000;
+    *(*cursor)++ = (vram_layout[2] >> 13) | 0x31000000;
     *(*cursor)++ = 0x4F;
     *(*cursor)++ = 0;
     *(*cursor)++ = 0x3F;

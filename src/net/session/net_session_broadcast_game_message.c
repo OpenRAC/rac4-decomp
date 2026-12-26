@@ -5,10 +5,10 @@
 typedef struct { void *p; s32 n; } Iov;
 typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
 extern s32 dme_write_le16(u8 *arg0, s32 arg1);
-extern s32 func_01EACBF0(u8 *arg0, u32 arg1, u32 *arg2, u8 arg3, u16 arg4, u32 arg5);
-extern s32 func_01EACCF8(void *arg0, u32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6, void *arg7, u32 arg_sp0);
+extern s32 net_control_message_pack(u8 *arg0, u32 arg1, u32 *arg2, u8 arg3, u16 arg4, u32 arg5);
+extern s32 net_data_message_pack(void *arg0, u32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6, void *arg7, u32 arg_sp0);
 extern s32 net_make_message_header(s32 arg0, s32 arg1);
-extern s32 func_01EBE908(s32, s32 *, u32, s32, s32);
+extern s32 net_conn_send_to_many(s32, s32 *, u32, s32, s32);
 
 /* Packs a game message whose kind depends on arg3 and arg6, and sends it to every connected
    remote peer (state 3). Returns 0 or the error. */
@@ -44,9 +44,9 @@ s32 net_session_broadcast_game_message(u8 *session, u16 arg1, u16 arg2, s32 arg3
     }
     cursor += 2;
     if (kind == 7 || kind == 9) {
-        result = func_01EACBF0(cursor, 0x85, &spF4, kind, arg2, arg1);
+        result = net_control_message_pack(cursor, 0x85, &spF4, kind, arg2, arg1);
     } else {
-        result = func_01EACCF8(cursor, 0x85, &spF4, kind, arg5, (u8)arg4, (void *)arg3, &spF0, 1);
+        result = net_data_message_pack(cursor, 0x85, &spF4, kind, arg5, (u8)arg4, (void *)arg3, &spF0, 1);
     }
     if (result != 0) {
         return result;
@@ -68,7 +68,7 @@ s32 net_session_broadcast_game_message(u8 *session, u16 arg1, u16 arg2, s32 arg3
         }
     }
     if (target_count != 0) {
-        result = func_01EBE908(*(s32 *)session, *(s32 **)(session + 0x194), target_count, 0xF000, (s32)&spans);
+        result = net_conn_send_to_many(*(s32 *)session, *(s32 **)(session + 0x194), target_count, 0xF000, (s32)&spans);
         if (result != 0) {
             return result;
         }

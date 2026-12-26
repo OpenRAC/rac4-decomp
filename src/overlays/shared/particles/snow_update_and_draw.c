@@ -28,26 +28,26 @@ typedef struct {
 
 typedef struct {
     Matrix f0;
-    Matrix f40;
-    Matrix f80;
-    Matrix fC0;
+    Matrix view_matrix;
+    Matrix previous_clip_matrix;
+    Matrix clip_matrix;
     vu0_q f100;
-    vu0_q f110;
+    vu0_q eye_position;
     Vec4 f120;
     Vec4 f130;
-    vu0_q f140;
+    vu0_q fall_velocity;
     Vec4 f150;
-    vu0_q f160;
-    f32 f170;
-    f32 f174;
-    s32 f178;
-    s32 f17C;
-    Particle f180[490];
+    vu0_q noise_seed;
+    f32 previous_phase;
+    f32 phase;
+    s32 previous_frame;
+    s32 last_frame;
+    Particle particles[490];
     Particle *active_list;
     Particle *free_list;
-    f32 f3EC8;
+    f32 box_size;
     f32 f3ECC;
-    f32 f3ED0;
+    f32 inverse_box_size;
     f32 f3ED4;
     f32 f3ED8;
     f32 f3EDC;
@@ -58,19 +58,19 @@ typedef struct {
     f32 f3F10;
     f32 f3F14;
     f32 f3F18;
-    f32 f3F1C;
+    f32 fall_speed;
     f32 f3F20;
     f32 f3F24;
     u8 pad3F28[8];
-} Snow;
+} SnowState;
 
 typedef struct {
     Matrix f0;
     u8 pad40[0x80];
     Matrix fC0;
     u8 pad100[0x40];
-    vu0_q f140;
-} View;
+    vu0_q eye_position;
+} ViewMatrices;
 
 typedef struct {
     u8 pad0[0xA0];
@@ -78,20 +78,20 @@ typedef struct {
     u8 padA4[0xEC];
     vu0_q f190[2];
     u8 pad1B0[0x60];
-    f32 f210;
-    f32 f214;
-} Display;
+    f32 projection_scale_x;
+    f32 projection_scale_y;
+} ViewProjectionState;
 
-extern Snow snow;
+extern SnowState snow;
 extern u8 snow_cell_bits[8][8];
-extern View D_0022C880;
-extern Display D_0023C640;
-extern s32 D_00223060[2];
+extern ViewMatrices D_0022C880;
+extern ViewProjectionState view_projection_state;
+extern s32 screen_layer_drift[2];
 extern s32 game_frame_count;
 extern s32 dma_packet_ptr;
 extern void fill_words(void *, s32, s32);
-extern void func_L00_00679CB8(s32);
-extern void func_L00_005E1970(void);
+extern void draw_program_set_mode(s32);
+extern void snow_write_gs_state(void);
 
 /* A vector of floats as one quadword. */
 #define Q(v) (*(vu0_q *)&(v))
@@ -103,13 +103,13 @@ static inline void copy_matrix(Matrix *dst, const Matrix *src) {
 /* Steps the random number that f160 holds. */
 static inline void next_random(void) {
     vu0_q v;
-    __asm__("vrinit R, %0w" : : "j"(snow.f160));
-    __asm__("vrxor R, %0x" : : "j"(snow.f160));
-    v = snow.f160;
+    __asm__("vrinit R, %0w" : : "j"(snow.noise_seed));
+    __asm__("vrxor R, %0x" : : "j"(snow.noise_seed));
+    v = snow.noise_seed;
     __asm__("vmr32.xyz %0, %0" : "+j"(v));
-    snow.f160 = v;
+    snow.noise_seed = v;
     __asm__("vrnext.w %0, R" : "+j"(v));
-    snow.f160 = v;
+    snow.noise_seed = v;
 }
 
 static inline void transpose(Matrix *m) {
@@ -406,46 +406,46 @@ void snow_update_and_draw(void) {
     vu0_q scale;
 
     scale = vu0_const_x(0x44800000);
-    snow.f140 = vu0_scale_xyz(*(vu0_q *)D_00223060, scale);
-    snow.f140 = vu0_sub_z(snow.f140, vu0_load_x(snow.f3F1C));
-    snow.f140 = vu0_set_w(snow.f140, vu0_w_bits(0));
-    snow.f178 = snow.f17C;
-    snow.f17C = game_frame_count;
-    snow.f170 = snow.f174;
-    snow.f174 += (f32)(snow.f17C - snow.f178) / (snow.f3F24 * 60.0f);
-    if (snow.f170 >= 1.0f) {
-        snow.f170 -= 1.0f;
-        snow.f174 -= 1.0f;
+    snow.fall_velocity = vu0_scale_xyz(*(vu0_q *)screen_layer_drift, scale);
+    snow.fall_velocity = vu0_sub_z(snow.fall_velocity, vu0_load_x(snow.fall_speed));
+    snow.fall_velocity = vu0_set_w(snow.fall_velocity, vu0_w_bits(0));
+    snow.previous_frame = snow.last_frame;
+    snow.last_frame = game_frame_count;
+    snow.previous_phase = snow.phase;
+    snow.phase += (f32)(snow.last_frame - snow.previous_frame) / (snow.f3F24 * 60.0f);
+    if (snow.previous_phase >= 1.0f) {
+        snow.previous_phase -= 1.0f;
+        snow.phase -= 1.0f;
         next_random();
     }
 
-    copy_matrix(&snow.f0, &snow.f40);
-    copy_matrix(&snow.f40, &D_0022C880.f0);
-    copy_matrix(&snow.f80, &snow.fC0);
-    copy_matrix(&snow.fC0, &D_0022C880.fC0);
-    snow.f100 = vu0_add_xyz(snow.f110, vu0_scale_xyz(snow.f140, vu0_float_x((f32)(snow.f17C - snow.f178) * 0.016666668f)));
-    snow.f110 = vu0_scale_xyz(D_0022C880.f140, scale);
+    copy_matrix(&snow.f0, &snow.view_matrix);
+    copy_matrix(&snow.view_matrix, &D_0022C880.f0);
+    copy_matrix(&snow.previous_clip_matrix, &snow.clip_matrix);
+    copy_matrix(&snow.clip_matrix, &D_0022C880.fC0);
+    snow.f100 = vu0_add_xyz(snow.eye_position, vu0_scale_xyz(snow.fall_velocity, vu0_float_x((f32)(snow.last_frame - snow.previous_frame) * 0.016666668f)));
+    snow.eye_position = vu0_scale_xyz(D_0022C880.eye_position, scale);
 
     x = vec_x(Q(snow.f150));
     y = vec_y(Q(snow.f150));
     z = vec_z(Q(snow.f150));
     w = vec_w(Q(snow.f150));
-    gx = x * 2048.0f / D_0023C640.f210;
-    gy = y * 2048.0f / D_0023C640.f214;
+    gx = x * 2048.0f / view_projection_state.projection_scale_x;
+    gy = y * 2048.0f / view_projection_state.projection_scale_y;
     for (turns = 13; turns != -1; turns--) {
     }
-    copy_matrix(&camera_axes, &snow.f40);
+    copy_matrix(&camera_axes, &snow.view_matrix);
     transpose(&camera_axes);
     SIDE_PLANES(&planes[0], x, &camera_axes);
     OTHER_PLANES(&planes[0], y, z, w, &camera_axes);
     SIDE_PLANES(&planes[6], gx, &camera_axes);
     OTHER_PLANES(&planes[6], gy, z, w, &camera_axes);
     for (ip = 0; ip < 6; ip++) {
-        f32 d = snow.f3EC8 * 0.5f * sum_abs(planes[ip]);
+        f32 d = snow.box_size * 0.5f * sum_abs(planes[ip]);
         planes[ip] = add_w(planes[ip], d);
     }
     for (ip = 0; ip < 6; ip++) {
-        f32 d = snow.f3EC8 * 0.5f * sum_abs(planes[6 + ip]);
+        f32 d = snow.box_size * 0.5f * sum_abs(planes[6 + ip]);
         planes[6 + ip] = sub_w(planes[6 + ip], d);
     }
     planes[12] = Q(snow.f3EF0);
@@ -456,11 +456,11 @@ void snow_update_and_draw(void) {
     register vu0_q d1 __asm__("vf6");
     vu0_q s1, s2, d2, saved[1];
 
-    planes[12] = add_w(planes[12], snow.f3EC8 * 0.5f * sum_to(s1, abs_xyz(Q(snow.f3EF0)), ones_abs, vu0_sum4_start));
-    planes[13] = sub_w(planes[13], snow.f3EC8 * 0.5f * sum_last(s2, abs_xyz(Q(snow.f3EF0)), ones_abs, vu0_sum4_start));
+    planes[12] = add_w(planes[12], snow.box_size * 0.5f * sum_to(s1, abs_xyz(Q(snow.f3EF0)), ones_abs, vu0_sum4_start));
+    planes[13] = sub_w(planes[13], snow.box_size * 0.5f * sum_last(s2, abs_xyz(Q(snow.f3EF0)), ones_abs, vu0_sum4_start));
     planes[12] = add_w(planes[12], sum_kept(d1, vu0_mul(snow.f100, Q(snow.f3EF0)), ones_dot, vu0_sum_start));
     planes[13] = add_w(planes[13], sum_from(d2, vu0_mul(snow.f100, Q(snow.f3EF0)), ones_dot));
-    Q(snow.f120) = vu0_add_xyz(Q(snow.f120), vu0_scale_xyz(snow.f140, vu0_float_x((f32)(snow.f17C - snow.f178) * 0.016666668f)));
+    Q(snow.f120) = vu0_add_xyz(Q(snow.f120), vu0_scale_xyz(snow.fall_velocity, vu0_float_x((f32)(snow.last_frame - snow.previous_frame) * 0.016666668f)));
     }
     /* FAKEMATCH: no instruction. The disc issues the sum of the first dot product in front of the load of f140, which has the higher
      * priority: sched1 lifts an insn that sets a value once which outlives the block, so ACC (kept) is read behind it. The asm stands in
@@ -499,7 +499,7 @@ void snow_update_and_draw(void) {
     Matrix current;
     Matrix m;
 
-    lo = Q(snow.f110);
+    lo = Q(snow.eye_position);
     hi = vu0_add_xyz(lo, max);
     lo = vu0_add_xyz(lo, min);
     center = lo;
@@ -522,15 +522,15 @@ void snow_update_and_draw(void) {
     u32 count;
     Particle *p, **link;
 
-    cell0 = (s32)((vec_x(lo) - vec_x(dir)) * snow.f3ED0);
-    cell1 = (s32)((vec_y(lo) - vec_y(dir)) * snow.f3ED0);
-    cell2 = (s32)((vec_z(lo) - vec_z(dir)) * snow.f3ED0);
-    size[0] = (s32)((vec_x(hi) - vec_x(dir)) * snow.f3ED0) - cell0 + 1;
-    size[1] = (s32)((vec_y(hi) - vec_y(dir)) * snow.f3ED0) - cell1 + 1;
-    size[2] = (s32)((vec_z(hi) - vec_z(dir)) * snow.f3ED0) - cell2 + 1;
+    cell0 = (s32)((vec_x(lo) - vec_x(dir)) * snow.inverse_box_size);
+    cell1 = (s32)((vec_y(lo) - vec_y(dir)) * snow.inverse_box_size);
+    cell2 = (s32)((vec_z(lo) - vec_z(dir)) * snow.inverse_box_size);
+    size[0] = (s32)((vec_x(hi) - vec_x(dir)) * snow.inverse_box_size) - cell0 + 1;
+    size[1] = (s32)((vec_y(hi) - vec_y(dir)) * snow.inverse_box_size) - cell1 + 1;
+    size[2] = (s32)((vec_z(hi) - vec_z(dir)) * snow.inverse_box_size) - cell2 + 1;
     fill_words(snow_cell_bits, 0, size[0] * 8);
-    func_L00_00679CB8(0xB);
-    func_L00_005E1970();
+    draw_program_set_mode(0xB);
+    snow_write_gs_state();
 
     packet_start = (s32 *)dma_packet_ptr;
     *(s32 *)dma_packet_ptr = 0x10000000;
@@ -540,10 +540,10 @@ void snow_update_and_draw(void) {
     tag = packet_start;
     dma_packet_ptr += 16;
     vp = dma_packet_ptr;
-    VIEW_MATRIX(&previous, snow.f100, &snow.f80)
+    VIEW_MATRIX(&previous, snow.f100, &snow.previous_clip_matrix)
     *(Matrix *)vp = previous;
     vp += 0x40;
-    VIEW_MATRIX(&current, snow.f110, &snow.fC0)
+    VIEW_MATRIX(&current, snow.eye_position, &snow.clip_matrix)
     *(Matrix *)vp = current;
     vp += 0x40;
     *(u64 *)vp = 0x90AE400000008001ULL; vp += 8;
@@ -553,11 +553,11 @@ void snow_update_and_draw(void) {
     count_slot = (s32 *)vp; vp += 4;
     *(f32 *)vp = snow.f3F10; vp += 4;
     *(f32 *)vp = snow.f3F14; vp += 4;
-    *(vu0_q *)vp = Q(D_0023C640.f190[0]);
-    *(f32 *)(vp + 12) = snow.f3EC8;
+    *(vu0_q *)vp = Q(view_projection_state.f190[0]);
+    *(f32 *)(vp + 12) = snow.box_size;
     vp += 16;
-    *(vu0_q *)vp = Q(D_0023C640.f190[1]);
-    *(f32 *)(vp + 12) = (vu0_lane_w(Q(snow.f150)) + snow.f3EC8 * 0.6f) / D_0023C640.fA0;
+    *(vu0_q *)vp = Q(view_projection_state.f190[1]);
+    *(f32 *)(vp + 12) = (vu0_lane_w(Q(snow.f150)) + snow.box_size * 0.6f) / view_projection_state.fA0;
     vp += 16;
     *(vu0_q *)vp = snow.f3F00;
     vp += 16;
@@ -569,21 +569,21 @@ void snow_update_and_draw(void) {
         f32 t;
 
         spline_matrix(&m, snow.f3ED8);
-        t = snow.f170;
+        t = snow.previous_phase;
         u = joined(vu0_quad_floats(t * t * t, t * t), vu0_pair_mixed(t, 1.0f));
         u = turn4(u, &m);
         r[0] = u;
-        *(vu0_q *)vp = vu0_scale(u, vu0_float_x(snow.f3F20 / snow.f3EC8));
+        *(vu0_q *)vp = vu0_scale(u, vu0_float_x(snow.f3F20 / snow.box_size));
         vp += 16;
-        t = snow.f174;
+        t = snow.phase;
         u = joined(vu0_quad_floats(t * t * t, t * t), vu0_pair_mixed(t, 1.0f));
         u = turn4(u, &m);
         r[0] = u;
-        *(vu0_q *)vp = vu0_scale(u, vu0_float_x(snow.f3F20 / snow.f3EC8));
+        *(vu0_q *)vp = vu0_scale(u, vu0_float_x(snow.f3F20 / snow.box_size));
         vp += 16;
 
     }
-    *(vu0_q *)vp = snow.f160;
+    *(vu0_q *)vp = snow.noise_seed;
     vp += 16;
 
     count = 0;
@@ -600,9 +600,9 @@ void snow_update_and_draw(void) {
         cy = p->cell_y;
         cz = p->cell_z;
         p->previous_mask = p->plane_mask;
-        px = at_x(&Q(snow.f130)) + snow.f3EC8 * ((f32)cx + 0.5f);
-        py = at_y(&Q(snow.f130)) + snow.f3EC8 * ((f32)cy + 0.5f);
-        pz = at_z(&Q(snow.f130)) + snow.f3EC8 * ((f32)cz + 0.5f);
+        px = at_x(&Q(snow.f130)) + snow.box_size * ((f32)cx + 0.5f);
+        py = at_y(&Q(snow.f130)) + snow.box_size * ((f32)cy + 0.5f);
+        pz = at_z(&Q(snow.f130)) + snow.box_size * ((f32)cz + 0.5f);
         nx = (s32)((px - at_x(&center)) * snow.f3ED4) - 1;
         ny = (s32)((py - at_y(&center)) * snow.f3ED4) - 1;
         nz = (s32)((pz - at_z(&center)) * snow.f3ED4) - 1;
@@ -612,7 +612,7 @@ void snow_update_and_draw(void) {
         px -= snow.f3ECC * (f32)nx;
         py -= snow.f3ECC * (f32)ny;
         pz -= snow.f3ECC * (f32)nz;
-        v = vu0_sub_xyz(vu0_pack(vu0_pair_floats(px, py), vu0_pair_lit(pz, 1.0f)), snow.f110);
+        v = vu0_sub_xyz(vu0_pack(vu0_pair_floats(px, py), vu0_pair_lit(pz, 1.0f)), snow.eye_position);
         NEAR_MASK(mask, v)
         p->plane_mask = mask;
         if (ix >= 0 && ix < 8 && iy >= 0 && iy < 8 && iz >= 0 && iz < 8) {
@@ -633,26 +633,26 @@ void snow_update_and_draw(void) {
         }
     }
     if (count < 490) {
-        f32 ox = vu0_lane_x(Q(snow.f130)) + snow.f3EC8 * ((f32)cell0 + 0.5f);
+        f32 ox = vu0_lane_x(Q(snow.f130)) + snow.box_size * ((f32)cell0 + 0.5f);
 
         for (i = 0; i < size[0]; i++) {
             f32 oy;
 
-            bx = ox + snow.f3EC8 * (f32)i;
-            oy = vu0_lane_y(Q(snow.f130)) + snow.f3EC8 * ((f32)cell1 + 0.5f);
+            bx = ox + snow.box_size * (f32)i;
+            oy = vu0_lane_y(Q(snow.f130)) + snow.box_size * ((f32)cell1 + 0.5f);
 
             for (j = 0; j < size[1]; j++) {
                 if (snow_cell_bits[i][j] + 1 != 1 << size[2]) {
                     f32 oz;
 
-                    by = oy + snow.f3EC8 * (f32)j;
-                    oz = vu0_lane_z(Q(snow.f130)) + snow.f3EC8 * ((f32)cell2 + 0.5f);
+                    by = oy + snow.box_size * (f32)j;
+                    oz = vu0_lane_z(Q(snow.f130)) + snow.box_size * ((f32)cell2 + 0.5f);
 
                     for (k = 0; k < size[2]; k++) {
                         if (!((snow_cell_bits[i][j] >> k) & 1)) {
                             vu0_q v;
-                            bz = oz + snow.f3EC8 * (f32)k;
-                            v = vu0_sub_xyz(vu0_pack(vu0_pair_floats(bx, by), vu0_pair_lit(bz, 1.0f)), snow.f110);
+                            bz = oz + snow.box_size * (f32)k;
+                            v = vu0_sub_xyz(vu0_pack(vu0_pair_floats(bx, by), vu0_pair_lit(bz, 1.0f)), snow.eye_position);
 
                             NEAR_MASK(mask, v)
                             if (!(mask & snow.f3EE0)) {

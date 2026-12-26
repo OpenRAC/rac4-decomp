@@ -4,10 +4,10 @@
 typedef struct {
     u8 pad0[0x30C];
     s32 team;
-} Type1;
+} Vehicle;
 
 /* Returns 1 when the vehicle's team is the given one and is not 10 (no team), else 0. */
-s64 vehicle_is_on_team(Type1 *vehicle, s32 team) {
+s64 vehicle_is_on_team(Vehicle *vehicle, s32 team) {
     s32 v;
     s64 result = 0;
 

@@ -3,7 +3,9 @@
 #include "common.h"
 
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -28,17 +30,17 @@ typedef struct {
     u8 pad3A[2];
     s32 value;                     /* 0x3C */
 } ScaledSmokeVars;
-extern u8 *D_00276748[];
-extern u8 *func_00490968(s32);
+extern u8 *particle_texture_tables[];
+extern u8 *particle_alloc(s32);
 extern u32 color_from_floats(f32, f32, f32, f32);
 extern f32 rand_angle(void);
-extern u8 func_001633D0(void);
+extern u8 random_next_int(void);
 extern f32 rand_range(f32, f32);
 
 /* Spawns a gray smoke particle of type 0x28 at a position with a velocity, sized by a scale byte
    in 1/32; returns it, or 0 when none is free. */
 u8 *particle_spawn_scaled_smoke(vu0_q *position, vu0_q *velocity, u8 type, s32 value, u8 size, s32 render) {
-    SmokeParticle *particle = (SmokeParticle *)func_00490968(0x28);
+    SmokeParticle *particle = (SmokeParticle *)particle_alloc(0x28);
     ScaledSmokeVars *vars;
     if (particle) {
         particle->position = *position;
@@ -50,14 +52,14 @@ u8 *particle_spawn_scaled_smoke(vu0_q *position, vu0_q *velocity, u8 type, s32 v
         particle->render = 0x44;
         vars->phase = rand_angle();
         particle->spin = (s32)(vars->phase * 256.0f);
-        particle->texture = D_00276748[0][func_001633D0() & 7];
+        particle->texture = particle_texture_tables[0][random_next_int() & 7];
         vars->scale = size;
         vars->kind = type;
         vars->t34 = 0;
         vars->t36 = 0;
         if (type < 5) {
             particle->size = rand_range((vars->scale * 0.03125f) * 21000.0f, (vars->scale * 0.03125f) * 30000.0f);
-            particle->life = 18 - ((s32 (*)(void))func_001633D0)() % 15;
+            particle->life = 18 - ((s32 (*)(void))random_next_int)() % 15;
         } else {
             particle->size = (vars->scale * 0.03125f) * 30000.0f;
             particle->life = 18;

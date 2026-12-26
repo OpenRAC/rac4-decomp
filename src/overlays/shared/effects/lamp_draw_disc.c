@@ -14,26 +14,26 @@ typedef struct {
 typedef struct {
     u8 pad00[8];
     f32 f08;
-    f32 f0C;
+    f32 radius;
     f32 f10;
     u8 pad14[4];
-    u32 f18;
+    u32 color;
     u8 pad1C[4];
-    vu0_q f20;
+    vu0_q center;
 } Vars;
 
 typedef struct {
     u8 pad00[0xAC];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0x10];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 extern vu0_q *quad_corners;
 extern u32 *quad_colors;
 extern TexCoord *quad_uvs;
-extern const f32 D_003AC9C0[];
-extern const f32 D_003ACAC8[];
+extern const f32 ring_cosine_table[];
+extern const f32 ring_sine_table[];
 
 extern void libc_memset(void *, s32, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -77,14 +77,14 @@ void lamp_draw_disc(Moby *moby, f32 fade) {
     s32 i;
 
     libc_memset(&st, 0, sizeof(st));
-    vars = moby->fAC;
-    color = color_mix(0x90000000, vars->f18 | 0xFF000000, fade);
+    vars = moby->pvars;
+    color = color_mix(0x90000000, vars->color | 0xFF000000, fade);
     step = vu0_const_x(0x3DCCCCCD);
     xy = vu0_pair_const_q(0, 0);
     far = vu0_set_zw(far, vu0_join(xy, vu0_pair_const_q(0, 0x3F800000)));
-    center = ahead(vars->f20, moby->fC0, step);
-    place_matrix(m, moby->fC0);
-    m[3] = vars->f20;
+    center = ahead(vars->center, moby->basis, step);
+    place_matrix(m, moby->basis);
+    m[3] = vars->center;
     points = quad_corners;
     colors = quad_colors;
     coords = quad_uvs;
@@ -92,7 +92,7 @@ void lamp_draw_disc(Moby *moby, f32 fade) {
         points[0] = center;
         colors[0] = color;
         coords[0] = st;
-        far = vu0_set_xy(far, vu0_join(vu0_quad_floats(D_003ACAC8[i * 4] * vars->f0C, D_003AC9C0[i * 4] * vars->f0C), vu0_pair_const_q(0, 0)));
+        far = vu0_set_xy(far, vu0_join(vu0_quad_floats(ring_sine_table[i * 4] * vars->radius, ring_cosine_table[i * 4] * vars->radius), vu0_pair_const_q(0, 0)));
         points[1] = transform(far, m);
         colors[1] = color;
         coords[1] = st;

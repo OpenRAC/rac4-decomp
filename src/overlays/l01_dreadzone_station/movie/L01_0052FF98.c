@@ -2,30 +2,31 @@
 #include "common.h"
 
 #include "vu0.h"
+#include "names/level_01.h"
 
-extern u8 D_23F600[];
-s32 D_0021E388 = 0;
-s32 D_0021E384 = 0;
-vu0_q *D_0021E360 = NULL;
-vu0_q *D_0021E380 = NULL;
+extern u8 scripted_scene_short[];
+s32 scene_object_last_frame = 0;
+s32 scene_object_offset_switch_frame = 0;
+vu0_q *scene_object_early_offset_ptr = NULL;
+vu0_q *scene_object_late_offset_ptr = NULL;
 
 /* Update the object's scale and position when the state changes. */
 void func_L01_0052FF98(void)
 {
-    u8 *state = D_23F600;
+    u8 *state = scripted_scene_short;
     s32 value = *(s32 *)(state + 0x74);
 
-    if (value != D_0021E388) {
+    if (value != scene_object_last_frame) {
         u8 *object;
         vu0_q *offset;
 
-        D_0021E388 = value;
+        scene_object_last_frame = value;
         object = *(u8 **)(state + 0x1F8);
         *(f32 *)(object + 0x70) = *(f32 *)(*(u8 **)(object + 0x24) + 0x24) * 5.0f;
-        if (*(s32 *)(state + 0x74) < D_0021E384)
-            offset = D_0021E360;
+        if (*(s32 *)(state + 0x74) < scene_object_offset_switch_frame)
+            offset = scene_object_early_offset_ptr;
         else
-            offset = D_0021E380;
+            offset = scene_object_late_offset_ptr;
 
         __asm__(
             "lqc2 $vf1, %0\n\t"

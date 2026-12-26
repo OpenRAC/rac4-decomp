@@ -1,9 +1,10 @@
 /* cflags: -Wuninitialized */
 #include "common.h"
+#include "names/pal/levels.h"
 
-s64 func_L01_004B5848(int arg0);
+s64 route_trooper_is_destroyed(int arg0);
 
-/* Returns 1 when the trooper is destroyed (func_L01_004B5848) and the byte at 0x458 in its vars
+/* Returns 1 when the trooper is destroyed (`route_trooper_is_destroyed`) and the byte at 0x458 in its vars
    is clear, else 0. */
 s32 func_L01_004B5B18(void *arg0) {
     u8 var_3;
@@ -14,7 +15,7 @@ s32 func_L01_004B5B18(void *arg0) {
     var_3 = *(u8 *)((u8 *)var_2 + 0x458);
     var_5 = 0;
     if (var_3 == 0) {
-        var_2 = (u32) (func_L01_004B5848((s32) arg0) != 0);
+        var_2 = (u32) (route_trooper_is_destroyed((s32) arg0) != 0);
         var_5 = (s32) var_2;
     }
     return var_5;

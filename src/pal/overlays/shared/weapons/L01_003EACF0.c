@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q position;
@@ -16,12 +19,12 @@ typedef struct {
 } Moby;
 
 extern s32 D_L00_00222390[2];
-extern u8 *D_00298A58[];
+extern u8 *particle_texture_table[];
 
-extern s32 func_L01_0067D0D8(void *);
-extern vu0_q func_L00_005EEBD0(f32, f32);
-extern s32 func_00472E40(s32);
-extern u8 *func_00494418(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 player_update_effect_detail_rating(void *);
+extern vu0_q vector_random_components_in_range(f32, f32);
+extern s32 rand_below_pal(s32);
+extern u8 *particle_spawn_falling_flame(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* The place behind an object where the trail starts, and the way it takes. */
 static __inline__ void aim(vu0_q *point, vu0_q *step, const vu0_q *axes, vu0_q start) {
@@ -43,21 +46,21 @@ void func_L01_003EACF0(Moby *moby) {
 
     aim(point, &step, moby->row, vars->position);
     if (vars->path != 0) {
-        count = func_L01_0067D0D8(vars->path) * 2 - 1;
+        count = player_update_effect_detail_rating(vars->path) * 2 - 1;
     }
     for (i = 0; i < count; i++) {
         vu0_q near[1];
-        vu0_q offset = func_L00_005EEBD0(0.0f, 0.15f);
+        vu0_q offset = vector_random_components_in_range(0.0f, 0.15f);
         s32 spin;
         f32 scale;
 
         near[0] = vu0_add_xyz(point[0], offset);
-        spin = func_00472E40(0xFF);
+        spin = rand_below_pal(0xFF);
         scale = size * 210000.0f;
-        func_00494418(near, (vu0_q *)D_L00_00222390, 3, 0x808080, spin, 0x7F, 0x7F, scale, scale, 0.0f, 1);
-        part = func_00494418(point, (vu0_q *)D_L00_00222390, 3, 0x203080, spin, 0x10, 0x10, 262500.0f, 262500.0f, 0.0f, 1);
+        particle_spawn_falling_flame(near, (vu0_q *)D_L00_00222390, 3, 0x808080, spin, 0x7F, 0x7F, scale, scale, 0.0f, 1);
+        part = particle_spawn_falling_flame(point, (vu0_q *)D_L00_00222390, 3, 0x203080, spin, 0x10, 0x10, 262500.0f, 262500.0f, 0.0f, 1);
         if (part != 0) {
-            part[2] = *D_00298A58[53];
+            part[2] = *particle_texture_table[53];
         }
         point[0] = vu0_add_xyz(point[0], step);
     }

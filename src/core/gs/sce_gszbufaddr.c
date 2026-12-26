@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/core.h"
 
-extern void *func_001384E0(void);
+extern void *sce_gs_get_gparam(void);
 
 /* Returns the page address just past the frame buffers for the given pixel format and size,
    where the Z buffer can start; doubled unless the GS parameter block says a single buffer is
@@ -14,7 +14,7 @@ s16 sceGszbufaddr(s16 psm, s16 width, s16 height)
     s32 pages_wide;
     s32 pages_high;
 
-    param = func_001384E0();
+    param = sce_gs_get_gparam();
     pages_wide = (width + 63) / 64;
     if (psm & 2) {
         pages_high = (height + 63) / 64;

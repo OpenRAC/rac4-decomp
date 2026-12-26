@@ -20,7 +20,7 @@ typedef struct {
     void *particles[8];
     vu0_q f40;
     vu0_q place;
-} Vars;
+} RepairDroneVars;
 
 struct Moby {
     u8 pad00[0x10];
@@ -31,7 +31,7 @@ struct Moby {
     u8 pad68[2];
     u16 timer;
     u8 pad6C[0xAC - 0x6C];
-    Vars *vars;
+    RepairDroneVars *vars;
     u8 padB0[8];
     Moby *parent;
     u8 padBC[2];
@@ -59,8 +59,8 @@ typedef struct {
     u8 pad000[0x2B0];
     Moby *moby;
     s32 f2B4;
-    s32 f2B8;
-    s32 f2BC;
+    s32 driver;
+    s32 passenger;
     u8 pad2C0[0x28];
     f32 health;
     f32 max_health;
@@ -79,7 +79,7 @@ typedef struct {
 extern Moby *repair_drone_leader;
 extern World message_records;
 extern Player *D_003660F8__pal[];
-extern Player D_00368F60[];
+extern Player hero_list_full[];
 extern Stats hero_stats[];
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count;
@@ -89,28 +89,28 @@ s32 repair_promised_vehicle_health[1] = {0};
 
 extern void repair_drone_init(Moby *);
 extern void repair_drone_release(Moby *);
-extern void func_L01_003D4338(Moby *);
+extern void repair_drone_stick_to_ground(Moby *);
 extern void repair_drone_rotate_orbit_points(void);
-extern s32 func_L01_003D4720(Moby *, Player *);
-extern s32 func_L01_003D4778(Moby *, Vehicle *);
-extern s32 func_L01_003D47E0(Moby *);
-extern s32 func_L01_003D4840(Moby *);
+extern s32 repair_drone_can_see_hero(Moby *, Player *);
+extern s32 repair_drone_can_see_vehicle(Moby *, Vehicle *);
+extern s32 repair_drone_hero_heal_amount(Moby *);
+extern s32 repair_drone_vehicle_heal_amount(Moby *);
 extern void repair_drone_update_particles(Moby *);
-extern s32 func_L01_0059C740(vu0_q);
-extern s32 func_L01_006B2090(void);
-extern void func_L00_005F4188(Moby *, vu0_q *, s32);
-extern void func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
-extern void func_0045E168(s32, s32, s32);
-extern f32 func_00472EB8(f32, f32);
+extern s32 zone_point_is_in_current_zone(vu0_q);
+extern s32 vehicle_get_count_level(void);
+extern void moby_get_aim_point(Moby *, vu0_q *, s32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void message_request_once_pal(s32, s32, s32);
+extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern void moby_set_tint(Moby *, s32, s32, s32 *);
-extern vu0_q func_0047B728(vu0_q, vu0_q, f32);
+extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 extern s32 moby_get_random_volume_points(Moby *, vu0_q *, s32, s32);
-extern s32 func_004E2F98(s32, s32, Moby *, s32);
-extern Player *func_00511CC0(s32);
-extern Vehicle *func_0053E008(s32);
-extern void func_0053E0A0(Vehicle *, u32, u16, s32);
+extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
+extern Player *local_hero_get_pal(s32);
+extern Vehicle *vehicle_get(s32);
+extern void vehicle_event_send(Vehicle *, u32, u16, s32);
 
 /* The distance between two points, seen from above. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -160,7 +160,7 @@ static __inline__ s32 enter(Moby *moby) {
 }
 
 /* Moves a moby towards a point, faster and faster. */
-static __inline__ void approach(Moby *moby, Vars *vars, vu0_q target) {
+static __inline__ void approach(Moby *moby, RepairDroneVars *vars, vu0_q target) {
     vu0_q way = vu0_sub_xyz(target, vars->place);
     f32 far = length_of(way);
 
@@ -168,7 +168,7 @@ static __inline__ void approach(Moby *moby, Vars *vars, vu0_q target) {
     vars->speed = clamp(vars->speed, 0.0f, far);
     way = vu0_scale_xyz(way, vu0_float_x(vars->speed / far));
     moby->position = vu0_add_xyz(moby->position, way);
-    vars->place = func_0047B728(moby->position, moby->position, -0.5f);
+    vars->place = gravity_move_point(moby->position, moby->position, -0.5f);
 }
 
 /* The one of 16 frames in which a moby looks around. */
@@ -182,7 +182,7 @@ static __inline__ void put_w(vu0_q *v, f32 w) {
 }
 
 /* Takes what has been given off the sum that all units have promised. */
-static __inline__ void settle(Vars *vars) {
+static __inline__ void settle(RepairDroneVars *vars) {
     repair_promised_hero_health[0] = at_least_0(repair_promised_hero_health[0] - vars->amount);
     vars->amount = 0;
 }
@@ -197,8 +197,8 @@ static __inline__ void heal(Player *player, s32 amount) {
 /* A flying repair unit: it follows its parent, waits for a hurt player or vehicle nearby, flies there and heals it. The
    empty loop is the constructor of the 32 points, which has nothing to do. */
 void repair_drone_update(Moby *moby) {
-    Vars *vars = moby->vars;
-    Vars *main_vars = NULL;
+    RepairDroneVars *vars = moby->vars;
+    RepairDroneVars *main_vars = NULL;
     s32 i;
 
     if (repair_drone_leader != NULL) {
@@ -215,7 +215,7 @@ void repair_drone_update(Moby *moby) {
 
         for (i = 0, p = D_003660F8__pal[0]; i < 10; p = D_003660F8__pal[++i]) {
             if (p != NULL && distance(p->position, moby->position) < 6.0f) {
-                func_0045E168(0x30A3, 0x6DD, 2);
+                message_request_once_pal(0x30A3, 0x6DD, 2);
             }
         }
     }
@@ -226,7 +226,7 @@ void repair_drone_update(Moby *moby) {
                 vars->f10 = 0;
             } else {
                 moby->position = moby->parent->position;
-                vars->place = func_0047B728(moby->position, moby->position, -0.5f);
+                vars->place = gravity_move_point(moby->position, moby->position, -0.5f);
             }
             repair_drone_update_particles(moby);
             break;
@@ -234,7 +234,7 @@ void repair_drone_update(Moby *moby) {
             s32 player = -1;
             s32 vehicle = -1;
 
-            func_L01_003D4338(moby);
+            repair_drone_stick_to_ground(moby);
             if (moby->state == 2 && main_vars != NULL
                 && (vars->particles[0] != 0 || vars->particles[1] != 0 || vars->particles[2] != 0 || vars->particles[3] != 0
                     || vars->particles[4] != 0 || vars->particles[5] != 0 || vars->particles[6] != 0 || vars->particles[7] != 0)
@@ -242,14 +242,14 @@ void repair_drone_update(Moby *moby) {
                 f32 best = 401.0f;
                 Player *p;
 
-                for (i = 0, p = &D_00368F60[0]; i < hero_count_ptr[0]; p = &D_00368F60[++i]) {
+                for (i = 0, p = &hero_list_full[0]; i < hero_count_ptr[0]; p = &hero_list_full[++i]) {
                     f32 d;
 
                     if (p->health <= 0.0f || p->max_health <= p->health + repair_promised_hero_health[0]) {
                         continue;
                     }
                     d = distance2(moby->position, p->position);
-                    if (best < d || !func_L01_003D4720(moby, p)) {
+                    if (best < d || !repair_drone_can_see_hero(moby, p)) {
                         continue;
                     }
                     best = d;
@@ -259,15 +259,15 @@ void repair_drone_update(Moby *moby) {
                     Vehicle *v;
                     s32 j;
 
-                    for (j = 0, v = func_0053E008(0); j < func_L01_006B2090(); v = func_0053E008(++j)) {
+                    for (j = 0, v = vehicle_get(0); j < vehicle_get_count_level(); v = vehicle_get(++j)) {
                         f32 d;
 
-                        if (v == NULL || v->moby == NULL || (v->f2B8 == 0 && v->f2BC == 0) || v->health <= 0.0f
+                        if (v == NULL || v->moby == NULL || (v->driver == 0 && v->passenger == 0) || v->health <= 0.0f
                             || v->max_health <= v->health + repair_promised_vehicle_health[0]) {
                             continue;
                         }
                         d = distance2(moby->position, v->moby->position);
-                        if (best < d || !func_L01_003D4778(moby, v)) {
+                        if (best < d || !repair_drone_can_see_vehicle(moby, v)) {
                             continue;
                         }
                         best = d;
@@ -277,12 +277,12 @@ void repair_drone_update(Moby *moby) {
             }
             if (player >= 0) {
                 vars->player = player;
-                vars->amount = func_L01_003D47E0(moby);
+                vars->amount = repair_drone_hero_heal_amount(moby);
                 repair_promised_hero_health[0] += vars->amount;
                 func_00474368(moby, 3, -1);
             } else if (vehicle >= 0) {
                 vars->vehicle = vehicle;
-                vars->amount = func_L01_003D4840(moby);
+                vars->amount = repair_drone_vehicle_heal_amount(moby);
                 repair_promised_vehicle_health[0] += vars->amount;
                 func_00474368(moby, 4, -1);
             }
@@ -297,7 +297,7 @@ void repair_drone_update(Moby *moby) {
                 vars->speed = 0.0f;
             }
             repair_drone_update_particles(moby);
-            player = func_00511CC0(vars->player);
+            player = local_hero_get_pal(vars->player);
             if (player == NULL) {
                 break;
             }
@@ -313,14 +313,14 @@ void repair_drone_update(Moby *moby) {
 
                         for (k = 0; k < 32; k++) {
                             vu0_q way = vu0_sub_xyz(*(points + k), player->middle);
-                            f32 speed = func_00472EB8(1.0f, 3.0f) * 0.020000001f;
+                            f32 speed = rand_range_pal(1.0f, 3.0f) * 0.020000001f;
 
                             from = vu0_resize_at(&way, speed);
                             to = vu0_scale_xyz(from, vu0_lit_x(0.25f));
                             to = vu0_add_z(to, vu0_lit_x(-0.080000006f));
-                            put_w(&from, func_00472EB8(0.1f, 0.2f));
+                            put_w(&from, rand_range_pal(0.1f, 0.2f));
                             put_w(&to, vec_w(from) * 2.0f);
-                            func_L00_0060C1A0(&points[k], &from, &to, 0xF0707080, 0x707080, 8, 17, 17, 0x10019);
+                            particle_spawn_type2(&points[k], &from, &to, 0xF0707080, 0x707080, 8, 17, 17, 0x10019);
                         }
                     }
                     if (D_0021E8A4__pal == 1) {
@@ -349,7 +349,7 @@ void repair_drone_update(Moby *moby) {
                         settle(vars);
                     }
                     moby_set_tint(player->moby, 1, 0xF0707080, player->tint);
-                    func_004E2F98(1, 0x20, moby, 0x1F5);
+                    sound_play_class_on_moby_pal(1, 0x20, moby, 0x1F5);
                 }
                 repair_drone_release(moby);
                 return;
@@ -364,9 +364,9 @@ void repair_drone_update(Moby *moby) {
                 vars->speed = 0.0f;
             }
             repair_drone_update_particles(moby);
-            v = func_0053E008(vars->vehicle);
+            v = vehicle_get(vars->vehicle);
             if (v != NULL && v->moby->f67 != 7 && v->moby->f67 != 8) {
-                func_L00_005F4188(v->moby, &spot, 0);
+                moby_get_aim_point(v->moby, &spot, 0);
                 approach(moby, vars, spot);
                 if (distance2(spot, vars->place) < 0.1f * 0.1f) {
                     if (vars->amount > 0) {
@@ -375,7 +375,7 @@ void repair_drone_update(Moby *moby) {
                             f32 sum = v->health + vars->amount;
                             f32 high = v->max_health + 1.0f;
 
-                            func_0053E0A0(v, (s32)((sum > high ? high : sum) * 100.0f), 15, -1);
+                            vehicle_event_send(v, (s32)((sum > high ? high : sum) * 100.0f), 15, -1);
                         }
                     }
                 } else {
@@ -386,7 +386,7 @@ void repair_drone_update(Moby *moby) {
             return;
         }
         case 6:
-            if ((game_frame_count & 15) == turn_of(moby) && func_L01_0059C740(moby->position)) {
+            if ((game_frame_count & 15) == turn_of(moby) && zone_point_is_in_current_zone(moby->position)) {
                 func_00474368(moby, 2, -1);
             }
             break;

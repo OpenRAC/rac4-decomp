@@ -12,15 +12,15 @@ typedef struct {
     s32 f74;
     u8 pad78[4];
     f32 f7C;
-} Vars;
+} AmmoPickupVars;
 
 struct Moby {
     u8 pad00[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0x87];
     void (*update)(void);
-    Vars *vars;
+    AmmoPickupVars *vars;
 };
 
 typedef struct {
@@ -29,13 +29,13 @@ typedef struct {
 } Player;
 
 extern s32 D_0021EEA8[2];
-extern f32 func_00472F70(void);
-extern vu0_q func_0047B5F8(vu0_q, s32);
-extern f32 func_00454208(f32, f32);
-extern void func_00472FB8(vu0_q *, f32, f32);
+extern f32 rand_angle_pal(void);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern f32 math_atan2_pal(f32, f32);
+extern void vector_random_in_shell(vu0_q *, f32, f32);
 extern Player *hero_find_nearest_to_point(vu0_q);
-extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_L01_005A3520(Moby *, vu0_q, s32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern vu0_q moby_vector_set_local_height(Moby *, vu0_q, s32, f32);
 extern Moby *moby_spawn_debris(Moby *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
 extern void moby_update_bounds(Moby *);
 extern void func_00477558(Moby *);
@@ -62,28 +62,28 @@ Moby *ammo_pickup_throw(vu0_q *position) {
     vu0_q down;
     Player *player;
     Moby *pickup;
-    Vars *vars;
+    AmmoPickupVars *vars;
     f32 spin;
 
     pickup = 0;
-    set_rotation(rotation, 0.0f, 0.0f, func_00472F70(), 0.0f);
+    set_rotation(rotation, 0.0f, 0.0f, rand_angle_pal(), 0.0f);
     if (D_0021EEA8[0] != 0) {
-        down = func_0047B5F8(*position, 1);
-        rotation[1] = func_00454208(vec_z(down), length_xy(down));
-        rotation[2] = func_00454208(vec_x(down), vec_y(down));
+        down = gravity_get_direction(*position, 1);
+        rotation[1] = math_atan2_pal(vec_z(down), length_xy(down));
+        rotation[2] = math_atan2_pal(vec_x(down), vec_y(down));
     }
-    func_00472FB8(&velocity, 0.040000003f, 0.080000006f);
+    vector_random_in_shell(&velocity, 0.040000003f, 0.080000006f);
     player = hero_find_nearest_to_point(*position);
     if (player != 0) {
-        velocity = func_L01_005A3520(player->moby, velocity, 0, func_00472EB8(3.0f, 6.0f) * 0.020000001f);
-        spin = func_00472EB8(180.0f, 360.0f);
+        velocity = moby_vector_set_local_height(player->moby, velocity, 0, rand_range_pal(3.0f, 6.0f) * 0.020000001f);
+        spin = rand_range_pal(180.0f, 360.0f);
         pickup = moby_spawn_debris(player->moby, 2, 0xCDB, 0, *position, rotation, velocity, 0xFF, spin,
-                               func_00472EB8(10.0f, 15.0f), 0xB4, 0, 0x90, 0);
+                               rand_range_pal(10.0f, 15.0f), 0xB4, 0, 0x90, 0);
         if (pickup != 0) {
             vars = pickup->vars;
             moby_update_bounds(pickup);
             func_00477558(pickup);
-            pickup->f20 = 1;
+            pickup->state = 1;
             pickup->update = ammo_pickup_update;
             vars->f70 = -1;
             vars->f74 = -1;

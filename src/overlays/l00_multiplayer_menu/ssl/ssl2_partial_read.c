@@ -7,15 +7,15 @@ extern s32 ssl2_error_reason(s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 typedef struct Ssl {
     s32 pad0[15];
-    u8 **p3C;
-    s32 f40;
+    u8 **init_buf;
+    s32 init_num;
 } Ssl;
 /* Handles the result of a partial SSL 2 handshake read: if the bytes start an error message,
    records its reason code, then adds the count to the read position. Returns a negative result
    unchanged and 0 otherwise. */
 s32 ssl2_partial_read(Ssl *ssl, s64 function_code, s32 bytes_read) {
-    if (ssl->f40 == 0 && bytes_read >= 3) {
-        u8 *message = ssl->p3C[1];
+    if (ssl->init_num == 0 && bytes_read >= 3) {
+        u8 *message = ssl->init_buf[1];
         if (message[0] == 0) {
             ERR_put_error(0x14, function_code, ssl2_error_reason((message[1] << 8) | message[2]), 0, 0);
         }
@@ -23,6 +23,6 @@ s32 ssl2_partial_read(Ssl *ssl, s64 function_code, s32 bytes_read) {
     if (bytes_read < 0) {
         return bytes_read;
     }
-    ssl->f40 += bytes_read;
+    ssl->init_num += bytes_read;
     return 0;
 }

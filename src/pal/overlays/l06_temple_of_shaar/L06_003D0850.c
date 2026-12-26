@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 /* What the object keeps for itself. */
 typedef struct {
@@ -39,16 +40,16 @@ typedef struct {
 extern s32 D_00222418[2];
 extern vu0_q D_0023FE60;
 
-extern void func_00449A28(void *, void (*)(Moby *), Moby *);
-extern s32 func_00453CE8(s32 *);
+extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
+extern s32 timer_tick_pal(s32 *);
 extern f32 math_sin(f32);
-extern f32 func_00454208(f32, f32);
-extern void func_0046C6B0(Moby *);
-extern f32 func_00472EB8(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
+extern void moby_delete_pal(Moby *);
+extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 angle_wrap(f32);
-extern void func_L06_003D1000(Moby *);
+extern void moby_draw_front_glow_l06(Moby *);
 
 /* Says once for each state that it is new. */
 static __inline__ s32 first(Moby *moby) {
@@ -92,12 +93,12 @@ void func_L06_003D0850(Moby *moby) {
     f32 now;
 
     if (moby->state != 0) {
-        func_00449A28(D_00222418, func_L06_003D1000, moby);
+        callback_list_append_pal(D_00222418, moby_draw_front_glow_l06, moby);
     }
     switch (moby->state) {
     case 0:
         moby->flags |= 0x800;
-        moby->angle[2] = func_00454208(vec_x(vars->heading), vec_y(vars->heading));
+        moby->angle[2] = math_atan2_pal(vec_x(vars->heading), vec_y(vars->heading));
         moby->angle[1] = 3.1415927f;
         func_00474368(moby, 1, -1);
         break;
@@ -122,17 +123,17 @@ void func_L06_003D0850(Moby *moby) {
         bend = vars->reach * ((wave >= 0.0f ? sqrt_asm(wave) : -sqrt_asm(-wave)) + wave * 3.0f) * 0.25f;
         offset = vars->reach * wave * wave * (vars->swing / 1.5707964f) * 0.5f;
         moby->angle[1] = -(vars->swing * wave + 1.5707964f);
-        blow = func_00472EB8(0.2f, 1.0f);
+        blow = rand_range_pal(0.2f, 1.0f);
         vars->point = vu0_add_xyz(vars->point, vu0_scale_xyz(vars->drift, vu0_float_x(blow)));
         moby->position = vu0_add_xyz(vars->point, vu0_scale_xyz(D_0023FE60, vu0_float_x(offset)));
         moby->position = vu0_add_xyz(moby->position, vu0_scale_xyz(vars->way, vu0_float_x(bend)));
         if (fabs_asm(turn) < 0.1f) {
-            vars->swing = func_00472EB8(30.0f, 60.0f) * 0.017453292f;
+            vars->swing = rand_range_pal(30.0f, 60.0f) * 0.017453292f;
         }
         done = 0;
         ground = vars->ground;
         now = ((f32 *)&moby->position)[2];
-        if (now < ground || func_00453CE8(&vars->timer)) {
+        if (now < ground || timer_tick_pal(&vars->timer)) {
             done = 1;
         }
         if ((u8)done) {
@@ -147,8 +148,8 @@ void func_L06_003D0850(Moby *moby) {
         now = moby->angle[1];
         moby->angle[1] = (now + 1.5707964f) * 0.94f - 1.5707964f;
         moby->alpha = (s32)(vars->timer / 50.0f * 80.0f);
-        if (func_00453CE8(&vars->timer)) {
-            func_0046C6B0(moby);
+        if (timer_tick_pal(&vars->timer)) {
+            moby_delete_pal(moby);
             return;
         }
         break;

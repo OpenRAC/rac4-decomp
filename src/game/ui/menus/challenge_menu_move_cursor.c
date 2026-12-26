@@ -15,9 +15,9 @@ typedef struct {
 } State;
 extern State challenge_menus[];
 extern s32 gui_context_current(void);
-extern void func_004A1358(List *);
-extern void func_004A1310(List *);
-extern void func_00497980(s32);
+extern void ui_list_select_previous(List *);
+extern void ui_list_select_next(List *);
+extern void ui_play_sound(s32);
 /* Steps the challenge list one way or the other when it has two or more rows, plays sound 10 and
    sets flag bits 0 and 1. */
 void challenge_menu_move_cursor(s32 direction)
@@ -27,13 +27,13 @@ void challenge_menu_move_cursor(s32 direction)
     List *list = &menu->list;
     if (list->count >= 2) {
         if (direction)
-            func_004A1358(list);
+            ui_list_select_previous(list);
         else
-            func_004A1310(list);
+            ui_list_select_next(list);
         if (menu->list.count >= 2)
-            func_00497980(10);
+            ui_play_sound(10);
         else
-            func_00497980(4);
+            ui_play_sound(4);
         challenge_menus[context].flags |= 3;
     }
 }

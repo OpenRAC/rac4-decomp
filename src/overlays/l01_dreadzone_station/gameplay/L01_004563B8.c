@@ -4,8 +4,8 @@
 
 extern s32 current_level;
 extern s32 current_mission;
-extern u8 *D_L01_00222D14;
-extern s32 D_L01_00222D2C;
+extern u8 *moby_array_l01;
+extern s32 moby_array_end_l01;
 
 /* In game modes 1 and 21 of level type 8, finds the class 0x2120 object whose record id is arg0 and
  * says whether it is active (record flag set and state below 14). */
@@ -24,11 +24,11 @@ s64 func_L01_004563B8(s32 arg0) {
         goto block37;
     }
 block7: ;
-    ptr1 = D_L01_00222D14;
+    ptr1 = moby_array_l01;
     if (current_mission != 8) {
         goto block37;
     }
-    for (; (u32)ptr1 < (u32)D_L01_00222D2C; ptr1 += 0x100) {
+    for (; (u32)ptr1 < (u32)moby_array_end_l01; ptr1 += 0x100) {
         if (*(s16 *)(ptr1 + 0xBC) != 0x2120) continue;
         ptr2 = *(u8 **)(ptr1 + 0xAC);
         if (*(s32 *)(ptr2) != arg0) continue;

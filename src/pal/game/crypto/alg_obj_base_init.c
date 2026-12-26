@@ -9,10 +9,10 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    void (*f0)(Connection *);
+    void (*release)(Connection *);
     char _p4[4];
-    s32 (*f8)(Connection *, s32, s32, s32);
-    s32 (*fC)(Connection *, s32, s32, s32);
+    s32 (*load_encrypt_key)(Connection *, s32, s32, s32);
+    s32 (*load_decrypt_key)(Connection *, s32, s32, s32);
     s32 (*f10)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f14)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(Connection *, s32, s32, s32, s32, s32);
@@ -21,8 +21,8 @@ typedef struct {
 
 struct Connection {
     char _p0[8];
-    Connection *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Connection *reply; /* reply of the last operation: two words, read as s32 */
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];

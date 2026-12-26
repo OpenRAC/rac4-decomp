@@ -4,22 +4,22 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct WebManager WebManager;
+struct WebManager {
     char _p0[0x84];
-    s32 f84;
+    s32 heap;
 };
 
-extern Type1 *web_manager[];
-extern char D_0019C400[];
+extern WebManager *web_manager[];
+extern char str_svbrowser_cpp[];
 
 /* Returns the web interface's heap, asserting that the manager and the heap exist. */
 s32 web_get_heap(void) {
     if (web_manager[0] == NULL) {
-        assert_fail(D_0019C400, 0x6D);
+        assert_fail(str_svbrowser_cpp, 0x6D);
     }
-    if (web_manager[0]->f84 == 0) {
-        assert_fail(D_0019C400, 0x6E);
+    if (web_manager[0]->heap == 0) {
+        assert_fail(str_svbrowser_cpp, 0x6E);
     }
-    return web_manager[0]->f84;
+    return web_manager[0]->heap;
 }

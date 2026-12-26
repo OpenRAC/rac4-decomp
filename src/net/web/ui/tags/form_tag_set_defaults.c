@@ -2,14 +2,15 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 extern void libc_memset(void *, s32, s32);
 extern void *web_copy_string(void *, const void *, s32);
-extern void func_01EFEB30(void *);
-extern char D_0019D9D8[];
+extern void form_tag_reset_radio_groups(void *);
+extern char str_form_tag[];
 
 /* Sets a form tag's defaults: its tag name, empty strings and empty lists of controls. */
 void form_tag_set_defaults(u8 *form) {
-    web_copy_string(form + 0x38, D_0019D9D8, 0x40);
+    web_copy_string(form + 0x38, str_form_tag, 0x40);
     libc_memset(form + 0xD0, 0, 0x100);
     libc_memset(form + 0x1D0, 0, 0x100);
     libc_memset(form + 0x2E4, 0, 0x6100);
@@ -35,5 +36,5 @@ void form_tag_set_defaults(u8 *form) {
     *(s32 *)(form + 0x2D8) = 0;
     *(s32 *)(form + 0x2E0) = 0;
     *(s32 *)(form + 0x69E8) = 0;
-    func_01EFEB30(form);
+    form_tag_reset_radio_groups(form);
 }

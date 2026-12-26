@@ -4,7 +4,7 @@
 #include "names/net.h"
 
 extern void libc_memcpy(u8 *, u8 *, s32);
-extern s32 func_01EA71C8(void *object, s32 *out);
+extern s32 dme_ring_used_bytes(void *object, s32 *out);
 extern s32 dme_ring_read_span(void *arg0, s32 *arg1);
 
 /* Copies arg2 bytes from the buffer at arg1 into arg0, splitting the copy when it wraps. */
@@ -17,7 +17,7 @@ s32 dme_ring_peek(u8 *arg0, void *arg1, u32 arg2) {
     sp0 = 0;
     sp4 = 0;
     if (arg0 != 0 && arg1 != 0 && arg2 != 0) {
-        var_v0 = func_01EA71C8(arg1, (s32 *)&sp0);
+        var_v0 = dme_ring_used_bytes(arg1, (s32 *)&sp0);
         if (var_v0 == 0) {
             if (sp0 >= arg2) {
                 var_v0 = dme_ring_read_span(arg1, (s32 *)&sp4);
@@ -38,7 +38,7 @@ s32 dme_ring_peek(u8 *arg0, void *arg1, u32 arg2) {
     return var_v0;
 }
 
-extern s32 func_01EA6D50(void *);
+extern s32 dme_ring_reset(void *);
 extern s32 dme_ring_append(void *, void *, u32);
 
 /* Resets the cursors of an empty ring; when compact is 1, moves the unread bytes to the start
@@ -54,7 +54,7 @@ s32 dme_ring_repack(u32 *ring, s32 compact, u8 *scratch) {
             return result;
         }
         if (ring[0] != 0) {
-            result = func_01EA71C8(ring, (s32 *)&used);
+            result = dme_ring_used_bytes(ring, (s32 *)&used);
             if (result != 0) {
                 return result;
             }
@@ -66,7 +66,7 @@ s32 dme_ring_repack(u32 *ring, s32 compact, u8 *scratch) {
                 if (result != 0) {
                     return result;
                 }
-                result = func_01EA6D50(ring);
+                result = dme_ring_reset(ring);
                 if (result != 0) {
                     return result;
                 }

@@ -2,8 +2,8 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-/* stores its arguments in two globals, clears two words, and calls func_00127438 on two buffers */
-extern void func_00127438(void *, void *);
+/* stores its arguments in two globals, clears two words, and calls `dcache_sync_range` on two buffers */
+extern void dcache_sync_range(void *, void *);
 
 void *snd_reply_buffer = 0;
 s32 snd_reply_count = 0;
@@ -19,8 +19,8 @@ void snd_prepare_reply_buffer(u8 *buffer, s32 count) {
     snd_reply_buffer = buffer;
     *(s32 *)((u32)byte_offset + (u32)buffer + 4) = 0;
     *(s32 *)buffer = 0;
-    func_00127438(buffer, buffer + 3);
+    dcache_sync_range(buffer, buffer + 3);
     byte_offset += 4;
     last = buffer + byte_offset;
-    func_00127438(last, last + 3);
+    dcache_sync_range(last, last + 3);
 }

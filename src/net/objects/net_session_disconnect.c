@@ -1,15 +1,16 @@
 /* cflags: @ee32-040921 -O2 -G0 */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern s32 dme_ring_peek(s32, s32, s32);
-extern s32 func_01EA71C8(void *object, s32 *out);
+extern s32 dme_ring_used_bytes(void *object, s32 *out);
 extern void rt_socket_close(void *arg0);
 extern s32 *net_session_get(u32 i);
 extern s32 net_link_send_all(s32, s32, s32, s32);
-extern s32 func_01EC72E0(s32);
-extern s32 func_01EC7920(s32, void *, s32, s32);
-extern s32 D_0016954C;
+extern s32 net_session_grow_packet_buffer(s32);
+extern s32 net_link_send_command(s32, void *, s32, s32);
+extern s32 net_link_scratch_buffer;
 
 /* Disconnects a session: flushes pending data, sends a disconnect message with the reason,
    closes both sockets and leaves the session in state 1. */
@@ -37,15 +38,15 @@ void net_session_disconnect(u32 index, s32 reason)
         if (state == 8) {
             pending = 0;
             send_queue = link + 0x6C;
-            func_01EA71C8((void *)send_queue, &pending);
+            dme_ring_used_bytes((void *)send_queue, &pending);
             if (pending != 0) {
-                func_01EC72E0(pending);
-                if (dme_ring_peek(D_0016954C, send_queue, pending) == 0) {
-                    net_link_send_all(link, D_0016954C, pending, 0x2710);
-                    if (func_01EA71C8((void *)send_queue, &pending) == 0 && pending != 0) {
-                        func_01EC72E0(pending);
-                        if (dme_ring_peek(D_0016954C, send_queue, pending) == 0) {
-                            net_link_send_all(link, D_0016954C, pending, 0x2710);
+                net_session_grow_packet_buffer(pending);
+                if (dme_ring_peek(net_link_scratch_buffer, send_queue, pending) == 0) {
+                    net_link_send_all(link, net_link_scratch_buffer, pending, 0x2710);
+                    if (dme_ring_used_bytes((void *)send_queue, &pending) == 0 && pending != 0) {
+                        net_session_grow_packet_buffer(pending);
+                        if (dme_ring_peek(net_link_scratch_buffer, send_queue, pending) == 0) {
+                            net_link_send_all(link, net_link_scratch_buffer, pending, 0x2710);
                         }
                     }
                 }
@@ -53,7 +54,7 @@ void net_session_disconnect(u32 index, s32 reason)
         }
         reason_byte = reason;
         session[2] = 9;
-        func_01EC7920(link, &reason_byte, 1, 0x20);
+        net_link_send_command(link, &reason_byte, 1, 0x20);
     }
     i = 0;
     session[2] = 0xA;

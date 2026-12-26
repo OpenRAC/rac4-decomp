@@ -1,4 +1,5 @@
 #include "pal/card_state_001719C8.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x24];
@@ -9,7 +10,7 @@ typedef struct {
 /* Read the selected card result while its state is ready. */
 s32 func_L00_005DCE80(s32 *unused)
 {
-    const PalCardState *state = &D_001719C8[0];
+    const PalCardState *state = &memcard_state_pal[0];
 
     if (state->f1C4 < 3 && state->f1CC < 0) {
         if (state->f1D4 == 0) {

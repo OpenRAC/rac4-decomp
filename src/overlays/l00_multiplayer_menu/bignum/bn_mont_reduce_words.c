@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern u64 func_0012FE48(u64, u64);
-u64 func_L00_00539520(u64 *, u64 *, s32, u64);
+u64 bn_mul_add_words(u64 *, u64 *, s32, u64);
 void bn_sub_words(u64 *, u64 *, u64 *, s32);
 
 /* Montgomery reduction of a (2n words) by modulus `modulus` into result */
@@ -17,7 +17,7 @@ void bn_mont_reduce_words(u64 *result, u64 *a, u64 *modulus, s32 n, u64 n0) {
     hi = a + n;
     carry = 0;
     for (i = 0; i < n; i++) {
-        v = func_L00_00539520(a, modulus, n, func_0012FE48(*a, n0));
+        v = bn_mul_add_words(a, modulus, n, func_0012FE48(*a, n0));
         a++;
         v += carry;
         carry = v < carry;

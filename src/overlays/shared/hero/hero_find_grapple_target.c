@@ -7,7 +7,7 @@
 
 extern u8 *grapple_targets[];
 extern f32 auto_aim_score_target(u8 *, u8 *, f32, f32, f32, f32, s32 *);
-extern s32 func_00472518(void *, s32, s32);
+extern s32 cuboid_contains_point(void *, s32, s32);
 extern s32 coll_test_line(void *, void *, s32, s32, s32);
 
 /* Returns the distance between two points in x, y and z. */
@@ -97,7 +97,7 @@ s32 hero_find_grapple_target(u8 *hero) {
             score += 10.0f;
         }
         if (*(s32 *)(vars + 0x1C) >= 0 &&
-            func_00472518(hero + 0xA0, *(s32 *)(vars + 0x1C), 0) != 0) {
+            cuboid_contains_point(hero + 0xA0, *(s32 *)(vars + 0x1C), 0) != 0) {
             continue;
         }
         if (score < best_score) {

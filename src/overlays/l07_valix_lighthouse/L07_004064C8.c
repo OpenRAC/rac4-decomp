@@ -1,5 +1,5 @@
 #include "common.h"
-/* Donor: src/overlays/shared/L02_00405428.c at 365f808d. */
+/* Donor: src/overlays/shared/scroll_glow_26b3_update.c at 365f808d. */
 
 extern s32 func_L01_00513E78();
 extern u8 D_L07_0039D380[];

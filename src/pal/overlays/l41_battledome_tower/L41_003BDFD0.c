@@ -1,5 +1,7 @@
 #include "common.h"
 #include "pal/object_data.h"
+#include "names/pal/game.h"
+#include "names/pal/level_41.h"
 
 typedef struct PalArenaActor PalArenaActor;
 typedef struct {
@@ -32,11 +34,11 @@ typedef struct {
     u8 pad4C[0x470 - 0x4C];
 } PalArenaActorRecord;
 
-extern PalArenaActorRecord D_L41_0022CEC0[];
-extern s32 func_00439288(s32 index, u8 *state);
+extern PalArenaActorRecord view_cameras_short[];
+extern s32 rumble_start_id(s32 index, u8 *state);
 
 static inline PalArenaActorRecord *actor_record(PalArenaActor *actor) {
-    return &D_L41_0022CEC0[actor->methods->index(actor)];
+    return &view_cameras_short[actor->methods->index(actor)];
 }
 
 /* Initialize three slots for the active linked actor. */
@@ -53,7 +55,7 @@ void func_L41_003BDFD0(PalObject *object) {
         return;
     }
 
-    func_00439288(0x12, actor->state);
+    rumble_start_id(0x12, actor->state);
     actor_record(actor)->f20 = 0.3f;
     actor_record(actor)->f28 = 0x14;
     actor_record(actor)->f2C = 0;

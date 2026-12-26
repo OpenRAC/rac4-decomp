@@ -3,11 +3,11 @@
 
 typedef struct {
     u8 pad[80];
-    u8 *p50;
+    u8 *current_camera;
     u8 pad2[1036];
-} Entry_3E6C58;
+} PlayerCamera;
 extern u8 D_0022E010[];
-extern Entry_3E6C58 D_0022CA80[];
+extern PlayerCamera D_0022CA80[];
 
 /* For a player's camera of kind 0, sets the look height target and speed; when flag is set the
    target is relative to the player's current height value. */

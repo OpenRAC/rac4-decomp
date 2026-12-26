@@ -5,9 +5,9 @@
 
 extern s32 dme_heap_calloc(s32 *, s64);
 extern s32 dme_set_handler(s32, s32, void *);
-extern void func_01EAB0B8(void);
+extern void net_fragment_receive(void);
 extern u8 dme_dispatch_ready[];
-extern s8 D_00168B85[];
+extern s8 dme_fragment_sequence[];
 extern s32 dme_dispatch_buffer[];
 extern s32 dme_receive_handlers[];
 extern s32 dme_next_handler_ids[];
@@ -54,9 +54,9 @@ s32 dme_dispatch_init(s32 capacity, u32 channels, u32 classes, s32 observer) {
         return status;
     }
     dme_dispatch_ready[0] = 1;
-    status = dme_set_handler(2, 0, func_01EAB0B8);
+    status = dme_set_handler(2, 0, net_fragment_receive);
     if (status == 0) {
-        D_00168B85[0] = 0;
+        dme_fragment_sequence[0] = 0;
     }
     return status;
 }

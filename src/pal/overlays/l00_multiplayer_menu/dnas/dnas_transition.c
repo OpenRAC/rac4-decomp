@@ -2,12 +2,13 @@
 /* DNAS state machine. `dnas_auth_worker` is adapted from OpenRAC/rac3-decomp func_L39_004D5BE8;
  * it only matches when the state setter and the two field tests are compiled in the same file. */
 #include "pal/l00_random.h"
+#include "names/pal/core.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x200];
-    s32 x200;
+    s32 secure;
     u8 pad204[0x10684 - 0x204];
     u8 b10684;
     u8 b10685;
@@ -56,17 +57,17 @@ typedef struct {
 
 extern DnasState D_L00_004885B0;
 extern DnasRequest dnas_request;
-extern void func_00126BC0(s32);
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BF0(s32);
-extern s32 func_00126C10(s32, SemInfo *);
-extern s32 func_L00_004F0DA0(u8 *data);
+extern void signal_sema(s32);
+extern s32 wait_sema(s32);
+extern s32 poll_sema(s32);
+extern s32 refer_sema_status(s32, SemInfo *);
+extern s32 dnas_write_session_header_bytes(u8 *data);
 extern void dnas_finish_operation(s32, s32);
 extern void dnas_reset_after_abort(void);
 extern s32 dnas_is_shutting_down(void);
-extern s32 func_L00_00511E40(void);
+extern s32 dnas_login_cancel_requested(void);
 extern s32 dnas_send_request(s32, s32, s32);
-extern s32 dnas_receive_reply(s32, s32, s32);
+extern s32 dnas_receive_reply_ntsc(s32, s32, s32);
 
 static inline u32 packMode(u32 type)
 {
@@ -85,19 +86,19 @@ s32 dnas_transition(s32 state, s32 mode, s32 request_value)
     SemInfo info;
     s32 i, type;
 
-    func_00126BE0(D_L00_004885B0.sema[3]);
+    wait_sema(D_L00_004885B0.sema[3]);
     switch (state) {
     case 0:
-        status = func_00126C10(D_L00_004885B0.sema[2], &info);
+        status = refer_sema_status(D_L00_004885B0.sema[2], &info);
         if (status < 0)
             goto done;
         for (i = 0; i < info.count; i++)
-            func_00126BF0(D_L00_004885B0.sema[2]);
-        status = func_00126C10(D_L00_004885B0.sema[0], &info);
+            poll_sema(D_L00_004885B0.sema[2]);
+        status = refer_sema_status(D_L00_004885B0.sema[0], &info);
         if (status < 0)
             goto done;
         for (i = 0; i < info.count; i++)
-            func_00126BF0(D_L00_004885B0.sema[0]);
+            poll_sema(D_L00_004885B0.sema[0]);
         if (mode < 0) {
             request->command = 2;
             request->value = 0;
@@ -199,7 +200,7 @@ s32 dnas_transition(s32 state, s32 mode, s32 request_value)
     }
     D_L00_004885B0.state = state;
 done:
-    func_00126BC0(D_L00_004885B0.sema[3]);
+    signal_sema(D_L00_004885B0.sema[3]);
     return status;
 }
 
@@ -212,7 +213,7 @@ static inline s32 compare_config_field(s32 expected, s32 shift) {
     s32 result;
     u32 i;
 
-    func_L00_004F0DA0(data.bytes);
+    dnas_write_session_header_bytes(data.bytes);
     result = (((u32)data.value >> shift) & 7) == expected;
     bytes = data.bytes;
     for (i = 0; i < 2; i++) {
@@ -245,44 +246,44 @@ s32 dnas_auth_worker(void) {
     status = ((s32 (*)(void))D_L00_004885B0.fn[0])();
     if (status < 0) {
         D_L00_004885B0.err = status;
-        func_00126BC0(D_L00_004885B0.sema[0]);
+        signal_sema(D_L00_004885B0.sema[0]);
         return status;
     }
     status = ((s32 (*)(DnasState *, s32))D_L00_004885B0.fn[7])(&D_L00_004885B0, 0x1BB);
     if (status < 0) {
         D_L00_004885B0.err = status;
-        func_00126BC0(D_L00_004885B0.sema[0]);
+        signal_sema(D_L00_004885B0.sema[0]);
         return status;
     }
     status = ((s32 (*)(s32))D_L00_004885B0.fn[8])(1);
     if (status < 0) {
         D_L00_004885B0.err = status;
-        func_00126BC0(D_L00_004885B0.sema[0]);
+        signal_sema(D_L00_004885B0.sema[0]);
         return status;
     }
-    D_L00_004885B0.x200 = 1;
+    D_L00_004885B0.secure = 1;
     for (;;) {
         switch ((u32)D_L00_004885B0.state) {
         case 0:
-            func_00126BE0(D_L00_004885B0.sema[3]);
+            wait_sema(D_L00_004885B0.sema[3]);
             D_L00_004885B0.x106E4++;
-            func_00126BC0(D_L00_004885B0.sema[3]);
-            if (func_00126C10(D_L00_004885B0.sema[6], &sema_info) < 0) {
+            signal_sema(D_L00_004885B0.sema[3]);
+            if (refer_sema_status(D_L00_004885B0.sema[6], &sema_info) < 0) {
                 goto error;
             }
             for (i = 0; i < sema_info.count; i++) {
-                func_00126BF0(D_L00_004885B0.sema[6]);
+                poll_sema(D_L00_004885B0.sema[6]);
             }
-            func_00126BC0(D_L00_004885B0.sema[6]);
-            func_00126BC0(D_L00_004885B0.sema[0]);
-            func_00126BE0(D_L00_004885B0.sema[1]);
-            func_00126BE0(D_L00_004885B0.sema[3]);
+            signal_sema(D_L00_004885B0.sema[6]);
+            signal_sema(D_L00_004885B0.sema[0]);
+            wait_sema(D_L00_004885B0.sema[1]);
+            wait_sema(D_L00_004885B0.sema[3]);
             D_L00_004885B0.x106E4--;
-            func_00126BC0(D_L00_004885B0.sema[3]);
+            signal_sema(D_L00_004885B0.sema[3]);
             if (dnas_is_shutting_down() > 0) {
                 goto exit;
             }
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 dnas_reset_after_abort();
                 break;
             }
@@ -293,12 +294,12 @@ s32 dnas_auth_worker(void) {
             break;
         case 1:
             if (D_L00_004885B0.x10704 == -0x25B) {
-                func_00126BE0(D_L00_004885B0.sema[3]);
+                wait_sema(D_L00_004885B0.sema[3]);
                 D_L00_004885B0.x10704 = 0;
-                func_00126BC0(D_L00_004885B0.sema[3]);
+                signal_sema(D_L00_004885B0.sema[3]);
             }
             error_code = dnas_send_request(0, 0, 0);
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -312,8 +313,8 @@ s32 dnas_auth_worker(void) {
             }
             break;
         case 2:
-            error_code = dnas_receive_reply(5, 0, 0);
-            if (func_L00_00511E40() > 0) {
+            error_code = dnas_receive_reply_ntsc(5, 0, 0);
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -352,7 +353,7 @@ s32 dnas_auth_worker(void) {
         case 3:
             if (dnas_mode_is(2) == 0 && dnas_mode_is(3) == 0) {
                 error_code = dnas_send_request(1, 0, 0);
-                if (func_L00_00511E40() > 0) {
+                if (dnas_login_cancel_requested() > 0) {
                     error_code = -0x259;
                     dnas_reset_after_abort();
                     break;
@@ -362,7 +363,7 @@ s32 dnas_auth_worker(void) {
                 }
             } else {
                 error_code = dnas_send_request(1, 0, D_L00_004885B0.x106E0);
-                if (func_L00_00511E40() > 0) {
+                if (dnas_login_cancel_requested() > 0) {
                     error_code = -0x259;
                     dnas_reset_after_abort();
                     break;
@@ -378,8 +379,8 @@ s32 dnas_auth_worker(void) {
             break;
         case 4:
             if (dnas_mode_is(2) == 0 && dnas_mode_is(3) == 0) {
-                error_code = dnas_receive_reply(6, 0, 0);
-                if (func_L00_00511E40() > 0) {
+                error_code = dnas_receive_reply_ntsc(6, 0, 0);
+                if (dnas_login_cancel_requested() > 0) {
                     error_code = -0x259;
                     dnas_reset_after_abort();
                     break;
@@ -388,8 +389,8 @@ s32 dnas_auth_worker(void) {
                     goto error;
                 }
             } else {
-                error_code = dnas_receive_reply(6, 0, 1);
-                if (func_L00_00511E40() > 0) {
+                error_code = dnas_receive_reply_ntsc(6, 0, 1);
+                if (dnas_login_cancel_requested() > 0) {
                     error_code = -0x259;
                     dnas_reset_after_abort();
                     break;
@@ -428,17 +429,17 @@ s32 dnas_auth_worker(void) {
             }
             break;
         case 5:
-            func_00126BE0(D_L00_004885B0.sema[3]);
+            wait_sema(D_L00_004885B0.sema[3]);
             D_L00_004885B0.x106E8++;
-            func_00126BC0(D_L00_004885B0.sema[3]);
-            func_00126BE0(D_L00_004885B0.sema[2]);
-            func_00126BE0(D_L00_004885B0.sema[3]);
+            signal_sema(D_L00_004885B0.sema[3]);
+            wait_sema(D_L00_004885B0.sema[2]);
+            wait_sema(D_L00_004885B0.sema[3]);
             D_L00_004885B0.x106E8--;
-            func_00126BC0(D_L00_004885B0.sema[3]);
+            signal_sema(D_L00_004885B0.sema[3]);
             if (dnas_is_shutting_down() > 0) {
                 goto exit;
             }
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 dnas_reset_after_abort();
                 break;
             }
@@ -446,7 +447,7 @@ s32 dnas_auth_worker(void) {
                 break;
             }
             error_code = dnas_send_request(3, D_L00_004885B0.x10690, D_L00_004885B0.x106E0);
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -460,8 +461,8 @@ s32 dnas_auth_worker(void) {
             }
             break;
         case 7:
-            error_code = dnas_receive_reply(7, D_L00_004885B0.x10690, D_L00_004885B0.x106E0);
-            if (func_L00_00511E40() > 0) {
+            error_code = dnas_receive_reply_ntsc(7, D_L00_004885B0.x10690, D_L00_004885B0.x106E0);
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -480,7 +481,7 @@ s32 dnas_auth_worker(void) {
             break;
         case 12:
             error_code = dnas_send_request(8, D_L00_004885B0.x10694, 1);
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -494,8 +495,8 @@ s32 dnas_auth_worker(void) {
             }
             break;
         case 13:
-            error_code = dnas_receive_reply(13, D_L00_004885B0.x10694, 1);
-            if (func_L00_00511E40() > 0) {
+            error_code = dnas_receive_reply_ntsc(13, D_L00_004885B0.x10694, 1);
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -507,7 +508,7 @@ s32 dnas_auth_worker(void) {
             break;
         case 6:
             error_code = dnas_send_request(2, D_L00_004885B0.x10688.w.hi, 1);
-            if (func_L00_00511E40() > 0) {
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -521,8 +522,8 @@ s32 dnas_auth_worker(void) {
             }
             break;
         case 8:
-            error_code = dnas_receive_reply(12, D_L00_004885B0.x10688.w.hi, 1);
-            if (func_L00_00511E40() > 0) {
+            error_code = dnas_receive_reply_ntsc(12, D_L00_004885B0.x10688.w.hi, 1);
+            if (dnas_login_cancel_requested() > 0) {
                 error_code = -0x259;
                 dnas_reset_after_abort();
                 break;
@@ -540,11 +541,11 @@ s32 dnas_auth_worker(void) {
             break;
         }
         if (D_L00_004885B0.x106F8 != 0) {
-            func_00126BE0(D_L00_004885B0.sema[3]);
+            wait_sema(D_L00_004885B0.sema[3]);
             D_L00_004885B0.x10700 = 7;
             D_L00_004885B0.x10704 = -0x25B;
             D_L00_004885B0.x106F8 = 0;
-            func_00126BC0(D_L00_004885B0.sema[3]);
+            signal_sema(D_L00_004885B0.sema[3]);
         }
         continue;
     error:
@@ -559,6 +560,6 @@ s32 dnas_auth_worker(void) {
     }
 exit:
     status = ((s32 (*)(void))D_L00_004885B0.fn[5])();
-    func_00126BC0(D_L00_004885B0.sema[4]);
+    signal_sema(D_L00_004885B0.sema[4]);
     return status;
 }

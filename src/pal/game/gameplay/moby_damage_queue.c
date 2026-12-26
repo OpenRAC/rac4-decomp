@@ -1,6 +1,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 typedef struct {
     vu0_q v0;
     s32 w10;
@@ -31,12 +32,12 @@ typedef struct {
     u8 pad0[20];
     s32 next;
 } Ring;
-extern Ring D_00239840;
+extern Ring coll_hit;
 extern Entry D_002398C0[];
 
 /* Queues a hit on the object in the ring of 64, or adds its flags to the one already queued when that is the stronger. */
 void moby_damage_queue(u8 *a0, Src *a1) {
-    s32 slot = D_00239840.next;
+    s32 slot = coll_hit.next;
     s32 flags = 0;
     Entry *e;
     Entry *p;
@@ -65,5 +66,5 @@ void moby_damage_queue(u8 *a0, Src *a1) {
     e->owner = a0;
     e->w38 = a1->w28;
     a0[0x2C] = slot;
-    D_00239840.next = (slot + 1) & 63;
+    coll_hit.next = (slot + 1) & 63;
 }

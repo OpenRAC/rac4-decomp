@@ -30,8 +30,8 @@ typedef struct {
 } Player;
 
 extern Moby *target_mobys[];
-extern f32 *func_00476690(Moby *);
-extern f32 func_00515AF0(Player *, Moby *, vu0_q *, f32, f32, f32, s32 *, vu0_q *);
+extern f32 *moby_get_damage_vars(Moby *);
+extern f32 auto_aim_score_target_first_person(Player *, Moby *, vu0_q *, f32, f32, f32, s32 *, vu0_q *);
 extern f32 auto_aim_score_target(Player *, Moby *, f32, f32, f32, f32, s32 *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 
@@ -66,7 +66,7 @@ Moby *auto_aim_find_target(Player *player, f32 range, f32 angle, vu0_q *directio
             continue;
         }
         if (kind == 5) {
-            f32 *health = func_00476690(moby);
+            f32 *health = moby_get_damage_vars(moby);
 
             if (health == 0 || *health == 0.0f) {
                 continue;
@@ -76,7 +76,7 @@ Moby *auto_aim_find_target(Player *player, f32 range, f32 angle, vu0_q *directio
             continue;
         }
         if (player->climbing != 0) {
-            score = func_00515AF0(player, moby, direction, range, max_angle, max_slope, &rejected, inverse);
+            score = auto_aim_score_target_first_person(player, moby, direction, range, max_angle, max_slope, &rejected, inverse);
         } else {
             score = auto_aim_score_target(player, moby, angle, range, max_angle, max_slope, &rejected);
         }

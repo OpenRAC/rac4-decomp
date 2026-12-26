@@ -1,7 +1,9 @@
 /* cflags: -G16 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
 typedef struct Class {
@@ -52,7 +54,7 @@ typedef struct Glow {
     s32 flags;
 } Glow;
 
-typedef struct Vars {
+typedef struct StationBossVars {
     u8 pad0[0x50];
     Drive drive;
     u8 pad68[0x280 - 0x68];
@@ -74,7 +76,7 @@ typedef struct Vars {
     s32 f810;
     u8 pad814[0x10];
     s32 sides[4];
-} Vars;
+} StationBossVars;
 
 typedef struct Moby {
     u8 pad0[0x24];
@@ -84,35 +86,35 @@ typedef struct Moby {
     u8 pad31[5];
     u16 flags;
     u8 pad38[0x31];
-    u8 f69;
+    u8 state_type;
     u8 pad6A[6];
     f32 size;
     u8 pad74[0x38];
-    Vars *vars;
+    StationBossVars *vars;
 } Moby;
 
 extern vu0_q station_boss_arena_center;
 extern s32 station_boss_hero_defeat_count;
 s32 station_boss_phase_health_floors[4] = {0, 0, 0, 0};
-s32 D_002227E0[4] = {0, 0, 0, 0};
+s32 station_boss_health_thresholds[4] = {0, 0, 0, 0};
 extern s32 game_frame_count[1];
-extern u8 D_0039FFA8[];
+extern u8 station_boss_anim_sets[];
 
-extern s32 func_00472E40(s32);
+extern s32 rand_below_pal(s32);
 extern void func_00484A60(Moby *);
-extern void func_00484EB0(Moby *, void *, s32);
-extern void func_00489328(Moby *, f32, f32, f32, f32);
-extern void func_00489398(Moby *, f32, f32, f32, f32, f32, f32, f32);
-extern s32 func_00489438(Moby *, f32, f32, f32);
+extern void moby_motion_set_anim_sets_pal(Moby *, void *, s32);
+extern void moby_motion_set_collision_size(Moby *, f32, f32, f32, f32);
+extern void moby_motion_set_speed_params(Moby *, f32, f32, f32, f32, f32, f32, f32);
+extern s32 moby_motion_set_turn_rates(Moby *, f32, f32, f32);
 extern void func_L00_0065B7A8(s32);
-extern void func_L01_0050C350(Moby *);
+extern void station_boss_revive(Moby *);
 extern void func_L01_0056CA60(void *);
-extern void func_L01_00595AD0(Moby *, s32);
-extern void func_L01_005B4F98(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void moby_scale_damage_vars_by_difficulty(Moby *, s32);
+extern void moby_reaction_vars_setup(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Sets up a large walking enemy: its place, speeds, target, health with the limits of its stages, and what its four sides carry. */
 void func_L01_0050B5B8__pal(Moby *moby) {
-    Vars *vars = moby->vars;
+    StationBossVars *vars = moby->vars;
     Drive *drive;
     Target *target;
     Health *health;
@@ -129,17 +131,17 @@ void func_L01_0050B5B8__pal(Moby *moby) {
     vars->handle = -1;
     func_00484A60(moby);
     func_L00_0065B7A8(0x75B1);
-    func_00489328(moby, 1.75f, 1.0f, 2.0f, 6.0f);
-    func_00489398(moby, 0.018000001f, 0.036000002f, 0.15f, 0.6f, 0.120000005f, 0.8000001f, 0.31000003f);
-    func_00489438(moby, 0.011170108f, 0.011170108f, 0.50265485f);
+    moby_motion_set_collision_size(moby, 1.75f, 1.0f, 2.0f, 6.0f);
+    moby_motion_set_speed_params(moby, 0.018000001f, 0.036000002f, 0.15f, 0.6f, 0.120000005f, 0.8000001f, 0.31000003f);
+    moby_motion_set_turn_rates(moby, 0.011170108f, 0.011170108f, 0.50265485f);
     drive = &vars->drive;
     drive->f10 = 0.5f;
     drive->f14 = 2.0f;
     drive->flags |= 2;
     drive->flags &= ~8;
     drive->flags |= 0x100;
-    func_00484EB0(moby, D_0039FFA8, 0);
-    func_L01_005B4F98(moby, -1, -1, 5, -1, 0xFFFF, 0xFFFF, -1, -1);
+    moby_motion_set_anim_sets_pal(moby, station_boss_anim_sets, 0);
+    moby_reaction_vars_setup(moby, -1, -1, 5, -1, 0xFFFF, 0xFFFF, -1, -1);
     target = &vars->target;
     target->f44 = 2.25f;
     target->f1C = 0x20;
@@ -161,16 +163,16 @@ void func_L01_0050B5B8__pal(Moby *moby) {
         health->life = 3000;
         vars->health.left = (f32)vars->health.life;
     }
-    func_L01_00595AD0(moby, station_boss_hero_defeat_count);
+    moby_scale_damage_vars_by_difficulty(moby, station_boss_hero_defeat_count);
     station_boss_phase_health_floors[0] = (s32)((f32)health->life * 3.0f / 6.0f);
     station_boss_phase_health_floors[1] = (s32)((f32)health->life * 2.0f / 6.0f);
     station_boss_phase_health_floors[2] = (s32)((f32)health->life / 6.0f);
-    D_002227E0[0] = (s32)((f32)health->life * 5.0f / 6.0f);
-    D_002227E0[1] = (s32)((f32)health->life * 4.0f / 6.0f);
-    D_002227E0[2] = (s32)((f32)health->life * 3.0f / 6.0f);
+    station_boss_health_thresholds[0] = (s32)((f32)health->life * 5.0f / 6.0f);
+    station_boss_health_thresholds[1] = (s32)((f32)health->life * 4.0f / 6.0f);
+    station_boss_health_thresholds[2] = (s32)((f32)health->life * 3.0f / 6.0f);
     for (i = 0; i < 3; i++) {
         station_boss_phase_health_floors[i] /= 4;
-        D_002227E0[i] /= 4;
+        station_boss_health_thresholds[i] /= 4;
     }
     vars->health.life /= 4;
     vars->health.left = (f32)vars->health.life;
@@ -186,13 +188,13 @@ void func_L01_0050B5B8__pal(Moby *moby) {
     vars->f610 = 0;
     func_L01_0056CA60(vars->path);
     moby->size = moby->class_->size * 1.875f;
-    func_L01_0050C350(moby);
-    moby->f69 = 0;
+    station_boss_revive(moby);
+    moby->state_type = 0;
     vars->f730 = 0;
-    vars->sides[0] = func_00472E40(2);
-    vars->sides[1] = func_00472E40(2);
-    vars->sides[2] = func_00472E40(2);
-    vars->sides[3] = func_00472E40(2);
+    vars->sides[0] = rand_below_pal(2);
+    vars->sides[1] = rand_below_pal(2);
+    vars->sides[2] = rand_below_pal(2);
+    vars->sides[3] = rand_below_pal(2);
     vars->f810 = game_frame_count[0];
     vars->f808 = 1.0f;
 }

@@ -2,9 +2,9 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern s32 func_L00_00764420(s32);
-extern void func_L00_0072EDC0(u8 *, s32);
-extern s32 func_L00_007644A8(s32);
+extern s32 mp_map_level_by_index(s32);
+extern void create_game_menu_set_map_images(u8 *, s32);
+extern s32 mp_map_index_by_level(s32);
 
 #define VT(o, off) (*(u8 **)((o) + 0x58) + (off))
 #define GET(off) (*(s32 (**)(u8 *))VT(*(u8 **)(arg0 + (off)), 0xA8))(*(u8 **)(arg0 + (off)))
@@ -16,9 +16,9 @@ extern s32 func_L00_007644A8(s32);
 void create_game_menu_apply_map(u8 *arg0) {
     s32 map;
 
-    func_L00_0072EDC0(arg0, func_L00_00764420(GET(0xC0)));
+    create_game_menu_set_map_images(arg0, mp_map_level_by_index(GET(0xC0)));
     map = GET(0xC0);
-    if (map == func_L00_007644A8(0x29) || (map = GET(0xC0), map == func_L00_007644A8(0x30))) {
+    if (map == mp_map_index_by_level(0x29) || (map = GET(0xC0), map == mp_map_index_by_level(0x30))) {
         SET(0xD0, 0);
         SHOW(0xD0, 3);
         SHOW(0x140, 3);

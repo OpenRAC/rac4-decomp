@@ -3,10 +3,10 @@
 #include "names/net.h"
 
 s32 web_get_heap();
-s32 func_01EF0550();
+s32 heap_free();
 
 /* Frees a block through the heap. */
 s32 func_01F07CE8(s32 arg0) {
     s32 result = web_get_heap();
-    return func_01EF0550(result, arg0);
+    return heap_free(result, arg0);
 }

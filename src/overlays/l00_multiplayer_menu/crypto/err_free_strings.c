@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 typedef struct HashNode {
     union {
@@ -55,12 +56,12 @@ typedef struct {
     void (*releaseResource)(void *);
 } Record;
 
-extern Record D_0049E9E0;
+extern Record crypto_lib_state;
 
-Record *func_L00_00517808(void);
+Record *crypto_lib_state_get(void);
 extern s32 crypto_lock(s32 code, s32 level, const char *file, s32 line);
-extern void func_L00_004F89B0(HashTable *table);
-extern const char D_004AD218[];
+extern void lh_free(HashTable *table);
+extern const char str_err_c_2[];
 
 /* Frees the error string hash table of the library globals under lock 1. */
 void err_free_strings(void) {
@@ -68,12 +69,12 @@ void err_free_strings(void) {
     const char *source_file;
     HashTable *table;
 
-    globals = func_L00_00517808();
-    source_file = D_004AD218;
+    globals = crypto_lib_state_get();
+    source_file = str_err_c_2;
     crypto_lock(9, 1, source_file, 0x13E);
     table = globals->table;
     if (table != NULL) {
-        func_L00_004F89B0(table);
+        lh_free(table);
         globals->table = NULL;
     }
     crypto_lock(10, 1, source_file, 0x14D);

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q dir;
@@ -29,10 +31,10 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Spiral D_L01_00399A50[];
-extern f32 func_00472F70(void);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00472EB8(f32, f32);
+extern Spiral area_fx_spirals[];
+extern f32 rand_angle_pal(void);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 rand_range_pal(f32, f32);
 
 /* v made one long. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -44,7 +46,7 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 void func_L01_0046DBB0__pal(Moby *moby) {
     Vars *vars = moby->vars;
     s32 i;
-    Spiral *slots = D_L01_00399A50;
+    Spiral *slots = area_fx_spirals;
 
     i = 0;
     do {
@@ -54,10 +56,10 @@ void func_L01_0046DBB0__pal(Moby *moby) {
             vu0_q pos, end, cross;
 
             slot->owner = moby;
-            slot->spin = func_00472F70();
-            slot->speed = func_00472F10(1200.0f, 1400.0f) * 0.017453292f * 0.020000001f;
+            slot->spin = rand_angle_pal();
+            slot->speed = rand_range_signed_pal(1200.0f, 1400.0f) * 0.017453292f * 0.020000001f;
             slot->life = 0x1F;
-            slot->scale = func_00472EB8(0.3f, 0.4f);
+            slot->scale = rand_range_pal(0.3f, 0.4f);
             end = unit_of(vars->body->axis);
             pos = moby->pos;
             end = vu0_add_xyz(pos, end);

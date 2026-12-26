@@ -5,24 +5,24 @@
 
 extern void libc_memset(void *, s32, s32);
 extern s32 net_make_message_header(s32 arg0, s32 arg1);
-extern void func_01EB9880(void *, s32 *, u16 *);
+extern void net_session_find_joined_peer(void *, s32 *, u16 *);
 extern s32 net_session_send_to_peers(void *c, void *arg1, u32 n, u16 d, void *e5);
 
 typedef struct {
     void *p;
     s32 n;
-} Type1;
+} LeaveMessageSpan;
 
 typedef struct {
-    Type1 v[8];
+    LeaveMessageSpan v[8];
     s32 total;
     s32 count;
-} Type2;
+} LeaveMessageSpanList;
 
 typedef struct {
-    u32 *f0;
+    u32 *members;
     u8 f4[0xC];
-    void *f10;
+    void *member_count;
     u32 f14;
 } Type3;
 
@@ -30,7 +30,7 @@ typedef struct {
    group's members and relay links and restores its default mode. */
 s32 net_group_leave(u8 *session, s32 group_index) {
     struct { u16 f0; u8 f2; u8 f3; } msg;
-    Type2 spans;
+    LeaveMessageSpanList spans;
     u16 local_index;
     s32 local_state;
     u8 group;
@@ -51,7 +51,7 @@ s32 net_group_leave(u8 *session, s32 group_index) {
         return 3;
     }
     group_entry = *(Type3 **)(session + 0x188) + group;
-    func_01EB9880(session, &local_state, &local_index);
+    net_session_find_joined_peer(session, &local_state, &local_index);
     if (local_index < *(u16 *)(session + 0x19C)) {
         if (*(u8 *)(session + 0x18C) == group) {
             *(u8 *)(session + 0x18C) = 0xFF;
@@ -70,10 +70,10 @@ s32 net_group_leave(u8 *session, s32 group_index) {
         }
     }
     for (i = 0; i < *(u16 *)(session + 0x19C); i++) {
-        group_entry->f0[i] = 0;
+        group_entry->members[i] = 0;
     }
     libc_memset(group_entry->f4, 0, 0xC);
-    group_entry->f10 = NULL;
+    group_entry->member_count = NULL;
     group_entry->f14 = *(u32 *)(session + 0x1DC);
     return 0;
 }

@@ -40,7 +40,7 @@ extern vu0_q camera_basis[];
 extern u8 strip_texcoord_sets[];
 
 /* The corners of a unit square. */
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 
 /* A random number between two limits, and a random angle. */
 extern f32 rand_range(f32, f32);
@@ -120,11 +120,11 @@ static __inline__ s32 faded(s32 color, f32 a) {
 
 /* FAKEMATCH: the disc saves $s1, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_004DCDE0(Moby *moby) __attribute__((register_precision(s1, 128)));
+void hazard_emitter_draw_flashes(Moby *moby) __attribute__((register_precision(s1, 128)));
 
 /* Draws two flickering flashes at the place the object keeps, one turned by chance and one that turns with time,
  * and a turning ring around the object itself, three times its size. */
-void func_L01_004DCDE0(Moby *moby) {
+void hazard_emitter_draw_flashes(Moby *moby) {
     vu0_q m[4];
     vu0_q place = moby->vars->place;
     s32 i;
@@ -143,7 +143,7 @@ void func_L01_004DCDE0(Moby *moby) {
     width = rand_range(1.5f, 3.0f);
     face(&place, m, rand_angle(), height, width, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(quad_corners, i, D_003AC880[i], m);
+        put(quad_corners, i, unit_square_corners[i], m);
     }
     gs_set_texture(&quad_corners, 0x1B);
     draw_buffers_submit(&quad_corners, 4, 1, 1);
@@ -157,7 +157,7 @@ void func_L01_004DCDE0(Moby *moby) {
     wide = rand_range(1.0f, 1.2f);
     face(&place, m, (f32)(game_frame_count % 120 * 3) * 0.017453292f, tall, wide, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(quad_corners, i, D_003AC880[i], m);
+        put(quad_corners, i, unit_square_corners[i], m);
     }
     gs_set_texture(&quad_corners, 0x2A);
     draw_buffers_submit(&quad_corners, 4, 1, 1);

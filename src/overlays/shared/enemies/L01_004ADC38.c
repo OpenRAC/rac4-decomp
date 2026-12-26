@@ -1,9 +1,10 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
+#include "names/levels.h"
 
-extern s64 func_L01_004ADFB0(void *object);
+extern s64 flying_enemy_is_destroyed(void *object);
 
-/* Returns 1 when the moby is destroyed (func_L01_004ADFB0) and the byte at 0x408 in its vars is
+/* Returns 1 when the moby is destroyed (`flying_enemy_is_destroyed`) and the byte at 0x408 in its vars is
    clear, else 0. */
 u32 func_L01_004ADC38(void *moby)
 {
@@ -15,7 +16,7 @@ u32 func_L01_004ADC38(void *moby)
     blocked = ((u8 *)value)[0x408];
     result = 0;
     if (blocked == 0) {
-        value = func_L01_004ADFB0(moby) != 0;
+        value = flying_enemy_is_destroyed(moby) != 0;
         result = value;
     }
     value = result;

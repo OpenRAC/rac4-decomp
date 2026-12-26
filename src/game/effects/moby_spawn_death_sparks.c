@@ -28,23 +28,23 @@ typedef struct {
 typedef struct {
     u8 pad0[0xD4];
     u8 *fD4;
-} TextureTable;
+} ParticleTextureLists;
 
 extern View cameras[];
 extern s32 current_view;
 extern s32 D_002212B0[2];
-extern TextureTable D_00270918;
+extern ParticleTextureLists particle_texture_lists;
 f32 D_0021E838 = 2.0f;
 
-extern s32 func_0046C590(void *, s32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern s32 moby_collect_volumes(void *, s32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *func_004945C0(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern vu0_q func_00477B90(f32);
-extern Reaction *func_00476660(void *);
+extern u8 *particle_spawn_falling_puff(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern vu0_q vector_random_in_box(f32);
+extern Reaction *moby_get_reaction_vars(void *);
 extern s32 moby_random_points_in_volumes(void *, s32, void *, s32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -62,7 +62,7 @@ static __inline__ void copy(vu0_q *out, vu0_q v) {
  * when it has any, else on up to 16 points of its surface. Kind 7 also picks the blend mode of the
  * outer spark at random. */
 void moby_spawn_death_sparks(u8 *moby, ColorPair *colors, s32 mask, s32 kind) {
-    s32 shapeCount = func_0046C590(moby, 0);
+    s32 shapeCount = moby_collect_volumes(moby, 0);
     u8 *particle;
 
     if (shapeCount != 0) {
@@ -83,17 +83,17 @@ void moby_spawn_death_sparks(u8 *moby, ColorPair *colors, s32 mask, s32 kind) {
 
                 copy(&pos, start);
                 pos = with_w_one(pos);
-                func_00472798(&offset, 0.0f, radius);
+                vector_random_speed(&offset, 0.0f, radius);
                 pos = vu0_add_xyz(pos, offset);
                 n = rand_range_signed(2.0f, 5.0f);
                 size = rand_range(0.7f, 1.0f) * radius;
-                func_004945C0(&pos, D_002212B0, rand_int(10, 15), colors->first, n, 0x7F, 0x7F,
+                particle_spawn_falling_puff(&pos, D_002212B0, rand_int(10, 15), colors->first, n, 0x7F, 0x7F,
                               size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
-                particle = func_004945C0(&pos, D_002212B0, rand_int(10, 15), colors->second, n, 0x30, 0x30,
+                particle = particle_spawn_falling_puff(&pos, D_002212B0, rand_int(10, 15), colors->second, n, 0x30, 0x30,
                                          size * 6.0f * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (particle != 0) {
-                    particle[2] = D_00270918.fD4[0];
+                    particle[2] = particle_texture_lists.fD4[0];
                     if (kind == 7) {
                         particle[3] = rand_below(5) ? 0x44 : 0x48;
                     }
@@ -107,17 +107,17 @@ void moby_spawn_death_sparks(u8 *moby, ColorPair *colors, s32 mask, s32 kind) {
                 f32 t = rand_range(0.0f, 1.0f);
 
                 pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
-                jitter = func_00477B90(radius * 0.4f);
+                jitter = vector_random_in_box(radius * 0.4f);
                 pos = vu0_add_xyz(pos, jitter);
                 n = rand_range_signed(2.0f, 5.0f);
                 size = rand_range(0.7f, 1.0f) * radius;
-                func_004945C0(&pos, D_002212B0, rand_int(10, 15), colors->first, n, 0x7F, 0x7F,
+                particle_spawn_falling_puff(&pos, D_002212B0, rand_int(10, 15), colors->first, n, 0x7F, 0x7F,
                               size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
-                particle = func_004945C0(&pos, D_002212B0, rand_int(10, 15), colors->second, n, 0x30, 0x30,
+                particle = particle_spawn_falling_puff(&pos, D_002212B0, rand_int(10, 15), colors->second, n, 0x30, 0x30,
                                          size * 6.0f * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (particle != 0) {
-                    particle[2] = D_00270918.fD4[0];
+                    particle[2] = particle_texture_lists.fD4[0];
                     if (kind == 7) {
                         particle[3] = rand_below(5) ? 0x44 : 0x48;
                     }
@@ -143,7 +143,7 @@ void moby_spawn_death_sparks(u8 *moby, ColorPair *colors, s32 mask, s32 kind) {
 
         for (i = 15; i != -1; i--) {
         }
-        reaction = func_00476660(moby);
+        reaction = moby_get_reaction_vars(moby);
         joints = mask;
         if (reaction != 0 && joints == 0) {
             joints = reaction->f5E;
@@ -158,13 +158,13 @@ void moby_spawn_death_sparks(u8 *moby, ColorPair *colors, s32 mask, s32 kind) {
             speed = rand_range(9.0f, 12.0f);
             vu0_sin_cos(angle_add(angle, rand_range_signed(0.0f, 1.3962634f)), pair, vf15);
             speed = rand_range(0.0f, 12.0f);
-            func_004945C0(&points[j], D_002212B0, rand_int(30, 50), colors->first, n, 0x7F, 0x7F,
+            particle_spawn_falling_puff(&points[j], D_002212B0, rand_int(30, 50), colors->first, n, 0x7F, 0x7F,
                           size * 210000.0f, 0.01f * 210000.0f, 0.00083333335f, 1);
             n *= -2;
-            spark = func_004945C0(&points[j], D_002212B0, rand_int(30, 50), colors->second, n, 0x30, 0x30,
+            spark = particle_spawn_falling_puff(&points[j], D_002212B0, rand_int(30, 50), colors->second, n, 0x30, 0x30,
                                      (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.00083333335f, 0);
             if (spark != 0) {
-                spark[2] = D_00270918.fD4[0];
+                spark[2] = particle_texture_lists.fD4[0];
             }
         }
     }

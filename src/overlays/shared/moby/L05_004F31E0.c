@@ -1,6 +1,7 @@
 /* cflags: */
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/moby/L05_004F4EB0.c, with the US names. */
 #include "common.h"
+#include "names/level_05.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -8,20 +9,20 @@ typedef struct {
     u8 pad14[0xC];
 } Entry;
 
-extern s32 D_L05_002229F8;
+extern s32 level_rail_track_count_l05;
 extern Entry *D_L05_002229F4;
 
 /* Returns the entry whose key matches in a level table of 0x20-byte records, or null. */
 Entry *func_L05_004F31E0(s32 key)
 {
     s32 i = 0;
-    if (i < D_L05_002229F8) {
+    if (i < level_rail_track_count_l05) {
         Entry *entry = D_L05_002229F4;
         do {
             if (entry->key == key)
                 return entry;
             entry++;
-        } while (++i < D_L05_002229F8);
+        } while (++i < level_rail_track_count_l05);
     }
     return NULL;
 }

@@ -1,5 +1,6 @@
 /* cflags:  */
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 typedef struct GuiElement GuiElement;
@@ -19,21 +20,21 @@ typedef struct {
     char *table;
 } GuiManager;
 extern GuiManager gui_manager_level[];
-extern u32 D_00220488;
-extern GuiManager *func_00502150(void);
-extern GuiElement *func_00501658(void *, u32);
+extern u32 gui_element_type_key;
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, u32);
 typedef s32 (*Callback)(GuiElement *, s32, s32, s32, s32);
-extern Callback func_L00_006A3CC0(void *, u32);
+extern Callback gui_handlers_find_int4_level(void *, u32);
 static inline GuiManager *getManager(void)
 {
     GuiManager *p = gui_manager_level;
     if (p->table)
         return p;
-    return func_00502150();
+    return gui_manager_init();
 }
 static inline GuiElement *valid(GuiElement *p)
 {
-    if (p && p->vtable->isType(p, D_00220488))
+    if (p && p->vtable->isType(p, gui_element_type_key))
         return p;
     return 0;
 }
@@ -44,12 +45,12 @@ static inline GuiElement *getTyped(u32 id)
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_00501658(table, id));
+    return valid(gui_page_find_element(table, id));
 }
-extern char D_00343CE0[];
+extern char gui_set_corner_colors_handlers_level[];
 static inline Callback handler(u32 kind)
 {
-    return func_L00_006A3CC0(D_00343CE0, kind);
+    return gui_handlers_find_int4_level(gui_set_corner_colors_handlers_level, kind);
 }
 /* Finds the element with this id in the current page and passes it four corner colors through
    the handler registered for its type. Returns the handler's result, or 0. */

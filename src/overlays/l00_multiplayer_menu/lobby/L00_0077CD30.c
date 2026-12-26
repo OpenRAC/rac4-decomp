@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/level_00.h"
+#include "names/net.h"
 
 typedef struct Type1 {
     char _p0[0x10];
@@ -13,7 +14,7 @@ extern void libc_memcpy(u8 *, u8 *, s32);
 extern void libc_strcpy(void *, void *);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
-extern s32 func_01ED7130();
+extern s32 net_send_request_4_16();
 extern u16 D_00221928[];
 extern Type1 *mp_session;
 
@@ -34,7 +35,7 @@ s32 func_L00_0077CD30(s32 unused, s32 arg0, s32 arg1, u8 *data, s32 length) {
         result = 0;
     }
     libc_memcpy(request + 0x30, data, length);
-    net_set_last_result(func_01ED7130(request));
+    net_set_last_result(net_send_request_4_16(request));
     if (net_get_last_result() != 0) {
         lobby->f10 = 0x49;
         if (lobby->f14 == 0) {

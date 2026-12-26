@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 typedef struct Key { s32 len; s32 pad4; s32 data; } Key;
@@ -7,7 +8,7 @@ typedef struct Item { s32 pad0; s32 sub; Key *key; s32 val; } Item;
 typedef struct List { s32 count; Item **items; } List;
 typedef struct Obj { s32 pad0; List *list; } Obj;
 
-extern s32 func_0011A2DC(s32 a, s32 b, s32 n);
+extern s32 libc_memcmp(s32 a, s32 b, s32 n);
 extern s32 obj_cmp_encoding(s32 a, s32 b);
 
 /* Orders two distinguished names by entry count, then by each entry's value and set, then by
@@ -28,7 +29,7 @@ s32 x509_name_cmp(Obj *name_a, Obj *name_b) {
         if (diff != 0) {
             return diff;
         }
-        diff = func_0011A2DC(entry_a->key->data, entry_b->key->data, entry_a->key->len);
+        diff = libc_memcmp(entry_a->key->data, entry_b->key->data, entry_a->key->len);
         if (diff != 0) {
             return diff;
         }

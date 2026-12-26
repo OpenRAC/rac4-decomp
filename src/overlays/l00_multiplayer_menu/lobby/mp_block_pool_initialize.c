@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Pool {
+typedef struct BlockPool {
     u32 unk0;
     u32 itemSize;
     u32 stride;
@@ -10,13 +10,13 @@ typedef struct Pool {
     u32 total;
     u32 count;
     u8 *free;
-} Pool;
+} BlockPool;
 
 u32 mp_block_pool_align(u32 arg0, u32 arg1);
 
 /* Builds a fixed-size block pool in the given memory: a header, then every whole block linked
    into a free list. Returns the pool. */
-Pool *mp_block_pool_initialize(Pool *pool, u32 size, u32 itemSize, u32 align) {
+BlockPool *mp_block_pool_initialize(BlockPool *pool, u32 size, u32 itemSize, u32 align) {
     u32 off;
     u32 remaining;
     u8 *cur;

@@ -5,18 +5,18 @@
 
 typedef struct {
     char _p0[0x30];
-    u8 *f30;
-} S;
+    u8 *block_buffer;
+} RsaPadder;
 
 typedef struct {
-    u8 *f0;
-    u32 f4;
-} O;
+    u8 *data;
+    u32 length;
+} ByteString;
 
 /* Checks PKCS#1 type 1 padding (00 01, FF bytes, 00) and points out at the data behind it.
    Returns 0x20C when it is malformed. */
-s32 rsa_unpad_type1(S *padder, O *data, u32 block_size) {
-    u8 *p = padder->f30;
+s32 rsa_unpad_type1(RsaPadder *padder, ByteString *data, u32 block_size) {
+    u8 *p = padder->block_buffer;
     u32 i;
 
     if (p[0] != 0 || p[1] != 1) {
@@ -31,7 +31,7 @@ s32 rsa_unpad_type1(S *padder, O *data, u32 block_size) {
     if (i > block_size || p[i - 1] != 0) {
         return 0x20C;
     }
-    data->f4 = block_size - i;
-    data->f0 = padder->f30 + i;
+    data->length = block_size - i;
+    data->data = padder->block_buffer + i;
     return 0;
 }

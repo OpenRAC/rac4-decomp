@@ -8,7 +8,7 @@ typedef struct {
     vu0_q pos;
 } Type1;
 
-extern s32 func_004765F0(void *);
+extern s32 moby_get_motion_vars(void *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern s32 func_L00_0061E448(void *, vu0_q, f32, f32);
@@ -28,7 +28,7 @@ s32 func_L01_005AAF80(Type1 *moby, vu0_q target, f32 turn, f32 a, f32 b)
     f32 length, heading;
     s32 vf15;
 
-    if (!func_004765F0(moby)) {
+    if (!moby_get_motion_vars(moby)) {
         return 0;
     }
     target = vu0_sub_xyz(target, moby->pos);

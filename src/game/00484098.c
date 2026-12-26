@@ -38,11 +38,11 @@ typedef struct {
     u8 pad0[0x24];
     Class *cls;
     u8 pad28[0x34 - 0x28];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x54 - 0x36];
     u8 current;
     u8 pad55[0xF8 - 0x55];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
 typedef struct {
@@ -90,7 +90,7 @@ typedef struct {
     u64 f1A8;
 } State;
 
-extern State *func_004765F0(Moby *);
+extern State *moby_get_motion_vars(Moby *);
 extern void moby_set_anim_frame(Moby *, s32, f32);
 
 /* Sets the object's default state values, fixes up each animation's sound entry once and collects the entry flags; returns 0 if the object has no state. */
@@ -100,11 +100,11 @@ s32 func_00484098(Moby *moby) {
     s32 i;
     f32 height;
 
-    s = func_004765F0(moby);
+    s = moby_get_motion_vars(moby);
     if (s == NULL) {
         return 0;
     }
-    moby->f34 |= 0x100;
+    moby->mode_flags |= 0x100;
     s->f8 = 0x3F;
     s->f30 = 1;
     s->f0 = 0x3278;
@@ -118,7 +118,7 @@ s32 func_00484098(Moby *moby) {
     s->f20 = 0;
     s->f22 = 0;
     s->f108 = 0;
-    height = moby->fF8;
+    height = moby->yaw;
     s->fD4 = height;
     s->fD0 = height;
     s->f1A0 = -1;

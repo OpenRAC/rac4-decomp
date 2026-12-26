@@ -6,17 +6,17 @@ extern s32 is_online_game;
 extern s32 *hero_count_ptr;
 extern u8 local_heroes[];
 
-typedef struct Type2 {
+typedef struct VehicleClassHooks {
     u8 pad0[0xC8];
     s32 (*fC8)(s32, s32, void *);
-} Type2;
+} VehicleClassHooks;
 
-typedef struct Type1 {
+typedef struct Vehicle {
     u8 pad0[0x2B0];
-    s32 f2B0;
+    s32 moby;
     u8 pad1[0x70];
-    Type2 *f324;
-} Type1;
+    VehicleClassHooks *class_hooks;
+} Vehicle;
 
 /* Outside multiplayer, calls the class handler at +0xC8 for the vehicle of the first local hero
    who has one and returns its result; 0 when there is none. */
@@ -24,7 +24,7 @@ s32 func_0053F9D8(void) {
     s32 (*handler)(s32, s32, void *);
     s32 hero_count;
     s32 index;
-    Type1 *vehicle;
+    Vehicle *vehicle;
     u8 *var_a0;
     u8 *var_a2;
 
@@ -37,11 +37,11 @@ s32 func_0053F9D8(void) {
         if (hero_count > 0) {
             var_a2 = var_a0;
             for (;;) {
-                vehicle = *(Type1 **)(var_a0 + 0x2EF4);
+                vehicle = *(Vehicle **)(var_a0 + 0x2EF4);
                 if (vehicle != 0) {
-                    handler = vehicle->f324->fC8;
+                    handler = vehicle->class_hooks->fC8;
                     if (handler != 0) {
-                        return handler(vehicle->f2B0, index, (void *)var_a2);
+                        return handler(vehicle->moby, index, (void *)var_a2);
                     }
                     return 0;
                 }

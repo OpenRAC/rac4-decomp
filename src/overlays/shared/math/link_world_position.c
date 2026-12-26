@@ -7,15 +7,15 @@
 typedef struct {
     u8 pad0[0x10];
     vu0_q f10;
-} Type2;
+} LinkAnchor;
 
 typedef struct {
     u8 pad0[0x30];
-    vu0_q f30;
-    Type2 *f40;
+    vu0_q local_position;
+    LinkAnchor *offset;
     u8 pad44[8];
-    u8 f4C;
-} Type1;
+    u8 offset_frame_kind;
+} LinkPoint;
 
 /* The sum of two vectors in all four lanes, as a vector of its own. */
 static __inline__ vu0_q sum_of(vu0_q a, vu0_q b) {
@@ -32,22 +32,22 @@ static inline vu0_q turned(vu0_q v, const vu0_q *m) {
 }
 
 /* The world position of a point fixed to a body: its place in the body's axes, plus an offset in the same axes, in the axes of second, or in none, by the kind in f4C. */
-void link_world_position(vu0_q *out, Type1 *point, vu0_q *position, vu0_q *axes, vu0_q *second) {
-    vu0_q offset = turned(point->f30, axes);
+void link_world_position(vu0_q *out, LinkPoint *point, vu0_q *position, vu0_q *axes, vu0_q *second) {
+    vu0_q offset = turned(point->local_position, axes);
 
     *out = sum_of(*position, offset);
-    if (point->f40 != 0) {
-        switch (point->f4C & 0x30) {
+    if (point->offset != 0) {
+        switch (point->offset_frame_kind & 0x30) {
         case 0x10:
-            offset = turned(point->f40->f10, axes);
+            offset = turned(point->offset->f10, axes);
             *out = sum_of(*out, offset);
             break;
         case 0x20:
-            offset = turned(point->f40->f10, second);
+            offset = turned(point->offset->f10, second);
             *out = sum_of(*out, offset);
             break;
         default:
-            *out = sum_of(*out, point->f40->f10);
+            *out = sum_of(*out, point->offset->f10);
             break;
         }
     }

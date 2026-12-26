@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct Widget40 {
@@ -65,17 +66,17 @@ typedef struct Widget110 {
     u8 pad4[0x10C];
 } Widget110;
 
-typedef struct Desc {
+typedef struct GameListLayout {
     s32 f0;
     u8 pad4[0x3C];
     s32 f40;
     s32 f44;
     void *f48[98];
-} Desc;
+} GameListLayout;
 
-typedef struct Menu {
+typedef struct GameListMenuInit {
     u8 pad0[0x58];
-    void *f58;
+    void *vtable;
     u8 pad5C[0x1DC];
     u32 f238;
     s32 f23C;
@@ -83,24 +84,24 @@ typedef struct Menu {
     u8 pad244[8];
     void *f24C;
     u8 pad250[0x10];
-    s32 f260[0x119];
-    u8 f6C4;
+    s32 filters[0x119];
+    u8 filters_ready;
     u8 pad6C5[0x129B];
     u8 f1960;
-} Menu;
+} GameListMenuInit;
 
-extern void mp_screen_new(Menu *);
-extern s32 func_L00_0070C368(void *);
+extern void mp_screen_new(GameListMenuInit *);
+extern s32 mp_game_settings_construct(void *);
 extern s32 func_L00_00764E60(void);
 extern void mp_widget_desc_set(void *, u32, s32, const char *);
-extern void func_L00_0071AE38(void *, u32, s32, const char *, s32, const char *);
+extern void mp_text_row_desc_set(void *, u32, s32, const char *, s32, const char *);
 extern const char *text_get(s32);
-extern s32 *func_L00_007642F8(void);
-extern s32 func_L00_00764248(void);
-extern void mp_screen_create_widgets(Menu *, Desc *);
+extern s32 *mp_map_names_get(void);
+extern s32 mp_map_count(void);
+extern void mp_screen_create_widgets(GameListMenuInit *, GameListLayout *);
 
-extern u32 D_L00_004BC898[];
-extern char D_00221088[];
+extern u32 game_list_menu_vtable_l00[];
+extern char game_list_blank_text[];
 
 static __inline__ void init_w40(Widget40 *w, u32 id, s32 msg, const char *str) {
     w->f0 = -1;
@@ -165,10 +166,10 @@ static __inline__ void init_slider(Slider70 *w, u32 id, s32 msg, const char *str
 static __inline__ void init_w110(Widget110 *w, u32 id, s32 msg1, const char *str1, s32 msg2, const char *str2) {
     w->f0 = -1;
     mp_widget_desc_set(w, 0xFFFFFFFFU, 0, NULL);
-    func_L00_0071AE38(w, id, msg1, str1, msg2, str2);
+    mp_text_row_desc_set(w, id, msg1, str1, msg2, str2);
 }
 
-static __inline__ void init_desc(Desc *d) {
+static __inline__ void init_desc(GameListLayout *d) {
     d->f0 = -1;
     mp_widget_desc_set(d, 0xFFFFFFFFU, 0, NULL);
     d->f40 = -1;
@@ -177,22 +178,22 @@ static __inline__ void init_desc(Desc *d) {
 
 /* Builds the game list screen: the filter selectors (game type, map and rules), the list
    columns, the detail texts and the buttons, 23 entries in all. */
-Menu *game_list_menu_construct(Menu *menu) {
+GameListMenuInit *game_list_menu_construct(GameListMenuInit *menu) {
     Widget60 w0;
     Widget110 w1;
     Widget110 w2;
     Widget110 w3;
 
     mp_screen_new(menu);
-    menu->f58 = D_L00_004BC898;
-    func_L00_0070C368(menu->f260);
+    menu->vtable = game_list_menu_vtable_l00;
+    mp_game_settings_construct(menu->filters);
     menu->f238 = 0xFFFFFFFF;
     menu->f23C = 0x12;
     menu->gui_id_base = 0x41000000;
     menu->f24C = &menu->f1960;
 
     init_w60(&w0, 0x36, 0x41000035, func_L00_00764E60(), 0, 1.0f, 0, 1.0f, 0x70B6AB9E);
-    init_w110(&w1, 0xFFFFFFFFU, 0, NULL, menu->gui_id_base | 0x60, D_00221088);
+    init_w110(&w1, 0xFFFFFFFFU, 0, NULL, menu->gui_id_base | 0x60, game_list_blank_text);
     init_w110(&w2, 0xFFFFFFFFU, 0, NULL, menu->gui_id_base | 0x5F, text_get(0x23FC));
     init_w110(&w3, 0xFFFFFFFFU, 0, NULL, menu->gui_id_base | 0x5E, text_get(0x23FD));
 
@@ -212,8 +213,8 @@ Menu *game_list_menu_construct(Menu *menu) {
 
         init_w50(&type_filter, 0x30, menu->gui_id_base | 0x5D, text_get(0xFEA), menu->gui_id_base | 0x58, 6, type_names, 0);
 
-        map_names = func_L00_007642F8();
-        map_count = func_L00_00764248();
+        map_names = mp_map_names_get();
+        map_count = mp_map_count();
         {
             const char *map_choices[map_count + 1];
             Widget50 map_filter;
@@ -264,7 +265,7 @@ Menu *game_list_menu_construct(Menu *menu) {
                             Widget110 w20;
                             Widget110 w21;
                             Widget110 w22;
-                            Desc layout;
+                            GameListLayout layout;
 
                             init_w70(&w11, text_get(0x10EA), ids11, NULL, 6, NULL);
                             init_w110(&w12, 0xFFFFFFFFU, menu->gui_id_base | 0x44, text_get(0x23EA), menu->gui_id_base | 0x41, NULL);
@@ -312,6 +313,6 @@ Menu *game_list_menu_construct(Menu *menu) {
             }
         }
     }
-    menu->f6C4 = 0;
+    menu->filters_ready = 0;
     return menu;
 }

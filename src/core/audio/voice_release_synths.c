@@ -1,9 +1,10 @@
 /* cflags: -fno-opt-stack */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-extern void func_00150370(s32 *arg0);
-extern void (*D_0016F744_[])(s32);
+extern void voice_free_synth(s32 *arg0);
+extern void (*voice_free_memory_view[])(s32);
 
 /* Releases the three synthesis states behind the arguments and frees them. */
 s32 voice_release_synths(u32 **first, u32 **second, u32 **third) {
@@ -16,21 +17,21 @@ s32 voice_release_synths(u32 **first, u32 **second, u32 **third) {
     p2 = *first;
     p1 = *second;
     if (p0 != 0) {
-        func_00150370((s32 *)p0);
-        D_0016F744_[0]((s32)p0);
+        voice_free_synth((s32 *)p0);
+        voice_free_memory_view[0]((s32)p0);
     }
     if (p1 != 0) {
-        func_00150370((s32 *)p1);
-        D_0016F744_[0]((s32)p1);
+        voice_free_synth((s32 *)p1);
+        voice_free_memory_view[0]((s32)p1);
     }
     if (p2 != 0) {
-        func_00150370((s32 *)p2);
+        voice_free_synth((s32 *)p2);
         q = (u32 *)p2[1];
         if (q != 0) {
-            D_0016F744_[0]((s32)q);
+            voice_free_memory_view[0]((s32)q);
             p2[1] = 0;
         }
-        D_0016F744_[0]((s32)p2);
+        voice_free_memory_view[0]((s32)p2);
     }
     return 0;
 }

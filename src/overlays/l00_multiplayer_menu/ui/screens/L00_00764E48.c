@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_00.h"
 
-extern u8 D_004EE6B8[];
+extern u8 mp_map_info_table[];
 
-/* Returns the address of the 16-byte entry at index in the table D_004EE6B8. */
+/* Returns the address of the 16-byte entry at index in the table `mp_map_info_table`. */
 s32 func_L00_00764E48(s32 index) {
-    return (s32)(D_004EE6B8 + 16 * index);
+    return (s32)(mp_map_info_table + 16 * index);
 }

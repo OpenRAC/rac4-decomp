@@ -3,37 +3,37 @@
 #include "names/pal/game.h"
 
 typedef struct {
-    void *f0;
-    s32 f4;
-    void (*f8)(void *);
+    void *block;
+    s32 size;
+    void (*release)(void *);
 } Entry;
 
 typedef struct {
-    s32 f0;
+    s32 count;
     s32 f4;
-    Entry *f8;
-} Type1;
+    Entry *entries;
+} CryptoPool;
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 
 // Releases every live entry of the table (through its own callback when it has one, else by
 // clearing and freeing the block) and empties the table.
-void pool_free_all(Type1 *o) {
-    s32 n = o->f0;
+void pool_free_all(CryptoPool *o) {
+    s32 n = o->count;
     s32 t;
-    Entry *e = o->f8;
+    Entry *e = o->entries;
 
     for (; t = n, n--, t != 0; e++) {
-        if (e->f0 != 0) {
-            if (e->f8 != 0) {
-                e->f8(e->f0);
+        if (e->block != 0) {
+            if (e->release != 0) {
+                e->release(e->block);
             } else {
-                func_00403308(e->f0, 0, e->f4);
-                lib_free(e->f0);
+                mem_set_checked(e->block, 0, e->size);
+                lib_free(e->block);
             }
-            e->f0 = 0;
+            e->block = 0;
         }
     }
-    o->f0 = 0;
+    o->count = 0;
 }

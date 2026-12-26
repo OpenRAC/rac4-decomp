@@ -4,41 +4,41 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { char _p0[0x24]; s32 f24; char _p28[0x8]; } Type1;
-extern s32 func_0012CB20(char *);
+typedef struct { char _p0[0x24]; s32 server; char _p28[0x8]; } RpcClientData;
+extern s32 lf_search_module_by_name(char *);
 extern void kprintf(char *, ...);
-extern void func_00127A08(s32);
-extern s32 func_0012A538(Type1 *, s32, s32);
-extern char D_001941A0[];
-extern char D_001941B0[];
-extern char D_001941B8[];
-extern char D_001941C8[];
-extern char D_001941E0[];
-extern Type1 D_001AD380;
+extern void kernel_delay_thread(s32);
+extern s32 sif_rpc_bind(RpcClientData *, s32, s32);
+extern char str_eznetctl_inet[];
+extern char net_control_log_prefix_format[];
+extern char str_ez_net_ctl_init[];
+extern char str_module_not_found_2[];
+extern char str_sce_sif_bind_rpc_failed_retrying_2[];
+extern RpcClientData net_control_rpc_client;
 extern s32 net_control_module_id;
-extern s32 D_001AD3AC;
+extern s32 net_control_initialized;
 /* Loads the network control module and binds RPC service 0x75488909, retrying until the server
    answers. Returns 0 on success or the negative load error. */
 s32 net_control_init(void) {
     s32 module_id;
-    char *module_path = D_001941A0;
-    net_control_module_id = module_id = func_0012CB20(module_path);
+    char *module_path = str_eznetctl_inet;
+    net_control_module_id = module_id = lf_search_module_by_name(module_path);
     if (module_id < 0) {
-        kprintf(D_001941B0, D_001941B8);
-        kprintf(D_001941C8, module_path);
-        D_001AD3AC = 0;
+        kprintf(net_control_log_prefix_format, str_ez_net_ctl_init);
+        kprintf(str_module_not_found_2, module_path);
+        net_control_initialized = 0;
     } else {
         while (1) {
-            if (func_0012A538(&D_001AD380, 0x75488909, 0) < 0) {
-                kprintf(D_001941B0, D_001941B8);
-                kprintf(D_001941E0);
+            if (sif_rpc_bind(&net_control_rpc_client, 0x75488909, 0) < 0) {
+                kprintf(net_control_log_prefix_format, str_ez_net_ctl_init);
+                kprintf(str_sce_sif_bind_rpc_failed_retrying_2);
             }
-            if (D_001AD380.f24 != 0) {
+            if (net_control_rpc_client.server != 0) {
                 break;
             }
-            func_00127A08(10000);
+            kernel_delay_thread(10000);
         }
-        D_001AD3AC = 1;
+        net_control_initialized = 1;
     }
     return (module_id > 0) ? 0 : module_id;
 }

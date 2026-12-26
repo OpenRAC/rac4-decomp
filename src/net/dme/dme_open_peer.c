@@ -49,39 +49,39 @@ typedef struct {
 
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 enabled;
     s32 f8;
     u8 padC[0x10];
     s32 f1C;
-} Server;
+} DmeStreamSettings;
 
 typedef struct {
     s32 f0;
     s32 f4;
     u8 pad8[0x9C];
-    void (*fA4)(Completion *);
-    User *fA8;
-    void (*fAC)(Traffic *);
-    User *fB0;
-    void (*fB4)(Notice *);
-    User *fB8;
+    void (*connect_callback)(Completion *);
+    User *connect_user_data;
+    void (*disconnect_callback)(Traffic *);
+    User *disconnect_user_data;
+    void (*client_join_callback)(Notice *);
+    User *client_join_user_data;
     void (*fBC)(Completion *);
     User *fC0;
-    s32 fC4;
-    s32 fC8;
-    void (*fCC)(Notice *);
-    User *fD0;
-    Server fD4;
+    s32 network_status_callback;
+    s32 network_status_user_data;
+    void (*status_callback)(Notice *);
+    User *status_user_data;
+    DmeStreamSettings stream_settings;
     u8 padF4[0x144 - 0xF4];
     s32 f144;
     s32 f148;
     void (*f14C)(Data *);
     User *f150;
-    s32 f154;
-    s32 f158;
+    s32 use_id_table;
+    s32 time_sync_enabled;
     s32 f15C;
     s32 f160;
-} Settings;
+} DmeJoinSettings;
 
 struct Connection {
     Client *clients[256];
@@ -118,30 +118,30 @@ struct Connection {
 
 typedef struct {
     s32 f0;
-    s32 f4;
-    Session *f8;
-} Result;
+    s32 status;
+    Session *connection;
+} DmeJoinResult;
 
 typedef struct {
     s32 f0;
-    s32 (*f4)(Connection *, s32, Server *);
-    void (*f8)(Connection *);
+    s32 (*open)(Connection *, s32, DmeStreamSettings *);
+    void (*close)(Connection *);
     u8 padC[0x70 - 0xC];
     void (*f70)(void);
-} Handler;
+} DmeStreamApi;
 
-typedef struct { u8 pad0[0x44]; void (*f44)(Connection *, s32); } Observer;
-typedef struct { u8 pad0[0x34]; s32 (*f34)(s32, Info *, void (*)(u16, s32, s32, Connection *)); } Transport;
+typedef struct { u8 pad0[0x44]; void (*f44)(Connection *, s32); } DmeObjectApi;
+typedef struct { u8 pad0[0x34]; s32 (*connect)(s32, Info *, void (*)(u16, s32, s32, Connection *)); } PeerTransportApi;
 
-extern Handler *D_00167F30;
-extern Observer *net_object_context;
-extern Transport *net_transport_api;
+extern DmeStreamApi *dme_stream_api;
+extern DmeObjectApi *net_object_context;
+extern PeerTransportApi *net_transport_api;
 extern void *libc_memset(void *, s32, u32);
-extern s32 func_01E9EE28(Entry *p, s32 *kind, Address *dst, u16 *a, u16 *b);
+extern s32 dme_address_get_binary(Entry *p, s32 *kind, Address *dst, u16 *a, u16 *b);
 extern s32 dme_set_status_callback(s32, s32);
 extern u32 func_01EA0BD0(void);
-extern s32 func_01EA1E48(Connection *, s32, s32, s32, s32, s32, s32, s32, s32, void (*)(void));
-extern void func_01EA3E08(void);
+extern s32 dme_create_peer_session(Connection *, s32, s32, s32, s32, s32, s32, s32, s32, void (*)(void));
+extern void dme_update_connections(void);
 extern s32 dme_ensure_connection(u32, Connection **);
 extern void dme_on_peer_ready(u16, s32, s32, Connection *);
 extern s32 net_id_table_create(void **);
@@ -152,7 +152,7 @@ typedef struct {
 
 /* Joins a session with the caller's settings: takes a free connection, copies the callbacks, hands both addresses of
  * the source to the transport and, without a completion callback, waits up to thirty seconds for the answer. */
-s32 dme_open_peer(Settings *settings, Source *source, Result *result) {
+s32 dme_open_peer(DmeJoinSettings *settings, Source *source, DmeJoinResult *result) {
     Info info;
     Info *info_ptr;
     Completion event;
@@ -165,78 +165,78 @@ s32 dme_open_peer(Settings *settings, Source *source, Result *result) {
     u32 i;
     s32 error;
     u32 deadline;
-    Server *server;
+    DmeStreamSettings *server;
 
     slot.connection = 0;
     if (result == 0) {
         return 0x17;
     }
-    result->f4 = 3;
+    result->status = 3;
     result->f0 = 1;
     if (settings == 0 || source == 0) {
-        result->f4 = 0x17;
+        result->status = 0x17;
         return 0x17;
     }
     if (settings->f0 == 0) {
-        result->f4 = 0x26;
+        result->status = 0x26;
         return 0x26;
     }
     if (settings->f4 <= 0 || source->f0 != SOURCE_TWO) {
-        result->f4 = 0x17;
+        result->status = 0x17;
         return 0x17;
     }
-    result->f4 = dme_ensure_connection(0, &slot.connection);
-    if (result->f4 != 0) {
-        return result->f4;
+    result->status = dme_ensure_connection(0, &slot.connection);
+    if (result->status != 0) {
+        return result->status;
     }
     if (slot.connection == 0) {
-        return result->f4;
+        return result->status;
     }
-    slot.connection->f4A4 = settings->f158;
-    server = &settings->fD4;
-    if (D_00167F30 != 0 && server->f4 == 1) {
-        result->f4 = func_01EA1E48(slot.connection, 0, slot.connection->f4A4, settings->f4,
-                                   settings->f15C, settings->f160, 1, server->f8, server->f1C, D_00167F30->f70);
+    slot.connection->f4A4 = settings->time_sync_enabled;
+    server = &settings->stream_settings;
+    if (dme_stream_api != 0 && server->enabled == 1) {
+        result->status = dme_create_peer_session(slot.connection, 0, slot.connection->f4A4, settings->f4,
+                                   settings->f15C, settings->f160, 1, server->f8, server->f1C, dme_stream_api->f70);
     } else {
-        result->f4 = func_01EA1E48(slot.connection, 0, slot.connection->f4A4, settings->f4,
+        result->status = dme_create_peer_session(slot.connection, 0, slot.connection->f4A4, settings->f4,
                                    settings->f15C, settings->f160, 0, 0, 0, 0);
     }
-    if (result->f4 != 0 || slot.connection->f474 == 0) {
-        return result->f4;
+    if (result->status != 0 || slot.connection->f474 == 0) {
+        return result->status;
     }
     if (net_object_context != 0) {
         net_object_context->f44(slot.connection, 0x100);
     }
     slot.connection->f458 = 1;
-    slot.connection->f42C = settings->fA8;
+    slot.connection->f42C = settings->connect_user_data;
     slot.connection->f460 = settings->f4;
-    slot.connection->f434 = settings->fB0;
-    slot.connection->f428 = settings->fA4;
-    slot.connection->f438 = settings->fB4;
-    slot.connection->f43C = settings->fB8;
+    slot.connection->f434 = settings->disconnect_user_data;
+    slot.connection->f428 = settings->connect_callback;
+    slot.connection->f438 = settings->client_join_callback;
+    slot.connection->f43C = settings->client_join_user_data;
     slot.connection->f404 = 0x100;
     slot.connection->f444 = settings->fC0;
-    slot.connection->f44C = settings->fD0;
+    slot.connection->f44C = settings->status_user_data;
     slot.connection->f464 = settings->f144;
     slot.connection->f468 = source->f0;
-    slot.connection->f430 = settings->fAC;
+    slot.connection->f430 = settings->disconnect_callback;
     slot.connection->f440 = settings->fBC;
-    slot.connection->f448 = settings->fCC;
+    slot.connection->f448 = settings->status_callback;
     slot.connection->f498 = settings->f14C;
     slot.connection->f400 = 0;
-    result->f8 = (Session *)slot.connection;
+    result->connection = (Session *)slot.connection;
     slot.connection->f49C = settings->f150;
-    slot.connection->f4A0 = settings->f154;
+    slot.connection->f4A0 = settings->use_id_table;
     if (slot.connection->f4A0 != 0) {
         net_id_table_create(&slot.connection->f40C);
     }
-    error = dme_set_status_callback(settings->fC4, settings->fC8);
-    if (error == 0 && settings->fD4.f4 == 1) {
-        error = D_00167F30->f4(slot.connection, settings->f4, server);
+    error = dme_set_status_callback(settings->network_status_callback, settings->network_status_user_data);
+    if (error == 0 && settings->stream_settings.enabled == 1) {
+        error = dme_stream_api->open(slot.connection, settings->f4, server);
     }
     if (error != 0) {
-        if (D_00167F30 != 0) {
-            D_00167F30->f8(slot.connection);
+        if (dme_stream_api != 0) {
+            dme_stream_api->close(slot.connection);
         }
         slot.connection->f454 = LINK_CLOSED;
         if (slot.connection->f428 != 0) {
@@ -248,9 +248,9 @@ s32 dme_open_peer(Settings *settings, Source *source, Result *result) {
             event.user = slot.connection->f42C;
             slot.connection->f428(&event);
         }
-        result->f4 = error;
-        if (result->f4 != 0) {
-            return result->f4;
+        result->status = error;
+        if (result->status != 0) {
+            return result->status;
         }
     }
     slot.connection->f454 = LINK_PENDING;
@@ -258,7 +258,7 @@ s32 dme_open_peer(Settings *settings, Source *source, Result *result) {
     libc_memset(info_ptr, 0, sizeof(info));
     entry = source->entries;
     for (i = 0; i < 2; i++, entry++) {
-        func_01E9EE28(entry, &kind, &addr, &a, &b);
+        dme_address_get_binary(entry, &kind, &addr, &a, &b);
         switch (kind) {
         case 2:
         case 5:
@@ -279,25 +279,25 @@ s32 dme_open_peer(Settings *settings, Source *source, Result *result) {
             break;
         }
     }
-    if (net_transport_api->f34(slot.connection->f474, &info, dme_on_peer_ready) != 0) {
-        result->f4 = 0x25;
+    if (net_transport_api->connect(slot.connection->f474, &info, dme_on_peer_ready) != 0) {
+        result->status = 0x25;
         return 0x25;
     }
-    if (settings->fA4 == 0) {
+    if (settings->connect_callback == 0) {
         deadline = func_01EA0BD0() + 30000;
         while (slot.connection->f454 == LINK_PENDING) {
             if (func_01EA0BD0() > deadline) {
-                result->f4 = 0xE;
+                result->status = 0xE;
                 slot.connection->f454 = LINK_IDLE;
                 return 0xE;
             }
-            func_01EA3E08();
+            dme_update_connections();
         }
         if (slot.connection->f404 == 0x100 || slot.connection->f454 == LINK_CLOSED) {
-            result->f4 = 3;
+            result->status = 3;
             return 3;
         }
     }
-    result->f4 = 0;
+    result->status = 0;
     return 0;
 }

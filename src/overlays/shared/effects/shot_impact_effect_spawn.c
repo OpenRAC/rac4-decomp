@@ -7,9 +7,9 @@
 extern s32 D_002239D0;
 extern vu0_q quaternion_half_turn_between(void *, vu0_q, vu0_q, s32);
 extern f32 rand_angle(void);
-extern void func_004534A0(vu0_q *, vu0_q *, vu0_q *);
-extern void func_L01_004066B0(vu0_q, vu0_q);
-extern void func_L01_004065A0(vu0_q, vu0_q, vu0_q);
+extern void quat_multiply(vu0_q *, vu0_q *, vu0_q *);
+extern void shot_impact_ring_spawn(vu0_q, vu0_q);
+extern void shot_impact_trail_spawn(vu0_q, vu0_q, vu0_q);
 
 /* A quaternion scaled to length 1. */
 static __inline__ vu0_q unit_quat(vu0_q q) {
@@ -44,7 +44,7 @@ void shot_impact_effect_spawn(vu0_q position, vu0_q direction) {
 
     copy(&a, turn);
     axis_quat(&b, direction, angle);
-    func_004534A0(&out, &a, &b);
-    func_L01_004066B0(position, out);
-    func_L01_004065A0(position, 0, direction);
+    quat_multiply(&out, &a, &b);
+    shot_impact_ring_spawn(position, out);
+    shot_impact_trail_spawn(position, 0, direction);
 }

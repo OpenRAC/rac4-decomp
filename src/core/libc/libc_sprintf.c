@@ -2,7 +2,7 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern s32 func_00122A28(void *, s8 *, s8 *);
+extern s32 libc_vfprintf(void *, s8 *, s8 *);
 extern s32 libc_impure_ptr_view[];
 #define D_00163E74 (D_00163E74_[0])
 
@@ -20,7 +20,7 @@ s32 libc_sprintf(s8 *buffer, s8 *format, ...) {
     *(s32 *)(stream + 0x10) = (s32)buffer;
     *(s32 *)(stream + 0x54) = libc_impure_ptr;
     args = (s8 *)__builtin_next_arg(format) - 0x30;
-    length = func_00122A28(stream, format, args);
+    length = libc_vfprintf(stream, format, args);
     **(s8 **)stream = 0;
     return length;
 }

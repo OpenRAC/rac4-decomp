@@ -5,91 +5,91 @@
 #include "names/pal/resident_data.h"
 /* Resets the net slot table and polls the four net objects, recording a status for each. */
 
-typedef struct Obj {
+typedef struct DmeConnection {
     char _p0[0x454];
-    s32 f454;
+    s32 link_state;
     char _p458[0x10];
-    s32 f468;
+    s32 connection_type;
     char _p46C[0x4];
-    s32 f470;
-    s32 f474;
-} Obj;
+    s32 session_handle;
+    s32 transport_handle;
+} DmeConnection;
 
 typedef struct {
-    Obj *obj;
+    DmeConnection *obj;
     s32 status;
 } Slot;
 
 typedef struct {
     s32 size;
     Slot slots[4];
-    s32 f24;
-} SlotTable;
+    s32 transport_status;
+} DmePollReport;
 
 typedef struct {
     char _p0[0x14];
-    s32 f14;
-} Session;
+    s32 peer_handle;
+} DmeRuntime;
 
 typedef struct {
     char _p0[0x64];
     s32 (*f64)(s32);
     s32 (*f68)(s32);
-} Iface;
+} PeerTransportPollApi;
 
 typedef struct {
     char _p0[0x1C];
-    s32 (*f1C)(s32, s32);
-} Transport;
+    s32 (*update)(s32, s32);
+} NetSessionPollApi;
 
 typedef struct {
     char _p0[0x40];
-    s32 (*f40)(s32);
-} Filter;
+    s32 (*update)(s32);
+} TransportPollApi;
 
 typedef struct {
-    s32 (*f0)(Obj *, s32);
+    s32 (*update)(DmeConnection *, s32);
     char _p4[0x14];
-    s32 (*f18)(Obj *);
-} Handler;
+    s32 (*is_active)(DmeConnection *);
+} DmeStreamPollApi;
 
 extern void libc_memset(void *, s32, s32);
-extern Obj *dme_connection_at(u32);
+extern DmeConnection *dme_connection_at(u32);
 extern s32 dme_map_transport_error(s32);
-extern s32 func_01EA7538(void);
-extern s32 D_00167FF0;
-extern Iface *D_00167FC0;
-extern Session *D_00167F7C;
-extern Transport *D_00167FAC;
-extern Filter *D_00167FBC;
-extern Handler *D_00167FB0;
-extern s32 D_001B1EA8[4];
-extern SlotTable dme_poll_report;
+extern s32 rt_socket_update(void);
+extern s32 dme_peer_transport_initialized;
+extern PeerTransportPollApi *D_00167FC0;
+extern DmeRuntime *dme_runtime_pal;
+extern NetSessionPollApi *D_00167FAC;
+extern TransportPollApi *net_transport_api_pal;
+extern DmeStreamPollApi *dme_stream_api_pal;
+extern s32 dme_transport_poll_results[4];
+extern DmePollReport dme_poll_report;
 
 /* Polls all transports and each of the four connections with the given mode, records a status
    per connection in the poll report and returns the last error (0 when all are fine). */
 s32 dme_poll_transports(s32 mode) {
-    s32 size = sizeof(SlotTable);
+    s32 size = sizeof(DmePollReport);
     s32 error = 0;
     s32 status;
     u8 i;
-    Obj *connection;
+    DmeConnection *connection;
 
-    libc_memset(D_001B1EA8, 0, sizeof(D_001B1EA8));
+    libc_memset(dme_transport_poll_results, 0, sizeof(dme_transport_poll_results));
     libc_memset(&dme_poll_report, 0, size);
     dme_poll_report.size = size;
-    if (D_00167FF0 != 0) {
+    if (dme_peer_transport_initialized != 0) {
         if (mode != 0) {
-            status = D_00167FC0->f68(D_00167F7C->f14) != 0 ? 0x25 : 0;
+            status = D_00167FC0->f68(dme_runtime_pal->peer_handle) != 0 ? 0x25 : 0;
         } else {
-            status = D_00167FC0->f64(D_00167F7C->f14) != 0 ? 0x25 : 0;
+            status = D_00167FC0->f64(dme_runtime_pal->peer_handle) != 0 ? 0x25 : 0;
         }
         if (status != 0) {
-            dme_poll_report.f24 = status;
+            dme_poll_report.transport_status = status;
             return status;
         }
-        if (dme_poll_report.f24 != 0) {
-            error = dme_poll_report.f24;
+        if (dme_poll_report.transport_status != 0) {
+            error = dme_poll_report.transport_status;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -99,37 +99,37 @@ s32 dme_poll_transports(s32 mode) {
         if (connection == 0) {
             continue;
         }
-        if (connection->f454 == 1 || connection->f454 == 2) {
-            if (connection->f468 != 2) {
-                status = dme_map_transport_error(D_00167FAC->f1C(connection->f470, mode));
+        if (connection->link_state == 1 || connection->link_state == 2) {
+            if (connection->connection_type != 2) {
+                status = dme_map_transport_error(D_00167FAC->update(connection->session_handle, mode));
                 if (status != 0) {
                     dme_poll_report.slots[i].status = status;
                     error = status;
                     continue;
                 }
             }
-            if (connection->f474 != 0 && mode != 0) {
-                status = D_00167FBC->f40(connection->f474) != 0 ? 0x25 : 0;
+            if (connection->transport_handle != 0 && mode != 0) {
+                status = net_transport_api_pal->update(connection->transport_handle) != 0 ? 0x25 : 0;
                 if (status != 0) {
                     dme_poll_report.slots[i].status = status;
                     error = status;
                     continue;
                 }
             }
-            if (D_001B1EA8[i] != 0) {
+            if (dme_transport_poll_results[i] != 0) {
                 dme_poll_report.slots[i].status = 0xC;
                 error = 0xC;
                 continue;
             }
         }
-        if (D_00167FB0 != 0 && D_00167FB0->f18(connection) != 0) {
-            status = D_00167FB0->f0(connection, mode);
+        if (dme_stream_api_pal != 0 && dme_stream_api_pal->is_active(connection) != 0) {
+            status = dme_stream_api_pal->update(connection, mode);
             if (status != 0) {
                 dme_poll_report.slots[i].status = status;
                 error = status;
             }
         }
     }
-    func_01EA7538();
+    rt_socket_update();
     return error;
 }

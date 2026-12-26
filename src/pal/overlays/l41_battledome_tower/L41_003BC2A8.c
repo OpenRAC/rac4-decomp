@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Hero Hero;
 
@@ -36,25 +37,25 @@ struct Hero {
 };
 
 /* Ends the flier: called when its time is up or it has arrived. */
-extern void func_L41_003BDBA8(Moby *);
+extern void pickup_effect_release(Moby *);
 /* Called every frame while there is a target. */
-extern void func_L41_003BBF38(Moby *, Hero *);
+extern void spark_glow_ring_spawn(Moby *, Hero *);
 /* Counts a timer down; nonzero once it has run out. */
 extern s32 timer_tick_short(s16 *);
 /* Moves a value towards a goal by at most a step. */
 extern f32 func_00476080(f32 *, f32, f32);
 /* Takes two points and a fraction; gives the flier's position. */
-extern vu0_q func_0047B728(vu0_q, vu0_q, f32);
+extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 /* Fills an array with points of a moby; 0 when it gives none. */
 extern s32 moby_get_random_volume_points(void *, vu0_q *, s32, s32);
 /* A random number between two others. */
-extern f32 func_00472EB8(f32, f32);
+extern f32 rand_range_pal(f32, f32);
 /* Adds one spark: position, velocity, drag, then two colours and the rest. */
-extern void func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 /* Called with the player's moby, a colour and the player's tint. */
 extern void moby_set_tint(void *, s32, u32, void *);
 /* Called with the flier once it has arrived. */
-extern s32 func_004E2F98(s32, s32, Moby *, s32);
+extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 
 /* The square of the distance between a and b. */
 static __inline__ f32 distance_squared(vu0_q a, vu0_q b) {
@@ -90,7 +91,7 @@ static __inline__ f32 clamp(f32 x, f32 low, f32 high) {
 
 /* Flies towards the player it follows, faster and faster; when it gets there it breaks up in sparks round the player
  * and tints the player. */
-void func_L41_003BC2A8(Moby *moby) {
+void spark_glow_fly_to_player(Moby *moby) {
     Vars *vars = moby->vars;
     Hero *target = vars->target;
     Hero *who; /* The disc keeps the target in a second register for the distance. */
@@ -99,13 +100,13 @@ void func_L41_003BC2A8(Moby *moby) {
 
     if (target == 0) {
         if (moby->state == 3) {
-            func_L41_003BDBA8(moby);
+            pickup_effect_release(moby);
         }
         return;
     }
-    func_L41_003BBF38(moby, target);
+    spark_glow_ring_spawn(moby, target);
     if (timer_tick_short(&vars->timer)) {
-        func_L41_003BDBA8(moby);
+        pickup_effect_release(moby);
         return;
     }
     who = target;
@@ -116,7 +117,7 @@ void func_L41_003BC2A8(Moby *moby) {
     vars->speed = clamp(vars->speed, 0.0f, length);
     part = vars->speed / length;
     moby->position = vu0_add_xyz(moby->position, vu0_scale_xyz(way, vu0_float_x(part)));
-    vars->position = func_0047B728(moby->position, moby->position, -0.5f);
+    vars->position = gravity_move_point(moby->position, moby->position, -0.5f);
     if (distance_squared(who->position, vars->position) < 0.010000001f) {
         struct { f32 v[4]; } __attribute__((aligned(16))) points[32];
         s32 n;
@@ -132,19 +133,19 @@ void func_L41_003BC2A8(Moby *moby) {
                 vu0_q out = vu0_sub_xyz(*(vu0_q *)&points[i], target->position);
 
                 /* 1 to 3 units a second away from the player. */
-                rate = func_00472EB8(1.0f, 3.0f) * 0.020000001f;
+                rate = rand_range_pal(1.0f, 3.0f) * 0.020000001f;
                 velocity = vu0_resize_at(&out, rate);
                 drag = vu0_scale_xyz(velocity, drag_share());
                 drag = vu0_add_z(drag, drag_fall());
                 /* The w lanes carry a size and twice that size. */
-                size = func_00472EB8(0.1f, 0.2f);
+                size = rand_range_pal(0.1f, 0.2f);
                 velocity = vu0_set_w(velocity, vu0_w_float(size));
                 drag = vu0_set_w(drag, vu0_w_float(vec_w(velocity) * 2.0f));
-                func_L00_0060C1A0((vu0_q *)&points[i], &velocity, &drag, 0xF0707080, 0x00707080, 8, 17, 17, 0x10019);
+                particle_spawn_type2((vu0_q *)&points[i], &velocity, &drag, 0xF0707080, 0x00707080, 8, 17, 17, 0x10019);
             }
         }
         moby_set_tint(target->moby, 1, 0xF0707080, target->tint);
-        func_004E2F98(1, 0x20, moby, 0x1AF2);
-        func_L41_003BDBA8(moby);
+        sound_play_class_on_moby_pal(1, 0x20, moby, 0x1AF2);
+        pickup_effect_release(moby);
     }
 }

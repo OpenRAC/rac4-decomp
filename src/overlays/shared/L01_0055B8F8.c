@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf13 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
@@ -10,14 +11,14 @@ typedef struct {
     u32 color[4];
     f32 uv[8];
     vu0_q f70[2];
-} Quad;
+} BoltQuad;
 
 extern u8 quad_corners[4];
 extern vu0_q camera_position;
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 extern f32 rand_range(f32, f32);
-extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
-extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
+extern void gfx_draw_textured_quad(void *, BoltQuad *, vu0_q *, s32);
+extern void quad_set_texture_state(BoltQuad *, s32, s32, s32);
 
 static __inline__ vu0_q turn(vu0_q v, const vu0_q *m, s32 *acc) {
     vu0_q out[1], r;
@@ -59,8 +60,8 @@ static __inline__ vu0_q minus(vu0_q a, const vu0_q *b) {
  * camera, a core and a wider, fainter halo, narrower with each piece.
  */
 void draw_lightning_bolt(vu0_q start, vu0_q *points, f32 u_offset, f32 u_step, u32 color, s32 count) {
-    Quad core;
-    Quad halo;
+    BoltQuad core;
+    BoltQuad halo;
     vu0_q basis[4];
     vu0_q core_edge, halo_edge;
     vu0_q near_core, near_halo;
@@ -72,8 +73,8 @@ void draw_lightning_bolt(vu0_q start, vu0_q *points, f32 u_offset, f32 u_step, u
     }
     for (spin_count = 3; spin_count != -1; spin_count--) {
     }
-    func_L01_0055B1C0(&core, 0x17, 1, 0x80);
-    func_L01_0055B1C0(&halo, 0x17, 1, 0x80);
+    quad_set_texture_state(&core, 0x17, 1, 0x80);
+    quad_set_texture_state(&halo, 0x17, 1, 0x80);
     core.color[0] = core.color[1] = color | 0x7F000000;
     halo.color[0] = halo.color[1] = color | 0x3F000000;
     {
@@ -84,7 +85,7 @@ void draw_lightning_bolt(vu0_q start, vu0_q *points, f32 u_offset, f32 u_step, u
         near_halo = edge(size * 1.5f);
         halo_edge = near_halo;
     }
-    if ((func_001633D0() & 1) == 0) {
+    if ((random_next_int() & 1) == 0) {
         f32 from = u_offset + 0.0f;
         f32 to = u_step + u_offset;
 

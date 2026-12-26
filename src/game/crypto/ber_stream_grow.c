@@ -5,10 +5,10 @@
 typedef struct Stream Stream;
 typedef struct {
     s32 f0;
-    s32 (*f4)(Stream *, s32, s32 *, s32);
-} StreamVt;
+    s32 (*read)(Stream *, s32, s32 *, s32);
+} BerSourceMethods;
 struct Stream {
-    StreamVt *vt;
+    BerSourceMethods *vt;
 };
 typedef struct {
     s32 f0;
@@ -21,7 +21,7 @@ typedef struct {
 } BerStream;
 
 extern s32 lib_malloc(s32 value);
-extern void func_00403330(s32 a0, s32 a1, s32 a2);
+extern void mem_copy_checked(s32 a0, s32 a1, s32 a2);
 extern void lib_free(void *buffer);
 
 /* Reallocates the buffer to n + 0x32 bytes keeping its contents, reads once more from the stream
@@ -40,11 +40,11 @@ s32 ber_stream_grow(BerStream *stream, s32 *data, u32 *length, s32 n)
     if (buffer == 0) {
         return 0x803;
     }
-    func_00403330(buffer, stream->buffer, stream->filled);
+    mem_copy_checked(buffer, stream->buffer, stream->filled);
     lib_free((void *)stream->buffer);
     stream->buffer = buffer;
     if (stream->ended == 0) {
-        error = stream->source->vt->f4(stream->source, buffer + stream->filled, &read_count, stream->capacity - stream->filled);
+        error = stream->source->vt->read(stream->source, buffer + stream->filled, &read_count, stream->capacity - stream->filled);
         if (error != 0) {
             return error;
         }

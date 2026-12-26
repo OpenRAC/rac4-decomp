@@ -6,7 +6,7 @@
 
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern void libc_memset(void *, s32, s32);
-extern void *(*D_0016AC68[])(s32);
+extern void *(*xml_allocate_callback[])(s32);
 extern void (*xml_free_func[])(u8 *);
 
 /* Grows the parser's attribute pointer array by 12 entries when it is half full. Returns 1 if
@@ -21,7 +21,7 @@ s32 xml_parser_grow_attributes(u8 *parser) {
     }
     new_capacity = capacity + 12;
     *(u32 *)(parser + 0x34) = new_capacity;
-    buf = (u8 *)D_0016AC68[0](new_capacity * 8);
+    buf = (u8 *)xml_allocate_callback[0](new_capacity * 8);
     if (buf == 0) {
         return 1;
     }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "vu0.h"
 #include "pal/player_slots.h"
+#include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
 
@@ -31,10 +32,10 @@ typedef struct {
 extern struct {
     u8 pad00[0x558];
     u16 nearby[PAL_PLAYER_SLOT_COUNT];
-} D_L01_0038EAC0;
+} match_state_l01;
 extern s32 func_00512748(u8 *);
-extern s32 func_0053F550(Player *);
-extern s32 func_00526470(void *);
+extern s32 hero_vehicle_is_wrecked(Player *);
+extern s32 hero_net_is_responsive(void *);
 
 /* Count nearby players in two rings, filtering by height before the planar distance test. */
 void hero_count_nearby(Player *hero) {
@@ -70,9 +71,9 @@ void hero_count_nearby(Player *hero) {
         if (func_00512748((u8 *)p) != func_00512748((u8 *)hero)) {
             if (p->health <= 0.f || (id = p->state) == 0x39 || id == 0x68 || id == 0x6a || id == 0x76 ||
                 id == 0x7a || id == 0x7b || id == 0x7e || id == 0x7f || id == 0x94 || id == 0x99 ||
-                func_0053F550(p)) {
-                if (func_00526470(p) && dist < inner) {
-                    D_L01_0038EAC0.nearby[hero->index]++;
+                hero_vehicle_is_wrecked(p)) {
+                if (hero_net_is_responsive(p) && dist < inner) {
+                    match_state_l01.nearby[hero->index]++;
                     enemy_near = 1;
                 }
             }
@@ -80,5 +81,5 @@ void hero_count_nearby(Player *hero) {
             allies_near++;
     }
     if (enemy_near && allies_near > 0)
-        D_L01_0038EAC0.nearby[hero->index] += allies_near;
+        match_state_l01.nearby[hero->index] += allies_near;
 }

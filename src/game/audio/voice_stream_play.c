@@ -91,7 +91,7 @@ struct Type7 {
 };
 
 u32 voice_stream_request();
-s32 func_0048A290(s32, u32);
+s32 voice_stream_start(s32, u32);
 
 /* Requests a voice stream and sets it to start playing; returns its handle, or 0xFFFFFFFF when
    no slot is free. */
@@ -100,7 +100,7 @@ u32 voice_stream_play(s32 manager, s32 sound_id, s32 kind, Type7 *source, u32 re
 
     handle = voice_stream_request();
     if (handle != 0xFFFFFFFF) {
-        func_0048A290(manager, handle);
+        voice_stream_start(manager, handle);
     }
     return handle;
 }

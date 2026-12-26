@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void func_L00_00519490(void *, s32);
+extern void evp_digest_init(void *, s32);
 extern void evp_digest_update(void *arg0, s32 arg1, u32 arg2);
 extern void evp_digest_final(void *arg0, s32 arg1, s32 *arg2);
 extern s32 evp_cipher_ctx_key_length(void *arg0);
@@ -32,7 +32,7 @@ void ssl2_mac(u8 *ssl, s32 out, s32 send) {
     seq[1] = (u8)((sequence >> 16) & 0xFF);
     seq[2] = (u8)((sequence >> 8) & 0xFF);
     seq[3] = (u8)(sequence & 0xFF);
-    func_L00_00519490(md_ctx, 0);
+    evp_digest_init(md_ctx, 0);
     evp_digest_update(md_ctx, s2, evp_cipher_ctx_key_length(*(void **)(ssl + 0x70)));
     evp_digest_update(md_ctx, s4, s3);
     evp_digest_update(md_ctx, (s32)seq, 4);

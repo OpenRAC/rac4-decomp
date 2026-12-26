@@ -1,16 +1,17 @@
 #include "common.h"
-typedef struct Type1 {
+#include "names/resident_data.h"
+typedef struct MusicState {
     char p[0x50];
-    short f50, f52;
+    short channel0_control, channel0_pause_timer;
     char q[0x74];
-    short fC8, fCA;
-} Type1;
-extern Type1 D_00206948[];
+    short channel3_control, channel3_pause_timer;
+} MusicState;
+extern MusicState music_state[];
 /* Reset both limits and their counters. */
 void func_00489458(void)
 {
-    D_00206948[0].f50 = -32768;
-    D_00206948[0].f52 = 0;
-    D_00206948[0].fC8 = -32768;
-    D_00206948[0].fCA = 0;
+    music_state[0].channel0_control = -32768;
+    music_state[0].channel0_pause_timer = 0;
+    music_state[0].channel3_control = -32768;
+    music_state[0].channel3_pause_timer = 0;
 }

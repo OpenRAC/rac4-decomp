@@ -7,7 +7,7 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
 typedef struct {
     void *x509;
     void *privatekey;
-} PK_004C8950;
+} CertKeyPair;
 typedef struct {
     s32 peer_cert_type;
     u8 pad4[0x1C];
@@ -17,42 +17,42 @@ typedef struct {
     void *dh_a;
     void *dh_b;
     u8 pad34[0xC];
-    PK_004C8950 peer_pkeys[1];
-} SC_004C8950;
+    CertKeyPair peer_pkeys[1];
+} SessionCert;
 typedef struct {
     u8 pad0[0x90];
-    SC_004C8950 *sess_cert;
-} SESS_004C8950;
+    SessionCert *sess_cert;
+} SslSession;
 typedef struct {
     u8 pad0[0x10];
     long algorithms;
     long algo_strength;
-} CIPH_004C8950;
+} SslCipher;
 typedef struct {
     u8 pad0[0x15C];
-    CIPH_004C8950 *new_cipher;
-} S3_004C8950;
+    SslCipher *new_cipher;
+} Ssl3State;
 typedef struct {
     u8 pad0[0x54];
-    S3_004C8950 *s3;
+    Ssl3State *s3;
     u8 pad58[0x58];
-    SESS_004C8950 *session;
-} SSL_004C8950;
+    SslSession *session;
+} SslConnection;
 extern void *ssl_dispatch_signature_type(void *);
 extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_key_capabilities(void *, void *);
 extern u32 rsa_size(void *);
 extern u32 dh_size(void *);
-extern void ssl3_send_alert(SSL_004C8950 *, s32, s32);
+extern void ssl3_send_alert(SslConnection *, s32, s32);
 /* Checks that the server certificate and temporary keys provide what the chosen cipher needs,
    including the export key size limit. Returns 1 if so; otherwise sends a handshake failure
    alert and returns 0. */
-s32 ssl3_check_cert_and_algorithm(SSL_004C8950 *ssl) {
+s32 ssl3_check_cert_and_algorithm(SslConnection *ssl) {
     s32 key_capabilities;
     s32 cert_type;
     long algorithms;
     long algo_strength;
-    SC_004C8950 *sess_cert;
+    SessionCert *sess_cert;
     void *rsa = 0;
     void *dh;
     sess_cert = ssl->session->sess_cert;

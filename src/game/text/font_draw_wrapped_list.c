@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf15 */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -24,11 +25,11 @@ typedef struct {
 extern s32 game_state;
 extern Glyph *current_font_glyphs;
 extern Screen screen_info;
-extern u32 D_003D7D40[];
+extern u32 font_color_codes[];
 u8 D_0021ECED = 0;
 extern s32 font_decode_char(const u8 *text, s32 position, s32 *glyph);
-extern s32 func_00454780(const u8 *text, s32 length, f32 scale);
-extern void func_00454A70(f32 x, f32 y, u64 color, const u8 *text, s32 length, f32 scaleX, f32 scaleY, s32, s32, u64, f32, f32);
+extern s32 font_string_width(const u8 *text, s32 length, f32 scale);
+extern void font_draw_string(f32 x, f32 y, u64 color, const u8 *text, s32 length, f32 scaleX, f32 scaleY, s32, s32, u64, f32, f32);
 extern void gs_add_scissor(s32 left, s32 right, s32 top, s32 bottom);
 
 static inline s32 isLeftAligned(Window *window) {
@@ -125,12 +126,12 @@ void font_draw_wrapped_list(f32 scale, Window *window, u64 color, u8 **strings, 
                 s32 length = ends[i] - starts[i] + 1;
                 s32 pixels;
                 if (remaining > 0 && remaining < length) length = remaining;
-                pixels = func_00454780(lines[i] + starts[i], length, 1.0f);
+                pixels = font_string_width(lines[i] + starts[i], length, 1.0f);
                 if (window->width < pixels) window->width = pixels;
                 if (!(window->flags & 4)) {
                     u16 flags;
-                    D_003D7D40[0] = color;
-                    D_003D7D40[5] = selectedColor;
+                    font_color_codes[0] = color;
+                    font_color_codes[5] = selectedColor;
                     flags = window->flags;
                     if (flags & 8) {
                         f32 left, top;
@@ -147,12 +148,12 @@ void font_draw_wrapped_list(f32 scale, Window *window, u64 color, u8 **strings, 
                             *selectedX = (s16)middle;
                             *selectedY = (s32)top + (s32)((f32)window->lineHeight * 0.5f - 0.5f);
                         }
-                        func_00454A70(left, top, D_003D7D40[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                        font_draw_string(left, top, font_color_codes[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                     } else {
                         if (flags & 1) {
-                            func_00454A70((f32)(window->x - (pixels >> 1)), (f32)y, D_003D7D40[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            font_draw_string((f32)(window->x - (pixels >> 1)), (f32)y, font_color_codes[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         } else {
-                            func_00454A70((f32)window->x, (f32)y, D_003D7D40[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            font_draw_string((f32)window->x, (f32)y, font_color_codes[colors[i]], lines[i] + starts[i], length, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         }
                         if (colors[i] == 5) {
                             *selectedX = window->x;

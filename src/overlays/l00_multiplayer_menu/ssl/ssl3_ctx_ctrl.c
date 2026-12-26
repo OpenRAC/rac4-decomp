@@ -21,16 +21,16 @@ struct PalMenuSession {
 };
 
 struct HashTable;
-typedef struct PalMenuSessionOwner PalMenuSessionOwner;
+typedef struct SslContext SslContext;
 
-struct PalMenuSessionOwner {
+struct SslContext {
     u8 pad00[0x1C];
     struct HashTable *f1C;
     u8 pad20[8];
     PalMenuSession *f28;
     PalMenuSession *f2C;
     u8 pad30[0x14];
-    void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
+    void (*f44)(SslContext *, PalMenuSession *);
 };
 
 
@@ -61,7 +61,7 @@ typedef struct {
 } PalMenuTransferBuffer;
 
 typedef struct PalMenuBufferHandle PalMenuBufferHandle;
-typedef struct PalMenuConnection PalMenuConnection;
+typedef struct SslConnection SslConnection;
 typedef struct PalMenuConnectionState PalMenuConnectionState;
 typedef struct PalMenuPacketContext PalMenuPacketContext;
 typedef struct MenuResources MenuResources;
@@ -71,13 +71,13 @@ typedef struct {
 } PalMenuPacketData;
 typedef struct {
     s32 type;
-    s32 (*f04)(PalMenuConnection *connection);
-    void (*f08)(PalMenuConnection *connection);
-    void (*f0C)(PalMenuConnection *connection);
-    s32 (*f10)(PalMenuConnection *connection);
+    s32 (*f04)(SslConnection *connection);
+    void (*f08)(SslConnection *connection);
+    void (*f0C)(SslConnection *connection);
+    s32 (*f10)(SslConnection *connection);
     s32 (*f14)(void *object);
     u8 pad18[8];
-    s32 (*f20)(PalMenuConnection *connection, void *buffer, s32 length);
+    s32 (*f20)(SslConnection *connection, void *buffer, s32 length);
     u8 pad24[0x14];
     void *(*f38)(u8 *source);
     s32 (*f3C)(void *record, u8 *destination);
@@ -127,7 +127,7 @@ struct PalMenuConnectionState {
     u8 pad18C[0xC];
 };
 
-struct PalMenuConnection {
+struct SslConnection {
     s32 type;
     s32 f04;
     PalMenuConnectionMethods *methods;
@@ -136,7 +136,7 @@ struct PalMenuConnection {
     PalConnectionRequest *f14;
     s32 f18;
     s32 f1C;
-    s32 (*f20)(PalMenuConnection *connection);
+    s32 (*f20)(SslConnection *connection);
     u32 f24;
     u8 pad28[4];
     u32 f2C;
@@ -180,9 +180,9 @@ struct PalMenuConnection {
     u8 pad12C[4];
 };
 
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
-s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
+s32 ssl3_do_write(SslConnection *connection, s32 type);
+void ssl3_cleanup_key_block(SslConnection *connection);
+s32 SSL_write(SslConnection *connection, void *buffer, s32 length);
 
 
 void bio_mark_read_retry(PalConnectionRequest *request);
@@ -304,7 +304,7 @@ s64 ssl3_ctx_ctrl(PalMenuCertificateContext *ctx, s32 command, s64 larg, void *p
                 return 0;
             }
         }
-        func_L00_005081E0(ctx->extraCertificates, (s32)parg);
+        sk_push(ctx->extraCertificates, (s32)parg);
         break;
     default:
         return 0;
@@ -317,14 +317,14 @@ typedef struct {
     s32 pendingAlert;
 } PalMenuShutdownState;
 
-extern s64 SSL_ctrl(PalMenuConnection *, s32, s64, s32);
-extern s32 ssl3_send_alert(PalMenuConnection *, s32, s32);
+extern s64 SSL_ctrl(SslConnection *, s32, s64, s32);
+extern s32 ssl3_send_alert(SslConnection *, s32, s32);
 extern s32 ssl3_dispatch_alert(void *);
-extern s32 ssl3_read_bytes(PalMenuConnection *, s32, void *, s32);
+extern s32 ssl3_read_bytes(SslConnection *, s32, void *, s32);
 
 /* Sends the close_notify alert and waits for the peer's, honoring the quiet-shutdown settings.
    Returns 1 when the shutdown is complete, 0 while it is not, or a negative I/O result. */
-s32 ssl3_shutdown(PalMenuConnection *ssl)
+s32 ssl3_shutdown(SslConnection *ssl)
 {
     s32 ret;
 

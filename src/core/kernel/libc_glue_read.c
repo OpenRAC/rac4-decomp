@@ -13,13 +13,13 @@ extern s32 tty_initialized;
 /* Source: newlib. */
 
 
-extern s32 func_00128250(void);
+extern s32 console_open(void);
 extern s32 sceTtyRead(char *, s32);
 
 s32 libc_glue_read(s32 file_descriptor, char *destination_buffer, s32 max_bytes) {
     if (file_descriptor == 0) {
         if (tty_initialized == 0) {
-            if (func_00128250() != 0) {
+            if (console_open() != 0) {
                 do {
                     tty_initialized = 1;
                 } while (0);

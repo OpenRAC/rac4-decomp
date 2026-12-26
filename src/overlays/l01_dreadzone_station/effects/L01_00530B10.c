@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -13,37 +14,37 @@ typedef struct {
 typedef struct {
     vu0_q offset;
     u8 pad10[0x10];
-    f32 f20;
-    f32 f24;
+    f32 size;
+    f32 second_size;
     u8 pad28[4];
     f32 f2C;
     u8 pad30[4];
     s32 f34;
     u8 pad38[0xC];
-    Moby *f44;
+    Moby *owner;
     u8 pad48[8];
 } Spark;
 
 typedef struct {
     u8 pad00[0x70];
-    s32 f70;
-    s32 f74;
+    s32 state;
+    s32 frame;
     u8 pad78[0x1000];
-} Level;
+} ScriptedScene;
 
 typedef struct {
     f32 u;
     f32 v;
 } TexCoord;
 
-extern void func_004FBA58(vu0_q, f32, s32, s32, f32, s32, s32, f32);
+extern void draw_camera_facing_sprite(vu0_q, f32, s32, s32, f32, s32, s32, f32);
 extern s32 color_mix(s32, s32, f32);
 extern void copy_aligned(void *, const void *, u32);
 extern void gs_set_texture(void *, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void draw_buffers_submit_quad(void *, s32);
 extern Spark D_0022D510[128];
-extern Level scripted_scene;
+extern ScriptedScene scripted_scene;
 extern vu0_q camera_position[];
 extern s32 D_00220438;
 extern s32 game_frame_count;
@@ -53,7 +54,7 @@ extern struct {
     TexCoord *texcoords;
 } quad_corners;
 extern u8 strip_texcoord_sets[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 
 /* A row of the table of texture corners. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -87,8 +88,8 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
 
 /* Two sparks of one color at a place, the second one fainter. */
 #define PUT_SPARKS(at, color)                                                                                 \
-    func_004FBA58(at, spark->f20, color, spark->f34, spark->f2C, 0x31, 2, 0.001f);                         \
-    func_004FBA58(at, spark->f24, color, spark->f34 >> 1, spark->f2C, 0x31, 2, 0.001f)
+    func_004FBA58(at, spark->size, color, spark->f34, spark->f2C, 0x31, 2, 0.001f);                         \
+    func_004FBA58(at, spark->second_size, color, spark->f34 >> 1, spark->f2C, 0x31, 2, 0.001f)
 
 /* The four corners of a square of size 2 in front of the camera. */
 static __inline__ void set_screen(const vu0_q *axes) {
@@ -139,12 +140,12 @@ static __inline__ void set_sheet(const vu0_q *position, const vu0_q *axes) {
     place = vu0_add_xyz(way, *position);
     set_rows(rows, front, side, up, vu0_set_w(place, vu0_w_const(0x3F80)));
     for (i = 0; i < 4; i++) {
-        turn_to(&quad_corners.corners[i], &D_003AC880[i], m);
+        turn_to(&quad_corners.corners[i], &unit_square_corners[i], m);
     }
 }
 
 /* Draws the sparks round a moby, a dark sheet over the screen that fades with the time and a coloured glow behind it. */
-void func_L01_00530B10(Moby *moby) {
+void owner_sparks_draw(Moby *moby) {
     vu0_q point;
     vu0_q place;
     vu0_q step;
@@ -157,25 +158,25 @@ void func_L01_00530B10(Moby *moby) {
 
     for (i = 0; i < 128; i++) {
         spark = &sparks[i];
-        if (spark->f44 == moby) {
+        if (spark->owner == moby) {
             step = moby->position;
             point = spark->offset;
             place = add_to(&point, step);
-            if (scripted_scene.f70 == 22) {
+            if (scripted_scene.state == 22) {
                 PUT_SPARKS(point, 0xFF204020);
             }
-            if (scripted_scene.f70 == 23) {
+            if (scripted_scene.state == 23) {
                 PUT_SPARKS(point, 0xFFFF8040);
             }
-            if (scripted_scene.f70 == 24) {
+            if (scripted_scene.state == 24) {
                 PUT_SPARKS(point, 0xFF20AAFF);
             }
-            if (scripted_scene.f70 == 25) {
+            if (scripted_scene.state == 25) {
                 PUT_SPARKS(place, 0xFFFFFFFF);
             }
         }
     }
-    left = __builtin_abs(scripted_scene.f74 - 90);
+    left = __builtin_abs(scripted_scene.frame - 90);
     color = 0x10101;
     if (left < 50) {
         color = color_mix(0x80010101, 0xFF010101, (50.0f - (f32)left) / 50.0f);
@@ -193,16 +194,16 @@ void func_L01_00530B10(Moby *moby) {
         quad_corners.texcoords[k].u = from[k].u * 10.0f + scroll;
         quad_corners.texcoords[k].v = from[k].v * 10.0f + 0.0f;
     }
-    if (scripted_scene.f70 == 22) {
+    if (scripted_scene.state == 22) {
         set_colors(0x20204020);
     }
-    if (scripted_scene.f70 == 23) {
+    if (scripted_scene.state == 23) {
         set_colors(0x20804020);
     }
-    if (scripted_scene.f70 == 24) {
+    if (scripted_scene.state == 24) {
         set_colors(0x15104080);
     }
-    if (scripted_scene.f70 == 25) {
+    if (scripted_scene.state == 25) {
         set_colors(0x20404040);
     }
     gs_set_texture(&quad_corners, 32);

@@ -9,7 +9,7 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    void (*f0)(Connection *);
+    void (*release)(Connection *);
     char _p4[4];
     s32 (*f8)(Connection *, s32, s32, s32);
     s32 (*fC)(Connection *, s32, s32, s32);
@@ -22,7 +22,7 @@ typedef struct {
 struct Connection {
     char _p0[8];
     Connection *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -32,5 +32,5 @@ struct Connection {
    tag that the context checks compare. */
 void alg_obj_type_tag(Connection *method)
 {
-    method->fC->f0(method);
+    method->operations->release(method);
 }

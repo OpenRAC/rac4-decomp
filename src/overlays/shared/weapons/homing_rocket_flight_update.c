@@ -9,10 +9,10 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;        /* position */
-    u8 f20;           /* state */
+    vu0_q position;   /* position */
+    u8 state;         /* state */
     u8 pad21[0x34 - 0x21];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x40 - 0x36];
     s32 f40;
     u8 pad44[0x67 - 0x44];
@@ -21,24 +21,24 @@ typedef struct {
     u8 pad69;
     u16 f6A;
     u8 pad6C[0xAC - 0x6C];
-    u8 *fAC;          /* vars */
+    u8 *pvars;          /* vars */
     u8 padB0[0xB8 - 0xB0];
-    u8 *fB8;
-    s16 fBC;
+    u8 *parent;
+    s16 class_id;
     u8 padBE[0xC0 - 0xBE];
-    vu0_q fC0[3];     /* matrix rows */
-} Obj;
+    vu0_q basis[3];     /* matrix rows */
+} Moby;
 
 typedef struct {
-    vu0_q f0;         /* extra position */
-    vu0_q f10;        /* velocity */
+    vu0_q position;   /* extra position */
+    vu0_q direction;  /* velocity */
     u8 pad20[0x30 - 0x20];
     f32 f30[3];
     u8 f3C;
     u8 f3D;
     u8 f3E;
     u8 f3F;
-    Obj *target;
+    Moby *target;
     u8 pad44[4];
     f32 speed;
     u8 pad4C[8];
@@ -48,15 +48,15 @@ typedef struct {
     u8 pad58[4];
     s32 f5C;          /* trail slot */
     vu0_q f60;
-    vu0_q f70;
+    vu0_q surface_normal;
     vu0_q f80;
-    u8 *f90;
+    u8 *path;
     s32 f94;
     u8 *owner_hero;          /* owner player */
     u8 pad9C[8];
     s32 slot;
     u64 fA8;
-} Vars;
+} HomingRocketPvars;
 
 /* a byte of the vars block */
 #define VAR_U8(v, off) (*(u8 *)((u8 *)(v) + (off)))
@@ -70,11 +70,11 @@ typedef struct {
     u8 f1;
     u8 f2;
     u8 pad3;
-} Message;
+} HomingRocketMessage;
 
 typedef struct {
     vu0_q dir;        /* 0xB0 */
-    Obj *moby;        /* 0xC0 */
+    Moby *moby;        /* 0xC0 */
     s32 flags;        /* 0xC4 */
     u8 b8;
     u8 b9;
@@ -83,16 +83,16 @@ typedef struct {
     s32 d0;
     s32 d4;
     s32 d8;
-} Event;
+} DamageRecord;
 
 typedef struct {
     u8 pad0[0x18];
-    Obj *f18;
+    Moby *hit_moby;
     s32 f1C;
-    f32 f20[4];
+    f32 hit_position[4];
     u8 pad30[0x10];
-    f32 f40[4];
-} Track;
+    f32 normal[4];
+} TraceResult;
 
 typedef struct {
     u8 pad0[8];
@@ -111,7 +111,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2FB0];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Player;
 
 typedef struct {
@@ -121,50 +121,50 @@ typedef struct {
 
 extern u32 game_frame_count;
 extern f32 damage_bonus_per_mod;
-extern s32 D_0021E824;
+extern s32 multiplayer_match_mode;
 extern s32 draw_callbacks;
 extern s32 draw_camera[2];
 extern s32 D_00222B50;
-extern Trail D_0039C540[];
+extern Trail homing_rocket_trails[];
 extern u8 *hero_pointers[];
-extern Track trace_result;
+extern TraceResult trace_result;
 extern Net online_session_state;
-extern s32 D_00212100[];
-extern void func_L01_00479660(void);
-extern void func_L01_004795E8(void);
+extern s32 homing_rocket_dme_message_type[];
+extern void homing_rocket_draw(void);
+extern void homing_rocket_draw_trail(void);
 
 extern s32 rand_int(s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern vu0_q func_0047ACC0(vu0_q, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 timer_tick_short(void *);
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern void dme_send_app(s32, s32, s32, s32, s32, void *);
-extern void func_L01_00479278(void *, vu0_q, vu0_q, f32, f32, f32);
-extern void func_L01_004796B8(void *, vu0_q *, vu0_q *, f32);
-extern void func_004EA8D0(s32, vu0_q *, s32, s32);
-extern void func_004EA8B0(s32);
-extern void func_L01_00479590(void *, vu0_q *);
-extern s32 func_0047BDC0(vu0_q, f32, f32 *);
-extern void func_L01_00479938(void *);
+extern void homing_rocket_steer(void *, vu0_q, vu0_q, f32, f32, f32);
+extern void homing_rocket_report_near_hit(void *, vu0_q *, vu0_q *, f32);
+extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
+extern void projectile_path_release(s32);
+extern void homing_rocket_get_tail_position(void *, vu0_q *);
+extern s32 camera_test_sphere(vu0_q, f32, f32 *);
+extern void homing_rocket_drop_on_ground(void *);
 extern void callback_list_append(void *, void (*)(void), void *);
-extern void func_L01_00478AC0(void *);
+extern void homing_rocket_slot_free(void *);
 extern void moby_delete(void *);
-extern void func_L01_00558F50(void *, vu0_q, void *);
-extern s32 func_L01_0055A550(void *, void *, f32);
-extern f32 func_L01_0063AEE8(void *, s32, f32, f32, f32);
-extern f32 func_00548478(s32, s32, s32, s32);
+extern void trail_update(void *, vu0_q, void *);
+extern s32 path_is_at_least_length(void *, void *, f32);
+extern f32 weapon_get_distance_damage(void *, s32, f32, f32, f32);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *weapon_def_get(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
-extern s32 func_0054A7E0(s32, s32);
+extern s32 weapon_get_omega_mod(s32, s32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern Obj *coll_test_line(vu0_q *, vu0_q *, s32, Obj *, s32);
+extern Moby *coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_L01_00479570(void *, vu0_q *, s32, s32);
+extern void homing_rocket_emit_exhaust_along_axis(void *, vu0_q *, s32, s32);
 
 /* v with w set to 1. */
 static __inline__ vu0_q set_one_w(vu0_q v) {
@@ -227,27 +227,27 @@ static __inline__ s32 ownerOf(s32 index) {
 }
 
 /* Whether m is a live object of one of two classes. */
-static __inline__ s32 isPod(Obj *m) {
+static __inline__ s32 isPod(Moby *m) {
     s32 r = 0;
-    if (m != 0 && m->f20 != 0xFE && m->f20 != 0xFD && (m->fBC == 0x186D || m->fBC == 0x10A9)) {
+    if (m != 0 && m->state != 0xFE && m->state != 0xFD && (m->class_id == 0x186D || m->class_id == 0x10A9)) {
         r = 1;
     }
     return (u8)r;
 }
 
 /* Whether m is in the given state. */
-static __inline__ s32 inState(Obj *m, s32 state) {
-    return m->f20 == state;
+static __inline__ s32 inState(Moby *m, s32 state) {
+    return m->state == state;
 }
 
 /* Tests the line from one point to another and wakes a pod that it hits. */
-static __inline__ Obj *trace(vu0_q *from, vu0_q *to, s32 mode, Obj *ignore, s32 index) {
-    Obj *hit;
+static __inline__ Moby *trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, s32 index) {
+    Moby *hit;
     func_004EE000(ownerOf(index));
     hit = coll_test_line(from, to, mode, ignore, 0);
     if (hit != 0) {
-        if (isPod(trace_result.f18) && inState(trace_result.f18, 3)) {
-            moby_set_state(trace_result.f18, 4, -1);
+        if (isPod(trace_result.hit_moby) && inState(trace_result.hit_moby, 3)) {
+            moby_set_state(trace_result.hit_moby, 4, -1);
         }
     }
     func_004EE150();
@@ -284,7 +284,7 @@ static __inline__ void add(vu0_q *out, const vu0_q *a, const vu0_q *b) {
 
 /* Finds the ground below a point; returns whether there is any. */
 static __inline__ s32 find_ground(vu0_q p, f32 *floor) {
-    s32 r = func_0047BDC0(p, 96.0f, floor);
+    s32 r = camera_test_sphere(p, 96.0f, floor);
 
     if (r == -1) {
         r = 0;
@@ -295,7 +295,7 @@ static __inline__ s32 find_ground(vu0_q p, f32 *floor) {
 }
 
 /* Updates the homing rocket: steers it at its target, moves it, tests what it hits and explodes. */
-void homing_rocket_flight_update(Obj *rocket) {
+void homing_rocket_flight_update(Moby *rocket) {
     vu0_q pos;
     Vec off;
     vu0_q side;
@@ -308,9 +308,9 @@ void homing_rocket_flight_update(Obj *rocket) {
     vu0_q facing;
     vu0_q up;
     vu0_q move;
-    Vars *vars;
+    HomingRocketPvars *vars;
     vu0_q step;
-    Obj *target;
+    Moby *target;
     u8 *player;
     s32 homing;
     f32 turn;
@@ -320,27 +320,27 @@ void homing_rocket_flight_update(Obj *rocket) {
     f32 dist;
     f32 range;
     f32 len;
-    Obj *hit;
-    Obj *ignore;
+    Moby *hit;
+    Moby *ignore;
     s32 mode;
     s32 id;
 
-    vars = (Vars *)rocket->fAC;
+    vars = (HomingRocketPvars *)rocket->pvars;
     target = vars->target;
     player = vars->owner_hero;
-    if (rocket->f20 == 0) {
+    if (rocket->state == 0) {
         vars->f3C = 0;
         vars->f3D = 0;
         vars->f3F = rand_int(0, 0xA);
         moby_set_state(rocket, 1, -1);
     }
-    start = rocket->f10;
+    start = rocket->position;
     homing = 1;
-    up = func_0047ACC0(rocket->f10, 1);
-    scale(&step, &vars->f10, vu0_load_x(vars->speed));
-    add(&vars->f0, &vars->f0, &step);
-    pos = vars->f0;
-    if (timer_tick_short(&vars->life_timer) != 0 && rocket->f20 < 2) {
+    up = gravity_get_direction(rocket->position, 1);
+    scale(&step, &vars->direction, vu0_load_x(vars->speed));
+    add(&vars->position, &vars->position, &step);
+    pos = vars->position;
+    if (timer_tick_short(&vars->life_timer) != 0 && rocket->state < 2) {
         moby_set_state(rocket, 2, -1);
     }
     if (vars->slot != -1) {
@@ -377,33 +377,33 @@ void homing_rocket_flight_update(Obj *rocket) {
                 break;
             }
         }
-        c = vu0_sub_xyz(b, rocket->f10);
+        c = vu0_sub_xyz(b, rocket->position);
         range = reach(vars->f60, vu0_from_quad(c), &dist);
-        len = length(vu0_sub_xyz(pos, rocket->f10));
+        len = length(vu0_sub_xyz(pos, rocket->position));
         offLen = length(off.q);
         if (turn < dist && range != 0.0f && offLen != 0.0f) {
-            func_L01_00479278(rocket, c, up, dist, turnMax, turnRate);
+            homing_rocket_steer(rocket, c, up, dist, turnMax, turnRate);
         } else if (dist < 0.0f) {
             VAR_U8(vars, 0xAE) = 1;
             if (vars->slot != 0 && VAR_U8(vars, 0xAD) && VAR_U8(vars, 0xAC) == 0) {
-                Message m;
+                HomingRocketMessage m;
                 m.f2 = VAR_U8(vars, 0xA8);
                 m.f0 = VAR_U8(vars, 0xA4);
                 m.f1 = 3;
                 if (online_session_state.f258 == 0) {
-                    dme_send_app(online_session_state.f7F8, online_session_state.f8, -1, D_00212100[0], 3, &m);
+                    dme_send_app(online_session_state.f7F8, online_session_state.f8, -1, homing_rocket_dme_message_type[0], 3, &m);
                 }
                 VAR_U8(vars, 0xAC) = 3;
             }
         }
-        func_L01_004796B8(rocket, &pos, &off.q, len);
+        homing_rocket_report_near_hit(rocket, &pos, &off.q, len);
     } else {
         vu0_q *m;
         vu0_q front;
 
-        func_004EA8D0((s32)vars->f90, &vars->f60, 0, 0);
+        projectile_path_follow_ground((s32)vars->path, &vars->f60, 0, 0);
         front = vars->f60;
-        m = rocket->fC0;
+        m = rocket->basis;
         side = vu0_cross_xyz(front, up, front);
         vu0_normalize(&side);
         m[0] = front;
@@ -411,12 +411,12 @@ void homing_rocket_flight_update(Obj *rocket) {
         m[2] = vu0_cross_xyz(side, front, side);
     }
     store3(vars->f30, pos);
-    ((s32 *)rocket->fC0)[3] = 0;
-    ((s32 *)rocket->fC0)[7] = 0;
-    ((s32 *)rocket->fC0)[11] = 0;
-    func_L01_00479590(rocket, &trail);
+    ((s32 *)rocket->basis)[3] = 0;
+    ((s32 *)rocket->basis)[7] = 0;
+    ((s32 *)rocket->basis)[11] = 0;
+    homing_rocket_get_tail_position(rocket, &trail);
     {
-        Trail *tr = &D_0039C540[vars->f5C];
+        Trail *tr = &homing_rocket_trails[vars->f5C];
         s32 i;
         for (i = 3; i > 0; i--) {
             tr->row[i] = tr->row[i - 1];
@@ -424,43 +424,43 @@ void homing_rocket_flight_update(Obj *rocket) {
         tr->row[0] = trail;
     }
     {
-        find_ground(set_one_w(rocket->f10), (f32 *)&floor);
+        find_ground(set_one_w(rocket->position), (f32 *)&floor);
     }
     vars->f57++;
 
-    switch (rocket->f20) {
+    switch (rocket->state) {
     case 1: {
-        Event ev;
+        DamageRecord ev;
 
-        move = rocket->fC0[0];
+        move = rocket->basis[0];
         move = vu0_scale_xyz(move, vu0_load_x(vars->speed));
-        rocket->f10 = vu0_add_xyz(rocket->f10, move);
-        if (func_00453568(&vars->f3F) != 0) {
-            func_L01_00479938(rocket);
-            callback_list_append(&draw_callbacks, func_L01_00479660, rocket);
+        rocket->position = vu0_add_xyz(rocket->position, move);
+        if (timer_tick_byte(&vars->f3F) != 0) {
+            homing_rocket_drop_on_ground(rocket);
+            callback_list_append(&draw_callbacks, homing_rocket_draw, rocket);
         } else {
-            callback_list_append(&draw_callbacks, func_L01_004795E8, rocket);
+            callback_list_append(&draw_callbacks, homing_rocket_draw_trail, rocket);
         }
-        if (isOutside(rocket->f10)) {
-            func_004EA8B0((s32)vars->f90);
-            func_L01_00478AC0(rocket);
+        if (isOutside(rocket->position)) {
+            projectile_path_release((s32)vars->path);
+            homing_rocket_slot_free(rocket);
             moby_delete(rocket);
             return;
         }
         vars->f3D++;
         ev.flags = 0x81801;
         ev.moby = rocket;
-        if (D_0021E824 == 1 && target != 0) {
-            ev.damage = func_L01_0063AEE8(player, 0xA, 5.0f, length(vu0_sub_xyz(target->f10, rocket->f10)), 0.0f);
+        if (multiplayer_match_mode == 1 && target != 0) {
+            ev.damage = weapon_get_distance_damage(player, 0xA, 5.0f, length(vu0_sub_xyz(target->position, rocket->position)), 0.0f);
         } else {
-            ev.damage = func_00548478(*(s32 *)(vars->owner_hero + 0x26E4), 0xA, 0, (s32)((Player *)player)->f2FB0);
+            ev.damage = weapon_get_level_value(*(s32 *)(vars->owner_hero + 0x26E4), 0xA, 0, (s32)((Player *)player)->damage_multiplier);
         }
         ev.d0 = 1;
         ev.dir = vu0_resize_at(&move, 1.5f);
         ev.dir = vu0_set_w(ev.dir, vu0_w_bits(0x45AFDF66));
         ev.b8 = 3;
         ev.b9 = weapon_def_get(0xA, 0)->f2F;
-        ev.cls = rocket->fBC;
+        ev.cls = rocket->class_id;
         ev.d8 = vars->f94;
         id = alpha_mod_installed_count(*(s32 *)(vars->owner_hero + 0x26E4), 0xA, 4);
         if (id > 0) {
@@ -468,91 +468,91 @@ void homing_rocket_flight_update(Obj *rocket) {
             ev.b9 += id;
             ev.dir = vu0_scale_xyz(ev.dir, vu0_float_x(id * damage_bonus_per_mod + 1.0f));
         }
-        if (func_0054A7E0(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 3) {
+        if (weapon_get_omega_mod(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 3) {
             ev.flags |= 0x800000;
         }
-        if (func_0054A7E0(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 7) {
+        if (weapon_get_omega_mod(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 7) {
             ev.flags |= 0x80;
         }
-        if (func_0054A7E0(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 8) {
+        if (weapon_get_omega_mod(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 8) {
             ev.flags |= 0x40;
         }
-        if (func_0054A7E0(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 6) {
+        if (weapon_get_omega_mod(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 6) {
             ev.flags |= 0x100;
         }
-        if (func_0054A7E0(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 5) {
+        if (weapon_get_omega_mod(*(s32 *)(vars->owner_hero + 0x26E4), 0xA) == 5) {
             ev.flags |= 0x400;
         }
         mode = 0;
-        ignore = *(Obj **)(vars->owner_hero + 0x2EF0);
+        ignore = *(Moby **)(vars->owner_hero + 0x2EF0);
         if (homing == 0) {
             mode = 2;
         } else if (VAR_U8(vars, 0xAC) == 3) {
             ignore = target;
         }
-        hit = trace(&start, &rocket->f10, mode, ignore, *(s32 *)(vars->owner_hero + 0x2F10));
+        hit = trace(&start, &rocket->position, mode, ignore, *(s32 *)(vars->owner_hero + 0x2F10));
         if (hit == 0) {
-            hit = trace(&start, &rocket->f10, 4, ignore, *(s32 *)(vars->owner_hero + 0x2F10));
+            hit = trace(&start, &rocket->position, 4, ignore, *(s32 *)(vars->owner_hero + 0x2F10));
         }
         if (hit != 0) {
-            normal = *(vu0_q *)&trace_result.f40;
+            normal = *(vu0_q *)&trace_result.normal;
             vu0_normalize(&normal);
-            vars->f70 = normal;
+            vars->surface_normal = normal;
             moby_set_state(rocket, 2, -1);
-            if (rocket->f20 == 2 && trace_result.f18 != 0) {
-                if (trace_result.f18 != *(Obj **)(vars->owner_hero + 0x2EF0) && trace_result.f18 != (Obj *)rocket->fB8) {
-                    rocket->f10 = *(vu0_q *)&trace_result.f20;
-                    if (trace_result.f18 == target) {
+            if (rocket->state == 2 && trace_result.hit_moby != 0) {
+                if (trace_result.hit_moby != *(Moby **)(vars->owner_hero + 0x2EF0) && trace_result.hit_moby != (Moby *)rocket->parent) {
+                    rocket->position = *(vu0_q *)&trace_result.hit_position;
+                    if (trace_result.hit_moby == target) {
                         vars->f3C = 1;
                     }
                 }
-                vars->target = trace_result.f18;
+                vars->target = trace_result.hit_moby;
             } else if (trace_result.f1C > 0) {
-                rocket->f10 = *(vu0_q *)&trace_result.f20;
+                rocket->position = *(vu0_q *)&trace_result.hit_position;
             }
         }
         if (rocket->f67 == 0 && VAR_U8(vars, 0xAC) == 1) {
             moby_set_state(rocket, 2, -1);
-            *(vu0_q *)&trace_result.f20 = rocket->f10;
+            *(vu0_q *)&trace_result.hit_position = rocket->position;
             trace_result.f1C = -1;
-            trace_result.f18 = rocket;
+            trace_result.hit_moby = rocket;
         }
         if (VAR_U8(vars, 0xAE) && VAR_U8(vars, 0xAC) == 2) {
             moby_set_state(rocket, 2, -1);
-            *(vu0_q *)&trace_result.f20 = pos;
-            trace_result.f18 = target;
+            *(vu0_q *)&trace_result.hit_position = pos;
+            trace_result.hit_moby = target;
             trace_result.f1C = -1;
         }
         break;
     }
     case 2:
         if (vars->slot != -1) {
-            Message m;
+            HomingRocketMessage m;
             if (VAR_U8(vars, 0xAD)) {
                 m.f0 = VAR_U8(vars, 0xA4);
                 m.f2 = VAR_U8(vars, 0xA8);
                 m.f1 = vars->f3C ? 2 : 4;
                 if (online_session_state.f258 == 0) {
-                    dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, D_00212100[0], 3, &m);
+                    dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, homing_rocket_dme_message_type[0], 3, &m);
                 }
             } else if ((u32)vars->fA8 == (u32)online_session_state.f10) {
                 m.f0 = VAR_U8(vars, 0xA4);
                 m.f2 = VAR_U8(vars, 0xA8);
                 m.f1 = 1;
                 if (online_session_state.f258 == 0) {
-                    dme_send_app(online_session_state.f7F8, online_session_state.f8, -1, D_00212100[0], 3, &m);
+                    dme_send_app(online_session_state.f7F8, online_session_state.f8, -1, homing_rocket_dme_message_type[0], 3, &m);
                 }
             }
         }
         sound_play_moby(0, 0, rocket);
-        facing = func_0047ACC0(rocket->f10, 1);
+        facing = gravity_get_direction(rocket->position, 1);
         {
             s32 blast = 1;
-            if (trace_result.f18 != 0 && trace_result.f1C <= 0) {
-                away = step = vu0_sub_xyz(*(vu0_q *)(vars->owner_hero + 0x2CD0), rocket->f10);
+            if (trace_result.hit_moby != 0 && trace_result.f1C <= 0) {
+                away = step = vu0_sub_xyz(*(vu0_q *)(vars->owner_hero + 0x2CD0), rocket->position);
                 vu0_normalize(&away);
             } else {
-                surface = *(vu0_q *)&trace_result.f40;
+                surface = *(vu0_q *)&trace_result.normal;
                 vu0_normalize(&surface);
                 step = surface;
                 if (fabs_asm(dot(step, facing)) >= 0.1f) {
@@ -560,28 +560,28 @@ void homing_rocket_flight_update(Obj *rocket) {
                 }
             }
             if (blast) {
-                collision_ground_height(rocket->f10, 0, 0, 0.5f, 32.0f);
+                collision_ground_height(rocket->position, 0, 0, 0.5f, 32.0f);
             }
         }
-        explosion_spawn(rocket->f10, 1, 5, 7, 7, 5, 7, 0, 0.55f, 0.0f, 0.0f, 2.0f,
+        explosion_spawn(rocket->position, 1, 5, 7, 7, 5, 7, 0, 0.55f, 0.0f, 0.0f, 2.0f,
                       0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                       0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)&D_00222B50);
-        func_L01_00479570(rocket, &facing, 0, 0);
-        func_004EA8B0((s32)vars->f90);
+        homing_rocket_emit_exhaust_along_axis(rocket, &facing, 0, 0);
+        projectile_path_release((s32)vars->path);
         moby_set_state(rocket, 3, -1);
         vars->life_timer = 0x1F4;
-        rocket->f34 |= 0x41;
+        rocket->mode_flags |= 0x41;
         /* fall through */
     case 3:
-        callback_list_append(&draw_callbacks, func_L01_004795E8, rocket);
-        if (func_00453568(&vars->f3D) != 0 && (func_L01_0055A550(draw_camera, (u8 *)vars + 0x2B0, 0.5f) == 0
+        callback_list_append(&draw_callbacks, homing_rocket_draw_trail, rocket);
+        if (timer_tick_byte(&vars->f3D) != 0 && (path_is_at_least_length(draw_camera, (u8 *)vars + 0x2B0, 0.5f) == 0
             || timer_tick_short(&vars->life_timer) != 0)) {
-            func_L01_00478AC0(rocket);
+            homing_rocket_slot_free(rocket);
             moby_delete(rocket);
             return;
         }
         break;
     }
     rocket->f6A++;
-    func_L01_00558F50(draw_camera, rocket->f10, (u8 *)vars + 0x2B0);
+    trail_update(draw_camera, rocket->position, (u8 *)vars + 0x2B0);
 }

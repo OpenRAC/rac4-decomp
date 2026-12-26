@@ -2,15 +2,15 @@
 #include "pal/net_peers.h"
 #include "names/net.h"
 
-typedef struct { u16 f0; u16 idx; u8 f4; s8 f5; } Req;
-extern void func_01EB7DB8(u8 *arg0);
+typedef struct { u16 f0; u16 idx; u8 f4; s8 f5; } PeerQueryMessage;
+extern void net_peer_group_close_transports(u8 *arg0);
 extern void net_session_clear_peer(void *, void *);
 
 /* Handles a message about a lost peer. The host answers peer sender with whether that slot is
    empty; another peer then clears the slot, or ends the session with 0xD4E5 when it is not. */
 s32 net_session_on_peer_query(u8 *session, u16 sender, u8 *message) {
     PalNetPeerState *state = (PalNetPeerState *)session;
-    Req query;
+    PeerQueryMessage query;
     PalNetSpans spans;
     u16 local_index;
     s32 result;
@@ -48,7 +48,7 @@ s32 net_session_on_peer_query(u8 *session, u16 sender, u8 *message) {
         net_session_clear_peer(session, *(u8 **)(session + 0x184) + query.idx * 0x50);
         return 0;
     }
-    func_01EB7DB8(session);
+    net_peer_group_close_transports(session);
     if (*(s32 *)(session + 0x1F0) != 0) {
         ((void (*)(s32, s32, s32, s32))*(s32 *)(session + 0x1F0))(0xFFFE, 0, 0xD4E5, *(s32 *)(session + 0x218));
     }

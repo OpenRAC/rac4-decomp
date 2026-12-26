@@ -11,9 +11,9 @@ typedef struct {
 } TexCoord;
 
 typedef struct {
-    u32 f0;
+    u32 color;
     u32 f4;
-} Colors;
+} TeamColors;
 
 typedef struct {
     u8 pad00[8];
@@ -39,12 +39,12 @@ extern TexCoord *quad_uvs;
 extern s32 draw_camera[2];
 extern vu0_q camera_position[];
 extern s32 game_frame_count;
-extern s32 D_0021E824;
-extern Colors D_003BDC08[];
-extern f32 D_003AC9C0[];
-extern f32 D_003ACAC8[];
+extern s32 multiplayer_match_mode;
+extern TeamColors team_colors[];
+extern f32 ring_cosine_table[];
+extern f32 ring_sine_table[];
 
-extern s32 func_00452D98(void *, vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
@@ -64,7 +64,7 @@ void vehicle_pad_draw_rings(Moby *moby) {
     s32 segments, step, i, j, verts;
     u32 color;
 
-    if (func_00452D98(draw_camera, &moby->position, moby->f32_, 4.0f) == -1) {
+    if (effect_sphere_is_visible(draw_camera, &moby->position, moby->f32_, 4.0f) == -1) {
         return;
     }
     vars = moby->vars;
@@ -82,10 +82,10 @@ void vehicle_pad_draw_rings(Moby *moby) {
         alpha = 1.0f - (range - 32.0f) * 0.125f;
     }
     alpha *= vars->strength * 128.0f;
-    if (D_0021E824 == 1) {
-        color = D_003BDC08[vars->team].f0 & 0xFFFFFF;
+    if (multiplayer_match_mode == 1) {
+        color = team_colors[vars->team].color & 0xFFFFFF;
     } else {
-        color = D_003BDC08[0].f0 & 0xFFFFFF;
+        color = team_colors[0].color & 0xFFFFFF;
     }
     gs_set_texture(&quad_corners, 0x20);
     gs_set_blend_mode(&quad_corners, 0, 1, 1);
@@ -101,8 +101,8 @@ void vehicle_pad_draw_rings(Moby *moby) {
         u32 color1 = color | ((s32)(alpha * 0.5f * fade) << 24);
 
         for (j = 0; j <= segments; j++) {
-            f32 y = D_003ACAC8[j * step];
-            f32 x = D_003AC9C0[j * step];
+            f32 y = ring_sine_table[j * step];
+            f32 x = ring_cosine_table[j * step];
             vu0_q way = vu0_turn(vu0_join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)), moby->basis);
 
             points[0] = vu0_add_xyz(moby->position, vu0_scale_xyz(way, vu0_const_x(0x40400000)));

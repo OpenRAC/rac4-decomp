@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal/multiplayer_menu.h"
+#include "names/pal/levels.h"
 
 // Maps a direction (-1, 0, 1) to a message id and submits it with a second fixed message.
 void func_L00_0074AE60(void *arg0, s32 arg1) {
@@ -18,6 +19,6 @@ void func_L00_0074AE60(void *arg0, s32 arg1) {
     default:
         return;
     }
-    func_L00_0071FD20(arg0, id, 2, 0x18, 0x19);
-    func_L00_0071FD20(arg0, 0x26, 1, 7, 6);
+    mp_screen_set_image(arg0, id, 2, 0x18, 0x19);
+    mp_screen_set_image(arg0, 0x26, 1, 7, 6);
 }

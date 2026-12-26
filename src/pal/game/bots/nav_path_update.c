@@ -32,9 +32,9 @@ typedef struct {
 } Graph;
 
 extern Graph *nav_graph;
-extern void func_0048E978(Path *, vu0_q *);
+extern void nav_path_move_start(Path *, vu0_q *);
 extern s32 nav_path_set_end(void *, vu0_q *);
-extern u16 func_0048EC60(void *);
+extern u16 nav_point_get_node(void *);
 extern void nav_graph_find_node_route(s32, s32, s32, u16 *, u16 *, s32 *);
 extern void nav_graph_find_group_route(u16, u16, s32, u16 *, u16 *, s32 *);
 extern void nav_graph_find_area_route(u16, u16, s32, u16 *, u16 *, s32 *);
@@ -51,7 +51,7 @@ s32 nav_path_update(Path *path, vu0_q *start, vu0_q *end)
     u16 target, current;
     u8 busy;
 
-    func_0048E978(path, start);
+    nav_path_move_start(path, start);
     nav_path_set_end(path, end);
     if (!nav_graph) {
         path->position = path->end;
@@ -59,8 +59,8 @@ s32 nav_path_update(Path *path, vu0_q *start, vu0_q *end)
         path->next = 0xFFFF;
         return 0;
     }
-    target = func_0048EC60(&path->end);
-    current = func_0048EC60(&path->start);
+    target = nav_point_get_node(&path->end);
+    current = nav_point_get_node(&path->start);
     busy = graphBusy();
     if (busy) {
         if (path->node == 0xFFFF) {

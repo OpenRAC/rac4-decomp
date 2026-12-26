@@ -45,7 +45,7 @@ void ssl_set_clock_callback(MenuTimeRead callback)
 }
 
 /* Default clock callback: reads the current time into out. Returns out, or null on failure. */
-TimeValue *func_L00_00520AB8(TimeValue *out)
+TimeValue *ssl_time_read(TimeValue *out)
 {
     TimeRequest request;
 

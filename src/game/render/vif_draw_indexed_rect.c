@@ -3,9 +3,10 @@
 #include "stack_args.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
-extern s32 D_001DFCF0[];
-extern u8 D_00003E90[8];
+extern s32 vram_layout[];
+extern u8 vu1_rect_program_entry[8];
 extern void vif_add_textured_rect_strips(u64 **, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void vif_draw_indexed_rect(u64 **cursor, s32 *count, s32 texture, s32 width, s32 height, s32 x0, s32 y0, s32 x1, s32 y1, s32 flags, s32 palette) STACK_ARGS;
@@ -35,10 +36,10 @@ void vif_draw_indexed_rect(u64 **cursor, s32 *packet_count, s32 texture, s32 wid
     *(*cursor)++ = ((u64)(width - 1) << 16) | ((u64)(height - 1) << 48);
     *(*cursor)++ = (u64)(texture >> 13) | ((u64)(width >> 6) << 16) | 0x00FFFFFF00000000ULL;
     *(*cursor)++ = 0x50802;
-    *(*cursor)++ = (u64)((D_001DFCF0[2] >> 13) | 0x31000000) | (1ULL << 32);
+    *(*cursor)++ = (u64)((vram_layout[2] >> 13) | 0x31000000) | (1ULL << 32);
     *(*cursor)++ = 5;
     *(*cursor)++ = 0x80808080;
-    payload = ((s32)D_00003E90 >> 3) | 0x14000000;
+    payload = ((s32)vu1_rect_program_entry >> 3) | 0x14000000;
     *(*cursor)++ = (u32)(*packet_count | 0x720B8000) | 0x1507190E00000000ULL;
     *(*cursor)++ = 0x3F01094F484D41ULL;
     *(*cursor)++ = payload;
@@ -46,7 +47,7 @@ void vif_draw_indexed_rect(u64 **cursor, s32 *packet_count, s32 texture, s32 wid
     vif_add_textured_rect_strips(cursor, packet_count, x0, y0, x0 + 8, y0 + 8, x1, y1, x1 + 8, y1 + 8, z);
     *(*cursor)++ = (u64)(*packet_count | 0x64028000) << 32;
     *(*cursor)++ = 0x1000000000008001ULL;
-    *(*cursor)++ = (D_001DFCF0[2] >> 13) | 0x31000000;
+    *(*cursor)++ = (vram_layout[2] >> 13) | 0x31000000;
     *(*cursor)++ = (u32)(*packet_count | 0x72028000) | 0x4F0E00000000ULL;
     *(*cursor)++ = payload;
     *(*cursor)++ = 0;

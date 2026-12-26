@@ -2,6 +2,7 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct { int offset, size; } SoundEntry;
 typedef struct { char pad[0xD81C]; int base; SoundEntry entries[1]; } SoundTable;
@@ -12,8 +13,8 @@ typedef struct {
     char tail[8];
 } StreamChannel;
 typedef struct { u8 pad[0x74]; StreamChannel channel[3]; } StreamState;
-extern u8 D_206948[];
-extern u8 D_1C2040[];
+extern u8 music_state_short[];
+extern u8 disc_file_table_short[];
 extern int snd_queue_command_2c(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 extern void music_transition_start_callback(int, long);
@@ -22,12 +23,12 @@ extern void music_transition_start_callback(int, long);
    0 if that channel is busy or the piece has no disc location. */
 int music_start_transition(int track, int index, int mode, int volume)
 {
-    StreamState *stream = (StreamState *)D_206948;
+    StreamState *stream = (StreamState *)music_state_short;
     SoundTable *toc;
     long sector;
     int offset;
     if (stream->channel[2].handle == 0) {
-        toc = (SoundTable *)D_1C2040;
+        toc = (SoundTable *)disc_file_table_short;
         offset = toc->entries[index].offset;
         if (offset) {
             stream->channel[2].flags = mode;

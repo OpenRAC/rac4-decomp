@@ -73,13 +73,13 @@ typedef struct {
     vu0_q q;
 } Vector;
 
-extern View D_0022CAE0[];
+extern View player_camera_views[];
 extern Player mp_players[];
 
 extern s32 timer_tick_short(s16 *);
 extern f32 camera_spring_value(f32 *, f32, f32, f32, f32, f32);
 extern f32 camera_spring_angle(f32 *, f32, f32, f32, f32, f32);
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
 
@@ -164,13 +164,13 @@ static __inline__ f32 plus(f32 a, f32 b) {
 /* Sets the axes of a following camera for the frame: along its target, or from the target to the eye with the eased
  * heights and tilt, at most 70 degrees up or down; at the start it blends over from the earlier direction. */
 void camera_follow_set_axes(Camera *camera) {
-    View *view = &D_0022CAE0[camera->player];
+    View *view = &player_camera_views[camera->player];
     Follow *follow = camera->follow;
     Point *point = &follow->point;
     Look *look = &follow->look;
 
     if (point->mode == 0xB) {
-        camera->basis[0] = unit_of(vu0_sub_xyz(D_0022CAE0[camera->player].target, camera->pos));
+        camera->basis[0] = unit_of(vu0_sub_xyz(player_camera_views[camera->player].target, camera->pos));
         timer_tick_short(&look->time);
     } else {
         Arm *arm = &follow->arm;
@@ -209,7 +209,7 @@ void camera_follow_set_axes(Camera *camera) {
             f32 pitch, rise, reach;
             f32 slope;
 
-            pitch = 1.5707964f - func_00453958(dot(camera->basis[0], offset.q) / distance);
+            pitch = 1.5707964f - fast_asin(dot(camera->basis[0], offset.q) / distance);
             camera->basis[2] = cross(camera->basis[0], camera->basis[1]);
             if (dot(camera->basis[2], offset.q) < 0.0f) {
                 pitch = -pitch;

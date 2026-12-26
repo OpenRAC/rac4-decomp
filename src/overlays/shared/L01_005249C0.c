@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
 /* A matrix row from three floats. */
@@ -40,23 +41,23 @@ static __inline__ void euler_basis(vu0_q *m, f32 first, const f32 *angle) {
 }
 
 typedef struct {
-    u32 f0;
-    u32 f4;
-    u32 f8;
+    u32 x;
+    u32 y;
+    u32 z;
     u8 pC[0x10 - 0xC];
     f32 f10;
     f32 f14;
     f32 f18;
-    struct Angles *f1C;
-} Record;
+    struct AngleOverride *angle_override;
+} CameraSpawnRecord;
 
-struct Angles {
+struct AngleOverride {
     u8 p0[0x24];
     f32 f24;
     f32 f28;
 };
 
-typedef struct Vars {
+typedef struct HeroVars {
     u8 p0[0x672];
     u8 f672;
     u8 p673[0x679 - 0x673];
@@ -65,11 +66,11 @@ typedef struct Vars {
     u8 f688;
     u8 p689[0x6D4 - 0x689];
     s32 f6D4;
-} Vars;
+} HeroVars;
 
 typedef struct Player {
     u8 p0[0xAC];
-    Vars *vars;
+    HeroVars *vars;
 } Player;
 
 typedef struct {
@@ -78,56 +79,56 @@ typedef struct {
     u8 p1C[0x50 - 0x1C];
     s32 f50;
     u8 p54[0x1D0 - 0x54];
-    Player *f1D0[4];
+    Player *members[4];
     u8 f1E0[16];
-} List;
+} Squad;
 
 typedef struct {
     vu0_q m[3];
     vu0_q pos;
     f32 angle[4];
     u8 p50[0x84 - 0x50];
-    s16 f84;
+    s16 record_index;
     u8 p86[0x9C - 0x86];
-    s32 f9C;
-    s32 fA0;
-} Obj;
+    s32 frames_placed;
+    s32 message_sent;
+} Moby;
 
-extern Record *D_00222990;
-extern u8 D_0021EBF1;
+extern CameraSpawnRecord *level_camera_records;
+extern u8 mission_just_first_completed;
 extern s32 current_level[1];
 extern s16 D_0024AD4C[];
 extern u32 D_002228E0[];
 extern s32 game_frame_count[1];
 extern s32 D_0024AEF0[];
-extern List *func_0047D4E8(void);
-extern s32 func_00497958(s32);
+extern Squad *squad_get(void);
+extern s32 ui_player_get_mode(s32);
 extern void message_request(s32, s32, s32, s32, f32, f32, f32, f32);
 
 /* Places the object at its spawn record, turned by the record's angles, and in level 10 sends a message once to a
  * player who has not had it. */
-void func_L01_005249C0(Obj *obj) {
-    Record *record = &D_00222990[obj->f84];
-    struct Angles *angles = record->f1C;
+void func_L01_005249C0(Moby *obj) {
+    CameraSpawnRecord *record = &level_camera_records[obj->record_index];
+    struct AngleOverride *angles = record->angle_override;
     f32 *angle;
     s32 i;
     s32 phase;
     vu0_q xy;
     vu0_q zw;
 
-    if (D_0021EBF1 != 0) {
-        D_0021EBF1 = 0;
+    if (mission_just_first_completed != 0) {
+        mission_just_first_completed = 0;
     }
-    phase = obj->f9C + 1;
-    obj->f9C = phase;
+    phase = obj->frames_placed + 1;
+    obj->frames_placed = phase;
     angle = obj->angle;
-    if (current_level[0] == 10 && phase >= 3 && obj->fA0 == 0 && D_0024AD4C[0] == 0) {
+    if (current_level[0] == 10 && phase >= 3 && obj->message_sent == 0 && D_0024AD4C[0] == 0) {
         for (i = 0; i < 4; i++) {
-            Player *player = func_0047D4E8()->f1D0[i];
+            Player *player = squad_get()->members[i];
 
             if (player != 0) {
-                Vars *vars = player->vars;
-                List *list = func_0047D4E8();
+                HeroVars *vars = player->vars;
+                Squad *list = squad_get();
 
                 if ((list->f1E0[vars->f672 * 4] ^ 1) & 1) {
                     u8 kind = vars->f679;
@@ -137,15 +138,15 @@ void func_L01_005249C0(Obj *obj) {
                         vars->f6D4 = 0x27A9;
                         list->f50 = game_frame_count[0];
                         message_request(0x27A9, 0x14A, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
-                        obj->fA0 = kind;
+                        obj->message_sent = kind;
                         break;
                     }
                 }
             }
         }
     }
-    xy = vu0_load_pair(record->f0, record->f4);
-    zw = vu0_load_pair(record->f8, D_002228E0[0]);
+    xy = vu0_load_pair(record->x, record->y);
+    zw = vu0_load_pair(record->z, D_002228E0[0]);
     obj->pos = vu0_set_xyz(obj->pos, vu0_join(xy, zw));
     if (angles->f24 == 0.0f && angles->f28 == 0.0f) {
         obj->angle[0] = record->f10;
@@ -157,7 +158,7 @@ void func_L01_005249C0(Obj *obj) {
         obj->angle[2] = angles->f28;
     }
     euler_basis(obj->m, obj->angle[0], angle);
-    if (func_00497958(0) != 3) {
+    if (ui_player_get_mode(0) != 3) {
         D_0024AEF0[0] = 1;
     }
 }

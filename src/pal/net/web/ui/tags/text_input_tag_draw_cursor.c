@@ -1,5 +1,6 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct TextBox TextBox;
 typedef struct Display Display;
@@ -23,43 +24,43 @@ typedef struct {
 struct TextBox {
     u8 pad00[4];
     s32 f4;
-    s32 f8;
+    s32 is_highlighted;
     u8 pad0C[0xC];
-    f32 f18;
-    f32 f1C;
+    f32 x;
+    f32 y;
     u8 pad20[8];
-    f32 f28;
+    f32 height;
     u8 pad2C[0x84];
     TextBoxMethods *methods;
     u8 padB4[0x20C];
-    s32 f2C0;
-    s32 f2C4;
+    s32 cursor_position;
+    s32 font_size;
     s32 f2C8;
     u8 pad2CC[0x10];
     s32 f2DC;
     u8 pad2E0[0x21C];
-    s32 f4FC;
+    s32 text_color;
     u8 pad500[8];
-    s32 f508;
+    s32 highlight_text_color;
 };
 
-extern char D_0019D6A8[];
+extern char text_input_cursor_glyph[];
 
 /* Draws the text input's cursor after the visible text when the third argument is set. */
 void func_01EFC3A4__pal(TextBox *tag, Display *drawer, s32 visible) {
     if (visible != 0) {
-        f32 x = tag->f18 + tag->methods->measure(tag, tag->f2DC, tag->f2C0);
+        f32 x = tag->x + tag->methods->measure(tag, tag->f2DC, tag->cursor_position);
         s32 style;
         f32 y, end, extra;
         f32 base, height;
         DisplayMethods *methods;
         s32 mode = tag->f2C8;
-        if (tag->f8)
-            style = tag->f508;
+        if (tag->is_highlighted)
+            style = tag->highlight_text_color;
         else
-            style = tag->f4FC;
-        base = tag->f1C;
-        height = tag->f28;
+            style = tag->text_color;
+        base = tag->y;
+        height = tag->height;
 
         methods = drawer->methods;
         if (mode == -1) {
@@ -72,8 +73,8 @@ void func_01EFC3A4__pal(TextBox *tag, Display *drawer, s32 visible) {
             height -= 4.0f;
             y = base - height * 0.5f;
             end = y + height;
-            extra = methods->metric(drawer, tag->f2C4, D_0019D6A8, 1) * 0.75f;
+            extra = methods->metric(drawer, tag->font_size, text_input_cursor_glyph, 1) * 0.75f;
         }
-        drawer->methods->draw(drawer, tag->f4, x, y, x, end, tag->f18, extra, style, 0);
+        drawer->methods->draw(drawer, tag->f4, x, y, x, end, tag->x, extra, style, 0);
     }
 }

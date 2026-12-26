@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
 extern u32 *dma_packet_ptr;
-extern void func_004E7990(s32, unsigned long, s32);
+extern void gs_add_register_write(s32, unsigned long, s32);
 
 /* Draws a centered rectangle of the given width and height as 32-pixel-wide sprite strips, after
    setting the alpha blend and test registers. From rac3-decomp's func_00392C48. */
@@ -11,7 +12,7 @@ void gs_draw_centered_strips(s32 width, s32 height) {
     s32 strip_count = width / 32;
     unsigned long *p, *q, *r;
     s32 i, a, b, lo, hi;
-    func_004E7990(0x42, (0x8000UL << 24) | 0x4A, 0);
+    gs_add_register_write(0x42, (0x8000UL << 24) | 0x4A, 0);
     dma_packet_ptr[0] = (strip_count + 5) | 0x10000000;
     dma_packet_ptr[1] = 0;
     dma_packet_ptr[2] = 0;

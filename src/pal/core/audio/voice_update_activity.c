@@ -13,7 +13,7 @@ typedef struct {
     s16 active;
     u8 updateEnabled;
 } State;
-extern f32 func_0014D868(const DampingState *state);
+extern f32 voice_get_histogram_level(const DampingState *state);
 extern f32 voice_energy_level(f32 value);
 extern s32 func_0014D9E0(Detector *state, f32 value);
 extern void func_0014DA78(s16 mode, Detector *state, f32 threshold, f32 level);
@@ -21,7 +21,7 @@ extern void voice_track_noise(Detector *state, f32 value);
 extern s32 voice_gate_release(s16 mode, u16 period, Detector *state, f32 threshold);
 extern s32 voice_can_measure_gain(const Detector *state, s32 mode, f32 strength);
 extern void voice_add_level(u8 index, DampingState *state);
-extern s32 func_0014D5A0__pal(DampingState *state, s16 target);
+extern s32 voice_compute_gain_correction(DampingState *state, s16 target);
 extern void voice_age_histogram(DampingState *state);
 s32 voice_update_activity(State *state, f32 pitch, f32 strength)
 {
@@ -31,7 +31,7 @@ s32 voice_update_activity(State *state, f32 pitch, f32 strength)
     s32 positive;
     state->pitch = pitch;
     state->strength = strength;
-    level = func_0014D868(state->damping);
+    level = voice_get_histogram_level(state->damping);
     positive = state->target >= 0;
     if (!state->mode)
         state->mode = 1;
@@ -46,7 +46,7 @@ s32 voice_update_activity(State *state, f32 pitch, f32 strength)
     if (voice_can_measure_gain(state->detector, positive, strength)) {
         voice_add_level(index, state->damping);
         if (state->updateEnabled)
-            state->result = func_0014D5A0__pal(state->damping, state->target);
+            state->result = voice_compute_gain_correction(state->damping, state->target);
     } else {
         voice_age_histogram(state->damping);
     }

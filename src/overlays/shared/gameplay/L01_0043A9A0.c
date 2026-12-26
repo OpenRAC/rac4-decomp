@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern s32 func_005AF4B8(void *);
-extern void func_L01_00591C18(u8 *object, s32 new_state, s32 param);
+extern void moby_change_state_level(u8 *object, s32 new_state, s32 param);
 
 // Outside states 11..13, change state according to the linked object's +0x410 mode and return 1.
 s32 func_L01_0043A9A0(u8 *arg0) {
@@ -11,12 +12,12 @@ s32 func_L01_0043A9A0(u8 *arg0) {
         switch (*(s32 *)(linked + 0x410)) {
         case 4:
             if (*(s32 *)(linked + 0x1E0) != 0) {
-                func_L01_00591C18(arg0, 4, -1);
+                moby_change_state_level(arg0, 4, -1);
             }
             return 1;
         case 1:
             if (*(s32 *)(linked + 0x1E0) != 0) {
-                func_L01_00591C18(arg0, 5, -1);
+                moby_change_state_level(arg0, 5, -1);
             }
             return 1;
         }

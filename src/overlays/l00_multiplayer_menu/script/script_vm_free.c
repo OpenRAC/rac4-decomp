@@ -3,11 +3,11 @@
 #include "names/levels.h"
 
 void func_004FAD28(void *);
-void func_L00_005534B0(s32);
+void script_vm_node_pool_free(s32);
 
 /* Frees a script VM: its node table and buffers, and the VM itself if it was heap allocated. */
 void script_vm_free(u8 *vm) {
-    func_L00_005534B0((s32)(vm + 8));
+    script_vm_node_pool_free((s32)(vm + 8));
     if (*(void **)(vm + 0x3C) != 0) {
         func_004FAD28(*(void **)(vm + 0x3C));
     }

@@ -30,8 +30,8 @@ typedef struct {
     s32 resid;
 } Uio;
 
-extern void *func_0011A41C(void *, void *, s32);
-extern u8 *func_0011A1F0(u8 *, s32, s32);
+extern void *libc_memmove(void *, void *, s32);
+extern u8 *libc_memchr(u8 *, s32, s32);
 extern s32 libc_fflush(void *);
 extern s32 libc_swsetup(FILE_ *);
 
@@ -83,12 +83,12 @@ s32 libc_sfvwrite(FILE_ *fp, Uio *uio)
                     if (len < w) {
                         w = len;
                     }
-                    func_0011A41C(fp->p, p, w);
+                    libc_memmove(fp->p, p, w);
                     fp->w -= w;
                     fp->p += w;
                     w = len;
                 } else if (fp->p > fp->bfbase && len > w) {
-                    func_0011A41C(fp->p, p, w);
+                    libc_memmove(fp->p, p, w);
                     fp->p += w;
                     if (libc_fflush(fp)) {
                         goto err;
@@ -100,7 +100,7 @@ s32 libc_sfvwrite(FILE_ *fp, Uio *uio)
                     }
                 } else {
                     w = len;
-                    func_0011A41C(fp->p, p, w);
+                    libc_memmove(fp->p, p, w);
                     fp->w -= w;
                     fp->p += w;
                 }
@@ -117,14 +117,14 @@ s32 libc_sfvwrite(FILE_ *fp, Uio *uio)
                 }
                 /* Keep the distance to the next newline across short writes. */
                 if (!nlknown) {
-                    nl = func_0011A1F0(p, '\n', len);
+                    nl = libc_memchr(p, '\n', len);
                     nldist = nl ? nl + 1 - p : len + 1;
                     nlknown = 1;
                 }
                 s = len < nldist ? len : nldist;
                 w = fp->w + fp->bfsize;
                 if (fp->p > fp->bfbase && s > w) {
-                    func_0011A41C(fp->p, p, w);
+                    libc_memmove(fp->p, p, w);
                     fp->p += w;
                     if (libc_fflush(fp)) {
                         goto err;
@@ -136,7 +136,7 @@ s32 libc_sfvwrite(FILE_ *fp, Uio *uio)
                     }
                 } else {
                     w = s;
-                    func_0011A41C(fp->p, p, w);
+                    libc_memmove(fp->p, p, w);
                     fp->w -= w;
                     fp->p += w;
                 }

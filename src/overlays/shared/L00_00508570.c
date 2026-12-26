@@ -5,7 +5,8 @@
 
 extern void ssl3_free(void);
 
-/* Run the registered key type cleanup hook. */
+/* Passes the call on to one other function. The arguments stay in their registers. Levels share
+   the code of this wrapper and call other functions with it. */
 void func_L00_00508570(void) {
     ssl3_free();
 }

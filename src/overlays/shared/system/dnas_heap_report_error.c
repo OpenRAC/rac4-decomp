@@ -5,11 +5,12 @@
 #include "common.h"
 #include "dnas.h"
 #include "names/core.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void func_L00_004F9150(s32, s32, s32, u32);
+extern void dnas_menu_block_driver(s32, s32, s32, u32);
 
 typedef struct FreeRun {
     struct FreeRun *next;
@@ -39,35 +40,35 @@ typedef struct Pgfree {
 extern u32 heap_page_size;
 extern void libc_memset(void *, s32, s32);
 extern s32 heap_halted;
-extern s32 D_0040780C;
+extern s32 heap_report_allocation_failures;
 extern s32 heap_zero_fill;
-extern void *func_003F99D0(u32);
-extern u32 D_004077D0[];
-extern u32 D_004077E0[];
-extern u32 D_004077E4[];
-extern u32 D_004077D4;
+extern void *malloc_bytes(u32);
+extern u32 heap_page_shift[];
+extern u32 heap_address_bias[];
+extern u32 heap_first_page_number[];
+extern u32 heap_page_mask;
 extern s32 *heap_page_directory;
 extern void dnas_heap_free(FreeRun *);
-extern u32 D_004077E8[];
+extern u32 heap_last_page_index[];
 extern s32 heap_always_move;
 extern void libc_memcpy(void *, void *, u32);
 extern s32 heap_junk_fill;
-extern u32 D_00407840;
-extern u32 D_0040783C;
+extern u32 heap_pages_in_use;
+extern u32 heap_bytes_in_use;
 extern s32 heap_user_count;
 extern Pgfree *heap_spare_run_node;
 extern Pgfree *heap_free_runs;
 extern s32 heap_lock_sema;
-extern s32 D_00407830;
+extern s32 heap_malloc_call_count;
 extern char *heap_error_context;
 extern s32 heap_recursion_depth;
-extern s32 D_0040781C;
-extern s32 D_00407818;
-extern u32 func_003F97C0(u32 size);
-extern s32 func_00126BE0(s32);
-extern s32 func_00126BC0(s32);
-extern s32 D_00407838;
-extern s32 D_00407834;
+extern s32 heap_zero_size_returns_null;
+extern s32 heap_report_out_of_memory;
+extern u32 malloc_pages(u32 size);
+extern s32 wait_sema(s32);
+extern s32 signal_sema(s32);
+extern s32 heap_free_call_count;
+extern s32 heap_realloc_call_count;
 
 /* The allocator's reports, of errors and of warnings: both do nothing in this build. */
 void dnas_heap_report_error(char *message)
@@ -90,11 +91,11 @@ void *dnas_heap_alloc(u32 size) {
     if (size + heap_page_size < size) {
         allocation = 0;
     } else if (size <= heap_page_size >> 1) {
-        allocation = func_003F99D0(size);
+        allocation = malloc_bytes(size);
     } else {
-        allocation = (void *)func_003F97C0(size);
+        allocation = (void *)malloc_pages(size);
     }
-    if (D_0040780C != 0 && allocation == 0) {
+    if (heap_report_allocation_failures != 0 && allocation == 0) {
         DNAS_BEGIN(func_L00_004F1D68, 0, func_L00_004F9150);
         dnas_heap_report_error(DNAS_STRING("allocation failed."));
         DNAS_END_ONCE(func_L00_004F1D68, 0);
@@ -118,20 +119,20 @@ void *dnas_heap_realloc(void *ptr, u32 size) {
         for (;;) {
         }
     }
-    index = (((u32)ptr + D_004077E0[0]) >> D_004077D0[0]) - D_004077E4[0];
+    index = (((u32)ptr + heap_address_bias[0]) >> heap_page_shift[0]) - heap_first_page_number[0];
     DNAS_BEGIN(func_L00_004F1F08, 0, func_L00_004F9150);
-    if (index < D_004077D0[0]) {
+    if (index < heap_page_shift[0]) {
         dnas_heap_report_warning(DNAS_STRING("junk pointer, too low to make sense."));
         return 0;
     }
-    if (index > D_004077E8[0]) {
+    if (index > heap_last_page_index[0]) {
         dnas_heap_report_warning(DNAS_STRING("junk pointer, too high to make sense."));
         return 0;
     }
     DNAS_END_ONCE(func_L00_004F1F08, 0);
     directory_entry = &heap_page_directory[index];
     if (*directory_entry == 2) {
-        if (((u32)ptr + D_004077E0[0]) & D_004077D4) {
+        if (((u32)ptr + heap_address_bias[0]) & heap_page_mask) {
             DNAS_BEGIN(func_L00_004F1F08, 1, func_L00_004F9150);
             dnas_heap_report_warning(DNAS_STRING("modified (page-) pointer."));
             DNAS_END_ONCE(func_L00_004F1F08, 1);
@@ -145,13 +146,13 @@ void *dnas_heap_realloc(void *ptr, u32 size) {
         }
     } else if ((u32)*directory_entry >= 4) {
         ChunkPage *info = (ChunkPage *)*directory_entry;
-        if (((u32)ptr + D_004077E0[0]) & (info->size - 1)) {
+        if (((u32)ptr + heap_address_bias[0]) & (info->size - 1)) {
             DNAS_BEGIN(func_L00_004F1F08, 2, func_L00_004F9150);
             dnas_heap_report_warning(DNAS_STRING("modified (page-) pointer."));
             DNAS_END_ONCE(func_L00_004F1F08, 2);
             return 0;
         }
-        i = (((u32)ptr + D_004077E0[0]) & D_004077D4) >> info->shift;
+        i = (((u32)ptr + heap_address_bias[0]) & heap_page_mask) >> info->shift;
         if (info->bitmap[i / 32] & (1 << (i % 32))) {
             DNAS_BEGIN(func_L00_004F1F08, 3, func_L00_004F9150);
             dnas_heap_report_warning(DNAS_STRING("chunk is already free."));
@@ -204,7 +205,7 @@ static __inline__ void free_pages(FreeRun *ptr, u32 index, ChunkPage *info)
         DNAS_END_ONCE(func_L00_004F2608, 2);
         return;
     }
-    if (((u32)ptr + D_004077E0[0]) & D_004077D4) {
+    if (((u32)ptr + heap_address_bias[0]) & heap_page_mask) {
         DNAS_BEGIN(func_L00_004F2608, 3, func_L00_004F9150);
         dnas_heap_report_warning(DNAS_STRING("modified (page-) pointer."));
         DNAS_END_ONCE(func_L00_004F2608, 3);
@@ -214,9 +215,9 @@ static __inline__ void free_pages(FreeRun *ptr, u32 index, ChunkPage *info)
     for (i = 1; heap_page_directory[index + i] == 3; i++) {
         heap_page_directory[index + i] = 1;
     }
-    D_00407840 -= i;
-    D_0040783C -= i * heap_page_size;
-    l = i << D_004077D0[0];
+    heap_pages_in_use -= i;
+    heap_bytes_in_use -= i * heap_page_size;
+    l = i << heap_page_shift[0];
     if (heap_junk_fill) {
         libc_memset(ptr, 0xD0, l);
     }
@@ -284,8 +285,8 @@ static __inline__ void free_bytes(FreeRun *ptr, u32 index, ChunkPage *info)
     ChunkPage **mp;
     void *vp;
 
-    i = (((u32)ptr + D_004077E0[0]) & D_004077D4) >> info->shift;
-    if (((u32)ptr + D_004077E0[0]) & (info->size - 1)) {
+    i = (((u32)ptr + heap_address_bias[0]) & heap_page_mask) >> info->shift;
+    if (((u32)ptr + heap_address_bias[0]) & (info->size - 1)) {
         DNAS_BEGIN(func_L00_004F2608, 5, func_L00_004F9150);
         dnas_heap_report_warning(DNAS_STRING("modified (page-) pointer."));
         DNAS_END_ONCE(func_L00_004F2608, 5);
@@ -302,7 +303,7 @@ static __inline__ void free_bytes(FreeRun *ptr, u32 index, ChunkPage *info)
     }
     info->bitmap[i / 32] |= 1 << (i % 32);
     info->free++;
-    D_0040783C -= info->size;
+    heap_bytes_in_use -= info->size;
     mp = (ChunkPage **)heap_page_directory + info->shift;
     if (info->free == 1) {
         while (*mp && (*mp)->next && (*mp)->next->base < info->base) {
@@ -324,7 +325,7 @@ static __inline__ void free_bytes(FreeRun *ptr, u32 index, ChunkPage *info)
     if (vp != (void *)info) {
         dnas_heap_free((FreeRun *)info);
     }
-    D_0040783C += heap_page_size;
+    heap_bytes_in_use += heap_page_size;
     dnas_heap_free((FreeRun *)vp);
 }
 
@@ -345,12 +346,12 @@ void dnas_heap_free(FreeRun *ptr) {
     if (heap_halted) {
         return;
     }
-    index = (((u32)ptr + D_004077E0[0]) >> D_004077D0[0]) - D_004077E4[0];
-    if (index < D_004077D0[0]) {
+    index = (((u32)ptr + heap_address_bias[0]) >> heap_page_shift[0]) - heap_first_page_number[0];
+    if (index < heap_page_shift[0]) {
         dnas_heap_report_warning(DNAS_STRING("junk pointer, too low to make sense."));
         return;
     }
-    if (index > D_004077E8[0]) {
+    if (index > heap_last_page_index[0]) {
         dnas_heap_report_warning(DNAS_STRING("junk pointer, too high to make sense."));
         return;
     }
@@ -372,8 +373,8 @@ void *dnas_malloc(u32 size) {
     char *name;
 
     DNAS_BEGIN(func_L00_004F3548, 0, func_L00_004F9150);
-    func_00126BE0(heap_lock_sema);
-    D_00407830++;
+    wait_sema(heap_lock_sema);
+    heap_malloc_call_count++;
     name = DNAS_STRING(" in _sce_dnas_malloc():");
     heap_error_context = name;
     old = heap_recursion_depth;
@@ -387,21 +388,21 @@ void *dnas_malloc(u32 size) {
         goto fail;
     }
     DNAS_END_ONCE(func_L00_004F3548, 0);
-    if (D_0040781C != 0 && size == 0) {
+    if (heap_zero_size_returns_null != 0 && size == 0) {
         allocation = 0;
     } else {
         allocation = dnas_heap_alloc(size);
     }
     heap_recursion_depth--;
-    do { func_00126BC0(heap_lock_sema); } while (0);
-    if (allocation == 0 && (size != 0 || D_0040781C == 0) && D_00407818 != 0) {
+    do { signal_sema(heap_lock_sema); } while (0);
+    if (allocation == 0 && (size != 0 || heap_zero_size_returns_null == 0) && heap_report_out_of_memory != 0) {
         DNAS_BEGIN(func_L00_004F3548, 1, func_L00_004F9150);
         dnas_heap_report_error(DNAS_STRING("out of memory."));
         DNAS_END_ONCE(func_L00_004F3548, 1);
     }
     return allocation;
 fail:
-    do { func_00126BC0(heap_lock_sema); } while (0);
+    do { signal_sema(heap_lock_sema); } while (0);
     return 0;
 }
 
@@ -411,8 +412,8 @@ void dnas_free(FreeRun *ptr) {
     char *name;
 
     DNAS_BEGIN(func_L00_004F3880, 0, func_L00_004F9150);
-    func_00126BE0(heap_lock_sema);
-    D_00407838++;
+    wait_sema(heap_lock_sema);
+    heap_free_call_count++;
     name = DNAS_STRING(" in _sce_dnas_free():");
     heap_error_context = name;
     old = heap_recursion_depth;
@@ -425,7 +426,7 @@ void dnas_free(FreeRun *ptr) {
     heap_recursion_depth--;
     DNAS_END_ONCE(func_L00_004F3880, 0);
 out:
-    do { func_00126BC0(heap_lock_sema); } while (0);
+    do { signal_sema(heap_lock_sema); } while (0);
 }
 
 /* Resize ptr to size bytes under the heap lock. Return the resulting pointer
@@ -436,8 +437,8 @@ void *dnas_realloc(void *ptr, u32 size) {
     char *name;
 
     DNAS_BEGIN(func_L00_004F3A20, 0, func_L00_004F9150);
-    func_00126BE0(heap_lock_sema);
-    D_00407834++;
+    wait_sema(heap_lock_sema);
+    heap_realloc_call_count++;
     name = DNAS_STRING(" in _sce_dnas_realloc():");
     heap_error_context = name;
     previous_depth = heap_recursion_depth;
@@ -455,7 +456,7 @@ void *dnas_realloc(void *ptr, u32 size) {
         goto fail;
     }
     DNAS_END_ONCE(func_L00_004F3A20, 0);
-    if (D_0040781C != 0 && size == 0) {
+    if (heap_zero_size_returns_null != 0 && size == 0) {
         dnas_heap_free(ptr);
         allocation = 0;
     } else if (ptr == 0) {
@@ -464,14 +465,14 @@ void *dnas_realloc(void *ptr, u32 size) {
         allocation = dnas_heap_realloc(ptr, size);
     }
     heap_recursion_depth--;
-    do { func_00126BC0(heap_lock_sema); } while (0);
-    if (allocation == 0 && (size != 0 || D_0040781C == 0) && D_00407818 != 0) {
+    do { signal_sema(heap_lock_sema); } while (0);
+    if (allocation == 0 && (size != 0 || heap_zero_size_returns_null == 0) && heap_report_out_of_memory != 0) {
         DNAS_BEGIN(func_L00_004F3A20, 1, func_L00_004F9150);
         dnas_heap_report_error(DNAS_STRING("out of memory."));
         DNAS_END_ONCE(func_L00_004F3A20, 1);
     }
     return allocation;
 fail:
-    do { func_00126BC0(heap_lock_sema); } while (0);
+    do { signal_sema(heap_lock_sema); } while (0);
     return 0;
 }

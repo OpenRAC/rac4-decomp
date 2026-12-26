@@ -1,12 +1,13 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "vu0.h"
+#include "names/levels.h"
 
-extern void func_L01_004AD9F8(u8 *object);
+extern void flying_enemy_respawn(u8 *object);
 
-// Runs func_L01_004AD9F8 on the object, then raises its position's z by 3 in mode 3.
+// Runs `flying_enemy_respawn` on the object, then raises its position's z by 3 in mode 3.
 void func_L01_004ADCD0(u8 *object, s32 mode)
 {
-    func_L01_004AD9F8(object);
+    flying_enemy_respawn(object);
     if (mode == 3) {
         vu0_q lift;
         vu0_q pos;

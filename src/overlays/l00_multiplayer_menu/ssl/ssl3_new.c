@@ -10,22 +10,22 @@ extern void libc_memset(void *, s32, s32);
 extern s32 evp_md_ctx_new(void);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 
-typedef struct Type2 Type2;
+typedef struct SslConnection SslConnection;
 typedef struct {
     s32 f0;
     s32 f4;
-    void (*f8)(Type2 *);
-} Type3;
-struct Type2 {
+    void (*f8)(SslConnection *);
+} SslMethod;
+struct SslConnection {
     u8 pad0[8];
-    Type3 *vt;
+    SslMethod *vt;
     u8 padC[0x48];
-    u8 *f54;
+    u8 *s3;
 };
 
 /* Allocates and clears the SSLv3 state (0x198 bytes) with its two handshake digest contexts,
    then runs the method's clear slot. Returns 1, or 0 after reporting an allocation error. */
-s32 ssl3_new(Type2 *ssl) {
+s32 ssl3_new(SslConnection *ssl) {
     u8 *s3 = crypto_malloc(0x198);
 
     if (s3 == 0 || (libc_memset(s3, 0, 0x198), (*(s32 *)(s3 + 0xF8) = evp_md_ctx_new()) == 0)) {
@@ -34,7 +34,7 @@ s32 ssl3_new(Type2 *ssl) {
     }
     do {
         if ((*(s32 *)(s3 + 0xFC) = evp_md_ctx_new()) != 0) {
-            ssl->f54 = s3;
+            ssl->s3 = s3;
             ssl->vt->f8(ssl);
             return 1;
         }

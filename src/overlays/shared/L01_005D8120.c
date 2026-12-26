@@ -4,11 +4,11 @@
 
 typedef struct {
     u8 pad00[8];
-    s32 f8;
+    s32 flags;
     u8 pad0C[0x54 - 0xC];
-} Entry;
+} DialogueGroup;
 
-extern Entry D_0031B2F8[];
+extern DialogueGroup D_0031B2F8[];
 
 /* Read the flags of one of the four records. */
 s32 func_L01_005D8120(u32 index)
@@ -18,7 +18,7 @@ s32 func_L01_005D8120(u32 index)
         case 1:
         case 2:
         case 3:
-            return D_0031B2F8[index].f8;
+            return D_0031B2F8[index].flags;
         default:
             return 0;
     }

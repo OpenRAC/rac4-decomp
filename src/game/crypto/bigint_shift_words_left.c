@@ -3,14 +3,14 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403308(void *, s32, s32);
-extern void func_00403330(void *, void *, s32);
-extern void func_00410468(s32 *);
+extern void mem_set_checked(void *, s32, s32);
+extern void mem_copy_checked(void *, void *, s32);
+extern void bigint_init(s32 *);
 extern s32 bigint_copy(void *, void *);
 typedef struct { s32 capacity; s32 count; unsigned long *words; } BigInt;
 extern s32 bigint_grow_discard(s32, void *);
 extern void bigint_free(void *);
-extern s32 func_00403358(void *, void *, s32);
+extern s32 mem_move_checked(void *, void *, s32);
 
 /* Shifts a big number up by whole words, filling with zeros, and trims leading zero words.
    Returns 0 or the allocation error. */
@@ -31,9 +31,9 @@ s32 bigint_shift_words_left(s32 shift, BigInt *number) {
     count = old_count + shift;
     if (number->capacity < count) {
         bytes = shift * 8;
-        while (func_00410468((s32 *)&tmp), (error = bigint_copy(number, &tmp)) == 0 && (error = bigint_grow_discard(count + 1, number)) == 0) {
-            func_00403308(number->words, 0, bytes);
-            func_00403330((u8 *)number->words + bytes, tmp.words, old_count * 8);
+        while (bigint_init((s32 *)&tmp), (error = bigint_copy(number, &tmp)) == 0 && (error = bigint_grow_discard(count + 1, number)) == 0) {
+            mem_set_checked(number->words, 0, bytes);
+            mem_copy_checked((u8 *)number->words + bytes, tmp.words, old_count * 8);
             p = &number->words[count - 1];
             if (*p == 0 && count > 1) {
                 q = p;
@@ -49,8 +49,8 @@ s32 bigint_shift_words_left(s32 shift, BigInt *number) {
         return error;
     }
     b2 = shift * 8;
-    func_00403358((u8 *)number->words + b2, number->words, old_count * 8);
-    func_00403308(number->words, 0, b2);
+    mem_move_checked((u8 *)number->words + b2, number->words, old_count * 8);
+    mem_set_checked(number->words, 0, b2);
     p = &number->words[count - 1];
     if (*p == 0 && count > 1) {
         q = p;

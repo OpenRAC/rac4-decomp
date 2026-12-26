@@ -14,9 +14,9 @@ typedef struct { u8 *data; s32 length; } ByteString;
 
 typedef struct {
     ByteString f0, f8, f10;
-    s32 f18;
-    ByteString *f1C, *f20, *f24;
-} K;
+    s32 prime_count;
+    ByteString *primes, *prime_exponents, *coefficients;
+} RsaPrivateKey;
 
 extern void *lib_malloc(s32);
 extern void lib_free(void *);
@@ -30,19 +30,19 @@ s32 key_fields_copy_trimmed(u8 *dst, u8 *src, u8 *base, u8 **fields, u32 n, void
    zeros stripped, and registers it under the private key id. Returns 0, 0x206 when out of
    memory, or a copy error. */
 s32 rsa_key_copy(void *pool, RsaKey *key) {
-    K *source = (K *)key;
-    K *copy = 0;
+    RsaPrivateKey *source = (RsaPrivateKey *)key;
+    RsaPrivateKey *copy = 0;
     ByteString **source_fields;
     ByteString **copy_fields = 0;
     s32 error;
-    s32 field_count = source->f18 * 3 + 2;
+    s32 field_count = source->prime_count * 3 + 2;
     s32 i, j, off;
 
     while ((error = 0x206, (source_fields = lib_malloc(field_count * 4)) != 0) && (copy_fields = lib_malloc(field_count * 4)) != 0
            && (error = crypto_pool_alloc(pool, &copy, 0x28)) == 0) {
-        if ((error = crypto_pool_alloc(pool, &copy->f1C, source->f18 * 8)) != 0) break;
-        if ((error = crypto_pool_alloc(pool, &copy->f20, source->f18 * 8)) != 0) break;
-        if ((error = crypto_pool_alloc(pool, &copy->f24, (source->f18 - 1) << 3)) != 0) break;
+        if ((error = crypto_pool_alloc(pool, &copy->primes, source->prime_count * 8)) != 0) break;
+        if ((error = crypto_pool_alloc(pool, &copy->prime_exponents, source->prime_count * 8)) != 0) break;
+        if ((error = crypto_pool_alloc(pool, &copy->coefficients, (source->prime_count - 1) << 3)) != 0) break;
         source_fields[0] = &source->f0;
         source_fields[1] = &source->f8;
         source_fields[2] = &source->f10;
@@ -53,17 +53,17 @@ s32 rsa_key_copy(void *pool, RsaKey *key) {
         j = 0;
         for (;;) {
             off = j * 8;
-            source_fields[i] = (ByteString *)((u8 *)source->f1C + off);
-            copy_fields[i] = (ByteString *)((u8 *)copy->f1C + off);
-            source_fields[i + source->f18] = (ByteString *)((u8 *)source->f20 + off);
-            copy_fields[i + source->f18] = (ByteString *)((u8 *)copy->f20 + off);
-            if (j == source->f18 - 1) break;
-            source_fields[source->f18 * 2 + i] = (ByteString *)((u8 *)source->f24 + off);
-            copy_fields[source->f18 * 2 + i] = (ByteString *)((u8 *)copy->f24 + off);
+            source_fields[i] = (ByteString *)((u8 *)source->primes + off);
+            copy_fields[i] = (ByteString *)((u8 *)copy->primes + off);
+            source_fields[i + source->prime_count] = (ByteString *)((u8 *)source->prime_exponents + off);
+            copy_fields[i + source->prime_count] = (ByteString *)((u8 *)copy->prime_exponents + off);
+            if (j == source->prime_count - 1) break;
+            source_fields[source->prime_count * 2 + i] = (ByteString *)((u8 *)source->coefficients + off);
+            copy_fields[source->prime_count * 2 + i] = (ByteString *)((u8 *)copy->coefficients + off);
             i++;
             j++;
         }
-        copy->f18 = source->f18;
+        copy->prime_count = source->prime_count;
         for (i = 0; i < field_count; i++) {
             if ((error = key_fields_copy_trimmed((u8 *)copy_fields[i], (u8 *)source_fields[i], (u8 *)source_fields[0], (u8 **)source_fields, 1, pool)) != 0) break;
         }

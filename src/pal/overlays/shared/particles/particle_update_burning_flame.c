@@ -28,12 +28,12 @@ typedef struct {
 } Fire;
 
 typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
+    u8 type;
+    u8 flags;
+    u8 texture;
+    u8 blend_mode;
     u32 color;
-    u8 f8;
+    u8 angle;
     u8 f9;
     s16 timer;
     f32 size;
@@ -43,16 +43,16 @@ typedef struct {
 
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
-extern s32 func_00472E40(s32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_004784B8(f32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern Particle *func_L00_0061E278(Moby *, vu0_q *, vu0_q *, u32, f32, s32, u8, u8, u8, f32, f32);
+extern s32 rand_below_pal(s32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern vu0_q vector_random_in_box(f32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern Particle *particle_spawn_owner_puff(Moby *, vu0_q *, vu0_q *, u32, f32, s32, u8, u8, u8, f32, f32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
-extern void func_00474E58(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
+extern void moby_damage_queue_hit_pal(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
 u8 flame_spin_step = 10;
 s32 flame_smoke_chance = 7;
 s32 flame_child_life_max = 0x14;
@@ -95,7 +95,7 @@ void particle_update_burning_flame(Particle *p) {
         return;
     }
     fire = &p->fire;
-    p->f8 += flame_spin_step;
+    p->angle += flame_spin_step;
     rate = vu0_lane_w(p->pos);
     life_fraction = p->timer * rate;
     alpha = (u8)(s32)(fire->alpha * life_fraction);
@@ -119,15 +119,15 @@ void particle_update_burning_flame(Particle *p) {
 
         p->pos = vu0_add_xyz(p->pos, step);
     }
-    if (fire->spawn != 0 && func_00472E40(fire->spawn) == 0) {
+    if (fire->spawn != 0 && rand_below_pal(fire->spawn) == 0) {
         Particle *child;
 
-        if (func_00472E40(flame_smoke_chance) == 0) {
+        if (rand_below_pal(flame_smoke_chance) == 0) {
             vu0_q up = vu0_join(vu0_pair_const_q(0, 0), vu0_z_and_zero(radius * 0.20000002f));
 
-            child = func_L00_0061E278(fire->owner, &p->pos, &up, ((s32)(life_fraction * 64.0f) << 24) | 0x202020, 0.0f, 0x21, 0, 0, 1, p->size, p->size * 0.8f);
+            child = particle_spawn_owner_puff(fire->owner, &p->pos, &up, ((s32)(life_fraction * 64.0f) << 24) | 0x202020, 0.0f, 0x21, 0, 0, 1, p->size, p->size * 0.8f);
             if (child != 0) {
-                child->f3 = 0x44;
+                child->blend_mode = 0x44;
             }
         } else {
             vu0_q start, way;
@@ -135,17 +135,17 @@ void particle_update_burning_flame(Particle *p) {
             s32 time;
 
             start = p->pos;
-            start = func_004784B8(radius);
+            start = vector_random_in_box(radius);
             speed = flame_child_speed_scale * 1.2f * radius;
-            heading = func_00454208(vec_x(fire->vel), vec_y(fire->vel));
-            yaw = func_00454328(heading, func_00472EB8(-(flame_child_spread_degrees * 0.017453292f), flame_child_spread_degrees * 0.017453292f));
-            pitch = func_00454208(length_xy(fire->vel), vu0_lane_z(fire->vel));
-            pitch = func_00454328(pitch, func_00472EB8(0.0f, flame_child_spread_degrees * 0.017453292f));
-            way = func_004FF8C0(D_00223220, speed, yaw, pitch);
-            time = func_00472E70(frames(flame_child_life_min), frames(flame_child_life_max));
-            child = func_L00_0061E278(fire->owner, &start, &way, p->color, 0.0f, time, 0, 0, 0, p->size, p->size * flame_child_size_scale);
+            heading = math_atan2_pal(vec_x(fire->vel), vec_y(fire->vel));
+            yaw = angle_add_pal(heading, rand_range_pal(-(flame_child_spread_degrees * 0.017453292f), flame_child_spread_degrees * 0.017453292f));
+            pitch = math_atan2_pal(length_xy(fire->vel), vu0_lane_z(fire->vel));
+            pitch = angle_add_pal(pitch, rand_range_pal(0.0f, flame_child_spread_degrees * 0.017453292f));
+            way = vector_from_angles_pal(D_00223220, speed, yaw, pitch);
+            time = rand_int_pal(frames(flame_child_life_min), frames(flame_child_life_max));
+            child = particle_spawn_owner_puff(fire->owner, &start, &way, p->color, 0.0f, time, 0, 0, 0, p->size, p->size * flame_child_size_scale);
             if (child != 0) {
-                child->f2 = p->f2;
+                child->texture = p->texture;
             }
         }
     }
@@ -159,7 +159,7 @@ void particle_update_burning_flame(Particle *p) {
 
             for (j = 0, hero = hero_by_player[0]; j < 10; j++, hero = hero_by_player[j]) {
                 if (hero != 0 && *hit == hero->moby) {
-                    func_00474E58(*hit, fire->owner, 1, (*hit)->pos, *(vu0_q *)D_L00_00222390, (f32)fire->damage);
+                    moby_damage_queue_hit_pal(*hit, fire->owner, 1, (*hit)->pos, *(vu0_q *)D_L00_00222390, (f32)fire->damage);
                     fire->owner->fBE |= 4;
                 }
             }

@@ -4,11 +4,11 @@
 
 typedef int u128 __attribute__((mode(TI)));
 
-s32 func_00472518(void *arg0, s32 arg1, s32 arg2);
+s32 cuboid_contains_point(void *arg0, s32 arg1, s32 arg2);
 s32 point_in_polygon_xy(void *, void *, s32);
 s32 cylinder_contains_point(u128 arg0, s32 arg1, s32 arg2);
-s32 func_00477E10(u128 arg0, s32 arg1, s32 arg2);
-s32 func_004FE318(u128 arg0, void *arg1);
+s32 sphere_volume_contains_point(u128 arg0, s32 arg1, s32 arg2);
+s32 point_in_sphere(u128 arg0, void *arg1);
 
 extern u8 *level_areas;
 extern s32 *level_splines[];
@@ -24,12 +24,12 @@ typedef struct {
     s32 *l20;
     s32 *l24;
     s32 *l28;
-} Type1;
+} Area;
 
 /* Tells whether a point lies in an area: inside the area's bounds and then inside any of its
    cuboids, spheres, cylinders or spline polygons. */
 s32 area_contains_point(u128 point, s32 area_index) {
-    Type1 *e;
+    Area *e;
     s32 off;
     s32 i;
     s32 *p;
@@ -38,17 +38,17 @@ s32 area_contains_point(u128 point, s32 area_index) {
         return 0;
     }
     off = area_index * 0x30 + 0x20;
-    if (func_004FE318(point, level_areas + off) == 0) {
+    if (point_in_sphere(point, level_areas + off) == 0) {
         return 0;
     }
-    e = (Type1 *)(level_areas + off);
+    e = (Area *)(level_areas + off);
     for (i = 0; i < e->n12; i++) {
-        if (func_00472518(&point, e->l20[i], 0)) {
+        if (cuboid_contains_point(&point, e->l20[i], 0)) {
             return 1;
         }
     }
     for (i = 0; i < e->n14; i++) {
-        if (func_00477E10(point, e->l24[i], 0)) {
+        if (sphere_volume_contains_point(point, e->l24[i], 0)) {
             return 1;
         }
     }

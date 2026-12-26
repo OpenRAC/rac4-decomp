@@ -16,15 +16,15 @@ typedef struct {
 } Manager;
 extern Manager gui_manager[];
 extern u32 gui_group_type;
-extern Manager *func_00502150(void);
-extern Object *func_00501658(void *, u32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, u32);
 extern void gui_group_set_flag_bits(Object *, s32, s32);
 static inline Manager *getManager(void)
 {
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_00502150();
+    return gui_manager_init();
 }
 static inline Object *valid(Object *p)
 {
@@ -39,10 +39,10 @@ static inline Object *getTyped(u32 id)
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_00501658(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 /* Sets or clears bits of the flag byte of the group with this key. Returns 1 when it exists. */
-s32 func_005075A0(u32 key, s32 mask, s32 enabled)
+s32 gui_group_set_flag(u32 key, s32 mask, s32 enabled)
 {
     s32 result = 0;
     Object *group = getTyped(key);

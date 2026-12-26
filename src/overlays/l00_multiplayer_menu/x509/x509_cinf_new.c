@@ -18,10 +18,10 @@ typedef struct {
 extern X509Cinf *crypto_malloc(s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 ASN1_STRING_type_new(s32);
-extern s32 func_L00_005423D8(void);
+extern s32 X509_ALGOR_new(void);
 extern s32 X509_NAME_new(void);
-extern s32 func_L00_00530190(void);
-extern s32 func_L00_0052F9C0(void);
+extern s32 x509_val_new(void);
+extern s32 X509_PUBKEY_new(void);
 /* Allocates an empty certificate-info object (0x28 bytes) with its serial number, signature
    algorithm, issuer, validity, subject and public key. Returns it, or null on failure. */
 X509Cinf *X509_CINF_new(void) {
@@ -34,11 +34,11 @@ X509Cinf *X509_CINF_new(void) {
     }
     cinf->version = 0;
     if (!(cinf->serial_number = ASN1_STRING_type_new(2))) return 0;
-    if (!(cinf->signature_algorithm = func_L00_005423D8())) return 0;
+    if (!(cinf->signature_algorithm = X509_ALGOR_new())) return 0;
     if (!(cinf->issuer = X509_NAME_new())) return 0;
-    if (!(cinf->validity = func_L00_00530190())) return 0;
+    if (!(cinf->validity = x509_val_new())) return 0;
     if (!(cinf->subject = X509_NAME_new())) return 0;
-    if (!(cinf->public_key = func_L00_0052F9C0())) return 0;
+    if (!(cinf->public_key = X509_PUBKEY_new())) return 0;
     cinf->issuer_unique_id = 0;
     cinf->subject_unique_id = 0;
     cinf->extensions = 0;

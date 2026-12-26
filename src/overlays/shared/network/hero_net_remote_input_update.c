@@ -101,17 +101,17 @@ typedef struct {
 extern s32 game_frame_count;
 
 extern void copy_aligned(void *, const void *, u32);
-extern vu0_q func_L00_005EE0F0(s32 *);
+extern vu0_q angles_unpack_bytes(s32 *);
 extern void func_L00_006EE7E8(Hero *, s32);
 extern f32 angle_distance(f32, f32);
 extern void hero_teleport(Hero *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
-extern s32 func_L00_006CA2F0(Hero *, s32, s32);
+extern s32 hero_action_history_has_secondary(Hero *, s32, s32);
 extern s32 hero_action_history_has(Hero *, s32, s32);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_L00_006ECBD0(Hero *);
-extern void func_L00_006BF048(Hero *);
-extern s32 func_004908D0(s32, s32);
-extern f32 func_L00_006BF860(Hero *, f32 *);
+extern void hero_update_strafe_flag(Hero *);
+extern s32 pad_button_remap_for_player(s32, s32);
+extern f32 vector_length_capped_one(Hero *, f32 *);
 extern f32 math_atan2(f32, f32);
 
 /* Raises the z of v to at least x. */
@@ -179,7 +179,7 @@ void hero_net_remote_input_update(Hero *hero) {
                 s32 state;
 
                 copy_aligned(&packed, packet->angle, 4);
-                *(vu0_q *)hero->angle = func_L00_005EE0F0(&packed);
+                *(vu0_q *)hero->angle = angles_unpack_bytes(&packed);
                 hero->angle_age.w = 0;
                 state = packet->state;
                 hero->seen_state = state;
@@ -227,14 +227,14 @@ void hero_net_remote_input_update(Hero *hero) {
             } else if (hero->state_type == 7 || hero->state_type == 2) {
                 hero->pushed = 1;
                 set_push(&hero->push, vu0_scale_xyz(hero->offset, vu0_const_x(0x3E800000)));
-            } else if (hero->state_type == 0x14 || func_L00_006CA2F0(hero, 0x14, 10) || hero->state == 0x7E ||
+            } else if (hero->state_type == 0x14 || hero_action_history_has_secondary(hero, 0x14, 10) || hero->state == 0x7E ||
                        hero->state == 0x7A || hero->state == 0x99 || hero->state == 0x31 ||
                        hero_action_history_has(hero, 0x7E, 10) || hero_action_history_has(hero, 0x7A, 10) ||
                        hero_action_history_has(hero, 0x31, 10) || hero_action_history_has(hero, 0x99, 10) ||
                        hero_action_history_has(hero, 0x98, 0x5A)) {
                 hero->jump = 0;
             } else if (hero->state_type != 4 && hero->state_type != 6 && !hero_action_history_has(hero, 0x16, 10) &&
-                       !func_L00_006CA2F0(hero, 4, 10) && !func_L00_006CA2F0(hero, 6, 10)) {
+                       !hero_action_history_has_secondary(hero, 4, 10) && !hero_action_history_has_secondary(hero, 6, 10)) {
                 set_push(&hero->slow_push, vu0_scale_xyz(hero->offset, vu0_const_x(0x3E800000)));
             } else {
                 hero->push = vector_limit_length(vu0_set_z(vu0_scale_xyz(hero->offset, vu0_const_x(0x3E800000)), vu0_const_x(0)), 0.15f);
@@ -242,8 +242,8 @@ void hero_net_remote_input_update(Hero *hero) {
             }
         }
         func_L00_006ECBD0(hero);
-        func_L00_006BF048(hero);
-        if ((hero->input->held & func_004908D0(4, hero->player)) == 0) {
+        hero_update_strafe_flag(hero);
+        if ((hero->input->held & pad_button_remap_for_player(4, hero->player)) == 0) {
             hero->f3CE = 0;
         }
         if (hero->input->moved != 0) {
@@ -255,8 +255,8 @@ void hero_net_remote_input_update(Hero *hero) {
         }
         hero->stick[0] = hero->input->stick_x;
         hero->stick[1] = -hero->input->stick_y;
-        hero->raw_length = func_L00_006BF860(hero, hero->stick);
-        hero->stick_length = func_L00_006BF860(hero, hero->stick);
+        hero->raw_length = vector_length_capped_one(hero, hero->stick);
+        hero->stick_length = vector_length_capped_one(hero, hero->stick);
         hero->stick_angle = math_atan2(hero->stick[0], hero->stick[1]);
     }
 }

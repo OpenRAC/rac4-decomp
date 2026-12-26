@@ -18,7 +18,7 @@ typedef struct {
 } DebrisVars;
 
 typedef struct {
-    u8 f0, blend, texture, render;
+    u8 type, blend, texture, render;
     u32 color;
     u8 angle, kind;
     s16 life;
@@ -28,8 +28,8 @@ typedef struct {
 } Particle;
 
 extern vu0_q camera_position_l00;
-extern u8 *D_00276774[];
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern u8 *debris_particle_textures[];
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern u32 color_mix(u32, u32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 rand_range_signed(f32, f32);
@@ -76,7 +76,7 @@ void particle_update_debris_tinted(Particle *particle) {
     f32 heading, angle, offset_x, offset_y;
     s32 life, spin;
 
-    func_004EDD90(&particle->position, &particle->position, 0);
+    platform_carry_point(&particle->position, &particle->position, 0);
     if (vars->state == 0) {
         particle->color = color_mix(0x4FBF2323, 0x4F202020, (f32)particle->life * vars->inverse_duration);
     } else if (vars->state == 1) {
@@ -98,7 +98,7 @@ void particle_update_debris_tinted(Particle *particle) {
             spin = rand_int(-2, -4);
             puff = particle_type_61_spawn(&position, &velocity, life, 0x303030, spin, 127, 0, 0, 189000.0f, 84000.0f, 0.0f);
             if (puff) {
-                puff[2] = D_00276774[0][0];
+                puff[2] = debris_particle_textures[0][0];
                 puff[3] = 72;
             }
             vars->puff = 0;

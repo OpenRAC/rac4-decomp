@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 /* One of the sequences a class of mobys can play. */
 typedef struct {
@@ -51,10 +52,10 @@ typedef struct {
     u8 pad67B[0x6A2 - 0x67B];
     s16 wait_frames;
     u8 pad6A4[0x6C4 - 0x6A4];
-    s32 f6C4;
+    s32 skip_moby;
     u8 pad6C8[0x6E0 - 0x6C8];
     vu0_q throw_point;
-} Vars;
+} SquadBotVars;
 
 /* A vector that is handed on by address. */
 typedef struct {
@@ -67,29 +68,29 @@ typedef struct Player Player;
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
-extern f32 func_00474E20(vu0_q, vu0_q, f32 *, f32, f32);
-extern u8 func_0047D278(s32);
+extern f32 ballistic_launch_speed(vu0_q, vu0_q, f32 *, f32, f32);
+extern u8 squad_item_is_owned(s32);
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 
 /* A spark, and what the player feels of it. */
-extern void func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
-extern void func_L00_006D1E38(Player *);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void xp_bar_refresh(Player *);
 
 /* A bolt, three of its settings, a fourth one, and the flash at the muzzle. */
-extern Shot *func_L01_004289F0(vu0_q *, vu0_q *, f32, f32, Moby *, s32, s32 *, s32, u32);
-extern void func_L01_00428BB0(Shot *, s32);
-extern void func_L01_00428BF0(Shot *, s32);
-extern void func_L01_00428C00(Shot *, s32);
-extern void func_L01_00428C10(Shot *, s32);
-extern void func_L01_00441588(Moby *, vu0_q, f32, f32, vu0_q *, s32, u32, u32, f32);
+extern Shot *shot_spawn(vu0_q *, vu0_q *, f32, f32, Moby *, s32, s32 *, s32, u32);
+extern void shot_set_kind(Shot *, s32);
+extern void shot_set_life(Shot *, s32);
+extern void shot_set_flags(Shot *, s32);
+extern void shot_set_skip_moby(Shot *, s32);
+extern void flash_spawn(Moby *, vu0_q, f32, f32, vu0_q *, s32, u32, u32, f32);
 
 /* The two ways to throw, the muzzle, the damage and a streak of light. */
-extern Moby *func_L01_00495B88(Moby *, vu0_q *, vu0_q *, vu0_q *, f32);
-extern void func_L01_0049BAA8(Moby *, vu0_q, vu0_q);
+extern Moby *piece_burst_spawn(Moby *, vu0_q *, vu0_q *, vu0_q *, f32);
+extern void chain_bolt_spawn(Moby *, vu0_q, vu0_q);
 extern vu0_q func_L01_004A88F8(Moby *, s32);
-extern f32 func_L01_005A4EE8(s32);
-extern void func_L01_005C3278(vu0_q *, vu0_q *);
+extern f32 squad_item_get_bonus(s32);
+extern void particle_spawn_orange_streak(vu0_q *, vu0_q *);
 
 extern Player *current_hero;
 extern s32 D_002239D0;
@@ -126,8 +127,8 @@ static __inline__ void set_rise(vu0_q *way, f32 rise, f32 limit) {
  *      5  a grenade or a throw, with a spray of sparks
  *
  * The rate of the animation is set from its length for weapon 2. Returns 1. */
-s32 func_L01_004A89F8(Moby *moby, s32 event) {
-    Vars *vars = moby->vars;
+s32 squad_bot_gun_event(Moby *moby, s32 event) {
+    SquadBotVars *vars = moby->vars;
 
     if (vars->weapon == 2) {
         f32 seconds = moby->cls->sequences[moby->sequence]->frames / 30.0f;
@@ -159,14 +160,14 @@ s32 func_L01_004A89F8(Moby *moby, s32 event) {
                 dir.q = vu0_resize_copy(between(&vars->aim_point, &from), 1.6666667f);
 
                 mask = 0x80000000;
-                shot = func_L01_004289F0(&from, &dir.q, 10.0f, func_L01_005A4EE8(2), moby, 1,
+                shot = shot_spawn(&from, &dir.q, 10.0f, squad_item_get_bonus(2), moby, 1,
                     &mask, 0, 0xFFFFFFFF);
 
                 if (shot != 0) {
-                    func_L01_00428BB0(shot, 0);
-                    func_L01_00428C00(shot, 0x800);
-                    func_L01_00428BF0(shot, 90);
-                    func_L01_00441588(moby, from, 0.4f, 0.8f, 0, -1, 0x800040FF, 0x80808080, 1.0f);
+                    shot_set_kind(shot, 0);
+                    shot_set_flags(shot, 0x800);
+                    shot_set_life(shot, 90);
+                    flash_spawn(moby, from, 0.4f, 0.8f, 0, -1, 0x800040FF, 0x80808080, 1.0f);
                     shot->owner = moby;
                 }
             } else if (vars->weapon == 2) {
@@ -183,17 +184,17 @@ s32 func_L01_004A89F8(Moby *moby, s32 event) {
                 dir.q = vu0_resize_copy(vu0_sub_xyz(aim, from), 0.8333334f);
 
                 mask = 0x80000000;
-                shot = func_L01_004289F0(&from, &dir.q, 3.0f, func_L01_005A4EE8(1), moby, 1, &mask,
+                shot = shot_spawn(&from, &dir.q, 3.0f, squad_item_get_bonus(1), moby, 1, &mask,
                     0, 0xFFFFFFFF);
 
                 if (shot != 0) {
-                    func_L01_00428BB0(shot, 5);
-                    func_L01_00428C00(shot, 0xA00);
-                    func_L01_00428BF0(shot, 90);
+                    shot_set_kind(shot, 5);
+                    shot_set_flags(shot, 0xA00);
+                    shot_set_life(shot, 90);
                     if (moby->state == 8) {
-                        func_L01_00428C10(shot, vars->f6C4);
+                        shot_set_skip_moby(shot, vars->skip_moby);
                     }
-                    func_L01_00441588(moby, from, 0.4f, 0.8f, 0, -1, 0x84804020, 0x84804020, 1.0f);
+                    flash_spawn(moby, from, 0.4f, 0.8f, 0, -1, 0x84804020, 0x84804020, 1.0f);
                     shot->owner = moby;
                 }
             } else if (vars->weapon == 5) {
@@ -208,17 +209,17 @@ s32 func_L01_004A89F8(Moby *moby, s32 event) {
                 dir.q = vu0_resize_copy(vu0_sub_xyz(target.q, moby->position), 0.16666667f);
 
                 /* How steeply it has to rise to reach the point, but no steeper than the limit. */
-                rise = func_00474E20(from, target.q, 0, 0.16666667f, -0.004166667f);
+                rise = ballistic_launch_speed(from, target.q, 0, 0.16666667f, -0.004166667f);
                 set_rise(&dir.q, rise, 0.16666667f);
 
-                if (func_0047D278(5)) {
-                    func_L01_0049BAA8(moby, from, dir.q);
-                } else if (func_0047D278(4)) {
-                    func_L01_00495B88(moby, &from, &target.q, &dir.q, 0.004166667f);
+                if (squad_item_is_owned(5)) {
+                    chain_bolt_spawn(moby, from, dir.q);
+                } else if (squad_item_is_owned(4)) {
+                    piece_burst_spawn(moby, &from, &target.q, &dir.q, 0.004166667f);
                     sound_play_class_on_moby(0, 0, moby, 0x208F);
                 }
 
-                func_L00_006D1E38(current_hero);
+                xp_bar_refresh(current_hero);
 
                 for (i = 0; i < 32; i++) {
                     Vector speed;
@@ -240,9 +241,9 @@ s32 func_L01_004A89F8(Moby *moby, s32 event) {
                     part = rand_range(0.25f, 0.45f);
                     end.q = vu0_add_xyz(speed.q, vu0_scale_xyz(dir.q, vu0_float_x(part)));
 
-                    func_L00_006093E8(&from, &speed.q, &drag.q, 0x80505860, 0x40A0C0C0,
+                    particle_spawn_type2(&from, &speed.q, &drag.q, 0x80505860, 0x40A0C0C0,
                         rand_int(4, 8), rand_int(20, 40), rand_int(20, 40), 23);
-                    func_L01_005C3278(&from, &end.q);
+                    particle_spawn_orange_streak(&from, &end.q);
                 }
                 vars->has_fired = 1;
             }

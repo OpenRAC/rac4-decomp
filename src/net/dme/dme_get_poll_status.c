@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/net.h"
-extern s32 func_01EA3F28(s32 a0);
+extern s32 dme_copy_poll_report(s32 a0);
 s32 dme_map_transport_error(s32);
 s32 dme_lock();
 s32 dme_unlock();
@@ -15,7 +15,7 @@ s32 dme_get_poll_status(s32 out) {
 
     var_v0 = dme_map_transport_error(dme_lock());
     if (var_v0 == 0) {
-        temp_s0 = func_01EA3F28(out);
+        temp_s0 = dme_copy_poll_report(out);
         temp_v0 = dme_map_transport_error(dme_unlock());
         var_v0 = (temp_v0 == 0) ? temp_s0 : temp_v0;
     }

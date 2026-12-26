@@ -7,8 +7,7 @@ struct Type1 {
 };
 /* Return an observed field or field-derived value through the documented pointer offsets. */
 
-/* Sets the turret's owner and parent moby, and copies the turret's bytes at +0x30 and +0x32 to
-   its walker base and legs, or +0x32 to its ground base. */
+/* Returns the address of the vector at +0x2B0 of the turret's variables, probably its velocity. */
 s32 func_L01_004FD4F8(Type1 *moby) {
     return moby->fAC + 0x2B0;
 }

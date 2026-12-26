@@ -16,9 +16,9 @@ typedef struct {
 } H;
 
 struct S {
-    V *f0;
+    V *method;
     char _p4[0x8 - 0x4];
-    s64 f8;
+    s64 options;
     char _p10[0x1C - 0x10];
     H *f1C;
     s64 f20;
@@ -38,7 +38,7 @@ struct S {
     s32 f74;
     s32 f78;
     char _p7C[0xA4 - 0x7C];
-    s32 fA4;
+    s32 read_ahead;
     char _pA8[0xE8 - 0xA8];
     s64 fE8;
     s64 fF0;
@@ -54,10 +54,10 @@ s64 SSL_CTX_ctrl(S *ctx, s32 cmd, s64 larg, s32 parg) {
 
     switch (cmd) {
     case 0x28:
-        return ctx->fA4;
+        return ctx->read_ahead;
     case 0x29:
-        ret = ctx->fA4;
-        ctx->fA4 = larg;
+        ret = ctx->read_ahead;
+        ctx->read_ahead = larg;
         return ret;
     case 0x2E:
         ret = 0;
@@ -121,7 +121,7 @@ s64 SSL_CTX_ctrl(S *ctx, s32 cmd, s64 larg, s32 parg) {
     case 0x1F:
         return ctx->f6C;
     case 0x20:
-        return ctx->f8 |= larg;
+        return ctx->options |= larg;
     case 0x33:
         return ctx->f114;
     case 0x32:
@@ -137,6 +137,6 @@ s64 SSL_CTX_ctrl(S *ctx, s32 cmd, s64 larg, s32 parg) {
     case 0x37:
         return ctx->f78;
     default:
-        return ctx->f0->f34(ctx, cmd, larg, parg);
+        return ctx->method->f34(ctx, cmd, larg, parg);
     }
 }

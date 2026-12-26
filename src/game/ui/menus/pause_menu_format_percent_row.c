@@ -11,7 +11,7 @@ typedef struct Player {
 extern u8 pause_menu_states[];
 extern s32 control_layout[];
 extern u8 camera_turn_speed_setting[];
-extern char D_0021F838[];
+extern char pause_menu_percent_format[];
 extern Player *local_hero_get(s32 context);
 extern const char *text_get(s32 id);
 extern s32 libc_sprintf(char *output, const char *format, ...);
@@ -23,7 +23,7 @@ void pause_menu_format_percent_row(s32 player_index)
     Player *player = local_hero_get(player_index);
     char *row_text = (char *)(menu + 0xD4);
     u32 slot = (u32)player->slot * 4u;
-    const char *format = D_0021F838;
+    const char *format = pause_menu_percent_format;
     s32 setting = *(s32 *)((u32)control_layout + slot);
     const char *label = text_get(0x3162);
     u32 record = (u32)setting * 40u + slot + (u32)camera_turn_speed_setting;

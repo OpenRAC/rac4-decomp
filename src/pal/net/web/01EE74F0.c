@@ -1,6 +1,7 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct WebElement WebElement;
 typedef struct VTable VTable;
@@ -19,9 +20,9 @@ struct WebElement {
     VTable *vt;
 };
 
-extern void *func_01EE98D8(void *arg0, s32 arg1);
+extern void *web_page_get_element(void *arg0, s32 arg1);
 extern void assert_fail(char *arg0, s32 arg1);
-extern char D_0019B460[];
+extern char str_cpage_cpp[];
 
 /* Gives focus to the first element that can take it when no element has it yet. */
 void func_01EE74F0__pal(void *page)
@@ -34,23 +35,23 @@ void func_01EE74F0__pal(void *page)
         WebElement *element;
         VTable *vt;
 
-        if (func_01EE98D8(page, i) == 0) {
+        if (web_page_get_element(page, i) == 0) {
             break;
         }
-        element = func_01EE98D8(page, i);
+        element = web_page_get_element(page, i);
         vt = element->vt;
         if (vt->func_20(element) != 0) {
             has_focus = 1;
         } else {
-            element = func_01EE98D8(page, i);
+            element = web_page_get_element(page, i);
             vt = element->vt;
             if (vt->func_28(element) != 0 && first_focusable == 0) {
-                first_focusable = func_01EE98D8(page, i);
+                first_focusable = web_page_get_element(page, i);
             } else if (has_focus != 0) {
-                element = func_01EE98D8(page, i);
+                element = web_page_get_element(page, i);
                 vt = element->vt;
                 if (vt->func_20(element) != 0) {
-                    assert_fail(D_0019B460, 0x488);
+                    assert_fail(str_cpage_cpp, 0x488);
                 }
             }
         }

@@ -9,21 +9,21 @@ typedef struct {
     char f15[0x11];
     u8 f26[16];
     u8 pad36[10];
-} Type1;
+} PlayerMaskRequest;
 
 extern void *mp_session;
 extern u16 D_00221928[];
 extern char *libc_strcpy(char *, char *);
 extern void net_set_last_result(s32);
 extern void func_0015D498(void);
-extern s32 net_send_request_4_25(Type1 *, void (*)(void), s32);
+extern s32 net_send_request_4_25(PlayerMaskRequest *, void (*)(void), s32);
 
 /* Send the enable mask when the local state is disabled. */
 s32 func_L00_0077C5C8(u8 *arg0)
 {
     s32 result = 0;
     if (arg0[0x2F5C] == 0) {
-        Type1 packet;
+        PlayerMaskRequest packet;
         s32 i;
         u8 *p;
         char *name = *(char **)((u8 *)mp_session + 0x64);

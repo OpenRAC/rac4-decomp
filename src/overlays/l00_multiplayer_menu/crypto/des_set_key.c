@@ -5,10 +5,10 @@
 
 typedef struct {
     u8 pad[0x1C];
-    s32 unk1C;
-} Type1;
+    s32 check_des_keys;
+} CryptoLibState;
 
-extern Type1 *func_00517808(void);
+extern CryptoLibState *func_00517808(void);
 s32 des_check_key_parity(u8 *key);
 s32 des_is_weak_key(u8 *key);
 extern s32 des_double_shifts[];
@@ -25,7 +25,7 @@ s32 des_set_key(u8 *key, unsigned long *schedule) {
     u8 *bytes;
     s32 i;
 
-    if (func_00517808()->unk1C) {
+    if (func_00517808()->check_des_keys) {
         if (!des_check_key_parity(key)) {
             return -1;
         }

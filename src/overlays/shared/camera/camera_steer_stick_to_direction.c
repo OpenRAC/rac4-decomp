@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -29,8 +30,8 @@ typedef struct {
     s32 view;
 } Camera;
 
-extern CameraView D_0022CAE0[];
-extern f32 func_00453958(f32);
+extern CameraView player_camera_views[];
+extern f32 fast_asin(f32);
 extern f32 angle_sub(f32, f32);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
 
@@ -64,7 +65,7 @@ f32 camera_steer_stick_to_direction(Camera *camera, vu0_q *direction, f32 limit)
     vu0_q flat_direction, flat_arm, up;
     Follow *follow = camera->follow;
     Stick *stick = &follow->stick;
-    CameraView *view = &D_0022CAE0[camera->view];
+    CameraView *view = &player_camera_views[camera->view];
     f32 turn = 0.0f;
     f32 length, angle, side, dot;
     s32 acc;
@@ -84,7 +85,7 @@ f32 camera_steer_stick_to_direction(Camera *camera, vu0_q *direction, f32 limit)
     if (length == 0.0f) {
         return turn;
     }
-    angle = 1.5707964f - func_00453958(dot / length);
+    angle = 1.5707964f - fast_asin(dot / length);
     side = DOT(saved[0], vu0_cross_xyz(flat_direction, view->up, flat_direction), flat_arm, vu0_ones(), acc);
     if (0.0f <= side) {
         side = 1.0f;

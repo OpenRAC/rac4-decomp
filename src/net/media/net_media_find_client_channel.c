@@ -3,10 +3,10 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { char _p0[0x10]; u32 f10; char _p14[0x78]; u16 *f8C; } Chan;
-typedef struct { char _p0[0x474]; s32 f474; } Sess;
-typedef struct { char _p0[0x74]; s32 (*f74)(s32, u8, u16, s32 *); } Api;
-typedef struct { Sess *f0; u32 f4; u32 f8; s32 fC; } Res;
+typedef struct { char _p0[0x10]; u32 channel_count; char _p14[0x78]; u16 *member_ids; } Chan;
+typedef struct { char _p0[0x474]; s32 transport_handle; } Sess;
+typedef struct { char _p0[0x74]; s32 (*is_member)(s32, u8, u16, s32 *); } Api;
+typedef struct { Sess *connection; u32 client; u32 found; s32 channel; } Res;
 extern Api *net_transport_api;
 extern Chan *net_media_get_session(Sess *, u32);
 extern s32 dme_map_transport_error(s32);
@@ -21,10 +21,10 @@ s32 net_media_find_client_channel(Sess *conn, u32 client, Res *result) {
     if (result == 0) {
         return 0x17;
     }
-    result->f0 = conn;
-    result->f4 = client;
-    result->f8 = 0;
-    result->fC = 0;
+    result->connection = conn;
+    result->client = client;
+    result->found = 0;
+    result->channel = 0;
     if (client >= 0x100) {
         return 0x17;
     }
@@ -32,11 +32,11 @@ s32 net_media_find_client_channel(Sess *conn, u32 client, Res *result) {
     if (media == 0) {
         return 0x17;
     }
-    member_id = media->f8C[client];
-    for (channel = 0; channel < media->f10; channel++) {
-        if (dme_map_transport_error(net_transport_api->f74(conn->f474, channel, member_id, &is_member)) == 0 && is_member != 0) {
-            result->f8 = 1;
-            result->fC = channel;
+    member_id = media->member_ids[client];
+    for (channel = 0; channel < media->channel_count; channel++) {
+        if (dme_map_transport_error(net_transport_api->is_member(conn->transport_handle, channel, member_id, &is_member)) == 0 && is_member != 0) {
+            result->found = 1;
+            result->channel = channel;
             break;
         }
     }

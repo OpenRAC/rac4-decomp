@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 -malign-loops=2 */
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad000[0x1D4];
@@ -24,7 +25,7 @@ extern s32 moby_motion_update(u8 *);
 extern void moby_update_tint(u8 *, u8 *);
 extern void func_L01_005AC970(u8 *, s32, s32);
 extern s32 func_L01_005B93B8(void *, s32);
-extern s32 func_L01_00598028(void *, f32, f32, f32);
+extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 
 /* Refresh the saved position only when the object is less than 30 units away. */
 s32 func_L01_004C5758(u8 *object)
@@ -54,6 +55,6 @@ s32 func_L01_004C5758(u8 *object)
         vars->previous = self->position;
     }
     func_L01_005B93B8(object, 0);
-    func_L01_00598028(object, self->field32, vars->field1D4, 0.0f);
+    moby_set_far_drawing(object, self->field32, vars->field1D4, 0.0f);
     return 1;
 }

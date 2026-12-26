@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -mno-split-addresses -fno-strict-aliasing */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -13,9 +14,9 @@ typedef struct {
     s32 bottom;
 } ErrState;
 
-extern ErrState *func_L00_004F86B0();
-extern u8 D_004AD230[];
-extern u8 D_004AD238[];
+extern ErrState *ERR_get_state();
+extern u8 err_missing_file_text[];
+extern u8 err_missing_data_text[];
 
 /* Reads the next entry of the 16-slot error ring, removing it when remove is set, and reports its
    file and line and its data text and flags. Returns the error code, or 0 if empty. */
@@ -25,7 +26,7 @@ s64 err_get_error_values(s32 remove, void **file, s32 *line, void **data, s32 *f
     s64 code;
     void *file_name;
 
-    state = func_L00_004F86B0();
+    state = ERR_get_state();
     if (state->bottom == state->top) {
         return 0;
     }
@@ -39,7 +40,7 @@ s64 err_get_error_values(s32 remove, void **file, s32 *line, void **data, s32 *f
         if (line != NULL) {
             file_name = state->files[slot];
             if (file_name == NULL) {
-                *file = D_004AD230;
+                *file = err_missing_file_text;
                 *line = 0;
             } else {
                 *file = file_name;
@@ -49,7 +50,7 @@ s64 err_get_error_values(s32 remove, void **file, s32 *line, void **data, s32 *f
     }
     if (data != NULL) {
         if (state->data[slot] == 0) {
-            *data = D_004AD238;
+            *data = err_missing_data_text;
             if (flags != NULL) {
                 *flags = 0;
             }

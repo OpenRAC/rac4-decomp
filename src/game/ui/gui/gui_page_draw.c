@@ -17,18 +17,18 @@ typedef struct GuiPage {
 
 typedef struct {
     u8 pad0[0x10];
-    f32 f10;
-    f32 f14;
-} View;
+    f32 reference_width;
+    f32 reference_height;
+} GuiView;
 
-extern s32 func_00448A68(s32);
-extern View *func_00448A20(s32);
-extern u8 D_00171DEB[];
+extern s32 viewport_layout_for_view(s32);
+extern GuiView *viewport_get_record(s32);
+extern u8 widescreen_enabled[];
 extern s32 *hero_count_ptr;
-extern void func_00501B08(f32, f32);
-extern void func_00501B28(f32, f32);
-extern void func_00501CB8(void);
-extern s32 func_005014A0(void *);
+extern void gui_set_text_scale(f32, f32);
+extern void gui_set_reference_size(f32, f32);
+extern void gui_clip_reset(void);
+extern s32 gui_id_base_get(void *);
 extern void gui_screen_run_pre_draw(void *);
 extern void gui_screen_run_post_draw(void *);
 extern void gui_element_draw(void *, void *, void *, f32);
@@ -37,20 +37,20 @@ extern void gui_element_draw(void *, void *, void *, f32);
    callbacks, draws the root elements unless the skip counter is running (which it counts down),
    then the post-draw callbacks. */
 void gui_page_draw(GuiPage **page) {
-    View *view = func_00448A20(func_00448A68((*page)->view_index));
+    GuiView *view = viewport_get_record(viewport_layout_for_view((*page)->view_index));
     s32 i;
     s32 j;
     s32 off;
     s32 base;
-    if (D_00171DEB[0] != 0 && *hero_count_ptr == 2) {
-        func_00501B08(view->f10, 1.0f);
+    if (widescreen_enabled[0] != 0 && *hero_count_ptr == 2) {
+        gui_set_text_scale(view->reference_width, 1.0f);
     }
-    func_00501B28(view->f10, view->f14);
-    func_00501CB8();
+    gui_set_reference_size(view->reference_width, view->reference_height);
+    gui_clip_reset();
     for (i = 0; i < 16; i++) {
         (*page)->current_place = i;
         if ((*page)->screens[i] != NULL) {
-            if (func_005014A0((*page)->screens[i]) == 1) {
+            if (gui_id_base_get((*page)->screens[i]) == 1) {
                 gui_screen_run_pre_draw((*page)->screens[i]);
             }
         }
@@ -78,7 +78,7 @@ void gui_page_draw(GuiPage **page) {
     for (i = 0; i < 16; i++) {
         (*page)->current_place = i;
         if ((*page)->screens[i] != NULL) {
-            if (func_005014A0((*page)->screens[i]) == 1) {
+            if (gui_id_base_get((*page)->screens[i]) == 1) {
                 gui_screen_run_post_draw((*page)->screens[i]);
             }
         }

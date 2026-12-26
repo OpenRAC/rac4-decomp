@@ -51,7 +51,7 @@ typedef struct {
     f32 angle[4];
 } Moby;
 
-extern Joint *func_00477FE0(Moby *);
+extern Joint *moby_pvar_header_word08(Moby *);
 extern void matrix_get_euler_angles(vu0_q *, void *);
 
 
@@ -94,7 +94,7 @@ static __inline__ void multiply(vu0_q *out, const vu0_q *a, const vu0_q *m) {
 
 /* Puts a point and three angles into the axes of an object's joint: the point goes out, the turn to a quaternion. */
 s32 joint_to_local_frame(s32 unused, Moby *moby, vu0_q point, const f32 *angle, vu0_q *out, void *turn) {
-    Joint *joint = func_00477FE0(moby);
+    Joint *joint = moby_pvar_header_word08(moby);
     vu0_q inverse[4];
 
     if (joint == 0) {

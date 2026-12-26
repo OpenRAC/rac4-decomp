@@ -1,12 +1,13 @@
 #include "common.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 extern void func_L00_005B0038(void *, void *, s32);
 extern void func_L01_004409B0(u8 *arg0);
 extern s32 tracked_moby_slot_lacks_20ab(s32 arg0);
 extern void tracked_mobys_update();
-extern u8 *D_39D230[];
-extern s32 D_222A9C;
+extern u8 *tracked_mobys_short[];
+extern s32 draw_callbacks_short;
 
 /* runs func_L01_004409B0 on each live slot, then queues `tracked_mobys_update` */
 void func_L01_0047F050(s32 arg0) {
@@ -14,8 +15,8 @@ void func_L01_0047F050(s32 arg0) {
 
     for (i = 0; i < 0x19; i++) {
         if (tracked_moby_slot_lacks_20ab(i) == 0) {
-            func_L01_004409B0(D_39D230[i]);
+            func_L01_004409B0(tracked_mobys_short[i]);
         }
     }
-    func_L00_005B0038(&D_222A9C, tracked_mobys_update, arg0);
+    func_L00_005B0038(&draw_callbacks_short, tracked_mobys_update, arg0);
 }

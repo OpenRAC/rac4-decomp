@@ -49,7 +49,7 @@ typedef struct {
     u8 pad000[0x2B0];
     Moby *body;
     u8 pad2B4[0x2C8 - 0x2B4];
-    s32 f2C8;
+    s32 detonate_time;
     u8 pad2CC[0x2E8 - 0x2CC];
     s32 f2E8;
 } Vehicle;
@@ -58,7 +58,7 @@ typedef struct {
     u8 pad0000[0xA0];
     vu0_q position;
     u8 pad00B0[0x41E - 0xB0];
-    s16 f41E;
+    s16 explode_timer;
     u8 pad0420[0x25CC - 0x420];
     s32 state;
     u8 pad25D0[4];
@@ -83,37 +83,37 @@ typedef struct {
 typedef struct {
     u8 pad00[0x3C];
     f32 width;
-} Look;
+} RibbonStyle;
 
-extern s32 D_0021DE3C;
+extern s32 game_state;
 extern s32 game_frame_count;
-extern s32 D_0021EE54;
+extern s32 multiplayer_match_mode;
 extern s32 D_0021EE58;
 extern s32 D_00221388;
-extern u16 D_001F5EF0[];
+extern u16 player_tether_hint_record[];
 extern void *draw_callbacks;
 extern Slot cameras[];
-extern Player *D_003367B8[];
+extern Player *hero_pointers_pal[];
 extern s32 D_L01_0021EC5C;
 extern u8 D_L01_00221D10;
-extern Look D_L01_003AA350[];
+extern RibbonStyle player_tether_ribbon_style[];
 
-extern void func_00449A28(void *, void (*)(Moby *), Moby *);
-extern void func_00451A90(s32 *, End *, s32, Look *, s32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_00454480(s32, s32, f32);
-extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
-extern void func_0046C6B0(Moby *);
+extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
+extern void effect_pieces_randomize_motion(s32 *, End *, s32, RibbonStyle *, s32);
+extern s32 timer_tick_pal(s32 *);
+extern s32 color_mix_pal(s32, s32, f32);
+extern s32 message_request_pal(s16, s16, s16, s32, f32, f32, f32, f32);
+extern void moby_delete_pal(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 area_contains_point(vu0_q, s32);
 extern void sound_stop_by_index(s32, Moby *);
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void hero_take_damage(Player *, f32);
-extern s32 func_00540958(Player *);
+extern s32 hero_vehicle_is_wrecked(Player *);
 extern s32 func_L00_005A1078(void);
-extern void func_L01_00494B48(Moby *, Player *, Player *);
-extern void func_L01_00494EE0(Moby *);
-extern s32 func_L01_0062B6C0(s32, Moby *);
+extern void player_tether_draw_countdown(Moby *, Player *, Player *);
+extern void player_tether_draw(Moby *);
+extern s32 sound_voice_is_active(s32, Moby *);
 
 /* The length of a vector in the ground plane. */
 static __inline__ f32 flat_length(vu0_q v) {
@@ -170,8 +170,8 @@ void player_tether_update(Moby *moby) {
     f32 seconds, part;
     Player *player;
 
-    if (D_0021EE54 != 0 || D_0021EE58 != 1) {
-        func_0046C6B0(moby);
+    if (multiplayer_match_mode != 0 || D_0021EE58 != 1) {
+        moby_delete_pal(moby);
         return;
     }
     vars = moby->vars;
@@ -182,7 +182,7 @@ void player_tether_update(Moby *moby) {
         vars->seconds = -1;
         vars->left = (f32)vars->time * 50.0f;
         for (spark = 0; spark < 2; spark++) {
-            func_00451A90(&D_00221388, vars->ends[spark], 2, D_L01_003AA350, 1);
+            effect_pieces_randomize_motion(&D_00221388, vars->ends[spark], 2, player_tether_ribbon_style, 1);
             for (end = 0; end < 2; end++) {
                 vars->ends[spark][end].f8 = 0;
                 vars->ends[spark][end].fC = 0;
@@ -195,7 +195,7 @@ void player_tether_update(Moby *moby) {
         active = 0;
     }
     riding = 0;
-    for (i = 0, player = D_003367B8[0]; i < 10; i++, player = D_003367B8[i]) {
+    for (i = 0, player = hero_pointers_pal[0]; i < 10; i++, player = hero_pointers_pal[i]) {
         if (player != 0) {
             players[i] = player;
             if (vars->area != -1) {
@@ -203,12 +203,12 @@ void player_tether_update(Moby *moby) {
                     active = 0;
                 }
             }
-            if (D_0021DE3C == 1 || D_0021DE3C == 2 || cameras[0].weapon->f86 == 0x13 || func_L00_005A1078() != 0) {
+            if (game_state == 1 || game_state == 2 || cameras[0].weapon->f86 == 0x13 || func_L00_005A1078() != 0) {
                 active = 0;
             }
             if (player->health <= 0.0f || player->state == 0x39 || player->state == 0x68 || player->state == 0x6A
                 || player->state == 0x76 || player->state == 0x7A || player->state == 0x7B || player->state == 0x7E
-                || player->state == 0x7F || player->state == 0x94 || player->state == 0x99 || func_00540958(player) != 0) {
+                || player->state == 0x7F || player->state == 0x94 || player->state == 0x99 || hero_vehicle_is_wrecked(player) != 0) {
                 active = 0;
             }
             if (D_L01_0021EC5C != 0) {
@@ -229,15 +229,15 @@ void player_tether_update(Moby *moby) {
         part = seconds / 10.0f;
         for (spark = 0; spark < 2; spark++) {
             for (end = 0; end < 2; end++) {
-                vars->ends[spark][end].near = func_00454480(0x803030F0, 0x80F03030, part);
-                vars->ends[spark][end].far = func_00454480(0x803030F0, 0x80F03030, part);
+                vars->ends[spark][end].near = color_mix_pal(0x803030F0, 0x80F03030, part);
+                vars->ends[spark][end].far = color_mix_pal(0x803030F0, 0x80F03030, part);
             }
         }
-        D_L01_003AA350[0].width = (1.0f - part) * 0.07f;
-        if (func_L01_0062B6C0(0, moby) == 0) {
-            func_004E2EF0(0, 4, moby);
+        player_tether_ribbon_style[0].width = (1.0f - part) * 0.07f;
+        if (sound_voice_is_active(0, moby) == 0) {
+            sound_play_moby_pal(0, 4, moby);
         }
-        if (func_00453CE8(&vars->left) != 0) {
+        if (timer_tick_pal(&vars->left) != 0) {
             s32 which, bit;
 
             for (which = 0, bit = 1; which < 2; which++) {
@@ -247,21 +247,21 @@ void player_tether_update(Moby *moby) {
                     }
                     if (players[which]->vehicle != 0 && players[which]->vehicle->body != 0) {
                         players[which]->vehicle->body->f67 = 9;
-                        players[which]->vehicle->f2C8 = 0;
+                        players[which]->vehicle->detonate_time = 0;
                         players[which]->vehicle->f2E8 = 0;
                     } else {
                         D_L01_00221D10 = 1;
                         hero_take_damage(players[which], 1000.0f);
-                        players[which]->f41E = 1;
+                        players[which]->explode_timer = 1;
                     }
                 }
             }
         }
         if (is_first_alive(vars->punished) || !(vars->punished & 2)) {
-            func_L01_00494B48(moby, players[0], players[1]);
-            func_00449A28(&draw_callbacks, func_L01_00494EE0, moby);
-            if (D_001F5EF0[0] == 0) {
-                func_0045DFC8(0x2F53, 0x634, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+            player_tether_draw_countdown(moby, players[0], players[1]);
+            callback_list_append_pal(&draw_callbacks, player_tether_draw, moby);
+            if (player_tether_hint_record[0] == 0) {
+                message_request_pal(0x2F53, 0x634, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
             }
         }
     } else {

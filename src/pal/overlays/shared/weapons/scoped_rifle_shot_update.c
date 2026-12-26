@@ -6,7 +6,7 @@
 
 typedef struct {
     u8 pad0000[0x266D];
-    u8 f266D;
+    u8 is_local;
 } Player;
 
 typedef struct {
@@ -24,29 +24,29 @@ typedef struct {
     f32 spin;
     f32 fade;
     Player *player;
-} Shot;
+} ScopedRifleShotPvars;
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xAC - 0x21];
-    Shot *shot;
+    ScopedRifleShotPvars *shot;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
 } Moby;
 
-extern f32 func_00472F10(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
 extern void func_L01_00416CB0(Moby *);
-extern vu0_q func_L01_00417C48(Moby *);
+extern vu0_q scoped_rifle_shot_advance(Moby *);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_L01_00415C40(Moby *, vu0_q *);
-extern f32 func_00454328(f32, f32);
-extern void func_L01_004179C0(Moby *);
-extern void func_L01_00418AE8(Moby *);
+extern s32 scoped_rifle_shot_advance_and_hit(Moby *, vu0_q *);
+extern f32 angle_add_pal(f32, f32);
+extern void scoped_rifle_shot_queue_draw(Moby *);
+extern void scoped_rifle_shot_spawn_sprites(Moby *);
 extern s32 timer_tick_short(s16 *);
-extern void func_L01_00416AB8(Moby *, Moby *);
-extern void func_0046C6B0(Moby *);
+extern void scoped_rifle_send_hit(Moby *, Moby *);
+extern void moby_delete_pal(Moby *);
 
 /* 1 the first time it is asked in a state. */
 static __inline__ s32 state_begins(Moby *moby) {
@@ -96,22 +96,22 @@ static __inline__ vu0_q min_z(vu0_q v, vu0_q x) {
 
 /* Updates a shot: moves it until it hits something, leaves the level or runs out of time, then lets it fade out. */
 void scoped_rifle_shot_update(Moby *moby) {
-    Shot *shot = moby->shot;
+    ScopedRifleShotPvars *shot = moby->shot;
     vu0_q from;
     u8 outside;
 
-    switch (moby->f20) {
+    switch (moby->state) {
     case 0:
         if (state_begins(moby)) {
-            shot->f50 = func_00472F10(1.4f, 2.6f);
-            shot->f54 = func_00472F10(-2.1f, -3.8999999f);
+            shot->f50 = rand_range_signed_pal(1.4f, 2.6f);
+            shot->f54 = rand_range_signed_pal(-2.1f, -3.8999999f);
             if (shot->power) {
                 shot->f50 *= 40.0f;
                 shot->f54 *= 40.0f;
             }
             func_L01_00416CB0(moby);
         }
-        from = func_L01_00417C48(moby);
+        from = scoped_rifle_shot_advance(moby);
         outside = is_outside(moby->position);
         if (outside) {
             moby->position = max_x(moby->position, vu0_const_x(0x40A00000));
@@ -123,13 +123,13 @@ void scoped_rifle_shot_update(Moby *moby) {
             func_00474368(moby, 2, -1);
             break;
         }
-        if (func_L01_00415C40(moby, &from)) {
+        if (scoped_rifle_shot_advance_and_hit(moby, &from)) {
             func_00474368(moby, 1, -1);
         }
-        shot->spin = func_00454328(shot->spin, 0.08377581f);
-        func_L01_004179C0(moby);
+        shot->spin = angle_add_pal(shot->spin, 0.08377581f);
+        scoped_rifle_shot_queue_draw(moby);
         if (shot->power) {
-            func_L01_00418AE8(moby);
+            scoped_rifle_shot_spawn_sprites(moby);
         }
         if (timer_tick_short(&shot->timer)) {
             func_00474368(moby, 1, -1);
@@ -139,19 +139,19 @@ void scoped_rifle_shot_update(Moby *moby) {
         if (state_begins(moby)) {
             shot->timer = 25;
         }
-        if (shot->player && shot->player->f266D && shot->f49 && !shot->f4B) {
-            func_L01_00416AB8(moby, 0);
+        if (shot->player && shot->player->is_local && shot->f49 && !shot->f4B) {
+            scoped_rifle_send_hit(moby, 0);
         }
         shot->fade = shot->timer / 25.0f;
         shot->f4C += 0.01f;
-        shot->spin = func_00454328(shot->spin, 0.08377581f);
-        func_L01_004179C0(moby);
+        shot->spin = angle_add_pal(shot->spin, 0.08377581f);
+        scoped_rifle_shot_queue_draw(moby);
         if (timer_tick_short(&shot->timer)) {
             func_00474368(moby, 2, -1);
         }
         break;
     case 2:
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
         break;
     }
 }

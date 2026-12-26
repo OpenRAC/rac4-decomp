@@ -139,13 +139,13 @@ typedef struct {
 } __attribute__((aligned(64))) InputRpcBuf;
 
 extern InputState usb_input_state;
-extern InputRpcBuf D_001B9540;
+extern InputRpcBuf usb_input_rpc_buffer;
 extern s32 sce_sif_call_rpc(void *, s32, s32, void *, s32, void *, s32, void *, void *);
-extern s32 func_00126BE0(s32);
-extern void func_00154240(void);
+extern s32 wait_sema(s32);
+extern void usb_input_rpc_end(void);
 extern s32 usb_keyboard_attach(u8 *device);
 extern s32 usb_mouse_attach(u8 *device);
-extern void func_00153170(s32 id);
+extern void usb_input_disconnect_device(s32 id);
 extern void usb_keyboard_handle_report(InputReport *report);
 extern void usb_mouse_handle_report(u8 *report);
 
@@ -185,7 +185,7 @@ static __inline__ s32 queueKey(Keyboard *keyboard, InputReport *report, u8 key, 
     return 0;
 }
 
-extern u8 D_0016F8F8[8];
+extern u8 usb_keyboard_modifier_keys[8];
 
 /* Queues a press or release event for each of the eight modifier keys whose bit changed since
    the last report, and updates the held key bitmap. */
@@ -199,7 +199,7 @@ void usb_keyboard_queue_modifiers(Keyboard *keyboard, InputReport *report) {
         u8 mask = 1 << i;
 
         if (changed & mask) {
-            u8 key = D_0016F8F8[i];
+            u8 key = usb_keyboard_modifier_keys[i];
             s32 action = (modifiers & mask) ? 1 : 2;
 
             queueKey(keyboard, report, key, action);
@@ -214,10 +214,10 @@ static __inline__ void updateDevices(void)
     s32 i;
     s32 n;
     InputDevice *device;
-    InputDeviceArgs *args = &D_001B9540.devices;
+    InputDeviceArgs *args = &usb_input_rpc_buffer.devices;
 
-    sce_sif_call_rpc(&usb_input_state, 1, 1, args, 0x90, args, 0x90, func_00154240, args);
-    func_00126BE0(usb_input_state.reply);
+    sce_sif_call_rpc(&usb_input_state, 1, 1, args, 0x90, args, 0x90, usb_input_rpc_end, args);
+    wait_sema(usb_input_state.reply);
     if (usb_input_state.keyboardsConnected != args->keyboards) {
         usb_input_state.keyboardsConnected = args->keyboards;
     }
@@ -226,9 +226,9 @@ static __inline__ void updateDevices(void)
     }
     n = usb_input_state.keyboardCount + usb_input_state.mouseCount;
     for (i = 0; i < n; i++) {
-        device = &D_001B9540.devices.devices[i];
+        device = &usb_input_rpc_buffer.devices.devices[i];
         if (device->type == 0) {
-            func_00153170(device->id);
+            usb_input_disconnect_device(device->id);
         } else if (device->type == 1) {
             usb_keyboard_attach((u8 *)device);
         } else if (device->type == 2) {
@@ -237,7 +237,7 @@ static __inline__ void updateDevices(void)
     }
 }
 
-void func_00153AF0(void);
+void usb_input_send_init(void);
 
 /* Body of the keyboard and mouse thread: waits for a device to be connected, then loops forever
    reading reports and passing them to the keyboard or mouse handler. */
@@ -247,30 +247,30 @@ void usb_input_thread(void *unused) {
     InputReport *report;
     InputReadArgs *read;
 
-    D_001B9540.read.max = 16;
-    D_001B9540.devices.count = usb_input_state.keyboardCount + usb_input_state.mouseCount;
-    D_001B9540.devices.mice = 0;
-    D_001B9540.devices.keyboards = 0;
+    usb_input_rpc_buffer.read.max = 16;
+    usb_input_rpc_buffer.devices.count = usb_input_state.keyboardCount + usb_input_state.mouseCount;
+    usb_input_rpc_buffer.devices.mice = 0;
+    usb_input_rpc_buffer.devices.keyboards = 0;
     for (i = 0; i < usb_input_state.keyboardCount; i++) {
         usb_input_state.keyboards[i].device.id = -1;
     }
     for (i = 0; i < usb_input_state.mouseCount; i++) {
         usb_input_state.mice[i].device.id = -1;
     }
-    func_00153AF0();
+    usb_input_send_init();
     while (usb_input_state.keyboardsConnected == 0 && usb_input_state.miceConnected == 0) {
         updateDevices();
     }
     for (;;) {
-        if (D_001B9540.devices.keyboards != usb_input_state.keyboardsConnected || D_001B9540.devices.mice != usb_input_state.miceConnected) {
+        if (usb_input_rpc_buffer.devices.keyboards != usb_input_state.keyboardsConnected || usb_input_rpc_buffer.devices.mice != usb_input_state.miceConnected) {
             updateDevices();
         }
-        read = &D_001B9540.read;
-        sce_sif_call_rpc(&usb_input_state, 2, 1, read, 0x1D0, read, 0x1D0, func_00154240, read);
-        func_00126BE0(usb_input_state.reply);
+        read = &usb_input_rpc_buffer.read;
+        sce_sif_call_rpc(&usb_input_state, 2, 1, read, 0x1D0, read, 0x1D0, usb_input_rpc_end, read);
+        wait_sema(usb_input_state.reply);
         if (usb_input_state.closeRequest != 0) {
-            if (sce_sif_call_rpc(&usb_input_state, 4, 1, 0, 0, 0, 0, func_00154240, 0) >= 0) {
-                func_00126BE0(usb_input_state.reply);
+            if (sce_sif_call_rpc(&usb_input_state, 4, 1, 0, 0, 0, 0, usb_input_rpc_end, 0) >= 0) {
+                wait_sema(usb_input_state.reply);
             }
             usb_input_state.closeRequest = 0;
             continue;

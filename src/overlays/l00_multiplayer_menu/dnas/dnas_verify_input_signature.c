@@ -2,18 +2,19 @@
 /* Ported from rac3-decomp's func_L39_004D3B58 (src/levels/39_multiplayer_menu/L39_004D2AF8.c, GPL-3.0), the same code in both games. */
 #include "common.h"
 #include "dnas.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void dnas_block_driver_mp_menu(s32, s32, s32, u32);
 
 extern s32 dnas_des_decrypt_menu(u8 *, u8 *, u8 *, s32);
-extern void func_L00_0050E268(u8 *, s32, u8 *);
-extern s32 func_L00_005346D8(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
-extern s32 func_L00_0050F820(u8 *, u8 *, u32);
+extern void dnas_sha1_mp_menu(u8 *, s32, u8 *);
+extern s32 crypto_process_buffer_128_mp_menu(u8 *, s32, u8 *, u32, u8 *, s32, u32 *);
+extern s32 dnas_compare_bytes_protected(u8 *, u8 *, u32);
 extern s32 dnas_random_menu(void);
-extern u8 D_0049E790[];
-extern u8 D_0049E798[];
+extern u8 dnas_signature_key_decrypt_key[];
+extern u8 dnas_signature_encrypted_public_key[];
 
 /* Decrypts the built-in public key, hashes the first 0xFCC0 input bytes and compares that hash
    with the one recovered from the signature that follows. Returns 1 on match, 0 on mismatch, -1
@@ -32,25 +33,25 @@ s32 dnas_verify_input_signature(u8 *input) {
     public_key = key;
     digest = hash;
     {
-        u8 *src = D_0049E798;
+        u8 *src = dnas_signature_encrypted_public_key;
         u32 i;
         for (i = 0; i < 0xA2; i++) {
             public_key[i] = src[i];
         }
     }
-    if (dnas_des_decrypt_menu(public_key, D_0049E790, public_key, 6) < 0) {
+    if (dnas_des_decrypt_menu(public_key, dnas_signature_key_decrypt_key, public_key, 6) < 0) {
         status = -1;
         recovered = sig;
         goto wipe;
     }
-    func_L00_0050E268(input, 0xFCC0, digest);
+    dnas_sha1_mp_menu(input, 0xFCC0, digest);
     status = -1;
     recovered = sig;
-    if (func_L00_005346D8(input + 0xFCC0, 0x80, public_key, 0xA2, recovered, 0x80, &len) < 0) {
+    if (crypto_process_buffer_128_mp_menu(input + 0xFCC0, 0x80, public_key, 0xA2, recovered, 0x80, &len) < 0) {
         goto wipe;
     }
     if (len == 0x14) {
-        status = func_L00_0050F820(hash, recovered, 0x14) == 0;
+        status = dnas_compare_bytes_protected(hash, recovered, 0x14) == 0;
     }
 wipe:
     {

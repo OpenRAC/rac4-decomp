@@ -17,7 +17,7 @@ typedef struct MenuRequest {
 
 extern s32 libc_strlen(const char *);
 extern char *libc_strncpy(char *, const char *, s32);
-extern void func_L00_005C2988(char *, const char *, s32);
+extern void text_from_utf8_n_mp(char *, const char *, s32);
 extern s32 mp_message_type_parse(char *, s32 *, char **);
 extern MenuFlags *mp_message_type_get(s32);
 extern void mp_message_dispatch(MenuRequest *);
@@ -30,7 +30,7 @@ void func_L00_0070D2C0(s32 *arg0) {
     MenuFlags *data;
     s32 mode;
 
-    func_L00_005C2988(parsed, (char *)arg0 + 0x2C, libc_strlen((char *)arg0 + 0x2C));
+    text_from_utf8_n_mp(parsed, (char *)arg0 + 0x2C, libc_strlen((char *)arg0 + 0x2C));
     if (mp_message_type_parse(parsed, &entry, &text) != 0) {
         data = mp_message_type_get(entry);
         mode = 2;

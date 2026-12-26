@@ -2,17 +2,17 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type2 {
+typedef struct DsaKey {
     char _p0[0xC];
     s32 p;
     s32 q;
     s32 g;
-} Type2;
+} DsaKey;
 
 typedef struct EvpPkey {
     s32 type;
     char _p4[0x8];
-    Type2 *dsa;
+    DsaKey *dsa;
 } EvpPkey;
 
 void ERR_put_error(int, int, int, int, int);

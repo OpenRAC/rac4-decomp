@@ -25,7 +25,7 @@ typedef struct Type4 {
 } Type4;
 
 extern s32 bn_num_bits(Type2 *);
-extern s32 func_L00_00538508(Type2 *, unsigned long);
+extern s32 BN_set_word(Type2 *, unsigned long);
 extern Type4 *bn_mont_ctx_new(void);
 extern s32 bn_mont_ctx_set(Type4 *, Type2 *, Type3 *);
 extern void bn_init(Type2 *);
@@ -34,7 +34,7 @@ extern s32 bn_mod(Type2 *, Type2 *, Type2 *, Type3 *);
 extern s32 BN_mod_mul_montgomery(Type2 *, Type2 *, Type2 *, Type4 *, Type3 *);
 extern Type2 *func_L00_00546E60(void);
 extern s32 BN_is_bit_set(Type2 *, s32);
-extern s32 func_L00_005472D0(Type2 *, Type2 *, Type4 *, Type3 *);
+extern s32 bn_to_montgomery(Type2 *, Type2 *, Type4 *, Type3 *);
 extern void BN_MONT_CTX_free(Type4 *);
 extern void bn_clear_free(Type2 *);
 
@@ -56,7 +56,7 @@ s32 bn_mod_exp2_mont(Type2 *result, Type2 *base1, Type2 *exponent1, Type2 *base2
     bits1 = bn_num_bits(exponent1);
     bits2 = bn_num_bits(exponent2);
     if (bits1 == 0 && bits2 == 0) {
-        func_L00_00538508(r, 1);
+        BN_set_word(r, 1);
         return 1;
     }
     bits = (bits1 > bits2) ? bits1 : bits2;
@@ -145,7 +145,7 @@ s32 bn_mod_exp2_mont(Type2 *result, Type2 *base1, Type2 *exponent1, Type2 *base2
         start = 0;
         if (wstart < 0) break;
     }
-    func_L00_005472D0(result, r, mont, ctx);
+    bn_to_montgomery(result, r, mont, ctx);
     ret = 1;
 err:
     if (given_mont == 0 && mont != 0) BN_MONT_CTX_free(mont);

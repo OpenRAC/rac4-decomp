@@ -12,16 +12,16 @@ typedef struct {
     u8 pad2DC[0x18C];
     s32 f468;
     u8 pad46C[4];
-} Type1;
+} Camera;
 
-extern Type1 cameras[];
+extern Camera cameras[];
 extern s32 game_state;
 extern s32 D_0021E814;
 
 /* States 4 and 0x51 finish the entry. Other states reset both timers. */
 void func_L01_00524FA0(u8 *obj)
 {
-    Type1 *entry = &cameras[*(s32 *)(obj + 0x94)];
+    Camera *entry = &cameras[*(s32 *)(obj + 0x94)];
     u8 *sub = (u8 *)entry + 0x150;
     s32 index;
     s32 state;

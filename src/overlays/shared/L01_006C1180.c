@@ -7,7 +7,7 @@ extern s32 func_L00_00702698();
 extern s32 func_L00_007027E8();
 extern s32 current_mission;
 extern s32 current_level;
-extern u32 D_171C08[];
+extern u32 tip_seen_bits_short[];
 
 // Check whether the current entry is eligible and matches the slot and value in the current cycle.
 s32 func_L01_006C1180(void) {
@@ -19,7 +19,7 @@ s32 func_L01_006C1180(void) {
 
     record = func_006C1020();
     id = *(s32 *)record;
-    if (id == -1 || (*(u32 *)((u32)D_171C08 + (((u32)id >> 5) << 2)) & (1 << (id & 0x1F))) || func_L00_007027E8(record + 0xC) == 0) {
+    if (id == -1 || (*(u32 *)((u32)tip_seen_bits_short + (((u32)id >> 5) << 2)) & (1 << (id & 0x1F))) || func_L00_007027E8(record + 0xC) == 0) {
 fail:
         return 0;
     }

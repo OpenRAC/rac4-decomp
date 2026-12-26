@@ -20,7 +20,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -37,7 +37,7 @@ extern s32 timer_tick_short(s16 *);
 extern u32 color_mix(s32, s32, f32);
 extern f32 math_square(f32);
 extern void particle_free(Particle *);
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
@@ -57,7 +57,7 @@ void particle_update_limited_flight(Particle *particle) {
     end = (f32)vars->end_speed * 0.0078125f;
     reach = (f32)vars->reach * 0.0078125f;
     travelled = (f32)vars->travelled * 0.0078125f;
-    func_004EDD90(&particle->position, &particle->position, 0);
+    platform_carry_point(&particle->position, &particle->position, 0);
     t = 1.0f - (f32)particle->life / (f32)vars->life;
     if ((vars->flags & 1) == 0) {
         particle->color = color_mix(0x103080, vars->color, t) | (vars->alpha << 24);

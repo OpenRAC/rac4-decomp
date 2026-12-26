@@ -3,13 +3,13 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 func_01EA1858(s32 *a0, void *a1);
+extern s32 dme_start_client(s32 *a0, void *a1);
 extern s32 dme_map_transport_error(s32);
 extern s32 dme_lock(void);
 extern s32 dme_unlock(void);
-extern s32 func_01EA9D98(void *arg0);
+extern s32 dme_lock_init(void *arg0);
 extern s32 *dme_runtime[];
-extern s32 D_00167F00[];
+extern s32 dme_config_version[];
 extern s32 dme_init_count[];
 
 /* Checks the config version and fills in result. Shares the runtime if it already exists,
@@ -39,27 +39,27 @@ s32 dme_initialize(s32 *config, s32 *result) {
         result[1] = 0;
         return 0;
     }
-    if (*(s32 *)((u8 *)dme_runtime[0] + 0x24) != 0 || func_01EA9D98((u8 *)dme_runtime[0] + 0x28) != 0) {
+    if (*(s32 *)((u8 *)dme_runtime[0] + 0x24) != 0 || dme_lock_init((u8 *)dme_runtime[0] + 0x28) != 0) {
         result[1] = 0x2B;
         return 0x2B;
     }
     *(s32 *)((u8 *)dme_runtime[0] + 0x24) = version;
-    D_00167F00[0] = version;
+    dme_config_version[0] = version;
     status = dme_map_transport_error(dme_lock());
     if (status != 0) {
         return status;
     }
-    start_status = func_01EA1858(config, result);
+    start_status = dme_start_client(config, result);
     status = dme_map_transport_error(dme_unlock());
     if (status != 0) {
         return status;
     }
     if (start_status != 0) {
         dme_init_count[0] = version;
-        D_00167F00[0] = 0;
+        dme_config_version[0] = 0;
         return start_status;
     }
     dme_init_count[0] = version;
-    D_00167F00[0] = version;
+    dme_config_version[0] = version;
     return status;
 }

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_004700B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_004700C8(void *arg0, s32 *r, s32 *g, s32 *b);
-extern void *func_00476F50(void *);
+extern void moby_set_rgb(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void moby_get_rgb(void *arg0, s32 *r, s32 *g, s32 *b);
+extern void *moby_get_tint_vars(void *);
 
 typedef struct {
     s16 frames;
@@ -24,7 +24,7 @@ void moby_set_tint(void *moby, s32 mode, s32 color, TintState *tint) {
     s32 b;
 
     if (tint == 0) {
-        tint = (TintState *)func_00476F50(moby);
+        tint = (TintState *)moby_get_tint_vars(moby);
         if (tint == 0) {
             return;
         }
@@ -53,9 +53,9 @@ void moby_set_tint(void *moby, s32 mode, s32 color, TintState *tint) {
         b = tint->saved_color.b[2];
         g = tint->saved_color.b[1];
         r = tint->saved_color.b[0];
-        func_004700B0(moby, r, g, b);
+        moby_set_rgb(moby, r, g, b);
     } else if (tint->mode == 0) {
-        func_004700C8(moby, &r, &g, &b);
+        moby_get_rgb(moby, &r, &g, &b);
         tint->saved_color.w = ((*(u8 *)((u8 *)moby + 0x23)) << 24) | (b << 16) | (g << 8) | r;
     }
     tint->color = color;

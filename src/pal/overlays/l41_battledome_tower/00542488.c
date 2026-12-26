@@ -11,13 +11,13 @@ extern s32 D_00222160;
 extern s32 D_003DDA80[];
 extern char (*D_L00_0021E070)[16];
 extern char D_00220EA0[];
-extern u8 D_00171DB8[];
+extern u8 game_settings[];
 
-extern void func_00454B68(s32);
-extern const char *func_0045E850(s32);
+extern void font_select(s32);
+extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 libc_strlen(const char *);
-extern void func_00455288(f32, f32, f32, u64, const char *, s32, f32, s32, s32, u64, f32, f32);
+extern void font_draw_string(f32, f32, f32, u64, const char *, s32, f32, s32, s32, u64, f32, f32);
 extern void font_draw_scaled(u64, const char *, s32, f32, f32, f32);
 
 /* Draw the active display slots below the current lines and restore the previous font. */
@@ -58,7 +58,7 @@ s32 func_00542488(void)
     }
     old = font_current;
     if (*hero_count_ptr >= 2) {
-        func_00454B68(0);
+        font_select(0);
     }
     n = 2;
     if (*hero_count_ptr <= n) {
@@ -82,12 +82,12 @@ s32 func_00542488(void)
         b = D_00354630.displaySlots[i].x4;
         a = D_00354630.displaySlots[i].x0;
         if (b >= 0 && a >= 0) {
-            str = func_0045E850(D_003DDA80[D_00354630.displaySlots[i].x8]);
+            str = text_get(D_003DDA80[D_00354630.displaySlots[i].x8]);
             libc_sprintf(buf, D_00220EA0, D_L00_0021E070[a], str, D_L00_0021E070[b]);
-            if (D_00171DB8[0xB3] != 0) {
+            if (game_settings[0xB3] != 0) {
                 fy = (f32)y;
                 len = libc_strlen(buf);
-                func_00455288(13.0f, fy, scale * 0.75f, (s32)0x90FFFFFF, buf, len, scale, 0, 0, 0x80000000, 0.0f, 0.0f);
+                font_draw_string(13.0f, fy, scale * 0.75f, (s32)0x90FFFFFF, buf, len, scale, 0, 0, 0x80000000, 0.0f, 0.0f);
             } else {
                 fy = (f32)y;
                 len = libc_strlen(buf);
@@ -96,6 +96,6 @@ s32 func_00542488(void)
             y += step;
         }
     }
-    func_00454B68(old);
+    font_select(old);
     return 0;
 }

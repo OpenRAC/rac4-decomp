@@ -1,6 +1,7 @@
 /* cflags: @ee29-01 -O2 -G2 */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 /* @(#)fdlibm.h 5.1 93/09/24 */
 /*
@@ -49,7 +50,7 @@ typedef union
 typedef s32 __int32_t;
 
 static const double one = 1.0;
-extern const double D_00193840[];
+extern const double fmod_signed_zeros[];
 
 double ieee754_fmod(double x, double y)
 {
@@ -79,7 +80,7 @@ double ieee754_fmod(double x, double y)
 	if(hx<=hy) {
 	    if((hx<hy)||(lx<ly)) return x;	/* |x|<|y| return x */
 	    if(lx==ly)
-		return D_00193840[(__uint32_t)sx>>31];	/* |x|=|y| return x*0*/
+		return fmod_signed_zeros[(__uint32_t)sx>>31];	/* |x|=|y| return x*0*/
 	}
 
     /* determine ix = ilogb(x) */
@@ -133,7 +134,7 @@ double ieee754_fmod(double x, double y)
 	    if(hz<0){hx = hx+hx+(lx>>31); lx = lx+lx;}
 	    else {
 		if((hz|lz)==0) 		/* return sign(x)*0 */
-		    return D_00193840[(__uint32_t)sx>>31];
+		    return fmod_signed_zeros[(__uint32_t)sx>>31];
 		hx = hz+hz+(lz>>31); lx = lz+lz;
 	    }
 	}
@@ -142,7 +143,7 @@ double ieee754_fmod(double x, double y)
 
     /* convert back to floating value and restore the sign */
 	if((hx|lx)==0) 			/* return sign(x)*0 */
-	    return D_00193840[(__uint32_t)sx>>31];
+	    return fmod_signed_zeros[(__uint32_t)sx>>31];
 	while(hx<0x00100000) {		/* normalize x */
 	    hx = hx+hx+(lx>>31); lx = lx+lx;
 	    iy -= 1;

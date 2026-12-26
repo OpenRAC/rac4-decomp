@@ -1,5 +1,6 @@
 /* cflags: -G8 -fschedule-insns -fschedule-insns2 */
 #include "common.h"
+#include "names/level_01.h"
 #define __int128 long long
 #define __int64 long
 #define __int16 short
@@ -8,9 +9,9 @@ typedef int bool;
 typedef u8 _BYTE; typedef u16 _WORD; typedef s32 _DWORD; typedef u64 _QWORD; typedef unsigned long long _OWORD;
 typedef u8 _BOOL1; typedef u16 _BOOL2; typedef u32 _BOOL4; typedef u64 _BOOL8;
 int func_0056FBC0(int arg0);
-extern u8 D_003AAED8[];
+extern u8 wandering_character_line_table[];
 /* Returns 1 when func_0056FBC0 is true for any of the three entries (other than -1) in the row
-   of D_003AAED8 picked by pvar 0x380, else 0. */
+   of `wandering_character_line_table` picked by pvar 0x380, else 0. */
 int func_L01_004BDA50(int moby)
 {
   int slot; // $s0
@@ -18,7 +19,7 @@ int func_L01_004BDA50(int moby)
   int i; // $v0
   int *entry;
   int off;
-  int *base = (int *)D_003AAED8;
+  int *base = (int *)wandering_character_line_table;
   bool found; // dc
   int result; // $v0
 

@@ -2,8 +2,8 @@
 #include "common.h"
 #include "names/net.h"
 
-extern void func_01EB7160(void *, u16, s32, void *, void *);
-extern s32 func_01EA8BD0(u64, u64);
+extern void net_peer_get_address(void *, u16, s32, void *, void *);
+extern s32 rt_addresses_equal(u64, u64);
 
 typedef struct __attribute__((packed)) P8 { u64 v; } P8;
 
@@ -24,12 +24,12 @@ s32 net_session_find_peer_by_address(void *session, void *description, u16 *out_
         index = 0;
         do {
             matched = 0;
-            func_01EB7160(session, index, 0, buf, &port);
+            net_peer_get_address(session, index, 0, buf, &port);
             k0 = ((P8 *)description)->v;
-            func_01EA8BD0(((P8 *)buf)->v, k0);
-            func_01EB7160(session, index, 1, buf, &port);
+            rt_addresses_equal(((P8 *)buf)->v, k0);
+            net_peer_get_address(session, index, 1, buf, &port);
             k1 = ((P8 *)((u8 *)description + 8))->v;
-            if (func_01EA8BD0(((P8 *)buf)->v, k1) != 0) {
+            if (rt_addresses_equal(((P8 *)buf)->v, k1) != 0) {
                 matched = port == *(s32 *)((u8 *)description + 0x14);
             }
             if (matched != 0) {

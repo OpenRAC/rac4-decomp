@@ -3,9 +3,9 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-/* Walks the 0x34-byte records at D_1B23C8 (256 of them), releasing each one whose word at +0x30 is set; then releases D_1B23C8 and the four globals `dme_next_handler_ids`, `dme_receive_handlers`, `dme_dispatch_buffer`, `dme_receive_counts` that are set, and clears `dme_dispatch_ready`. */
+/* Walks the 0x34-byte records at `dme_assemblies_short` (256 of them), releasing each one whose word at +0x30 is set; then releases `dme_assemblies_short` and the four globals `dme_next_handler_ids`, `dme_receive_handlers`, `dme_dispatch_buffer`, `dme_receive_counts` that are set, and clears `dme_dispatch_ready`. */
 extern s32 dme_heap_free(s32 *);
-extern u8 *D_1B23C8[];
+extern u8 *dme_assemblies_short[];
 extern s32 dme_dispatch_buffer[];
 extern s32 dme_receive_handlers[];
 extern s32 dme_next_handler_ids[];
@@ -19,18 +19,18 @@ s32 dme_dispatch_destroy(void) {
     s32 offset;
     u32 i;
 
-    if (D_1B23C8[0] != NULL) {
+    if (dme_assemblies_short[0] != NULL) {
         i = 0;
         offset = 0;
         do {
-            entry = (u8 *)((u32)offset + (u32)D_1B23C8[0]);
+            entry = (u8 *)((u32)offset + (u32)dme_assemblies_short[0]);
             offset += 0x34;
             if (*(s32 *)(entry + 0x30) != 0) {
                 dme_heap_free((s32 *)(entry + 0x30));
             }
             i += 1;
         } while (i < 0x100U);
-        dme_heap_free((s32 *)D_1B23C8);
+        dme_heap_free((s32 *)dme_assemblies_short);
     }
     if (dme_next_handler_ids[0] != 0) {
         dme_heap_free(dme_next_handler_ids);

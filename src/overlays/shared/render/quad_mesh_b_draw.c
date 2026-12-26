@@ -11,10 +11,10 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     u64 f70;
-    u64 f78;
-    u64 f80;
-    u64 f88;
-} Quad;
+    u64 tex0_register;
+    u64 tex1_register;
+    u64 alpha_register;
+} GsQuad;
 
 /* Three axes. */
 typedef struct {
@@ -43,20 +43,20 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern u64 func_00448F98(s32, s32);
-extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void gfx_draw_textured_quad(void *, GsQuad *, s32, s32);
 extern vu0_q camera_position;
-extern Corner D_003A3E30[50][4];
-extern f32 D_003A4150[][2];
+extern Corner quad_mesh_b_faces[50][4];
+extern f32 quad_mesh_b_texcoords[][2];
 extern s32 quad_corners;
 
 /* The points of the mesh, the direction each quad faces, and the middle of each quad. */
-extern vu0_q D_003A37F0[];
-extern vu0_q D_003A4480[];
-extern vu0_q D_003A47A0[];
-vu0_q *quad_mesh_b_points = D_003A37F0;
-vu0_q *quad_mesh_b_normals = D_003A4480;
-vu0_q *quad_mesh_b_centers = D_003A47A0;
+extern vu0_q quad_mesh_b_points_array[];
+extern vu0_q quad_mesh_b_normals_array[];
+extern vu0_q quad_mesh_b_centers_array[];
+vu0_q *quad_mesh_b_points = quad_mesh_b_points_array;
+vu0_q *quad_mesh_b_normals = quad_mesh_b_normals_array;
+vu0_q *quad_mesh_b_centers = quad_mesh_b_centers_array;
 
 /* A vector scaled to length 1. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -105,7 +105,7 @@ static __inline__ void put_unit(vu0_q *out, const f32 *v) {
 /* Draws a fixed mesh of 50 textured quads in the frame of the object, in blue with the opacity of the object and
    transparent along one edge. */
 void quad_mesh_b_draw(Moby *moby) {
-    Quad quad;
+    GsQuad quad;
     vu0_q matrix[4];
     vu0_q *m;
     Vars *vars;
@@ -114,9 +114,9 @@ void quad_mesh_b_draw(Moby *moby) {
     for (n = 3; n != -1; n--) {
     }
     vars = moby->vars;
-    quad.f78 = func_00448F98(0xF, 1);
-    quad.f80 = 0xFF9000000260UL;
-    quad.f88 = 0x8000000048UL;
+    quad.tex0_register = texture_cache_get_tex0(0xF, 1);
+    quad.tex1_register = 0xFF9000000260UL;
+    quad.alpha_register = 0x8000000048UL;
     quad.f70 = 0;
     place(matrix, moby->basis, &moby->position);
     ((f32 *)&matrix[3])[3] = 1.0f;
@@ -133,14 +133,14 @@ void quad_mesh_b_draw(Moby *moby) {
         point = vu0_turn(quad_mesh_b_normals[i], m);
         dot(way, point);
         for (j = 0; j < 4; j++) {
-            s32 a = D_003A3E30[i][j].vertex;
-            s32 b = D_003A3E30[i][j].uv;
+            s32 a = quad_mesh_b_faces[i][j].vertex;
+            s32 b = quad_mesh_b_faces[i][j].uv;
             const f32 *v = (const f32 *)((a << 4) + (s32)quad_mesh_b_points);
 
             put_unit(&turned, v);
             quad.corner[j] = turned;
-            quad.uv[j][0] = D_003A4150[b][0];
-            quad.uv[j][1] = D_003A4150[b][1];
+            quad.uv[j][0] = quad_mesh_b_texcoords[b][0];
+            quad.uv[j][1] = quad_mesh_b_texcoords[b][1];
             if (((f32 *)v)[2] == 0.001432f) {
                 quad.color[j] = 0xFF0000;
             }

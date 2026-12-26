@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
 
-extern void func_00497980(s32);
-extern u8 D_31E898[];
+extern void ui_play_sound(s32);
+extern u8 leaderboard_menus_short[];
 
 static u8 D_21FC11 = 0;
 
@@ -11,9 +13,9 @@ void func_004D7448(s32 arg0) {
     u8 temp_a1;
 
     temp_a1 = D_21FC11;
-    root = arg0 * 0x528 + D_31E898;
+    root = arg0 * 0x528 + leaderboard_menus_short;
     *(s32 *)root = 1;
     if (temp_a1 == 0) {
-        func_00497980(6);
+        ui_play_sound(6);
     }
 }

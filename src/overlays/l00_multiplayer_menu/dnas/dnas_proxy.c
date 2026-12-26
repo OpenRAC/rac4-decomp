@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -11,9 +12,9 @@ typedef struct {
 } MenuHostState;
 
 extern char *libc_strncpy(char *, const char *, u32);
-extern s32 D_L00_004885AC[];
-extern MenuHostState D_L00_004885B0[];
-extern char D_L00_004887B4[];
+extern s32 dnas_initialized_l00[];
+extern MenuHostState dnas_session_l00[];
+extern char dnas_proxy_host[];
 
 /* Sets the HTTP proxy host and port when `mode` is 1, otherwise turns the proxy off. Returns -11
    for a missing name or port, -8 when DNAS is not initialized and -5 when the host is too long. */
@@ -26,11 +27,11 @@ s32 dnas_proxy(s32 mode, const char *name, u16 port)
     if (name == NULL || port == 0) {
         return -11;
     }
-    if (D_L00_004885AC[0] == 0) {
+    if (dnas_initialized_l00[0] == 0) {
         return -8;
     }
     if (mode == 1) {
-        char *host = D_L00_004887B4;
+        char *host = dnas_proxy_host;
         libc_strncpy(host, name, 0x200);
         proxy = (MenuHostState *)(host - 0x204);
         terminator = proxy->host[0x1FF];
@@ -41,7 +42,7 @@ s32 dnas_proxy(s32 mode, const char *name, u16 port)
         }
         proxy->mode = mode;
     } else {
-        D_L00_004885B0->mode = 0;
+        dnas_session_l00->mode = 0;
     }
     return 0;
 }

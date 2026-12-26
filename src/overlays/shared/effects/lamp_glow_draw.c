@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 pad0[0xF8];
-    f32 fF8;
+    f32 yaw;
 } Vars;
 
 typedef struct {
@@ -34,7 +34,7 @@ extern struct {
     void *texcoords;
 } quad_colors;
 extern u8 strip_texcoord_sets[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern Offset D_002219D0[];
 extern void points_rotate_about_center(void *, u64, s32, void *, f32);
 
@@ -64,7 +64,7 @@ static __inline__ void scroll(void *sheet, Offset offset, f32 phase) {
 
 /* A corner of a sheet of one by one. */
 static __inline__ vu0_q corner(s32 index) {
-    return D_003AC880[index];
+    return unit_square_corners[index];
 }
 
 /* A corner turned by the four rows of a sheet. */
@@ -153,7 +153,7 @@ void lamp_glow_draw(Moby *moby, vu0_q *frame, vu0_q direction, f32 charge, f32 f
             gs_set_texture(&quad_corners, 0x39);
             gs_set_blend_mode(&quad_corners, 0, 2, 1);
             copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
-            scroll(&quad_corners, offset, vars->fF8);
+            scroll(&quad_corners, offset, vars->yaw);
             place_at(moby->basis, &position, width, height);
             draw_buffers_submit_quad(&quad_corners, 1);
         }
@@ -171,7 +171,7 @@ void lamp_glow_draw(Moby *moby, vu0_q *frame, vu0_q direction, f32 charge, f32 f
                 gs_set_texture(&quad_corners, 0x39);
                 gs_set_blend_mode(&quad_corners, 0, 2, 1);
                 copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
-                scroll(&quad_corners, offset, vars->fF8);
+                scroll(&quad_corners, offset, vars->yaw);
             }
             place(moby->basis, position, width, height);
             draw_buffers_submit_quad(&quad_corners, 1);

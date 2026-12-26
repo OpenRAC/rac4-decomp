@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
 typedef struct Type3 Type3;
@@ -20,8 +22,8 @@ typedef struct {
 } Type1;
 
 extern s32 current_view;
-extern void func_0046D258(Type1 *, s32, void *);
-extern void func_L00_00513A00(Type1 *, void *, s32, f32, f32, f32, f32);
+extern void moby_joint_world_position_pal(Type1 *, s32, void *);
+extern void dnas_request_write_size_word(Type1 *, void *, s32, f32, f32, f32, f32);
 
 /* When the object's handler reports the expected value, fetches a position and plays effect 0x76 there. */
 void func_L01_00412298(Type1 *a0) {
@@ -29,7 +31,7 @@ void func_L01_00412298(Type1 *a0) {
     Type3 *p = a0->fAC->f40;
 
     if (p->f14->f4C(p) == current_view) {
-        func_0046D258(a0, 0, buf);
-        func_L00_00513A00(a0, buf, 0x76, 1.0f, 0.0f, 0.0f, 0.9f);
+        moby_joint_world_position_pal(a0, 0, buf);
+        dnas_request_write_size_word(a0, buf, 0x76, 1.0f, 0.0f, 0.0f, 0.9f);
     }
 }

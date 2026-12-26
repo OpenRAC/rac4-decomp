@@ -26,8 +26,8 @@ typedef struct {
 extern u8 gs_state_cache[];
 extern Texture gs_clamp_mode_packets[];
 extern Blend gs_blend_mode_packets[];
-extern void func_0044BFA8(Quad *, vu0_q *, s32);
-extern void func_0044D668(void *, u64);
+extern void fx_quad_draw(Quad *, vu0_q *, s32);
+extern void gs_set_tex0_cached(void *, u64);
 extern void gs_set_register_cached(void *, s32, u64, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_clamp_mode(void *, s32);
@@ -39,10 +39,10 @@ void gfx_draw_textured_quad(void *list, Quad *quad, vu0_q *matrix, s32 flags) {
     s32 i;
 
     if (!gs_state_cache[0]) {
-        func_0044BFA8(quad, matrix, flags);
+        fx_quad_draw(quad, matrix, flags);
         return;
     }
-    func_0044D668(list, quad->registers[1]);
+    gs_set_tex0_cached(list, quad->registers[1]);
     texture = 0;
     for (i = 1; i < 5; i++) {
         if (quad->registers[0] == gs_clamp_mode_packets[i].value) {

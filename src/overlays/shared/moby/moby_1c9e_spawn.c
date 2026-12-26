@@ -17,7 +17,7 @@ typedef struct {
     s16 fAC;
     s16 fAE;
     u8 padB0[4];
-    s32 fB4;
+    s32 kind;
     f32 fB8;
     u8 fBC;
     u8 fBD;
@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     Vector position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xF];
     u8 f30;
     u8 pad31;
@@ -37,7 +37,7 @@ typedef struct {
     u8 pad34[0x78];
     Vars *vars;
     u8 padB0[8];
-    s32 fB8;
+    s32 parent;
 } Moby;
 
 extern Moby *moby_spawn(s32, s32);
@@ -63,13 +63,13 @@ Moby *moby_1c9e_spawn(s32 owner, Vector *position, f32 f0, f32 f1, s32 kind, f32
     }
     moby->f30 = 0xFF;
     moby->f32 = 0xFF;
-    moby->f20 = 0;
-    moby->fB8 = owner;
+    moby->state = 0;
+    moby->parent = owner;
     vars = moby->vars;
     moby->position = *position;
     vars->fA0 = f0;
     vars->fA4 = f1;
-    vars->fB4 = kind;
+    vars->kind = kind;
     vars->fB8 = f3;
     vars->fC0 = f2;
     vars->fBC = a;

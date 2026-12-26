@@ -2,14 +2,14 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct Type1 {
+typedef struct GameSettingEntry {
     s32 f0;
     s32 f4;
-    s32 f8;
+    s32 bit_mask;
     s32 fC;
-} Type1;
+} GameSettingEntry;
 
-extern Type1 mp_game_setting_table[];
+extern GameSettingEntry mp_game_setting_table[];
 
 /* Gets the bit mask of a game setting and the position of its lowest set bit, or -1 when the
    mask is empty. C adapted from rac3-decomp's func_L39_006CC1C0. */
@@ -18,7 +18,7 @@ void mp_game_settings_mask_shift(s32 setting, s32 *out_mask, s32 *out_shift) {
     s32 mask;
 
     i = 0;
-    mask = mp_game_setting_table[setting].f8;
+    mask = mp_game_setting_table[setting].bit_mask;
     *out_mask = mask;
     *out_shift = -1;
     if (!(mask & 1)) goto next;
@@ -28,7 +28,7 @@ void mp_game_settings_mask_shift(s32 setting, s32 *out_mask, s32 *out_shift) {
 next:
         i++;
         if (i >= 32) return;
-        if (!(((long)(u32)mp_game_setting_table[setting].f8 >> i) & 1)) continue;
+        if (!(((long)(u32)mp_game_setting_table[setting].bit_mask >> i) & 1)) continue;
         *out_shift = i;
         return;
     }

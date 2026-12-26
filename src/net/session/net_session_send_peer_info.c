@@ -2,13 +2,13 @@
 #include "pal/net_peers.h"
 #include "names/net.h"
 
-typedef struct { u8 pad[0x20]; u16 f20; u16 f22; } Hdr;
+typedef struct { u8 pad[0x20]; u16 f20; u16 f22; } PeerInfoMessage;
 extern s32 net_session_make_peer_info(void *a0, u16 key, void *buf);
 
 /* Sends the description of peer peer_index to every peer marked in its pending bit set and clears the
    marks, peer peer_index itself last. */
 s32 net_session_send_peer_info(void *session, u16 peer_index, u32 word_count) {
-    Hdr info;
+    PeerInfoMessage info;
     PalNetSpans spans;
     u8 *peer;
     u32 *p;

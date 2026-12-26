@@ -3,18 +3,18 @@
 #include "names/levels.h"
 
 typedef struct {
-    s64 f0;
-    u8 *f8;
+    s64 length;
+    u8 *content;
     u8 pad[0xA];
-    u8 f16;
-    u8 f17;
-} Type1;
+    u8 flags;
+    u8 first_byte;
+} BerNode;
 
-extern s32 ber_node_check_type(Type1 *arg0, s32 arg1);
+extern s32 ber_node_check_type(BerNode *arg0, s32 arg1);
 
 /* Reads the value of an INTEGER node as a signed integer of up to 8 bytes. Returns 0, 9 if too
    long, or a type error. */
-s32 ber_node_get_integer(Type1 *node, s64 *value) {
+s32 ber_node_get_integer(BerNode *node, s64 *value) {
     s32 status;
     u32 length;
     u32 i;
@@ -26,8 +26,8 @@ s32 ber_node_get_integer(Type1 *node, s64 *value) {
     if (status != 0) {
         return status;
     }
-    i = (node->f16 >> 2) & 1;
-    length = node->f0;
+    i = (node->flags >> 2) & 1;
+    length = node->length;
     if (length == 0) {
         *value = 0;
         return 0;
@@ -35,9 +35,9 @@ s32 ber_node_get_integer(Type1 *node, s64 *value) {
     if (length > 8) {
         return 9;
     }
-    p = node->f8;
+    p = node->content;
     if (i) {
-        c = node->f17;
+        c = node->first_byte;
     } else {
         c = *p++;
     }

@@ -3,18 +3,18 @@
 #include "names/pal/game.h"
 
 typedef struct { char _p0[0xC]; s32 fC; } Obj;
-typedef struct { char _p0[4]; s32 (*f4)(s32 *, Obj *); } Ops;
+typedef struct { char _p0[4]; s32 (*make_entry)(s32 *, Obj *); } Ops;
 typedef struct Entry {
-    s32 f0;
-    s32 f4;
-    Ops *f8;
+    s32 type;
+    s32 kind;
+    Ops *maker;
     s32 fC;
 } Entry;
 typedef struct Ctx {
     s32 f0;
-    s32 f4;
+    s32 type;
     s32 f8;
-    s32 (*fC)(struct Ctx *, s32, s32, Entry *, s32, s32);
+    s32 (*try_handler)(struct Ctx *, s32, s32, Entry *, s32, s32);
 } Ctx;
 typedef struct {
     s32 f0;
@@ -31,9 +31,9 @@ s32 func_00408110__pal(Src *src, Ctx *ctx, s32 kind, Obj *obj, s32 arg, Entry **
     s32 err = 0x221;
 
     for (; *list != 0; list++) {
-        if ((*list)->f0 == ctx->f4 && (*list)->f4 == kind) {
-            if ((*list)->f8 != 0) {
-                r = alg_fetch_or_make_entry(obj, &key, (*list)->f8);
+        if ((*list)->type == ctx->type && (*list)->kind == kind) {
+            if ((*list)->maker != 0) {
+                r = alg_fetch_or_make_entry(obj, &key, (*list)->maker);
                 if (r != 0) {
                     if (r == 0x206 || r == 0x20B || r == 0x207) {
                         return r;
@@ -44,7 +44,7 @@ s32 func_00408110__pal(Src *src, Ctx *ctx, s32 kind, Obj *obj, s32 arg, Entry **
             } else {
                 key = 0;
             }
-            r = ctx->fC(ctx, key, arg, *list, src->f4, arg2);
+            r = ctx->try_handler(ctx, key, arg, *list, src->f4, arg2);
             if (r != 0) {
                 if (r == 0x206 || r == 0x20B || r == 0x207) {
                     return r;

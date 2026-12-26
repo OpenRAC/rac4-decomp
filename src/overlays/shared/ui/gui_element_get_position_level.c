@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 typedef struct GuiElement GuiElement;
@@ -17,9 +18,9 @@ typedef struct {
     void *context;
 } GuiManager;
 extern GuiManager gui_manager_level[];
-extern GuiManager *func_005010E0(void);
-extern GuiElement *func_005005E8(void *, s32);
-extern u32 D_002203D0;
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, s32);
+extern u32 gui_element_type_key;
 /* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
 static inline GuiElement *resolve(s32 handle)
 {
@@ -29,18 +30,18 @@ static inline GuiElement *resolve(s32 handle)
     if (gui_manager_level[0].context)
         manager = gui_manager_level;
     else
-        manager = func_005010E0();
+        manager = gui_manager_init();
     page = 0;
     if (manager->context)
         page = *(void **)((u32)manager->context + ((u32) * (s32 *)((char *)manager->context + 0x14) << 2));
-    element = func_005005E8(page, handle);
-    if (element && element->vtable->supports(element, D_002203D0))
+    element = gui_page_find_element(page, handle);
+    if (element && element->vtable->supports(element, gui_element_type_key))
         return element;
     return 0;
 }
 typedef s32 (*Callback)(GuiElement *, float *, float *);
-extern char D_00343668[];
-extern Callback func_L00_0069FF00(void *, u32);
+extern char gui_get_position_handlers_level[];
+extern Callback gui_handlers_find_out_float2_level(void *, u32);
 /* Writes the position of the element with this id to x and y through the handler for its type.
    Returns the handler's result, or 0. */
 s32 gui_element_get_position_level(s32 element_id, float *x, float *y)
@@ -49,7 +50,7 @@ s32 gui_element_get_position_level(s32 element_id, float *x, float *y)
     GuiElement *element = resolve(element_id);
     if (element) {
         u32 type = element->vtable->type(element);
-        Callback callback = func_L00_0069FF00(D_00343668, type);
+        Callback callback = gui_handlers_find_out_float2_level(gui_get_position_handlers_level, type);
         if (callback)
             result = callback(element, x, y);
     }

@@ -1,12 +1,12 @@
 #include "common.h"
 
-typedef struct Type1 {
+typedef struct PartMoby {
     char pad[0x74];
     u16 f74;
-} Type1;
+} PartMoby;
 
 /* Place the selected bit in the appropriate object. */
-void func_004CD6B0(Type1 *first, Type1 *second, u32 bit)
+void func_004CD6B0(PartMoby *first, PartMoby *second, u32 bit)
 {
     if (bit < 5 || !second) {
         first->f74 = 1 << bit;

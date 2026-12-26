@@ -15,7 +15,7 @@ struct Rac4Allocator {
 struct Rac4AllocatorTable {
     u8 unknown[0xc];
     void *(*f0c)(Rac4Allocator *, u32, u32, s32, const char *);
-    void (*f10)(Rac4Allocator *, void *);
+    void (*deallocate)(Rac4Allocator *, void *);
 };
 
 /* Allocator and pointer are PS2 32-bit address words. */

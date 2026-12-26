@@ -7,7 +7,7 @@ typedef struct {
 } State;
 extern State D_003094F8[];
 extern s32 gui_context_current(void);
-extern void func_005014B0(void *);
+extern void gui_id_base_clear(void *);
 extern void func_004AFDB8(void);
 /* Per-frame handler of an overlay with a per-player state: clears state 1, removes the overlay
    in state 2, and calls func_004AFDB8 while flag bit 0 is set. */
@@ -21,7 +21,7 @@ void func_004AFD20(void *descriptor)
         state->mode = 0;
         break;
     case 2:
-        func_005014B0(descriptor);
+        gui_id_base_clear(descriptor);
         break;
     }
     if (state->flags & 1)

@@ -17,18 +17,18 @@ typedef struct {
     char f78[0x11];
     u8 f89;
     u8 pad8A[0x12];
-    u8 f9C[0x70];
+    u8 settings_block[0x70];
     s32 f10C;
-    s32 f110;
+    s32 connection_callback;
     s32 f114;
     s32 f118;
-} Type1;
+} ConnectParams;
 
 typedef struct {
     u8 pad0[0xD4];
-    u8 fD4[0x70];
+    u8 settings_block[0x70];
     u8 pad144[0x2C];
-} Type2;
+} DefaultConnectSettings;
 
 extern void *libc_memset(void *, s32, s32);
 extern void *libc_memcpy(void *, void *, s32);
@@ -37,13 +37,13 @@ extern char *libc_strncpy(char *, char *, s32);
 
 /* Zeroes the 0x11C-byte connection parameters and fills them: two strings (the one at +8
    probably the server address), a word at +0x18 (probably the port), and a block taken from
-   func_01EA2750. */
-void net_connect_params_init(Type1 *params, char *arg1, char *arg2, s32 port, s32 arg4) {
-    Type2 config;
+   `dme_default_connect_settings`. */
+void net_connect_params_init(ConnectParams *params, char *arg1, char *arg2, s32 port, s32 arg4) {
+    DefaultConnectSettings config;
 
     libc_memset(params, 0, 0x11C);
-    func_01EA2750((u8 *)&config);
-    libc_memcpy(params->f9C, config.fD4, 0x70);
+    dme_default_connect_settings((u8 *)&config);
+    libc_memcpy(params->settings_block, config.settings_block, 0x70);
     params->f34 = arg4;
     params->f0 = 1;
     if (arg1 != 0) {
@@ -60,7 +60,7 @@ void net_connect_params_init(Type1 *params, char *arg1, char *arg2, s32 port, s3
     params->f1C = 0;
     params->f20 = 0;
     params->f30 = 0;
-    params->f110 = 0;
+    params->connection_callback = 0;
     params->f114 = 0;
     params->f118 = 0;
 }

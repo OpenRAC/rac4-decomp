@@ -4,7 +4,7 @@
 #include "names/net.h"
 
 extern void libc_memcpy(u8 *, u8 *, s32);
-extern u32 func_01ED4038();
+extern u32 media_fragment_ring_find_message();
 
 typedef struct {
     u32 flags;
@@ -16,13 +16,13 @@ typedef struct {
     u32 head;
     u32 unk4;
     s32 count;
-} Hdr;
+} FragmentRingHeader;
 
 /* Copies the next complete fragmented message from the ring into `dst`. Returns its length, 0
    if none is complete, or -1 when `capacity` bytes are too few. */
 s32 media_fragment_ring_read(void *ring, u8 *dst, u32 capacity)
 {
-    Hdr *h = (Hdr *)ring;
+    FragmentRingHeader *h = (FragmentRingHeader *)ring;
     u32 ret;
     u32 seq;
     u32 start;
@@ -31,7 +31,7 @@ s32 media_fragment_ring_read(void *ring, u8 *dst, u32 capacity)
     u32 sz;
     u32 f;
 
-    ret = func_01ED4038();
+    ret = media_fragment_ring_find_message();
     if (ret == 0)
         return ret;
     if (capacity < ret)

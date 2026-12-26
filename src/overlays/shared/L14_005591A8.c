@@ -1,10 +1,11 @@
 #include "common.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 extern s32 group_find_nearest_tie(s32);
 extern s32 group_find_nearest_any_group(s32, s32);
-typedef struct { u8 pad0[0x10]; s16 f10; u8 pad12[0xC]; u8 f1E; u8 pad1F; } Type1;
-extern s32 D_172160[];
+typedef struct { u8 pad0[0x10]; s16 f10; u8 pad12[0xC]; u8 flags; u8 pad1F; } Type1;
+extern s32 online_session_state_short[];
 extern Type1 *D_223188;
 extern Type1 *D_2231E0[];
 
@@ -19,16 +20,16 @@ void func_L14_005591A8(s32 arg0, s32 arg1)
         idx = group_find_nearest_any_group(arg0, arg1);
     }
     if (idx >= 0) {
-        D_223188[idx].f1E |= 4;
-        if (D_172160[5] > 1) {
+        D_223188[idx].flags |= 4;
+        if (online_session_state_short[5] > 1) {
             s32 j;
-            for (j = 1; j < D_172160[5]; j++) {
-                D_2231E0[j][idx].f1E = D_223188[idx].f1E;
+            for (j = 1; j < online_session_state_short[5]; j++) {
+                D_2231E0[j][idx].flags = D_223188[idx].flags;
             }
         }
         D_223188[idx].f10 = 0x7F80;
-        if (D_172160[5] > 1) {
-            for (i = 1; i < D_172160[5]; i++) {
+        if (online_session_state_short[5] > 1) {
+            for (i = 1; i < online_session_state_short[5]; i++) {
                 D_2231E0[i][idx].f10 = 0x7F80;
             }
         }

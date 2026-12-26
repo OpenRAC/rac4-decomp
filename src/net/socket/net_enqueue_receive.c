@@ -6,20 +6,20 @@
 
 typedef struct Node {
     u8 pad0[0x4];
-    s32 f4;
+    s32 socket_id;
     u8 pad8[0x8];
-    s32 f10;
+    s32 id;
     u8 pad14[0x4];
-    void *f18;
-    u8 *f1C;
-    s32 f20;
-    s32 f24;
-    s32 f28;
+    void *first_span;
+    u8 *second_span;
+    s32 first_size;
+    s32 second_size;
+    s32 buffered;
     struct Node *f2C;
     u8 pad30[0x4];
-    struct Node *f34;
-    struct Node *f38;
-    struct Node *f3C;
+    struct Node *datagram_buffer;
+    struct Node *packet_list;
+    struct Node *next;
 } Node;
 
 extern void *libc_memcpy(u8 *, u8 *, s32);
@@ -42,30 +42,30 @@ s32 net_enqueue_receive(Node *packet) {
     queued = 0;
     packet->f2C = 0;
     while (socket != 0) {
-        if (socket->f10 == packet->f4) {
-            if (socket->f28 != 0) {
+        if (socket->id == packet->socket_id) {
+            if (socket->buffered != 0) {
                 socket->f2C = 0;
-                q = socket->f34;
-                libc_memcpy((u8 *)q, (u8 *)packet->f18, packet->f20);
-                len = packet->f20;
-                buf = socket->f34;
-                q->f20 = len;
-                q->f18 = buf;
+                q = socket->datagram_buffer;
+                libc_memcpy((u8 *)q, (u8 *)packet->first_span, packet->first_size);
+                len = packet->first_size;
+                buf = socket->datagram_buffer;
+                q->first_size = len;
+                q->first_span = buf;
                 dst = (u8 *)q + len;
-                if (packet->f1C != 0) {
-                    if (packet->f24 > 0) {
-                        libc_memcpy(dst, packet->f1C, packet->f24);
-                        q->f20 += packet->f24;
+                if (packet->second_span != 0) {
+                    if (packet->second_size > 0) {
+                        libc_memcpy(dst, packet->second_span, packet->second_size);
+                        q->first_size += packet->second_size;
                     }
                 }
-                q->f1C = 0;
-                q->f24 = 0;
+                q->second_span = 0;
+                q->second_size = 0;
                 q->f2C = 0;
             } else {
-                if (socket->f38 == 0) {
-                    socket->f38 = packet;
+                if (socket->packet_list == 0) {
+                    socket->packet_list = packet;
                 } else {
-                    q = socket->f38;
+                    q = socket->packet_list;
                     while (q != 0) {
                         if (q->f2C == 0) {
                             q->f2C = packet;
@@ -78,11 +78,11 @@ s32 net_enqueue_receive(Node *packet) {
             }
             socket = 0;
         } else {
-            socket = socket->f3C;
+            socket = socket->next;
         }
     }
     if (queued == 0) {
-        net_ring_release(net_receive_ring[0], packet->f18, packet->f1C);
+        net_ring_release(net_receive_ring[0], packet->first_span, packet->second_span);
     }
     return 0;
 }

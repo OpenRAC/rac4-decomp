@@ -2,12 +2,13 @@
 /* C adapted from rac3-decomp func_0012C088 (NTSC-U func_0012C088, commit 403f30a9) */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 extern s32 sceOpen(void *, s32);
 extern s32 sceRead(s32, void *, s32);
 extern void sceClose(s32);
-extern s32 func_0011EB90(void *);
-extern u8 D_00194A80[];
+extern s32 libc_atoi(void *);
+extern u8 str_rom0_romver[];
 
 /* Reads the first line of a system file and returns 1 if the number formed by its last digits is
    above 0x1315670, else 0. */
@@ -18,7 +19,7 @@ s32 checkModelVersion(void) {
     u32 i;
     s8 ch;
 
-    fd = sceOpen(D_00194A80, 1);
+    fd = sceOpen(str_rom0_romver, 1);
     if (fd < 0) {
         return -1;
     }
@@ -34,5 +35,5 @@ s32 checkModelVersion(void) {
         i++;
     }
     sceClose(fd);
-    return 0x1315670 < func_0011EB90(text + (i - 9));
+    return 0x1315670 < libc_atoi(text + (i - 9));
 }

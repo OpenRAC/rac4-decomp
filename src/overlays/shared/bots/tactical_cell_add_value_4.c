@@ -1,33 +1,34 @@
 #include "common.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
     u32 f0;
     u32 f4;
-    u16 f8;
-    u16 fA;
-    u32 fC;
+    u16 kind_0_value;
+    u16 kind_3_value;
+    u32 kind_4_value;
     u32 f10;
     u32 f14;
-    u32 f18;
-    u32 f1C;
-    u32 f20;
+    u32 kind_6_value;
+    u32 height;
+    u32 packed_position;
     u32 f24;
-    u32 f28;
+    u32 next;
     u32 f2C;
-} L01_00573560_Entry;
+} TacticalCell;
 
 typedef struct {
     u32 f0;
     u32 f4;
-    f32 f8;
+    f32 weight;
     u32 fC;
     u32 f10;
-    u16 f14;
+    u16 cell_id;
     u16 f16;
     u32 f18;
     u32 f1C;
-} L01_00573560_Obj1;
+} BrushHit;
 
 typedef struct {
     u32 f0;
@@ -36,20 +37,20 @@ typedef struct {
     u32 fC;
     u32 f10;
     u32 f14;
-    f32 f18;
-} L01_00573560_Obj0;
+    f32 amount;
+} TacticalBrush;
 
-extern L01_00573560_Entry D_0024F120[];
+extern TacticalCell tactical_cells[];
 
 /* Brush handler of kind 4: adds the brush amount times the hit weight to the cell's counter at
    +0xC, capped at 0x400. Returns the amount added. */
-f32 tactical_cell_add_value_4(L01_00573560_Obj0 *brush, L01_00573560_Obj1 *hit) {
-    L01_00573560_Entry *cell;
+f32 tactical_cell_add_value_4(TacticalBrush *brush, BrushHit *hit) {
+    TacticalCell *cell;
     f32 amount;
     s32 v;
 
-    amount = brush->f18 * hit->f8;
-    cell = &D_0024F120[hit->f14];
+    amount = brush->amount * hit->weight;
+    cell = &tactical_cells[hit->cell_id];
     v = *(u16 *)((u8 *)cell + 0xC) + (s32)amount;
     if (v >= 0x401) {
         v = 0x400;

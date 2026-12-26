@@ -1,7 +1,8 @@
 /* cflags: -Wuninitialized */
 #include "common.h"
+#include "names/pal/levels.h"
 
-s32 func_L00_005522A0(void *arg0) {
+s32 cancel_check_menu(void *arg0) {
     s32 (*var_2)(s32);
     s32 var_4;
     void *var_3;

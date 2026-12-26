@@ -1,19 +1,19 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct { s32 cap; s32 n; u64 *d; } S;
+typedef struct { s32 cap; s32 n; u64 *d; } BigNumber;
 
 typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
-    void *fC;
-    void *f10;
-    void *f14;
-    void *f18;
-} Type1;
+    void *mod_exp;
+    void *mod_exp_pair;
+    void *mod_exp_crt;
+    void *check_inverse_exists;
+    void *mod;
+    void *gcd;
+    void *mul_mod;
+} BigNumberOps;
 
-extern s32 bigint_mod_exp(S *, S *, S *, S *, s32);
+extern s32 bigint_mod_exp(BigNumber *, BigNumber *, BigNumber *, BigNumber *, s32);
 extern s32 bigint_mod_exp_pair();
 extern s32 bigint_mod_exp_crt();
 extern s32 bigint_check_inverse_exists();
@@ -23,41 +23,41 @@ extern s32 bigint_mul_mod();
 
 /* Fills a table of seven big number operations, using the built-in one for each argument that is
    null. */
-void alg_install_big_ops(Type1 *ops, void *mod_exp, void *b, void *mod_exp_crt, void *d, void *mod, void *f, void *g)
+void alg_install_big_ops(BigNumberOps *ops, void *mod_exp, void *b, void *mod_exp_crt, void *d, void *mod, void *f, void *g)
 {
     if (mod_exp != 0) {
-        ops->f0 = mod_exp;
+        ops->mod_exp = mod_exp;
     } else {
-        ops->f0 = bigint_mod_exp;
+        ops->mod_exp = bigint_mod_exp;
     }
     if (b != 0) {
-        ops->f4 = b;
+        ops->mod_exp_pair = b;
     } else {
-        ops->f4 = bigint_mod_exp_pair;
+        ops->mod_exp_pair = bigint_mod_exp_pair;
     }
     if (mod_exp_crt != 0) {
-        ops->f8 = mod_exp_crt;
+        ops->mod_exp_crt = mod_exp_crt;
     } else {
-        ops->f8 = bigint_mod_exp_crt;
+        ops->mod_exp_crt = bigint_mod_exp_crt;
     }
     if (d != 0) {
-        ops->fC = d;
+        ops->check_inverse_exists = d;
     } else {
-        ops->fC = bigint_check_inverse_exists;
+        ops->check_inverse_exists = bigint_check_inverse_exists;
     }
     if (mod != 0) {
-        ops->f10 = mod;
+        ops->mod = mod;
     } else {
-        ops->f10 = bigint_mod;
+        ops->mod = bigint_mod;
     }
     if (f != 0) {
-        ops->f14 = f;
+        ops->gcd = f;
     } else {
-        ops->f14 = bigint_gcd;
+        ops->gcd = bigint_gcd;
     }
     if (g != 0) {
-        ops->f18 = g;
+        ops->mul_mod = g;
     } else {
-        ops->f18 = bigint_mul_mod;
+        ops->mul_mod = bigint_mul_mod;
     }
 }

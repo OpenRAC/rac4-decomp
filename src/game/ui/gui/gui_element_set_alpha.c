@@ -19,8 +19,8 @@ typedef struct {
 } Manager;
 extern Manager gui_manager[];
 extern u32 D_00220AB8;
-extern Manager *func_005010E0(void);
-extern Object *func_005005E8(void *, u32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, u32);
 typedef s32 (*Callback)(Object *, f32);
 extern Callback gui_handlers_find_float(void *, u32);
 static inline Manager *getManager(void)
@@ -28,7 +28,7 @@ static inline Manager *getManager(void)
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_005010E0();
+    return gui_manager_init();
 }
 static inline Object *valid(Object *p)
 {
@@ -43,7 +43,7 @@ static inline Object *getTyped(u32 id)
     void *table = 0;
     if (state)
         table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
-    return valid(func_005005E8(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 extern char gui_set_alpha_handlers[];
 static inline Callback handler(u32 kind)

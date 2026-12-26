@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 typedef struct {
     u8 pad[0x20];
@@ -9,7 +10,7 @@ typedef struct {
     u8 gap[0x9f];
     vu0_q basis[3];
 } Object;
-extern void *D_L01_00222A9C;
+extern void *draw_callbacks_l01;
 extern void quad_mesh_b_draw(Object *);
 extern void callback_list_append(void **, void (*)(Object *), Object *);
 /* Update of the second quad mesh object: sets its three axes to the identity once, then queues
@@ -27,5 +28,5 @@ void quad_mesh_b_update(Object *moby)
         m[0] = vu0_rotate_lanes(y);
         moby->initialized = 1;
     }
-    callback_list_append(&D_L01_00222A9C, quad_mesh_b_draw, moby);
+    callback_list_append(&draw_callbacks_l01, quad_mesh_b_draw, moby);
 }

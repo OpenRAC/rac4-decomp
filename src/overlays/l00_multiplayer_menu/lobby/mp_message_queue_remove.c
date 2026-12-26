@@ -2,8 +2,8 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-extern void *func_L00_007099F0(void);
-void *D_00220A0C = 0;
+extern void *mp_message_queue_pop(void);
+void *mp_message_free_list = 0;
 void *mp_message_queue_head = 0;
 void *mp_message_queue_tail = 0;
 
@@ -19,10 +19,10 @@ void mp_message_queue_remove(s32 type_index, s32 sender_id) {
     first_kept = 0;
     done = 0;
     do {
-        record = func_L00_007099F0();
+        record = mp_message_queue_pop();
         if (record != 0) {
             if (*(s32 *)record != type_index || (sender_id != -1 && sender_id != *(s32 *)((u8 *)record + 8))) {
-                D_00220A0C = *(void **)((u8 *)D_00220A0C + 0x19C);
+                mp_message_free_list = *(void **)((u8 *)mp_message_free_list + 0x19C);
                 *(void **)((u8 *)record + 0x19C) = 0;
                 if (last_kept != 0) {
                     *(void **)((u8 *)last_kept + 0x19C) = record;

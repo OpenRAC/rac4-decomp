@@ -25,18 +25,18 @@ typedef struct {
     s32 f20;
     s32 f24;
     s32 f28;
-} Ring;
+} LightBeamRing;
 
 typedef struct {
     u8 pad00[0x23];
     u8 f23;
-} Body;
+} HeroMoby;
 
 typedef struct {
     u8 pad0000[0x2662];
     u8 f2662;
     u8 pad2663[0x2EF0 - 0x2663];
-    Body *f2EF0;
+    HeroMoby *moby;
 } Player;
 
 typedef struct {
@@ -66,14 +66,14 @@ extern s32 *quad_colors;
 extern void *quad_uvs;
 extern s32 draw_camera;
 extern vu0_q camera_basis[3];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern s32 color_mix(s32, s32, f32);
-extern void draw_glow_tube(void *, vu0_q *, Ring *, s32, s32, f32, f32, s32, s32, s32);
+extern void draw_glow_tube(void *, vu0_q *, LightBeamRing *, s32, s32, f32, f32, s32, s32, s32);
 
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -87,7 +87,7 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 
 /* One corner of a sheet. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003AC880[i];
+    return unit_square_corners[i];
 }
 
 /* A point turned and moved by a matrix. */
@@ -198,7 +198,7 @@ void func_L01_00517048(Moby *moby) {
         Point angle;
         vu0_q turn[4];
         f32 sc[2];
-        Ring rings[2];
+        LightBeamRing rings[2];
         vu0_q none;
         vu0_q x, y, z, w, offset;
         s32 acc;
@@ -257,7 +257,7 @@ void func_L01_00517048(Moby *moby) {
             rings[0].color = 0xFF208020;
             rings[1].color = color_mix(0xFF208020, 0x208020, (vars->timer - 60.0f) / 40.0f);
         } else if (vars->timer >= 0x10) {
-            vars->player->f2EF0->f23 = 0;
+            vars->player->moby->f23 = 0;
             vars->player->f2662 = 1;
             rings[0].color = 0xFF208020;
             rings[1].color = 0xFF208020;

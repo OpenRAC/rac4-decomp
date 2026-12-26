@@ -2,27 +2,27 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct N {
+typedef struct ScriptNode {
     long count;
     s32 depth;
     u8 _pC[0x18 - 0xC];
-    struct N *f18;
-    struct N *f1C;
-    struct N *f20;
+    struct ScriptNode *f18;
+    struct ScriptNode *f1C;
+    struct ScriptNode *f20;
     u8 _p24[0x28 - 0x24];
-} N;
+} ScriptNode;
 typedef struct {
     u8 _p0[0x10];
-    N *f10;
+    ScriptNode *f10;
     u8 _p14[0x3C - 0x14];
-    s32 *f3C;
+    s32 *node_labels;
     u8 _p40[0x48 - 0x40];
     long regs[16];
     s32 fC8;
     s32 fCC;
     s32 fD0;
     s32 fD4;
-} T;
+} ScriptVm;
 
 /* Script instruction for navigation: stores the current node under a label (op 0), sets the flag
    and jumps (ops 1 to 3), or steps along the next, previous or child links a repeat count (ops 8
@@ -33,10 +33,10 @@ typedef struct {
  * operations give 3 and a missing node 2.
  * Parameters: a0 the VM, op the operation, a2 the jump target or register, a3 and a4 the
  * operands. */
-s32 script_vm_op_navigate(T *vm, s32 op, s32 target, s32 count_operand, s32 label_high) {
+s32 script_vm_op_navigate(ScriptVm *vm, s32 op, s32 target, s32 count_operand, s32 label_high) {
     long count = 0;
     long start = 0;
-    N *node = 0;
+    ScriptNode *node = 0;
 
     if (op & 8) {
         count = (count_operand & 0x80) ? *(vm->regs + (count_operand & 0xF)) : count_operand;
@@ -48,7 +48,7 @@ s32 script_vm_op_navigate(T *vm, s32 op, s32 target, s32 count_operand, s32 labe
     }
     switch (op) {
     case 0:
-        vm->f3C[count_operand | (label_high << 8)] = vm->fD0;
+        vm->node_labels[count_operand | (label_high << 8)] = vm->fD0;
         return 0;
     case 1:
         vm->fD4 = 1;
@@ -89,7 +89,7 @@ s32 script_vm_op_navigate(T *vm, s32 op, s32 target, s32 count_operand, s32 labe
 
 jump:
     if (target != 0) {
-        vm->fD0 = vm->f3C[target];
+        vm->fD0 = vm->node_labels[target];
     }
     return 0;
 }

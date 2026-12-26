@@ -4,7 +4,7 @@
 
 /* Landing note: `guber_type7_channel` is defined in src/pal/game/network/guber_type7_spawn_event.c; this function belongs in that file. */
 s32 guber_type7_channel = 0;
-extern void *func_0053DCD0(s32, s32, s32, s32);
+extern void *guber_event_create(s32, s32, s32, s32);
 extern void guber_event_write(void *, void *, s32);
 
 /* Sends a release of control to the current controller, carrying the guber's UID, the sequence
@@ -14,7 +14,7 @@ void guber_type7_send_release(s32 *a0, u8 a1, u8 a2) {
     s32 word[4];
     void *context;
 
-    context = func_0053DCD0(guber_type7_channel, 2, 0, 0);
+    context = guber_event_create(guber_type7_channel, 2, 0, 0);
     *(s32 *)((u8 *)context + 0x50) = a0[18];
     word[0] = a0[0];
     guber_event_write(context, word, 4);

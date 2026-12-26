@@ -15,7 +15,7 @@ typedef struct Moby {
     vu0_q position;
     u8 state;
     u8 pad21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0x70 - 0x28];
     f32 scale;
     u8 pad74[0xAC - 0x74];
@@ -52,13 +52,13 @@ typedef struct {
 } Arm;
 
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00453CE8(s32 *);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00472F70(void);
-extern void func_L08_004B9808(Moby *, vu0_q *);
-extern void func_L08_004B9948(Moby *, vu0_q *, vu0_q *, s32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 timer_tick_pal(s32 *);
+extern f32 angle_add_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern void blade_hub_spawn_explosion(Moby *, vu0_q *);
+extern void blade_hub_throw_debris_l08(Moby *, vu0_q *, vu0_q *, s32);
 extern void joint_layer_update(Moby *, Joint *, s32, f32, f32);
 extern Moby *moby_list;
 
@@ -79,7 +79,7 @@ static __inline__ vu0_q at_angle(f32 angle, f32 length) {
 }
 
 static __inline__ void turn(Arm *arm, f32 step) {
-    arm->next = func_00454328(arm->angle, step);
+    arm->next = angle_add_pal(arm->angle, step);
 }
 
 static __inline__ void set_level(vu0_q *v, f32 angle, f32 length) {
@@ -116,17 +116,17 @@ void blade_hub_blades_update(Moby *moby) {
         switch (part->state) {
         case 0:
             if (once(part)) {
-                ((Arm *)((u8 *)hub + (i << 7)))->next = func_00472EB8(0.0f, 6.2831855f);
-                blade->speed = func_00472EB8(15.0f, 30.0f) * 0.017453292f * 0.020000001f * blade->side;
+                ((Arm *)((u8 *)hub + (i << 7)))->next = rand_range_pal(0.0f, 6.2831855f);
+                blade->speed = rand_range_pal(15.0f, 30.0f) * 0.017453292f * 0.020000001f * blade->side;
             }
             turn((Arm *)((u8 *)hub + (i << 7)), blade->speed);
             break;
         case 1:
             if (once(part)) {
-                blade->wait = (func_00472E70(0x1E, 0xB4) * 5 + 2) / 6;
-                blade->step = func_00472EB8(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
+                blade->wait = (rand_int_pal(0x1E, 0xB4) * 5 + 2) / 6;
+                blade->step = rand_range_pal(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
             }
-            if (func_00453CE8(&blade->wait) != 0) {
+            if (timer_tick_pal(&blade->wait) != 0) {
                 blade->speed += blade->step;
                 if (blade->side > 0 ? blade->speed > 0.06283186f : blade->speed < -0.06283186f) {
                     blade->speed = blade->side * 0.06283186f;
@@ -142,7 +142,7 @@ void blade_hub_blades_update(Moby *moby) {
             break;
         case 3:
             if (once(part)) {
-                blade->step = func_00472EB8(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
+                blade->step = rand_range_pal(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
                 blade->spark = 0x64;
             }
             blade->speed += blade->step;
@@ -150,43 +150,43 @@ void blade_hub_blades_update(Moby *moby) {
                 blade->speed = blade->side * 0.18849558f;
             }
             turn((Arm *)((u8 *)hub + (i << 7)), blade->speed);
-            if (func_00453CE8(&blade->spark) == 0) {
-                if (func_00472EB8(0.0f, 1.0f) < 0.05f) {
-                    f32 angle = func_00472F70();
+            if (timer_tick_pal(&blade->spark) == 0) {
+                if (rand_range_pal(0.0f, 1.0f) < 0.05f) {
+                    f32 angle = rand_angle_pal();
                     vu0_q direction;
                     vu0_q point;
 
                     set_level(&direction, angle, 1.0f);
-                    set_level(&point, angle, part->scale / part->f24->scale * 10.0f);
+                    set_level(&point, angle, part->scale / part->class_data->scale * 10.0f);
                     move_by(&point, &part->position);
-                    raise(&point, func_00472EB8(-4.0f, 4.0f) * (part->scale / part->f24->scale));
-                    func_L08_004B9808(part, &point);
-                    func_L08_004B9948(part, &point, &direction, func_00472E70(0xA, 0x14));
+                    raise(&point, rand_range_pal(-4.0f, 4.0f) * (part->scale / part->class_data->scale));
+                    blade_hub_spawn_explosion(part, &point);
+                    blade_hub_throw_debris_l08(part, &point, &direction, rand_int_pal(0xA, 0x14));
                 }
             }
             break;
         case 4:
             if (once(part)) {
-                blade->wait = (func_00472E70(0x1E, 0xB4) * 5 + 2) / 6;
-                blade->step = func_00472EB8(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
+                blade->wait = (rand_int_pal(0x1E, 0xB4) * 5 + 2) / 6;
+                blade->step = rand_range_pal(10.0f, 60.0f) * 0.017453292f * 0.00040000002f * blade->side;
             }
-            if (func_00453CE8(&blade->wait) != 0) {
+            if (timer_tick_pal(&blade->wait) != 0) {
                 blade->speed -= blade->step;
                 if (blade->side > 0 ? blade->speed < 0.005235988f : blade->speed > -0.005235988f) {
                     blade->speed = blade->side * 0.005235988f;
                 }
                 turn((Arm *)((u8 *)hub + (i << 7)), blade->speed);
-                if (func_00472EB8(0.0f, 1.0f) < 0.01f) {
-                    f32 angle = func_00472F70();
+                if (rand_range_pal(0.0f, 1.0f) < 0.01f) {
+                    f32 angle = rand_angle_pal();
                     vu0_q direction;
                     vu0_q point;
 
                     set_level(&direction, angle, 1.0f);
-                    set_level(&point, angle, part->scale / part->f24->scale * 10.0f);
+                    set_level(&point, angle, part->scale / part->class_data->scale * 10.0f);
                     move_by(&point, &part->position);
-                    raise(&point, func_00472EB8(-4.0f, 4.0f) * (part->scale / part->f24->scale));
-                    func_L08_004B9808(part, &point);
-                    func_L08_004B9948(part, &point, &direction, func_00472E70(3, 5));
+                    raise(&point, rand_range_pal(-4.0f, 4.0f) * (part->scale / part->class_data->scale));
+                    blade_hub_spawn_explosion(part, &point);
+                    blade_hub_throw_debris_l08(part, &point, &direction, rand_int_pal(3, 5));
                 }
             } else {
                 turn((Arm *)((u8 *)hub + (i << 7)), blade->speed);

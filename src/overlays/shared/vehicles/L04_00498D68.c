@@ -7,18 +7,18 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x67 - 0x20];
-    u8 f67;
+    u8 state;
     u8 pad68[0xBC - 0x68];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[2];
-    vu0_q fC0[3];
+    vu0_q axes[3];
 } Object;
 
 typedef struct {
     u8 pad0[0x1B0];
-    vu0_q f1B0[4];
+    vu0_q basis[4];
     u8 pad1F0[0x2B0 - 0x1F0];
     Object *body;
     u8 pad2B4[4];
@@ -29,9 +29,9 @@ typedef struct {
     u8 pad2DC[4];
     u8 airborne;
     u8 pad2E1;
-    s16 f2E2;
+    s16 air_frames;
     u8 pad2E4[4];
-    f32 f2E8;
+    f32 health;
 } Vehicle;
 
 typedef struct {
@@ -48,7 +48,7 @@ typedef struct {
     u8 f310;
     u8 pad311;
     u8 f312;
-    u8 f313;
+    u8 contact_mask;
     u16 f314;
     u8 pad316[4];
     s16 f31A;
@@ -57,8 +57,8 @@ typedef struct {
     u8 f337;
     u8 pad338[0x390 - 0x338];
     vu0_q corner_push[4];
-    vu0_q f3D0;
-    vu0_q f3E0;
+    vu0_q push_total;
+    vu0_q down_direction;
     f32 spring_height[4];
     u8 pad400[0x720 - 0x400];
     f32 f720;
@@ -67,30 +67,30 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x18];
-    Object *f18;
+    Object *moby;
     u8 pad1C[4];
-    vu0_q f20;
+    vu0_q position;
     u8 pad30[0x10];
     vu0_q f40;
 } Hit;
 
-extern Hit D_0023EE40;
-extern vu0_q D_0023EE60;
-extern vu0_q D_0023EE80[];
+extern Hit collision_hit;
+extern vu0_q coll_hit_point;
+extern vu0_q coll_hit_normal[];
 extern u8 D_002233D0[8];
 extern f32 hover_spring_lengths[4];
-extern vu0_q D_003A4680[];
-f32 D_00221A98[4] = { -0.5f, -0.5f, -0.5f, -0.5f };
+extern vu0_q hover_vehicle_spring_points[];
+f32 hover_vehicle_spring_travel[4] = { -0.5f, -0.5f, -0.5f, -0.5f };
 f32 hover_spring_rest[4] = { 0.54f, 0.54f, 0.23f, 0.23f };
-vu0_q *D_00221A68 = D_003A4680;
-extern vu0_q func_004FE4E8(void *, vu0_q, vu0_q, s32, s32, f32, f32);
+vu0_q *hover_vehicle_spring_points_ptr = hover_vehicle_spring_points;
+extern vu0_q vector_turn_toward(void *, vu0_q, vu0_q, s32, s32, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_00445488(void);
+extern s32 collision_hit_material(void);
 extern f32 vector_angle_between(void *, vu0_q, vu0_q, s32);
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
-extern void func_00517F30(void *);
-extern void func_0053CCF0(void *, u32, u16, s32);
+extern void hero_clear_last_attacker(void *);
+extern void vehicle_event_send(void *, u32, u16, s32);
 
 /* The number 1 in the x lane. */
 static __inline__ vu0_q one_x(void) {
@@ -134,7 +134,7 @@ static __inline__ f32 settle(Object *body, f32 gap) {
         /* FAKEMATCH: do while (0), its loop notes are a barrier for sched.c: the zero that is returned is made
          * behind the store. */
         do {
-            body->f10 = vu0_sub_z(body->f10, vu0_float_x(gap));
+            body->position = vu0_sub_z(body->position, vu0_float_x(gap));
         } while (0);
         return 0.0f;
     }
@@ -179,7 +179,7 @@ static __inline__ s32 is_below(f32 a, f32 b) {
 }
 
 /* Presses the four springs of a vehicle: probes the ground under each corner and gathers their push and height. */
-void func_L04_00498D68(Vars *vars) {
+void hover_vehicle_update_springs(Vars *vars) {
     vu0_q bottom, top, normal, side, work;
     vu0_q *axes;
     s32 coasting;
@@ -199,18 +199,18 @@ void func_L04_00498D68(Vars *vars) {
     body = vehicle->body;
     total = 0.0f;
     is_local = (vehicle->flags >> 2) & 1;
-    axes = body->fC0;
+    axes = body->axes;
     drift = vu0_scale_xyz(up_axis(), vu0_const_x(0xBB449BA6));
-    vars->f3E0 = func_004FE4E8(D_002233D0, up_axis(), axes[2], 1, 0, 0.5f, 0.0f);
+    vars->down_direction = vector_turn_toward(D_002233D0, up_axis(), axes[2], 1, 0, 0.5f, 0.0f);
     if (vars->f310 != 0) {
         /* FAKEMATCH: do while (0), final.c aligns the label behind a loop note (the nop at 00498E4C). */
         do {
-            body->f10 = vu0_add_z(body->f10, vu0_load_x(vars->ride_offset));
+            body->position = vu0_add_z(body->position, vu0_load_x(vars->ride_offset));
         } while (0);
         vars->f310 = 0;
     }
     vars->f312 = 0;
-    vars->f313 &= 0xF0;
+    vars->contact_mask &= 0xF0;
     vehicle->airborne = 1;
     vars->grounded_corners = 0;
     vars->f724 = 0;
@@ -219,16 +219,16 @@ void func_L04_00498D68(Vars *vars) {
     }
     rejected_corners = 0;
     for (i = 0; i < 4; i++) {
-        vu0_q *rows = body->fC0;
+        vu0_q *rows = body->axes;
 
-        below = vars->f3E0;
+        below = vars->down_direction;
         below = vu0_scale_xyz(below, vu0_load_x(hover_spring_lengths[i]));
-        work = D_00221A68[i];
+        work = hover_vehicle_spring_points_ptr[i];
         work = vu0_set_z(work, vu0_load_x(hover_spring_rest[i]));
-        top = vu0_turn_point_acc(work, read_from(body->fC0), rows[1], rows[2], read_from(&body->f10), acc);
+        top = vu0_turn_point_acc(work, read_from(body->axes), rows[1], rows[2], read_from(&body->position), acc);
         bottom = top;
         sub_vector(&bottom, below);
-        set_vector(&above, vars->f3E0);
+        set_vector(&above, vars->down_direction);
         above = vu0_scale_xyz(above, one_x());
         add_vector(&top, above);
         if (coll_test_line(&top, &bottom, 0xC26, body, 0)) {
@@ -243,11 +243,11 @@ void func_L04_00498D68(Vars *vars) {
             vu0_q face;
 
             vars->grounded_corners++;
-            vars->f313 |= 1 << i;
-            surface = func_00445488();
+            vars->contact_mask |= 1 << i;
+            surface = collision_hit_material();
             kind = -1;
-            if (D_0023EE40.f18 != 0) {
-                kind = D_0023EE40.f18->fBC;
+            if (collision_hit.moby != 0) {
+                kind = collision_hit.moby->class_id;
                 if (is_local && kind != 0x1981 && kind != 0x261F && kind != 0x20E8 && kind != 0x20E9 && kind != 0x2075
                     && kind != 0x2554) {
                     vehicle->flags &= 0xFFFFF7FF;
@@ -259,25 +259,25 @@ void func_L04_00498D68(Vars *vars) {
                 do {
                     vars->f724 |= 1 << i;
                 } while (0);
-                vars->f720 = raised_at(&D_0023EE60, 0.12f);
+                vars->f720 = raised_at(&coll_hit_point, 0.12f);
             }
-            if (body->f67 == 9 || vehicle->f2E8 > 0.0f) {
+            if (body->state == 9 || vehicle->health > 0.0f) {
                 if (surface == 13 || surface == 3 || surface == 11) {
-                    if (D_0023EE40.f18 == 0 || kind != 0x10C4) {
+                    if (collision_hit.moby == 0 || kind != 0x10C4) {
                         rejected_corners++;
                         vars->grounded_corners--;
                         continue;
                     }
                 }
             }
-            normal = work = D_0023EE80[0];
+            normal = work = coll_hit_normal[0];
             vu0_normalize(&normal);
             face = normal;
             if (vec_z(face) < 0.7f) {
                 continue;
             }
             vehicle->airborne = 0;
-            work = way_from(&D_0023EE60, top);
+            work = way_from(&coll_hit_point, top);
             gap = length(work) - 1.0f;
             gap = settle(body, gap);
             /* FAKEMATCH: do while (0), its loop notes are a barrier for sched.c: load and subtraction stay in front
@@ -286,7 +286,7 @@ void func_L04_00498D68(Vars *vars) {
                 rest = hover_spring_rest[i];
                 height = rest - gap;
             } while (0);
-            push = turned(face, vehicle->f1B0);
+            push = turned(face, vehicle->basis);
             if (vec_z(face) > 0.0f) {
                 push = vu0_scale_y(push, vu0_float_x(1.0f - vec_z(face) * vec_z(face) * 0.6f));
             }
@@ -311,18 +311,18 @@ void func_L04_00498D68(Vars *vars) {
                 depth *= ratio * (ratio * 0.2f);
             } while (0);
             work = vu0_scale_xyz(up_axis(), vu0_float_x(depth));
-            add_vector(&vars->f3D0, work);
+            add_vector(&vars->push_total, work);
             vars->spring_height[i] = height;
             if (i >= 2) {
                 vu0_q *up;
                 vu0_q *way;
 
                 flat_row(&side, rows);
-                up = body->fC0;
+                up = body->axes;
                 gap = dot(up[1], face);
                 work = vu0_sub_xyz(up[1], vu0_scale_xyz(face, vu0_float_x(gap)));
                 vu0_normalize(&work);
-                way = body->fC0;
+                way = body->axes;
                 depth = 1.0f - ratio;
                 gap = vector_angle_between(D_002233D0, work, way[1], 1);
                 depth *= depth;
@@ -336,11 +336,11 @@ void func_L04_00498D68(Vars *vars) {
                 math_approach(&vars->spring_angle[i], gap, 0.03490659f);
             }
         } else {
-            if (coasting == 0 || vehicle->f2E2 >= 0xB) {
+            if (coasting == 0 || vehicle->air_frames >= 0xB) {
                 add_vector(&vars->corner_push[i], drift);
             }
-            math_approach(&vars->spring_height[i], D_00221A98[i], 0.06666667f);
-            if (i >= 2 && vehicle->f2E2 >= 0x10) {
+            math_approach(&vars->spring_height[i], hover_vehicle_spring_travel[i], 0.06666667f);
+            if (i >= 2 && vehicle->air_frames >= 0x10) {
                 math_approach(&vars->spring_angle[i], 0.0f, 0.026179941f);
             }
         }
@@ -348,15 +348,15 @@ void func_L04_00498D68(Vars *vars) {
     }
     if (rejected_corners >= 2 && vars->grounded_corners == 0) {
         vars->f314 |= 8;
-        if (body->f67 != 9 && body->f67 != 10) {
+        if (body->state != 9 && body->state != 10) {
             if (vehicle->driver != 0) {
-                func_00517F30(vehicle->driver);
+                hero_clear_last_attacker(vehicle->driver);
             }
             if (vehicle->passenger != 0) {
-                func_00517F30(vehicle->passenger);
+                hero_clear_last_attacker(vehicle->passenger);
             }
             if (is_local) {
-                func_0053CCF0(vehicle, 0xFFFFFFFF, 0xD, -1);
+                vehicle_event_send(vehicle, 0xFFFFFFFF, 0xD, -1);
             }
         } else {
             vars->f2D6 = 0xB4;
@@ -365,7 +365,7 @@ void func_L04_00498D68(Vars *vars) {
     if (is_local && vars->grounded_corners < 3 && vars->f337 != 0) {
         vehicle->flags &= 0xFFFFF7FF;
     }
-    if (coasting && vehicle->airborne != 0 && vehicle->f2E2 < 0x2D) {
+    if (coasting && vehicle->airborne != 0 && vehicle->air_frames < 0x2D) {
         vars->f312 = 1;
     }
     if (vars->f308 == 0) {
@@ -373,7 +373,7 @@ void func_L04_00498D68(Vars *vars) {
         math_approach(&vars->ride_offset, (1.0f - total * 0.25f) * -0.4f, 0.033333335f);
         /* FAKEMATCH: do while (0), final.c aligns the label behind a loop note (the nop at 00499734). */
         do {
-            lower(&body->f10, vu0_load_x(vars->ride_offset));
+            lower(&body->position, vu0_load_x(vars->ride_offset));
         } while (0);
     }
 }

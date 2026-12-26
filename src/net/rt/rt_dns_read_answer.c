@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EA9800(u8 *arg0, u8 *arg1);
+extern s32 dme_read_u8(u8 *arg0, u8 *arg1);
 extern s32 dme_read_be16(u8 *arg0, u16 *arg1);
 
 typedef struct { union { u64 v; u32 w[2]; } u; } __attribute__((packed)) Unal8;
@@ -23,7 +23,7 @@ s32 rt_dns_read_answer(void *query, u8 *packet, u32 size, u32 *offset, u8 *addre
         return 0;
     }
     for (;;) {
-        func_01EA9800(packet + *offset, &label_length);
+        dme_read_u8(packet + *offset, &label_length);
         *offset += 1;
         if (label_length & 0xC0) {
             *offset += 1;

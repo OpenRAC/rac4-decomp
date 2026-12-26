@@ -1,9 +1,10 @@
 /* cflags: -G0 */
 #include "common.h"
+#include "names/resident_data.h"
 
-extern u8 D_0016FE00;
+extern u8 web_input_interface_vtable;
 
-/* Sets the object's method table to D_0016FE00. */
+/* Sets the object's method table to `web_input_interface_vtable`. */
 void func_01EED5A8(void **object) {
-    *object = &D_0016FE00;
+    *object = &web_input_interface_vtable;
 }

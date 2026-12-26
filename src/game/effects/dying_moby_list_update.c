@@ -14,26 +14,26 @@ typedef struct { s32 first, second; } DeathColorPair;
 extern DeathEntry dying_moby_list[];
 extern s32 dying_moby_count;
 
-f32 D_0021E830 = 1.0f;
-DeathColorPair D_0021E808 = {0x0D300D, 0x102510};
-DeathColorPair D_0021E810 = {0xFF8040, 0x8F1010};
-DeathColorPair D_0021E818 = {0x407FFF, 0x0020FF};
-DeathColorPair D_0021E820 = {0xA0A0FF, 0x1515FF};
-DeathColorPair D_0021E828 = {0xDE5CED, 0xE01FC8};
+f32 dying_moby_fade_rate = 1.0f;
+DeathColorPair dying_moby_green_death_colors = {0x0D300D, 0x102510};
+DeathColorPair dying_moby_blue_death_colors = {0xFF8040, 0x8F1010};
+DeathColorPair dying_moby_orange_death_colors = {0x407FFF, 0x0020FF};
+DeathColorPair dying_moby_pink_death_colors = {0xA0A0FF, 0x1515FF};
+DeathColorPair dying_moby_magenta_death_colors = {0xDE5CED, 0xE01FC8};
 extern void math_approach(f32 *, f32, f32);
-extern int func_0047BDC0(vu0_q, f32, f32 *);
+extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern void moby_spawn_death_sparks(u8 *, DeathColorPair *, s32, f32, s32);
-extern u8 **func_004765B0(u8 *);
-extern void func_004700B0(u8 *, s32, s32, s32);
+extern u8 **moby_get_linked_moby_vars(u8 *);
+extern void moby_set_rgb(u8 *, s32, s32, s32);
 extern void moby_spawn_death_flames(u8 *, DeathColorPair *, f32);
-extern void func_0042B2D8(u8 *);
-extern void func_0042B4F0(u8 *);
+extern void dying_moby_emit_puffs(u8 *);
+extern void dying_moby_emit_puffs_second_textures(u8 *);
 extern void death_entry_apply_fade(s32, s32);
 extern void moby_delete(u8 *);
 static __inline__ void death_entry_finish(s32 i, u8 *obj) {
     if (*(void (**)(u8 *))dying_moby_list[i].pad10 != 0) {
         s32 c = dying_moby_list[i].color;
-        func_004700B0(obj, c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF);
+        moby_set_rgb(obj, c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF);
         obj[0x23] = 0x80;
         *(u16 *)(obj + 0x34) &= ~2;
         (*(void (**)(u8 *))dying_moby_list[i].pad10)(obj);
@@ -62,18 +62,18 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             if (dying_moby_list[i].fade != 0.0f) {
                 colors = 0;
-                math_approach(&dying_moby_list[i].fade, 0.0f, D_0021E830 * (1.0f / 60.0f));
+                math_approach(&dying_moby_list[i].fade, 0.0f, dying_moby_fade_rate * (1.0f / 60.0f));
                 bounds = vu0_set_w(*(vu0_q *)(moby + 0x10), vu0_w_const(0x40A0));
                 switch (dying_moby_list[i].kind) {
-                case 0: colors = &D_0021E818; break;
-                case 1: colors = &D_0021E810; break;
-                case 2: colors = &D_0021E820; break;
-                case 6: colors = &D_0021E828; break;
-                case 7: colors = &D_0021E808; break;
+                case 0: colors = &dying_moby_orange_death_colors; break;
+                case 1: colors = &dying_moby_blue_death_colors; break;
+                case 2: colors = &dying_moby_pink_death_colors; break;
+                case 6: colors = &dying_moby_magenta_death_colors; break;
+                case 7: colors = &dying_moby_green_death_colors; break;
                 }
-                if (func_0047BDC0(bounds, 96.0f, NULL) >= 0) {
+                if (camera_test_sphere(bounds, 96.0f, NULL) >= 0) {
                     moby_spawn_death_sparks(moby, colors, 0, dying_moby_list[i].fade, dying_moby_list[i].kind);
-                    linked_moby = func_004765B0(moby);
+                    linked_moby = moby_get_linked_moby_vars(moby);
                     if (linked_moby != 0 && *linked_moby != 0) {
                         moby_spawn_death_sparks(*linked_moby, colors, 0, dying_moby_list[i].fade, dying_moby_list[i].kind);
                     }
@@ -87,9 +87,9 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                math_approach(fade, 0.0f, D_0021E830 * (1.0f / 60.0f));
-                moby_spawn_death_flames(moby, &D_0021E810, *fade);
-                death_entry_apply_fade(i, D_0021E810.second);
+                math_approach(fade, 0.0f, dying_moby_fade_rate * (1.0f / 60.0f));
+                moby_spawn_death_flames(moby, &dying_moby_blue_death_colors, *fade);
+                death_entry_apply_fade(i, dying_moby_blue_death_colors.second);
                 break;
             }
             death_entry_finish(i, moby);
@@ -98,15 +98,15 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                math_approach(fade, 0.0f, D_0021E830 * (1.0f / 60.0f));
+                math_approach(fade, 0.0f, dying_moby_fade_rate * (1.0f / 60.0f));
                 if (0.9f <= *fade) {
-                    ((void (*)(u8 *, DeathColorPair *, f32))func_0042B2D8)(moby, &D_0021E810, *fade);
-                    linked_moby = func_004765B0(moby);
+                    ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs)(moby, &dying_moby_blue_death_colors, *fade);
+                    linked_moby = moby_get_linked_moby_vars(moby);
                     if (linked_moby != 0 && *linked_moby != 0) {
-                        ((void (*)(u8 *, DeathColorPair *, f32))func_0042B2D8)(*linked_moby, &D_0021E810, *fade);
+                        ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs)(*linked_moby, &dying_moby_blue_death_colors, *fade);
                     }
                 }
-                death_entry_apply_fade(i, D_0021E810.second);
+                death_entry_apply_fade(i, dying_moby_blue_death_colors.second);
                 break;
             }
             death_entry_finish(i, moby);
@@ -115,15 +115,15 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                math_approach(fade, 0.0f, D_0021E830 * (1.0f / 60.0f));
+                math_approach(fade, 0.0f, dying_moby_fade_rate * (1.0f / 60.0f));
                 if (0.9f <= *fade) {
-                    ((void (*)(u8 *, DeathColorPair *, f32))func_0042B4F0)(moby, &D_0021E810, *fade);
-                    linked_moby = func_004765B0(moby);
+                    ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs_second_textures)(moby, &dying_moby_blue_death_colors, *fade);
+                    linked_moby = moby_get_linked_moby_vars(moby);
                     if (linked_moby != 0 && *linked_moby != 0) {
-                        ((void (*)(u8 *, DeathColorPair *, f32))func_0042B4F0)(*linked_moby, &D_0021E810, *fade);
+                        ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs_second_textures)(*linked_moby, &dying_moby_blue_death_colors, *fade);
                     }
                 }
-                death_entry_apply_fade(i, D_0021E810.second);
+                death_entry_apply_fade(i, dying_moby_blue_death_colors.second);
                 break;
             }
             death_entry_finish(i, moby);

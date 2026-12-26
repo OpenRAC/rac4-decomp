@@ -10,12 +10,12 @@ typedef struct {
     void *payload;
 } PalDecodedRecord;
 
-extern PalDecodedRecord *func_L00_0051D3B0(void);
+extern PalDecodedRecord *evp_pkey_new(void);
 extern s32 evp_pkey_type(s32);
 extern void evp_pkey_free(PalDecodedRecord *);
 extern void *d2i_RSAPublicKey(void **, u8 **, s64);
 extern void *d2i_dsa_public_key(void **, u8 **, s64);
-extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
+extern void ERR_put_error_pal(s32, s32, s32, s32, s32);
 
 /* Decodes a public key of the given type (6 is RSA, 0x74 is DSA) from DER into a new or given
    key object; returns null on failure. */
@@ -27,9 +27,9 @@ PalDecodedRecord *d2i_public_key(s32 key_type, PalDecodedRecord **output, u8 **i
     if (output != NULL && *output != NULL) {
         key = *output;
     } else {
-        key = func_L00_0051D3B0();
+        key = evp_pkey_new();
         if (key == NULL) {
-            func_L00_004F89C8(0xD, 0x9C, 0x806, 0, 0);
+            ERR_put_error_pal(0xD, 0x9C, 0x806, 0, 0);
             return NULL;
         }
     }
@@ -45,11 +45,11 @@ PalDecodedRecord *d2i_public_key(s32 key_type, PalDecodedRecord **output, u8 **i
         key->payload = payload;
         break;
     default:
-        func_L00_004F89C8(0xD, 0x9C, 0x8F, 0, 0);
+        ERR_put_error_pal(0xD, 0x9C, 0x8F, 0, 0);
         goto failed;
     }
     if (payload == NULL) {
-        func_L00_004F89C8(0xD, 0x9C, 0x80D, 0, 0);
+        ERR_put_error_pal(0xD, 0x9C, 0x80D, 0, 0);
         goto failed;
     }
     if (output != NULL) {

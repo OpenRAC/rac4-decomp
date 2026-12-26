@@ -6,13 +6,13 @@
  
 typedef struct {
     u64 ks[0x180 / 8];
-} KS_004DDC00;
+} DesKeySchedule;
 
 typedef struct {
-    KS_004DDC00 ks1;
-    KS_004DDC00 ks2;
-    KS_004DDC00 ks3;
-} EDE_004DDC00;
+    DesKeySchedule ks1;
+    DesKeySchedule ks2;
+    DesKeySchedule ks3;
+} DesEdeKeys;
 
 typedef struct {
     void *cipher;
@@ -24,14 +24,14 @@ typedef struct {
     s32 num;
     void *app_data;
     s32 key_len;
-    EDE_004DDC00 *cipher_data;
-} CTX_004DDC00;
+    DesEdeKeys *cipher_data;
+} CipherContext;
 
 extern void des_set_key(void *, void *);
 
 /* Saves the IV in the cipher context and, given a key, builds its DES key schedule. */
-void des_cbc_init(CTX_004DDC00 *ctx, u8 *key, u8 *iv) {
-    EDE_004DDC00 *schedules = ctx->cipher_data;
+void des_cbc_init(CipherContext *ctx, u8 *key, u8 *iv) {
+    DesEdeKeys *schedules = ctx->cipher_data;
     if (iv != 0) {
         __builtin_memcpy(&ctx->oiv[0], iv, 8);
     }

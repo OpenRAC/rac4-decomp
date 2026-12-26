@@ -2,22 +2,23 @@
 /* C adapted from rac3-decomp func_0013AB10 (NTSC-U func_0013AB10, commit 403f30a9) */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s8 d[12];
-} Type1;
+} ClockDate;
 
-extern Type1 D_001A4628;
+extern ClockDate calendar_month_days;
 
 /* Advances the date in a clock record (day, month, two-digit year) by one day, with leap years
    every fourth year. */
 void scf_add_day(u8 *clock)
 {
-    Type1 month_days;
+    ClockDate month_days;
     s32 year;
 
     year = clock[7];
-    month_days = D_001A4628;
+    month_days = calendar_month_days;
     clock[5]++;
     if ((year & 3) == 0) {
         month_days.d[1] = 29;

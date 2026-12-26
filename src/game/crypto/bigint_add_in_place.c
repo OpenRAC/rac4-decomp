@@ -11,7 +11,7 @@ typedef struct {
 } BigInt;
 
 extern s32 bigint_grow_keep(s32 n, BigInt *s);
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 
 /* Adds one big number to another in place, 64-bit word by word with carry, growing the
    destination as needed. Returns the growing error, else 0. */
@@ -32,7 +32,7 @@ s32 bigint_add_in_place(BigInt *addend, BigInt *number) {
                 return error;
             }
         }
-        func_00403308(number->words + number->count, 0, (i - number->count) * 8);
+        mem_set_checked(number->words + number->count, 0, (i - number->count) * 8);
         number->count = i;
     }
     ad = number->words;

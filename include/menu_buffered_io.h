@@ -4,20 +4,20 @@
 #include "common.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    u8 *f8;
-    s32 fC;
-    s32 f10;
-    u8 *f14;
-    s32 f18;
-    s32 f1C;
+    s32 input_size;
+    s32 output_size;
+    u8 *input_data;
+    s32 input_length;
+    s32 input_offset;
+    u8 *output_data;
+    s32 output_length;
+    s32 output_offset;
 } MenuIoBuffer;
 
 typedef struct {
     u8 pad00[0x20];
-    MenuIoBuffer *f20;
-    void *f24;
+    MenuIoBuffer *buffer_state;
+    void *next;
 } BufferedMenuIo;
 
 #endif

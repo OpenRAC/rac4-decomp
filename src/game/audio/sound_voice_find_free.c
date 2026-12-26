@@ -1,8 +1,10 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
-extern u8 D_1D2200[];
-extern u8 *D_3367B8[];
+extern u8 sound_system_short[];
+extern u8 *hero_list_short[];
 
 /* Returns the index of the first free voice, or -1 when the limit is reached. The limit is 42
    voices, or all 52 when the moby belongs to a hero. */
@@ -17,10 +19,10 @@ s32 sound_voice_find_free(s32 moby) {
     limit = 0x2A;
     if (moby != 0) {
         i = 0;
-        p = D_3367B8[0];
+        p = hero_list_short[0];
         while (p == 0 || *(s32 *)(p + 0x2EF0) != moby || p[0x266D] == 0) {
             i++;
-            p = D_3367B8[i];
+            p = hero_list_short[i];
             if (i >= 0xA) {
                 goto done;
             }
@@ -30,7 +32,7 @@ s32 sound_voice_find_free(s32 moby) {
 done:
     count = 0;
     if (limit != 0) {
-        sound_state = D_1D2200;
+        sound_state = sound_system_short;
         if (sound_state[0x2D0] != 0) {
             state = sound_state + 0x2D0;
             do {

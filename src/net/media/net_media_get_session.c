@@ -2,23 +2,23 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Type2 {
+typedef struct MediaSession {
     char pad0[4];
-    s32 f4;
-} Type2;
+    s32 active;
+} MediaSession;
 
-typedef struct Type1 {
+typedef struct MediaConnection {
     char pad0[0x488];
-    Type2 *f488;
-} Type1;
+    MediaSession *media;
+} MediaConnection;
 
 /* Returns the connection's media session if it exists and is active, else NULL. */
-Type2 *net_media_get_session(Type1 *conn) {
-    Type2 *media;
+MediaSession *net_media_get_session(MediaConnection *conn) {
+    MediaSession *media;
 
     if (conn != NULL) {
-        media = conn->f488;
-        if (media != NULL && media->f4 != 0) {
+        media = conn->media;
+        if (media != NULL && media->active != 0) {
             return media;
         }
     }

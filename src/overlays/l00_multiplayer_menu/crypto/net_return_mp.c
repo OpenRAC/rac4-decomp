@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
@@ -9,7 +10,7 @@ struct NetContext {
     s32 error;
 };
 
-s32 *func_0011A1A0();
+s32 *libc_errno_ptr();
 s32 net_unlock_mp();
 extern s32 net_set_global_errno;
 
@@ -18,7 +19,7 @@ extern s32 net_set_global_errno;
 s32 net_return_mp(NetContext *context, s32 error) {
     context->error = error;
     if (net_set_global_errno != 0) {
-        *func_0011A1A0() = error;
+        *libc_errno_ptr() = error;
     }
     net_unlock_mp();
     return (error == 0) ? 0 : -1;

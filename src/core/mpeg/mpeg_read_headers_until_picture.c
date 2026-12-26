@@ -5,31 +5,31 @@
 
 typedef struct {
     u8 pad0[0x160];
-    s32 f160;
+    s32 coding_type;
     u8 pad164[0x838 - 0x164];
-    long f838;
-    long f840;
+    long input_pts;
+    long input_dts;
     u8 pad848[0x868 - 0x848];
-    s32 f868;
+    s32 mpeg;
     u8 pad86C[0x878 - 0x86C];
-    s32 f878;
+    s32 aborted;
 } MpegDecoder;
 
 typedef struct {
-    s32 f0;
+    s32 type;
     s32 pad4;
-    long f8;
-    long f10;
+    long pts;
+    long dts;
 } MpegEvent;
 
-extern void func_001412A8();
-extern void func_00141140();
-extern s32 func_0013EEB0();
+extern void mpeg_byte_align();
+extern void mpeg_header_skip_bits();
+extern s32 mpeg_peek_bits();
 extern u32 mpeg_get_bits();
 extern void mpeg_sequence_header();
 extern void mpeg_group_of_pictures_header();
 extern void mpeg_picture_header();
-extern s32 func_00142290(s32, s32 *);
+extern s32 mpeg_dispatch_callback(s32, s32 *);
 
 /* Reads start codes and headers until a picture header, then reports its time stamps through the
    callback. Returns the picture type, 0 at end of sequence or -1 if aborted. */
@@ -38,12 +38,12 @@ s32 mpeg_read_headers_until_picture(MpegDecoder *decoder)
     MpegEvent event;
 
     for (;;) {
-        if (decoder->f878 != 0) {
+        if (decoder->aborted != 0) {
             return -1;
         }
-        func_001412A8(decoder);
-        while (func_0013EEB0(decoder, 0x18) != 1 && decoder->f878 == 0) {
-            func_00141140(decoder, 8);
+        mpeg_byte_align(decoder);
+        while (mpeg_peek_bits(decoder, 0x18) != 1 && decoder->aborted == 0) {
+            mpeg_header_skip_bits(decoder, 8);
         }
         switch (mpeg_get_bits(decoder, 0x20)) {
         case 0x1B3:
@@ -56,13 +56,13 @@ s32 mpeg_read_headers_until_picture(MpegDecoder *decoder)
             break;
         case 0x100:
             mpeg_picture_header(decoder);
-            event.f0 = 5;
-            event.f8 = -1;
-            event.f10 = -1;
-            func_00142290(decoder->f868, (s32 *)&event);
-            decoder->f838 = event.f8;
-            decoder->f840 = event.f10;
-            return decoder->f160;
+            event.type = 5;
+            event.pts = -1;
+            event.dts = -1;
+            mpeg_dispatch_callback(decoder->mpeg, (s32 *)&event);
+            decoder->input_pts = event.pts;
+            decoder->input_dts = event.dts;
+            return decoder->coding_type;
         }
     }
 }

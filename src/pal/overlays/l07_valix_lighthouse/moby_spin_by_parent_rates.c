@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -21,7 +22,7 @@ typedef struct {
 } Moby;
 
 extern u8 *D_002214F4;
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
@@ -48,8 +49,8 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
 void moby_spin_by_parent_rates(Moby *moby) {
     ParentVars *parent_vars = ((Moby *)(D_002214F4 + (((Vars *)moby->vars)->parent << 8)))->vars;
 
-    moby->angle[0] = func_00454328(moby->angle[0], parent_vars->spin[0] * 0.017453292f * 0.020000001f);
-    moby->angle[1] = func_00454328(moby->angle[1], parent_vars->spin[1] * 0.017453292f * 0.020000001f);
-    moby->angle[2] = func_00454328(moby->angle[2], parent_vars->spin[2] * 0.017453292f * 0.020000001f);
+    moby->angle[0] = angle_add_pal(moby->angle[0], parent_vars->spin[0] * 0.017453292f * 0.020000001f);
+    moby->angle[1] = angle_add_pal(moby->angle[1], parent_vars->spin[1] * 0.017453292f * 0.020000001f);
+    moby->angle[2] = angle_add_pal(moby->angle[2], parent_vars->spin[2] * 0.017453292f * 0.020000001f);
     euler_basis(moby, moby->angle);
 }

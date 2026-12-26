@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/net.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -31,9 +32,9 @@ typedef struct {
 } GroupState;
 
 extern GroupState *net_object_context;
-extern s32 func_01EC98E8(u32);
-extern s32 func_01EC97D0(u32);
-extern void func_01EC9BA0(s32, s32, u32);
+extern s32 net_object_get(u32);
+extern s32 net_object_link(u32);
+extern void net_object_call_owner_handler(s32, s32, u32);
 extern void *libc_memset(void *, s32, u32);
 
 /* Clear the selected entry and deliver the group change. */
@@ -44,14 +45,14 @@ s32 func_01ECEA28(Group *group, s32 unused, s32 flags, u16 *index)
 
     if (!index)
         return -1;
-    entry = (Entry *)func_01EC98E8(*index);
+    entry = (Entry *)net_object_get(*index);
     if (!entry)
         return 2;
     entry->status = -1;
     if (group->current == entry->id)
-        func_01EC97D0(*index);
+        net_object_link(*index);
     if (!group->notify) {
-        func_01EC9BA0(entry->status, *index, (u32)-2);
+        net_object_call_owner_handler(entry->status, *index, (u32)-2);
     } else {
         s32 status;
 

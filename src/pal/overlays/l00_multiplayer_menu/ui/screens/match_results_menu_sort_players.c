@@ -11,7 +11,7 @@ typedef struct List {
 } List;
 
 extern char *libc_strcpy(char *, u8 *);
-extern s32 func_L00_0073FA30(List *, s32, s32);
+extern s32 match_results_menu_sorts_after(List *, s32, s32);
 
 static inline Roster *roster(void) {
     return &match_results;
@@ -38,7 +38,7 @@ void match_results_menu_sort_players(List *l) {
     }
     for (i = 0; i < 10; i++) {
         for (j = i + 1; j < 10; j++) {
-            if (func_L00_0073FA30(l, l->order[i], l->order[j]) != 0) {
+            if (match_results_menu_sorts_after(l, l->order[i], l->order[j]) != 0) {
                 swap = l->order[i];
                 l->order[i] = l->order[j];
                 l->order[j] = swap;

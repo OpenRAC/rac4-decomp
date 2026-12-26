@@ -16,7 +16,7 @@ typedef struct {
     u8 pad0[0x10];
     vu0_q position;
     u8 pad20;
-    u8 f21;
+    u8 group_index;
     u8 pad22[2];
     MobyClass *class_;
     u8 pad28[6];
@@ -30,7 +30,7 @@ typedef struct {
     u8 pad3C[0x34];
     f32 scale;
     u8 pad74[0x38];
-    s32 fAC;
+    s32 pvars;
     u8 fB0;
     u8 padB1;
     s16 fB2;
@@ -38,8 +38,8 @@ typedef struct {
     s16 fB6;
     u8 padB8[0x38];
     f32 fF0;
-    f32 fF4;
-    f32 fF8;
+    f32 pitch;
+    f32 yaw;
     u8 padFC[4];
 } Moby;
 
@@ -47,16 +47,16 @@ extern u8 D_001170D0[];
 extern u8 D_00240000[];
 extern Moby *moby_array[2];
 extern s32 light_volumes[2];
-s32 D_0021E958 = 0;
-s32 D_0021E95C = 0;
+s32 moby_static_spawned_count = 0;
+s32 moby_static_instance_count = 0;
 
 extern void moby_init(Moby *, s32, s32);
 extern void moby_delete(Moby *);
 extern void moby_pack_render_fields(Moby *, s32, s32, s32, s32);
 extern void moby_update_bounds(Moby *);
-extern void func_004723E0(Moby *);
+extern void moby_find_light_volume(Moby *);
 extern f32 collision_ground_height(vu0_q, s32, f32, f32, s32);
-extern void func_004E7450(u8 *);
+extern void vif0_send_chain_once(u8 *);
 
 static __inline__ void set_point(f32 *to, f32 x, f32 y, f32 z) {
     to[0] = x;
@@ -75,15 +75,15 @@ void level_mobys_spawn(s32 *instances, s16 **index_map, s32 append) {
     s32 i = 0;
     s32 k;
 
-    func_004E7450(D_001170D0);
+    vif0_send_chain_once(D_001170D0);
     in = instances;
     *index_map = (s16 *)D_00240000;
-    base = append ? D_0021E958 : 0;
+    base = append ? moby_static_spawned_count : 0;
     count = *in;
     in += 4;
     start = 0;
     if (append) {
-        start = D_0021E95C;
+        start = moby_static_instance_count;
     }
     for (k = 0; k < count; k++) {
         s32 *next = in + (*in >> 2);
@@ -121,10 +121,10 @@ void level_mobys_spawn(s32 *instances, s16 **index_map, s32 append) {
         set_point((f32 *)&moby->position, ((f32 *)in)[0], ((f32 *)in)[1], ((f32 *)in)[2]);
         in += 3;
         moby->fF0 = ((f32 *)in)[0];
-        moby->fF4 = ((f32 *)in)[1];
-        moby->fF8 = ((f32 *)in)[2];
+        moby->pitch = ((f32 *)in)[1];
+        moby->yaw = ((f32 *)in)[2];
         in += 3;
-        moby->f21 = *(u8 *)in;
+        moby->group_index = *(u8 *)in;
         in++;
         drop = *in++;
         height = *(f32 *)in;
@@ -137,7 +137,7 @@ void level_mobys_spawn(s32 *instances, s16 **index_map, s32 append) {
             }
         }
         in++;
-        moby->fAC = *in++;
+        moby->pvars = *in++;
         moby->f2E = 0x7F80;
         if (*in == 0) {
             moby->f2E = 0;
@@ -152,7 +152,7 @@ void level_mobys_spawn(s32 *instances, s16 **index_map, s32 append) {
             moby_update_bounds(moby);
         }
         if (light_volumes[0]) {
-            func_004723E0(moby);
+            moby_find_light_volume(moby);
         } else {
             s32 r = *in++;
             s32 g = *in++;

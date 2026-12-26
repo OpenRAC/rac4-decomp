@@ -2,9 +2,9 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct S_004F4FD8 { u8 pad[0x30]; s32 *a; struct S_004F4FD8 *b; } S_004F4FD8;
-s32 crypto_handle_validate(S_004F4FD8 *);
-s32 func_003FD630(void *);
+typedef struct CryptoHandle { u8 pad[0x30]; s32 *a; struct CryptoHandle *b; } CryptoHandle;
+s32 crypto_handle_validate(CryptoHandle *);
+s32 crypto_handle_check(void *);
 s32 alg_obj_call_method_1c(void *, void *, void *, void *, void *, void *);
 
 /* Checks the context and the extra argument, then finishes the decryption with `alg_obj_call_method_1c`.
@@ -16,7 +16,7 @@ s32 alg_decrypt_finish_checked(void *context, void *output, void *written, void 
     if (result != 0) {
         return result;
     }
-    result = func_003FD630(argument);
+    result = crypto_handle_check(argument);
     if (result != 0) {
         return result;
     }

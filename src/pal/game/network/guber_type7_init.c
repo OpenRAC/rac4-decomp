@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -23,7 +24,7 @@ typedef struct {
 } Record;
 
 /* Initialize the same record fields as the level callback func_L00_006F5840. */
-void func_00541150(Record *record)
+void guber_type7_init(Record *record)
 {
     record->f20 = 0;
     record->f1C = 0;

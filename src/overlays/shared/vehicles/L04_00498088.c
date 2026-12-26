@@ -4,6 +4,7 @@
 #include "vu0_axis_held.h"
 #include "names/game.h"
 #include "names/level_04.h"
+#include "names/levels.h"
 
 /* A joint of a walker: its place and its turn. */
 typedef struct {
@@ -32,7 +33,7 @@ typedef struct {
     u8 pad2E4[4];
     f32 f2E8[2];
     struct Moby *flames[2];
-    f32 f2F8[2];
+    f32 hip_angle[2];
     f32 thruster_angle[2];
     u8 pad308[0x3F8 - 0x308];
     f32 f3F8;
@@ -60,11 +61,11 @@ s32 thruster_hip_joints[2] = { 4, 5 };
 s32 thruster_leg_joints[2] = { 6, 7 };
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
-extern void func_004534A0(vu0_q *, vu0_q *, vu0_q *);
+extern void quat_multiply(vu0_q *, vu0_q *, vu0_q *);
 extern Moby *moby_spawn(s32, s32);
 extern void moby_delete(Moby *);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
-extern void func_L00_00695700(vu0_q *, f32);
+extern void matrix_make_rotation_y(vu0_q *, f32);
 
 /* One of a walker's joints. */
 static __inline__ Joint *joint_of(Vars *vars, s32 index) {
@@ -155,7 +156,7 @@ static __inline__ vu0_q product(vu0_q first, vu0_q second) {
 
     copy(&a, first);
     copy(&b, second);
-    func_004534A0(&out, &a, &b);
+    quat_multiply(&out, &a, &b);
     return out;
 }
 
@@ -178,7 +179,7 @@ static __inline__ void turn_basis(vu0_q *basis, const vu0_q *m) {
 /* Animates the hover vehicle's two rear thrusters: turns the hip joints by speed and turn rate,
    sets each leg joint from its spring angle, and keeps a flame moby (class 0x213C) on each while
    its push is large enough. */
-void func_L04_00498088(Moby *moby) {
+void hover_vehicle_animate_thrusters(Moby *moby) {
     f32 thrust[2];
     Vars *vars = moby->vars;
     Vehicle *vehicle = vars->vehicle;
@@ -260,11 +261,11 @@ Joint *joint;        vu0_q rest;
                 part->f32_ = moby->f32_;
                 part->flags |= 0x800;
                 part->f31 = 1;
-                vars->f2F8[i] = 0;
+                vars->hip_angle[i] = 0;
             }
             moby_attach_to_joint(moby, part, thruster_leg_joints[i], i * 2);
-            vars->f2F8[i] = angle_add(vars->f2F8[i], thrust[i] * 0.22f);
-            func_L00_00695700(m, vars->f2F8[i]);
+            vars->hip_angle[i] = angle_add(vars->hip_angle[i], thrust[i] * 0.22f);
+            matrix_make_rotation_y(m, vars->hip_angle[i]);
             turn_basis(part->basis, m);
             fade = thrust[i] - 0.058177646f;
             span = 0.23271057f;

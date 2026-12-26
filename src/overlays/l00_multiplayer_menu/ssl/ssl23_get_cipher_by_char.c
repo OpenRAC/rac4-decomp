@@ -5,31 +5,31 @@
 
  
 
-/* OpenSSL's ssl23_get_cipher_by_char: `ssl3_num_ciphers` is ssl3_num_ciphers, func_L00_004FEA10
-   ssl3_get_cipher_by_char, func_L00_004FDBC8 ssl2_get_cipher_by_char */
-typedef struct C_004BFBC0 {
+/* OpenSSL's ssl23_get_cipher_by_char: `ssl3_num_ciphers` is ssl3_num_ciphers, `ssl3_get_cipher_by_char`
+   ssl3_get_cipher_by_char, `ssl2_get_cipher_by_char` ssl2_get_cipher_by_char */
+typedef struct SslCipher {
     s32 valid;
     const char *name;
     unsigned long id;
     u8 pad10[0x30 - 0x10];
-} C_004BFBC0;
+} SslCipher;
 extern u32 ssl3_num_ciphers(void);
-extern C_004BFBC0 *func_L00_004FEA10(const u8 *);
-extern C_004BFBC0 *func_L00_004FDBC8(const u8 *);
+extern SslCipher *ssl3_get_cipher_by_char(const u8 *);
+extern SslCipher *ssl2_get_cipher_by_char(const u8 *);
 
 /* Finds a cipher by its three-byte id, trying the SSLv3 list and then the SSLv2 list. Returns it
    or 0. */
-C_004BFBC0 *ssl23_get_cipher_by_char(const u8 *bytes) {
-    C_004BFBC0 probe, *cipher;
+SslCipher *ssl23_get_cipher_by_char(const u8 *bytes) {
+    SslCipher probe, *cipher;
     unsigned long id;
     s32 n;
 
     n = ssl3_num_ciphers();
     id = 0x03000000 | ((unsigned long)bytes[0] << 16) | ((unsigned long)bytes[1] << 8) | (unsigned long)bytes[2];
     probe.id = id;
-    cipher = func_L00_004FEA10(bytes);
+    cipher = ssl3_get_cipher_by_char(bytes);
     if (cipher == 0) {
-        cipher = func_L00_004FDBC8(bytes);
+        cipher = ssl2_get_cipher_by_char(bytes);
     }
     return cipher;
 }

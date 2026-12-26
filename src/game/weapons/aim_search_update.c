@@ -25,7 +25,7 @@ typedef struct {
     u8 pad32[2];
     u16 flags;
     u8 pad36[0x62];
-    void *f98;
+    void *collision;
     u8 pad9C[0x20];
     s16 kind;
     u8 teams;
@@ -84,7 +84,7 @@ typedef struct {
     u8 f32;
     u8 pad33;
     s8 f34;
-} Rules;
+} MatchRules;
 
 typedef struct {
     u8 pad0[0x14];
@@ -92,17 +92,17 @@ typedef struct {
 } Record;
 
 extern Roster *match_setup;
-extern Rules *match_rules;
+extern MatchRules *match_rules;
 extern s32 is_online_game;
 extern Camera cameras[];
-extern Hit D_00239740;
-extern vu0_q D_00239760;
-extern Moby *D_0023EE40[];
+extern Hit coll_hit;
+extern vu0_q coll_hit_point;
+extern Moby *aim_search_candidate_mobys[];
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern f32 math_cos(f32);
-extern Record *func_00476690(void *);
-extern Guber *func_005112C8(Moby *);
-extern s32 func_00526D38(Player *, Moby *, Guber *);
+extern Record *moby_get_damage_vars(void *);
+extern Guber *moby_get_guber(Moby *);
+extern s32 aim_target_is_excluded(Player *, Moby *, Guber *);
 
 /* The square of the distance from a to b. */
 static __inline__ f32 distance2(vu0_q a, vu0_q b) {
@@ -158,7 +158,7 @@ static __inline__ void clear_entries(void) {
 }
 
 static __inline__ s32 is_hit(Moby *moby) {
-    return D_00239740.moby == moby;
+    return coll_hit.moby == moby;
 }
 
 static __inline__ vu0_q offset_at(const vu0_q *a, vu0_q b) {
@@ -192,7 +192,7 @@ void aim_search_update(AimSearch *search) {
     found = 0;
     flags = 0;
     for (i = 0; coll_test_line(&search->position, &end, flags, search->owner, 0) && i < 2; i++) {
-        Moby *moby = D_00239740.moby;
+        Moby *moby = coll_hit.moby;
         s32 blocked = 0;
 
         if (moby != 0 && (moby->flags & 0x1000)) {
@@ -200,25 +200,25 @@ void aim_search_update(AimSearch *search) {
 
             blocked = same != 0;
             if (!blocked) {
-                Guber *guber = func_005112C8(moby);
+                Guber *guber = moby_get_guber(moby);
 
                 if (guber != 0) {
                     blocked = 1;
-                    if (!guber->table->allied(guber, search->team) && !is_moby_nearer(search, D_00239740.moby)
-                        && !func_00526D38(search->player, D_00239740.moby, guber)) {
+                    if (!guber->table->allied(guber, search->team) && !is_moby_nearer(search, coll_hit.moby)
+                        && !aim_target_is_excluded(search->player, coll_hit.moby, guber)) {
                         blocked = 0;
-                        search->target = D_00239740.moby;
+                        search->target = coll_hit.moby;
                         search->strength = 1.0f;
                     }
                 }
             }
         }
-        if (blocked && i == 0 && distance2(D_00239760, search->position) < 25.0f) {
+        if (blocked && i == 0 && distance2(coll_hit_point, search->position) < 25.0f) {
             flags = 2;
             continue;
         }
         found = 1;
-        search->aim = D_00239760;
+        search->aim = coll_hit_point;
         break;
     }
     if (!found) {
@@ -234,7 +234,7 @@ void aim_search_update(AimSearch *search) {
         limit = math_cos(search->cone * ((cameras + search->view)->fov / 1.1100293f));
         clear_entries();
         for (k = 0; k < 256; k++) {
-            Moby *moby = D_0023EE40[k];
+            Moby *moby = aim_search_candidate_mobys[k];
             Record *record;
             Guber *guber;
             vu0_q offset;
@@ -248,7 +248,7 @@ void aim_search_update(AimSearch *search) {
             if (moby == 0) {
                 continue;
             }
-            if (moby->f98 == 0) {
+            if (moby->collision == 0) {
                 continue;
             }
             if (moby == search->owner) {
@@ -273,7 +273,7 @@ void aim_search_update(AimSearch *search) {
                 for (n = 0; n < 10; n++) {
                 }
             }
-            record = func_00476690(moby);
+            record = moby_get_damage_vars(moby);
             if (record == 0) {
                 continue;
             }
@@ -292,14 +292,14 @@ void aim_search_update(AimSearch *search) {
             }
             weight = (along - limit) / (1.0f - limit);
             score = distance + (distance + distance) * (1.0f - weight);
-            guber = func_005112C8(moby);
+            guber = moby_get_guber(moby);
             if (guber != 0 && search->player != 0 && guber->table->allied(guber, search->player->team)) {
                 continue;
             }
             if (!(score < best)) {
                 continue;
             }
-            if (guber != 0 && func_00526D38(search->player, moby, guber)) {
+            if (guber != 0 && aim_target_is_excluded(search->player, moby, guber)) {
                 continue;
             }
             best = score;
@@ -318,7 +318,7 @@ void aim_search_update(AimSearch *search) {
                 continue;
             }
             if (!coll_test_line(&search->position, &points[j], 0, search->owner, 0) || is_hit(candidates[j])
-                || (candidates[j]->kind == 0x109F && D_00239740.moby != 0 && D_00239740.moby->kind == 0x109E)) {
+                || (candidates[j]->kind == 0x109F && coll_hit.moby != 0 && coll_hit.moby->kind == 0x109E)) {
                 search->target = candidates[j];
                 search->strength = weights[j];
                 break;

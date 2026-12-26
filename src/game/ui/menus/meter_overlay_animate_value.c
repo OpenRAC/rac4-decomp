@@ -7,8 +7,8 @@ typedef struct {
     char pad[0x18];
     int timer;
     unsigned char changed;
-} State;
-extern State meter_overlay_state[];
+} MeterOverlayState;
+extern MeterOverlayState meter_overlay_state[];
 extern int timer_tick(int *);
 extern f32 math_approach_fraction(f32 *, f32, f32, f32);
 extern void meter_overlay_draw(void);

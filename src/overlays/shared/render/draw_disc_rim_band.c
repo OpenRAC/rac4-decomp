@@ -22,7 +22,7 @@ typedef struct {
 
 extern Strip quad_corners;
 extern Spot *quad_uvs;
-extern void func_004FE1F0(vu0_q *, f32);
+extern void matrix_make_rotation_z(vu0_q *, f32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /* The difference of two vectors, w included. */
@@ -71,7 +71,7 @@ void draw_disc_rim_band(void *unused, const vu0_q *place, s32 color, s32 texture
     vu0_q front;
     s32 i;
 
-    func_004FE1F0(turn, step * -6.2831855f);
+    matrix_make_rotation_z(turn, step * -6.2831855f);
     front = vu0_pair_const_q(0x3F800000, 0);
     rim = vu0_join(front, vu0_pair_const_q(0, 0x3F800000));
     points = quad_corners.points;

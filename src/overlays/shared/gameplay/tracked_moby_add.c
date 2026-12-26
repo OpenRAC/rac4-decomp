@@ -8,8 +8,8 @@ extern s32 tracked_moby_times[];
 extern s32 game_frame_count;
 s32 tracked_moby_last_id = 0;
 
-extern void func_L01_0047EC30(s32 object);
-extern void func_L01_0047EC88(s32 index, s32 value_a, s32 value_b);
+extern void tracked_moby_notify_added(s32 object);
+extern void tracked_moby_slot_set(s32 index, s32 value_a, s32 value_b);
 extern void tracked_moby_slot_clear(s32 index);
 extern s32 tracked_moby_slot_is_free(s32 index);
 
@@ -31,7 +31,7 @@ s32 tracked_moby_add(s32 moby) {
     for (; i < 0x19; i++, time++) {
         if (tracked_moby_slot_is_free(i) != 0) {
             tracked_moby_slot_clear(i);
-            func_L01_0047EC88(i, moby, new_id);
+            tracked_moby_slot_set(i, moby, new_id);
             return new_id;
         }
         if (*time < oldest_time) {
@@ -39,8 +39,8 @@ s32 tracked_moby_add(s32 moby) {
             oldest_slot = i;
         }
     }
-    func_L01_0047EC30(tracked_mobys[oldest_slot]);
+    tracked_moby_notify_added(tracked_mobys[oldest_slot]);
     tracked_moby_slot_clear(oldest_slot);
-    func_L01_0047EC88(oldest_slot, moby, new_id);
+    tracked_moby_slot_set(oldest_slot, moby, new_id);
     return new_id;
 }

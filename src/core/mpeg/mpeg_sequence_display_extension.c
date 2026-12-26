@@ -7,9 +7,9 @@ extern u32 mpeg_get_bits();
 
 typedef struct {
     u8 pad[0x154];
-    s32 f154;
-    s32 f158;
-    s32 f15C;
+    s32 matrix_coefficients;
+    s32 display_width;
+    s32 display_height;
 } MpegDecoder;
 
 /* Reads a sequence display extension, storing the matrix coefficients and the display width and
@@ -19,9 +19,9 @@ void mpeg_sequence_display_extension(MpegDecoder *decoder) {
     if (mpeg_get_bits(decoder, 1)) {
         mpeg_get_bits(decoder, 8);
         mpeg_get_bits(decoder, 8);
-        decoder->f154 = mpeg_get_bits(decoder, 8);
+        decoder->matrix_coefficients = mpeg_get_bits(decoder, 8);
     }
-    decoder->f158 = mpeg_get_bits(decoder, 14);
+    decoder->display_width = mpeg_get_bits(decoder, 14);
     mpeg_get_bits(decoder, 1);
-    decoder->f15C = mpeg_get_bits(decoder, 14);
+    decoder->display_height = mpeg_get_bits(decoder, 14);
 }

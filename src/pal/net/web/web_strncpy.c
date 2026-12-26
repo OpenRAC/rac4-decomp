@@ -1,8 +1,9 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "network_diagnostic.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-extern char D_0019C428[];
+extern char str_svostring_cpp[];
 
 /* Copy a source string within the destination capacity. */
 char *web_strncpy(char *dst, const char *src, u32 size)
@@ -12,11 +13,11 @@ char *web_strncpy(char *dst, const char *src, u32 size)
     const char *in;
 
     if (src == NULL)
-        assert_fail(D_0019C428, 0x44);
+        assert_fail(str_svostring_cpp, 0x44);
     if (dst == NULL)
-        assert_fail(D_0019C428, 0x45);
+        assert_fail(str_svostring_cpp, 0x45);
     if (size == 0)
-        assert_fail(D_0019C428, 0x48);
+        assert_fail(str_svostring_cpp, 0x48);
 
     goto test;
 store:

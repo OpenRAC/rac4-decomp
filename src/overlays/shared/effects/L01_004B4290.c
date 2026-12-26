@@ -7,9 +7,9 @@ extern s32 D_00222B50;
 extern u8 *D_00298AC8[];
 extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
-extern void func_00472798(vu0_q *, f32, f32);
-extern u8 *func_00492EC8(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern void func_00494B40(vu0_q *, vu0_q *, s32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
+extern u8 *particle_spawn_fading_ember(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void particle_spawn_ray(vu0_q *, vu0_q *, s32, f32);
 
 static inline void set_x(vu0_q *v, f32 value) {
     vu0_q x = vu0_float_x(value);
@@ -35,7 +35,7 @@ void func_L01_004B4290(vu0_q *pos, vu0_q *unused, f32 size) {
     size *= 210000.0f;
     if (rand_below(2)) {
         s32 spin = (s32)rand_range_signed(1.0f, -1.0f);
-        spark = func_00492EC8(pos, (vu0_q *)&D_00222B50, 15, 6, 0x204090, spin, size * 6.0f, 500.0f, 1.0f, 0.0f, 2.0f);
+        spark = particle_spawn_fading_ember(pos, (vu0_q *)&D_00222B50, 15, 6, 0x204090, spin, size * 6.0f, 500.0f, 1.0f, 0.0f, 2.0f);
         if (spark) spark[2] = D_00298AC8[0][1];
     }
     set_x(&point, vu0_lane_x(*pos) + rand_range_signed(0.0f, 0.04f));
@@ -43,15 +43,15 @@ void func_L01_004B4290(vu0_q *pos, vu0_q *unused, f32 size) {
     set_z(&point, vu0_lane_z(*pos) + rand_range_signed(0.0f, 0.04f));
     if (rand_below(2)) {
         s32 spin = (s32)rand_range_signed(1.0f, -1.0f);
-        spark = func_00492EC8(&point, (vu0_q *)&D_00222B50, 15, 127, 0x204080, spin, size * 2.4f, 500.0f, 1.0f, 0.0f, 2.0f);
+        spark = particle_spawn_fading_ember(&point, (vu0_q *)&D_00222B50, 15, 127, 0x204080, spin, size * 2.4f, 500.0f, 1.0f, 0.0f, 2.0f);
         if (spark) {
             spark[3] = rand_below(2) ? 72 : 68;
             spark[2] = D_00298AC8[0][0];
         }
     }
-    func_00472798(&start, 0.0375f, 0.22500001f);
+    vector_random_speed(&start, 0.0375f, 0.22500001f);
     start = vu0_add_xyz(start, *pos);
     direction = vu0_sub_xyz(*pos, start);
     direction = vu0_resize_copy(direction, 0.015625002f);
-    func_00494B40(&start, &direction, 15, 1.0f);
+    particle_spawn_ray(&start, &direction, 15, 1.0f);
 }

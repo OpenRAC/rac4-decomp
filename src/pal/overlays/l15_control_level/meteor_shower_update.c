@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_15.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -26,9 +28,9 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x20];
-    f32 f20;
+    f32 shake_strength;
     u8 pad24[4];
-    s32 f28;
+    s32 shake_frames;
     s32 f2C;
     u8 pad30[0x10];
     f32 f40;
@@ -36,27 +38,27 @@ typedef struct {
     s32 f48;
 } Shake;
 
-extern Shake D_0022CE80;
+extern Shake view_cameras;
 extern s32 game_frame_count;
 extern s32 current_level[2];
-extern s32 D_0022251C[2];
-extern Player *D_00362C38[];
+extern s32 draw_callbacks[2];
+extern Player *hero_list[];
 
 extern s32 func_L01_0058A000(void *);
-extern s32 func_L01_00589E70(void *);
+extern s32 challenge_check_result(void *);
 extern void meteor_shower_init(void *);
 extern void func_L15_004A2598(void *);
-extern void func_L15_004A25C0(vu0_q);
+extern void meteor_shower_burst(vu0_q);
 extern void meteor_shower_intro(void);
 extern void func_L01_005DBFA0(s32, s32, s32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_004E2EF0(s32, s32, void *);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_0047C6F8(f32, vu0_q, f32 *);
-extern void func_00449A28(void *, void (*)(void *), void *);
+extern s32 timer_tick_pal(s32 *);
+extern s32 sound_play_moby_pal(s32, s32, void *);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 camera_test_sphere(f32, vu0_q, f32 *);
+extern void callback_list_append_pal(void *, void (*)(void *), void *);
 extern void func_00474368(void *, s32, s32);
-extern s32 func_0045E850(s32);
+extern s32 text_get(s32);
 
 static __inline__ vu0_q pack(vu0_q xy, vu0_q zw) {
     return vu0_join(xy, zw);
@@ -96,23 +98,23 @@ void meteor_shower_update(Moby *moby) {
         }
         vars = moby->vars;
         if (moby->state == 1) {
-            if (func_00453CE8(&vars->frames_left)) {
-                func_004E2EF0(1, 0x130, moby);
+            if (timer_tick_pal(&vars->frames_left)) {
+                sound_play_moby_pal(1, 0x130, moby);
                 if (current_level[0] == 15) {
                     if (vars->delay == 0) {
                         meteor_shower_intro();
-                        D_0022CE80.f20 = 0.1f;
-                        D_0022CE80.f28 = 33;
-                        D_0022CE80.f40 = 0.1f;
-                        D_0022CE80.f48 = 33;
-                        D_0022CE80.f2C = 0;
+                        view_cameras.shake_strength = 0.1f;
+                        view_cameras.shake_frames = 33;
+                        view_cameras.f40 = 0.1f;
+                        view_cameras.f48 = 33;
+                        view_cameras.f2C = 0;
                         vars->delay = 100;
                     } else {
                         if (game_frame_count % 40 == 0) {
                             Player *player;
                             s32 i;
 
-                            for (i = 0, player = D_00362C38[0]; i < 10; i++, player = D_00362C38[i]) {
+                            for (i = 0, player = hero_list[0]; i < 10; i++, player = hero_list[i]) {
                                 if (player != 0) {
                                     vu0_q target;
 
@@ -121,35 +123,35 @@ void meteor_shower_update(Moby *moby) {
                                         vu0_q above;
 
                                     again:
-                                        length = func_00472EB8(15.0f, 40.0f);
-                                        angle = func_00472E70(0, 360) * 0.017453292f;
+                                        length = rand_range_pal(15.0f, 40.0f);
+                                        angle = rand_int_pal(0, 360) * 0.017453292f;
                                         target = flat_direction(target, length, angle);
-                                        height = func_00472EB8(0.0f, 5.0f);
+                                        height = rand_range_pal(0.0f, 5.0f);
                                         above = player->position;
                                         above = vu0_add_xyz(above, lift(height));
                                         target = vu0_add_xyz(target, above);
                                     } while (0);
-                                    if (func_0047C6F8(100.0f, target, 0) == -1) {
+                                    if (camera_test_sphere(100.0f, target, 0) == -1) {
                                         goto again;
                                     }
-                                    func_L15_004A25C0(target);
-                                    D_0022CE80.f20 = 0.1f;
-                                    D_0022CE80.f28 = 33;
-                                    D_0022CE80.f2C = 0;
+                                    meteor_shower_burst(target);
+                                    view_cameras.shake_strength = 0.1f;
+                                    view_cameras.shake_frames = 33;
+                                    view_cameras.f2C = 0;
                                 }
                             }
                         }
-                        func_00449A28(D_0022251C, func_L15_004A2598, 0);
+                        callback_list_append_pal(draw_callbacks, func_L15_004A2598, 0);
                     }
                 }
-                func_00453CE8(&vars->delay);
+                timer_tick_pal(&vars->delay);
             } else if ((vars->tick_seconds_end * 50 >= vars->frames_left && vars->frames_left % 50 == 0) || vars->frames_left % 3000 == 0) {
-                func_004E2EF0(0, 0x130, moby);
+                sound_play_moby_pal(0, 0x130, moby);
             }
-            if (func_L01_00589E70(moby)) {
+            if (challenge_check_result(moby)) {
                 func_00474368(moby, 2, -1);
             }
         }
-        func_L01_005DBFA0(0, func_0045E850(0x255D), vars->frames_left);
+        func_L01_005DBFA0(0, text_get(0x255D), vars->frames_left);
     }
 }

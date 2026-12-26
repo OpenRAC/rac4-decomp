@@ -3,16 +3,16 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { u32 f0; u32 f4; } Type1;
+typedef struct { u32 ip; u32 f4; } PlatformQueryTarget;
 extern s32 rt_network_started[];
 extern s32 rt_network_rpc_client[];
 extern s32 rt_network_rpc_packet[];
 extern s32 net_queue_endpoint_query();
-extern void func_01EB4D28(u8 *p, u32 x);
+extern void rt_socket_address_set_ipv4(u8 *p, u32 x);
 
 /* Submits the address target and port `port` on socket `socket` and sets *out_matched to 1 for a positive result.
    Returns 0 or an error code. */
-s32 rt_query_platform_endpoint(s32 socket, s32 *out_matched, Type1 target, s32 port)
+s32 rt_query_platform_endpoint(s32 socket, s32 *out_matched, PlatformQueryTarget target, s32 port)
 {
     u8 ipv4[16];
     s32 started;
@@ -21,13 +21,13 @@ s32 rt_query_platform_endpoint(s32 socket, s32 *out_matched, Type1 target, s32 p
     u8 *p;
 
     *out_matched = 0;
-    ip = target.f0;
+    ip = target.ip;
     started = rt_network_started[0];
     if (started != 1) return 5;
     if (socket < 0) return 2;
     if (!ip) return 2;
     p = ipv4;
-    func_01EB4D28(p, ip);
+    rt_socket_address_set_ipv4(p, ip);
     r = net_queue_endpoint_query(rt_network_rpc_client, rt_network_rpc_packet, socket, (u16)port, p);
     if (r < 0) return 0xC350;
     if (r > 0) *out_matched = started;

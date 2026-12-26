@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/level_04.h"
 
 extern void *func_00615740(s32 id);
 extern void func_L00_0059B0F0(s32, s32, s32, f32, f32, f32, f32);
 extern s32 D_222390;
-extern u8 D_22CD80[];
+extern u8 view_cameras_short[];
 
 // Per-object setup: unless the record is busy in mode 5, clear this index's entries, set the +0x7E short and call func_L00_0059B0F0.
 void func_L04_004DE0E0(u8 *obj) {
@@ -14,7 +15,7 @@ void func_L04_004DE0E0(u8 *obj) {
 
     if (*(s32 *)(rec + 0x2EF4) == 0 || *(s32 *)(rec + 0x2F18) != 5) {
         u8 *slot = tab + id * 4;
-        u8 *ent = D_22CD80 + id * 0x470;
+        u8 *ent = view_cameras_short + id * 0x470;
 
         ent[0x2B3] = 0;
         *(s16 *)(obj + 0x7E) = 2;

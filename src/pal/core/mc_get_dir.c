@@ -18,14 +18,14 @@ typedef struct Request {
 } Request;
 
 extern Client mc_rpc_client;
-extern Request D_001AD9B0;
-extern s32 D_001AEEC0[];
+extern Request mc_open_request;
+extern s32 mc_rpc_reply_buffer[];
 extern s32 mc_semaphore[];
-extern s32 D_00167C78[];
-extern s32 func_00126BF0(s32 semaphore);
-extern s32 func_00126BC0(s32 semaphore);
+extern s32 mc_current_command[];
+extern s32 poll_sema(s32 semaphore);
+extern s32 signal_sema(s32 semaphore);
 extern char *libc_strncpy(char *destination, const char *source, u32 length);
-extern void func_00129CE0(const void *base, s32 bytes);
+extern void sif_write_back_dcache(const void *base, s32 bytes);
 extern void mc_rpc_end_callback(void *argument);
 extern s32 sce_sif_call_rpc(void *client, s32 command, u32 mode,
                          const void *send, s32 sendSize,
@@ -37,28 +37,28 @@ s32 mc_get_dir(s32 port, s32 slot, const char *path, s32 mode, s32 count, void *
     if (mc_rpc_client.remoteServer == 0) {
         return -100;
     }
-    if (func_00126BF0(mc_semaphore[0]) < 0) {
+    if (poll_sema(mc_semaphore[0]) < 0) {
         return -200;
     }
     if (path == 0 || path[0] == 0) {
-        func_00126BC0(mc_semaphore[0]);
+        signal_sema(mc_semaphore[0]);
         return -210;
     }
-    D_001AD9B0.port = port;
-    D_001AD9B0.slot = slot;
-    D_001AD9B0.mode = mode;
-    D_001AD9B0.count = count;
-    D_001AD9B0.buffer = buffer;
-    libc_strncpy(D_001AD9B0.path, path, 0x3FF);
-    D_001AD9B0.path[0x3FF] = 0;
+    mc_open_request.port = port;
+    mc_open_request.slot = slot;
+    mc_open_request.mode = mode;
+    mc_open_request.count = count;
+    mc_open_request.buffer = buffer;
+    libc_strncpy(mc_open_request.path, path, 0x3FF);
+    mc_open_request.path[0x3FF] = 0;
     if (count >= 0) {
-        func_00129CE0(buffer, (s32)((u32)count << 6));
+        sif_write_back_dcache(buffer, (s32)((u32)count << 6));
     }
-    if (sce_sif_call_rpc(&mc_rpc_client, 13, 1, &D_001AD9B0, 0x414,
-                      D_001AEEC0, 4, mc_rpc_end_callback, 0) != 0) {
-        func_00126BC0(mc_semaphore[0]);
+    if (sce_sif_call_rpc(&mc_rpc_client, 13, 1, &mc_open_request, 0x414,
+                      mc_rpc_reply_buffer, 4, mc_rpc_end_callback, 0) != 0) {
+        signal_sema(mc_semaphore[0]);
         return -91;
     }
-    D_00167C78[0] = 13;
+    mc_current_command[0] = 13;
     return 0;
 }

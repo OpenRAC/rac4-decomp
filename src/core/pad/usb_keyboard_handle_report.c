@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* Queues a release event (action 2) and clears the held bit for each key that was held but is
    not in the new report. Returns 0, or 0x8000000D when the 10-entry queue is full. */
@@ -162,13 +163,13 @@ typedef struct {
     u8 data[8];
 } InputReport;
 
-extern InputState D_001BCC28;
-extern char D_001A4440[];
+extern InputState usb_input_state_full;
+extern char usb_keyboard_key_number_format[];
 extern void *libc_memcpy(void *, const void *, u32);
-extern void func_0011A5D0(char *, char *);
+extern void libc_strcat(char *, char *);
 extern s32 libc_sprintf(char *, char *, ...);
-extern s32 func_00126BC0(s32);
-extern s32 func_00126BE0(s32);
+extern s32 signal_sema(s32);
+extern s32 wait_sema(s32);
 extern s32 usb_keyboard_queue_presses(Keyboard *keyboard, InputReport *report);
 extern void usb_keyboard_queue_modifiers(Keyboard *keyboard, InputReport *report);
 
@@ -184,8 +185,8 @@ static __inline__ void list_held_keys(Keyboard *keyboard)
     for (row = 0; row < 32; row++) {
         for (bit = 0; bit < 8; bit++) {
             if ((keyboard->held[row] >> bit) & 1) {
-                libc_sprintf(text, D_001A4440, row * 8 + bit);
-                func_0011A5D0(line, text);
+                libc_sprintf(text, usb_keyboard_key_number_format, row * 8 + bit);
+                libc_strcat(line, text);
             }
         }
     }
@@ -199,15 +200,15 @@ s32 usb_keyboard_handle_report(InputReport *report)
     s32 keyCount;
     Keyboard *keyboard;
 
-    for (index = 0; index < D_001BCC28.keyboardCount; index++) {
-        if (D_001BCC28.keyboards[index].device.id == report->id) {
+    for (index = 0; index < usb_input_state_full.keyboardCount; index++) {
+        if (usb_input_state_full.keyboards[index].device.id == report->id) {
             break;
         }
     }
-    if (index >= D_001BCC28.keyboardCount) {
+    if (index >= usb_input_state_full.keyboardCount) {
         return 0x80000000;
     }
-    keyboard = &D_001BCC28.keyboards[index];
+    keyboard = &usb_input_state_full.keyboards[index];
     if (report->error != 0) {
         keyboard->error = report->error;
         return report->error;
@@ -218,7 +219,7 @@ s32 usb_keyboard_handle_report(InputReport *report)
         keyboard->error = 0x8000000C;
         return 0x8000000C;
     }
-    func_00126BE0(D_001BCC28.lock);
+    wait_sema(usb_input_state_full.lock);
     usb_keyboard_queue_modifiers(keyboard, report);
     keyboard->leds = report->leds;
     keyboard->modifiers = report->modifiers;
@@ -236,7 +237,7 @@ s32 usb_keyboard_handle_report(InputReport *report)
     keyboard->error = usb_keyboard_queue_presses(keyboard, report);
     libc_memcpy(keyboard->keys, report->data, report->count);
     keyboard->keyCount = report->count;
-    func_00126BC0(D_001BCC28.lock);
+    signal_sema(usb_input_state_full.lock);
     list_held_keys(keyboard);
     return keyboard->error;
 }

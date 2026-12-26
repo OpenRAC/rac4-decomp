@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q direction;
@@ -17,10 +19,10 @@ typedef struct {
     vu0_q position;
 } Moby;
 
-extern Spiral D_0022D190[];
-extern f32 func_00472F70(void);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00472EB8(f32, f32);
+extern Spiral rising_marks[];
+extern f32 rand_angle_pal(void);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 rand_range_pal(f32, f32);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
@@ -53,11 +55,11 @@ static __inline__ void per_tick(f32 *speed) {
 }
 
 static __inline__ void random_speed(f32 *out, f32 low, f32 high) {
-    *out = func_00472F10(low, high);
+    *out = rand_range_signed_pal(low, high);
 }
 
 static __inline__ void random_length(f32 *out, f32 low, f32 high) {
-    *out = func_00472EB8(low, high);
+    *out = rand_range_pal(low, high);
 }
 
 static __inline__ s32 is_free(const Spiral *slot) {
@@ -68,7 +70,7 @@ static __inline__ s32 is_free(const Spiral *slot) {
 void func_L01_00532B68(Moby *moby) {
     s32 i;
     vu0_q up = join(vu0_xy_const(0, 0), vu0_z_const(0x3F800000));
-    Spiral *slots = D_0022D190;
+    Spiral *slots = rising_marks;
 
     for (i = 0; i < 24; i++) {
         Spiral *slot = &slots[i];
@@ -78,7 +80,7 @@ void func_L01_00532B68(Moby *moby) {
             vu0_q position, end, side;
 
             slot->owner = moby;
-            slot->spin = func_00472F70();
+            slot->spin = rand_angle_pal();
             random_speed(&speed, 1200.0f, 1400.0f);
             to_radians(&speed);
             per_tick(&speed);

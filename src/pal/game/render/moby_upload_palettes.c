@@ -19,20 +19,20 @@ typedef struct {
     u32 *packet;
     u32 taggedObject;
 } Entry;
-extern Entry *D_0022154C;
-extern Entry D_00265E60[];
+extern Entry *moby_palette_upload_cursor;
+extern Entry moby_palette_upload_list[];
 extern u8 *display_list_cursor;
-extern u8 D_003D8350[], D_003DA6F0[];
-extern void func_00453FE8(void *, const void *, s32);
+extern u8 moby_palette_upload_packet[], gs_texture_flush_packet[];
+extern void mem_copy_quadword_pairs(void *, const void *, s32);
 void moby_upload_palettes(void)
 {
     u32 *header;
     Entry *entry;
-    if (D_0022154C == D_00265E60)
+    if (moby_palette_upload_cursor == moby_palette_upload_list)
         return;
     header = (u32 *)display_list_cursor;
     display_list_cursor = (u8 *)(header + 4);
-    for (entry = D_00265E60; entry < D_0022154C; entry++) {
+    for (entry = moby_palette_upload_list; entry < moby_palette_upload_cursor; entry++) {
         u32 *packet = entry->packet;
         u32 value = entry->taggedObject;
         Object *object;
@@ -51,13 +51,13 @@ void moby_upload_palettes(void)
         base = data->data - ((width * height) << 10) - 16;
         for (i = 0; i < height; i++) {
             s16 value = ((s16 *)base)[i];
-            func_00453FE8(display_list_cursor, D_003D8350, 0x70);
+            mem_copy_quadword_pairs(display_list_cursor, moby_palette_upload_packet, 0x70);
             *(s16 *)(display_list_cursor + 0x24) = value;
             *(u8 **)(display_list_cursor + 0x64) = base + (index << 10) + 16 + ((i * width) << 10);
             display_list_cursor = display_list_cursor + 0x70;
         }
         ((u32 *)display_list_cursor)[0] = 0x30000003;
-        ((u32 *)display_list_cursor)[1] = (u32)D_003DA6F0;
+        ((u32 *)display_list_cursor)[1] = (u32)gs_texture_flush_packet;
         ((u32 *)display_list_cursor)[2] = 0;
         ((u32 *)display_list_cursor)[3] = 0x50000003;
         display_list_cursor += 0x10;

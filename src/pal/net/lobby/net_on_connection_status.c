@@ -7,15 +7,15 @@ extern s32 net_lobby_connection;
 extern s16 D_00169D58;
 extern s32 net_get_connection_callback(void);
 extern s32 net_get_connection_user_data(void);
-extern void func_01ED8338(void);
-/* Connection callback: stores the connection id from the message (calling func_01ED8338 first
+extern void net_resend_request_4_12(void);
+/* Connection callback: stores the connection id from the message (calling `net_resend_request_4_12` first
    when the status is 1 and D_00169D58 is 1), then passes the id and user data to the registered
    connection callback. */
 void net_on_connection_status(s32 *p) {
     if (p[1] == 1) {
         net_lobby_connection = p[0];
         if (D_00169D58 == 1)
-            func_01ED8338();
+            net_resend_request_4_12();
     } else {
         net_lobby_connection = p[0];
     }

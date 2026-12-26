@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EA8688(void *, u8 *, u32, u32 *);
+extern s32 rt_dns_skip_question(void *, u8 *, u32, u32 *);
 extern s32 dme_read_be16(u8 *arg0, u16 *arg1);
 
 /* Checks the ID and flags of a DNS reply, skips the questions and returns the answer count.
@@ -38,7 +38,7 @@ s32 rt_dns_read_header(void *query, u8 *packet, u32 size, u32 *offset, u32 *answ
         return 0xC359;
     }
     for (question = 0; question < value; question++) {
-        r = func_01EA8688(query, packet, size, offset);
+        r = rt_dns_skip_question(query, packet, size, offset);
         if (r != 0) {
             return r;
         }

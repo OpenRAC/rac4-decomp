@@ -41,16 +41,16 @@ typedef struct {
     u8 pad40[0x470 - 0x40];
 } Axes;
 
-extern vu0_q D_00221830;
-vu0_q *D_00221840 = &D_00221830;
-extern vu0_q *D_00222910;
-extern Sheet D_00222914;
+extern vu0_q vehicle_team_spark_offset;
+vu0_q *vehicle_team_spark_offset_ptr = &vehicle_team_spark_offset;
+extern vu0_q *quad_corners;
+extern Sheet quad_colors;
 extern s32 current_view;
-extern View D_0022D100[];
-extern Axes D_0022D390[];
-extern vu0_q D_003A7710[4];
+extern View camera_eye_position[];
+extern Axes camera_view_axes[];
+extern vu0_q billboard_corner_offsets[4];
 extern u8 quad_uv_table[];
-extern Team D_003B7D60[];
+extern Team team_colors[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
@@ -62,7 +62,7 @@ extern f32 rand_angle(void);
 
 static __inline__ const vu0_q *eye_row(s32 i) {
     s32 at = i * 0x470;
-    return (const vu0_q *)((const u8 *)D_0022D390 + at);
+    return (const vu0_q *)((const u8 *)camera_view_axes + at);
 }
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -94,7 +94,7 @@ static __inline__ void part_place(vu0_q *out, Moby *moby, s32 part) {
     vu0_q r[1];
 
     moby_joint_world_matrix(moby, part, m);
-    r[0] = vu0_turn4(*D_00221840, m);
+    r[0] = vu0_turn4(*vehicle_team_spark_offset_ptr, m);
     *out = r[0];
 }
 
@@ -117,7 +117,7 @@ static __inline__ void place_turned(const vu0_q *at, f32 size, f32 depth, f32 an
     vu0_q view, side, up, quat, right;
     s32 i, acc;
 
-    view = vu0_sub_xyz(D_0022D100[0].position, *at);
+    view = vu0_sub_xyz(camera_eye_position[0].position, *at);
     vu0_normalize(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
     side = cross(view, *eye_row(current_view), view, &acc);
@@ -133,7 +133,7 @@ static __inline__ void place_turned(const vu0_q *at, f32 size, f32 depth, f32 an
     side = vu0_set_w_one(vu0_add_xyz(side, *at));
     set_rows(m, view, right, up, side);
     for (i = 0; i < 4; i++) {
-        put_corner(&D_00222910[i], D_003A7710[i], m, &acc);
+        put_corner(&quad_corners[i], billboard_corner_offsets[i], m, &acc);
     }
 }
 
@@ -149,22 +149,22 @@ void vehicle_draw_team_sparks(Moby *moby)
 /* Draws a spark in the owner's colour at six of the object's parts, each turned by a random angle. */
 void vehicle_draw_team_sparks(Moby *moby) {
     if (moby->vars != 0) {
-        s32 color = color_mix(D_003B7D60[moby->vars->owner->team].color | 0x80000000, 0x80808080, 0.1f);
+        s32 color = color_mix(team_colors[moby->vars->owner->team].color | 0x80000000, 0x80808080, 0.1f);
         s32 i;
 
-        gs_set_blend_mode(&D_00222910, 0, 1, 1);
-        gs_set_texture(&D_00222910, 11);
-        D_00222914.colors[0] = color;
-        D_00222914.colors[1] = color;
-        D_00222914.colors[2] = color;
-        D_00222914.colors[3] = color;
-        copy_aligned(D_00222914.coords, entry(quad_uv_table, 3), 0x20);
+        gs_set_blend_mode(&quad_corners, 0, 1, 1);
+        gs_set_texture(&quad_corners, 11);
+        quad_colors.colors[0] = color;
+        quad_colors.colors[1] = color;
+        quad_colors.colors[2] = color;
+        quad_colors.colors[3] = color;
+        copy_aligned(quad_colors.coords, entry(quad_uv_table, 3), 0x20);
         for (i = 0; i < 6; i++) {
             vu0_q place;
 
             part_place(&place, moby, i + 9);
             place_turned(&place, 0.3f, 0.2f, rand_angle());
-            draw_buffers_submit_quad(&D_00222910, 1);
+            draw_buffers_submit_quad(&quad_corners, 1);
         }
     }
 }

@@ -2,9 +2,10 @@
 #include "pal/menu_connection.h"
 #include "pal/menu_packet.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
-extern s32 *func_0011A1A0(void);
+extern s32 *libc_errno_ptr(void);
 extern s32 ssl3_read_bytes(PalMenuConnection *connection, s32 command, void *buffer, s32 count);
 extern s64 err_get_error(void);
 extern s32 ssl3_check_renegotiation(PalMenuConnection *connection);
@@ -15,7 +16,7 @@ s32 ssl3_read(PalMenuConnection *ssl, void *buffer, s32 len)
 {
     s32 result;
 
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     if (ssl->state->f114 != 0) {
         ssl3_check_renegotiation(ssl);
     }
@@ -51,20 +52,20 @@ s32 ssl3_check_renegotiation(PalMenuConnection *connection)
 }
 
 extern void dh_free(void *object);
-extern void func_L00_00508810(MenuEntryArray *array, MenuEntryRelease release);
+extern void sk_pop_free_pal(MenuEntryArray *array, MenuEntryRelease release);
 extern void ssl_dispatch_name_free(void *object);
 
 /* Releases what the SSLv3 handshake allocated: the key block, the temporary DH parameters and
    the list of certificate authority names. */
-void func_L00_004FEA78(PalMenuConnection *ssl)
+void ssl3_cleanup_handshake(PalMenuConnection *ssl)
 {
-    func_L00_00528288(ssl);
+    ssl3_cleanup_key_block(ssl);
     if (ssl->state->f160 != NULL) {
         dh_free(ssl->state->f160);
         ssl->state->f160 = NULL;
     }
     if (ssl->state->f17C != NULL) {
-        func_L00_00508810(ssl->state->f17C, ssl_dispatch_name_free);
+        sk_pop_free_pal(ssl->state->f17C, ssl_dispatch_name_free);
         ssl->state->f17C = NULL;
     }
 }
@@ -82,11 +83,11 @@ struct MenuResources {
     s32 f6C;
 };
 
-extern s32 func_L00_004FAFF0(s32 *handle, s32 value, s32 group, const char *file, s32 line);
+extern s32 crypto_add_lock(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern void rsa_free(void *resource);
-extern void func_L00_004F7EA0(void *resource);
-extern void func_L00_004F8720(void *resource);
-extern const char D_L00_004AC9C0[];
+extern void ssl_dispatch_cert_free(void *resource);
+extern void ssl_dispatch_key_free(void *resource);
+extern const char str_ssl_cert_c[];
 
 /* Drops a reference to the certificate container; when none is left, frees its temporary keys,
    its five certificate and key pairs, its extra chain and the container. */
@@ -96,7 +97,7 @@ void ssl_cert_free(MenuResources *obj)
     void **second;
     s32 index;
 
-    if (func_L00_004FAFF0(&obj->f6C, -1, 0xD, D_L00_004AC9C0, 0x4F) > 0) {
+    if (crypto_add_lock(&obj->f6C, -1, 0xD, str_ssl_cert_c, 0x4F) > 0) {
         return;
     }
     if (obj->f20 != NULL) {
@@ -119,28 +120,28 @@ void ssl_cert_free(MenuResources *obj)
     first = &obj->entries[0];
     for (index = 4; index >= 0; index--) {
         if (*first != NULL) {
-            func_L00_004F7EA0(*first);
+            ssl_dispatch_cert_free(*first);
         }
         if (*second != NULL) {
-            func_L00_004F8720(*second);
+            ssl_dispatch_key_free(*second);
         }
         second += 2;
         first += 2;
     }
 
     if (obj->f68 != NULL) {
-        func_L00_00508810(obj->f68, func_L00_004F7EA0);
+        sk_pop_free_pal(obj->f68, ssl_dispatch_cert_free);
     }
     crypto_free(obj);
 }
 
-extern void func_L00_004F89C8(s32 group, s32 code, s32 reason, const char *file, s32 line);
-extern s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode);
+extern void ERR_put_error_pal(s32 group, s32 code, s32 reason, const char *file, s32 line);
+extern s32 SSL_clear(PalMenuConnection *connection, s32 mode);
 extern void *func_L00_00508260(void);
 extern void *libc_memset(void *dest, s32 value, u32 size);
-extern void *func_L00_0051AC40(void);
-extern void func_L00_0051ACB8(void *object);
-extern const char D_L00_004AC9D8[];
+extern void *evp_md_ctx_new_pal(void);
+extern void evp_md_ctx_free(void *object);
+extern const char str_ssl_lib_c_4[];
 
 /* Creates a connection from a context: copies its settings, takes references, allocates the
    initial buffer and runs the method's constructor. Returns the connection, or null after
@@ -152,21 +153,21 @@ PalMenuConnection *ssl_connection_new(PalMenuPacketContext *ctx)
     PalMenuConnection *connection;
 
     if (ctx == NULL) {
-        func_L00_004F89C8(0x14, 0xBA, 0xC3, NULL, 0);
+        ERR_put_error_pal(0x14, 0xBA, 0xC3, NULL, 0);
         return NULL;
     }
     if (ctx->methods == NULL) {
-        func_L00_004F89C8(0x14, 0xBA, 0xE4, NULL, 0);
+        ERR_put_error_pal(0x14, 0xBA, 0xE4, NULL, 0);
         return NULL;
     }
-    connection = func_L00_004FB1D8(sizeof(*connection));
+    connection = crypto_malloc(sizeof(*connection));
     if (connection == NULL) {
         goto allocation_failed;
     }
 
     libc_memset(connection, 0, sizeof(*connection));
     if (ctx->fA0 != NULL) {
-        func_L00_004FAFF0(&ctx->fA0->f6C, 1, 0xD, D_L00_004AC9D8, 0x121);
+        crypto_add_lock(&ctx->fA0->f6C, 1, 0xD, str_ssl_lib_c_4, 0x121);
         connection->f84 = ctx->fA0;
     } else {
         connection->f84 = NULL;
@@ -176,11 +177,11 @@ PalMenuConnection *ssl_connection_new(PalMenuPacketContext *ctx)
     connection->fB4 = ctx->fAC;
     connection->fB8 = ctx->fA8;
     connection->fBC = ctx->fB0;
-    func_L00_004FAFF0(&ctx->f78, 1, 0xC, D_L00_004AC9D8, 0x12C);
+    crypto_add_lock(&ctx->f78, 1, 0xC, str_ssl_lib_c_4, 0x12C);
     connection->fDC = ctx;
     connection->fE8 = 0;
     connection->methods = ctx->methods;
-    if ((connection->f128 = func_L00_0051AC40()) == NULL) {
+    if ((connection->f128 = evp_md_ctx_new_pal()) == NULL) {
         goto clean_connection;
     }
     if (connection->methods->f04(connection) != 0) {
@@ -189,9 +190,9 @@ PalMenuConnection *ssl_connection_new(PalMenuPacketContext *ctx)
 
 clean_connection:
     if (connection->f128 != NULL) {
-        func_L00_0051ACB8(connection->f128);
+        evp_md_ctx_free(connection->f128);
     }
-    func_L00_005009A8(ctx);
+    SSL_CTX_free(ctx);
     crypto_free(connection);
     goto allocation_failed;
 
@@ -202,34 +203,34 @@ initialized:
     connection->f114 = connection->fDC->f118;
     connection->f110 = connection->fDC->f114;
     connection->f88 = 0;
-    func_L00_004FF9A8(connection, 1);
+    SSL_clear(connection, 1);
     crypto_new_ex_data(entries, connection, &connection->fF0);
     return connection;
 
 allocation_failed:
-    func_L00_004F89C8(0x14, 0xBA, 0x21, NULL, 0);
+    ERR_put_error_pal(0x14, 0xBA, 0x21, NULL, 0);
     return NULL;
 }
 
 extern s32 ssl_clear_bad_session(PalMenuConnection *connection);
-extern void func_L00_00507E38(PalMenuSession *session);
-extern void func_L00_00517468(void *object);
+extern void ssl_session_free(PalMenuSession *session);
+extern void buf_mem_free_pal(void *object);
 extern void ssl_clear_cipher_contexts(PalMenuConnection *connection);
 extern s32 ssl_switch_method(PalMenuConnection *connection, PalMenuConnectionMethods *methods);
-extern s32 func_L00_004FFF60(PalMenuConnection *connection);
+extern s32 SSL_accept(PalMenuConnection *connection);
 
 /* Initialize the connection and restart the appropriate request path. */
-s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode)
+s32 SSL_clear(PalMenuConnection *connection, s32 mode)
 {
     s32 state;
     s32 type;
 
     if (connection->methods == NULL) {
-        func_L00_004F89C8(0x14, 0xA5, 0xBC, NULL, 0);
+        ERR_put_error_pal(0x14, 0xA5, 0xBC, NULL, 0);
         return 0;
     }
     if (ssl_clear_bad_session(connection) != 0) {
-        func_L00_00507E38(connection->fB0);
+        ssl_session_free(connection->fB0);
         connection->fB0 = NULL;
     }
     state = connection->f24 ? 0x6000 : 0x5000;
@@ -245,12 +246,12 @@ s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode)
     connection->f38 = 0xF0;
     connection->f58 = connection->fDC->fA4;
     if (connection->pendingBuffer != NULL) {
-        func_L00_00517468(connection->pendingBuffer);
+        buf_mem_free_pal(connection->pendingBuffer);
         connection->pendingBuffer = NULL;
     }
     ssl_clear_cipher_contexts(connection);
     connection->f108 = 0;
-    if (mode == 0 && (connection->fB0 == NULL || connection->f20 == func_L00_004FFF60)) {
+    if (mode == 0 && (connection->fB0 == NULL || connection->f20 == SSL_accept)) {
         if (!ssl_switch_method(connection, connection->fDC->methods)) {
             return 0;
         }

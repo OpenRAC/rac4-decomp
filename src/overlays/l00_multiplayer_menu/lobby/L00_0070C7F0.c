@@ -1,14 +1,15 @@
 #include "common.h"
 #include "pal/menu_options.h"
+#include "names/level_00.h"
 #include "names/levels.h"
-extern MenuOption D_L00_004B7210[];
+extern MenuOption mp_game_setting_table_l00[];
 
 /* Returns the setting value of the given menu option, or 0 if the option has none. */
 s32 func_L00_0070C7F0(s32 index, const MenuOptionValues *values)
 {
     const s32 *field = NULL;
     s32 result;
-    switch (D_L00_004B7210[index].kind) {
+    switch (mp_game_setting_table_l00[index].kind) {
     case 2:
         field = &values->f148[8];
         break;

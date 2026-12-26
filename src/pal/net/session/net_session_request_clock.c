@@ -4,7 +4,7 @@
 
 extern s32 dme_write_le16(u8 *out, s32 value);
 extern s32 dme_write_le32(u8 *out, u32 value);
-extern s32 func_01EABC68(u32 *out);
+extern s32 net_session_get_clock_ms(u32 *out);
 
 /* Sends the host a clock request stamped with the local time. Does nothing while the local peer
    has no index; returns 0xD4E6 when the host index is out of range or is this peer. */
@@ -23,7 +23,7 @@ s32 net_session_request_clock(PalNetPeerState *state)
     if (active == assigned) return 0xD4E6;
     if (assigned == 0xFFFE) return 0;
     payload = packet + 2;
-    func_01EABC68(&timestamp);
+    net_session_get_clock_ms(&timestamp);
     dme_write_le32(payload, timestamp);
     dme_write_le16(header, net_make_message_header(15, sizeof(packet)));
     spans.count = 0;

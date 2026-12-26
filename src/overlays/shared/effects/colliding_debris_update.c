@@ -25,12 +25,12 @@ extern vu0_q coll_normal;
 
 extern f32 angle_add(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern vu0_q func_004FE0E0(vu0_q, vu0_q);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern vu0_q func_L01_0059F500(void *, vu0_q, f32);
 extern s32 rand_below(s32);
-extern vu0_q func_00477B90(f32);
+extern vu0_q vector_random_in_box(f32);
 extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
-extern s32 func_L00_006953D8(vu0_q, f32);
+extern s32 vector_any_component_below(vu0_q, f32);
 extern void moby_delete(void *);
 extern s32 timer_tick_short(s16 *);
 
@@ -66,7 +66,7 @@ void colliding_debris_update(u8 *moby)
         if (coll_test_line(&previous_position, (vu0_q *)(moby + 0x10), 0x1000, moby, 0)) {
             f32 speed;
 
-            debris->velocity = func_004FE0E0(debris->velocity, coll_normal);
+            debris->velocity = vector_reflect_off_plane(debris->velocity, coll_normal);
             speed = length_at(&debris->velocity);
             debris->velocity = vu0_resize_at(&debris->velocity, speed * 0.8f);
         }
@@ -78,7 +78,7 @@ void colliding_debris_update(u8 *moby)
     if (debris->kind == 1) {
         if (rand_below(2)) {
             range = 1.0f;
-            puff = func_00477B90(range);
+            puff = vector_random_in_box(range);
             puff = vu0_resize_at(&puff, 0.016666668f);
             particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &puff, debris->colors[rand_below(4)], 0, 0x2D, debris->a,
                           debris->b, debris->texture);
@@ -87,13 +87,13 @@ void colliding_debris_update(u8 *moby)
     if (debris->kind == 4 || debris->kind == 2) {
         for (i = 0; i < 3; i++) {
             range = 1.0f;
-            spark = func_00477B90(range);
+            spark = vector_random_in_box(range);
             spark = vu0_resize_at(&spark, 0.016666668f);
             particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &spark, debris->colors[rand_below(4)], 0, 0x2D, debris->a,
                           debris->b, debris->texture);
         }
     }
-    if (func_L00_006953D8(*(vu0_q *)(moby + 0x10), 0.0f)) {
+    if (vector_any_component_below(*(vu0_q *)(moby + 0x10), 0.0f)) {
         moby_delete(moby);
         return;
     }

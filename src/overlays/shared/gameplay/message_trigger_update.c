@@ -12,11 +12,11 @@ extern void message_trigger_init(u8 *);
 extern s32 func_L00_005A00F8(void);
 extern s32 timer_tick(void *);
 extern s32 func_L01_0056DB18(s32);
-extern s32 func_L01_00569478(void *, void *);
+extern s32 squad_condition_is_met(void *, void *);
 extern void message_trigger_pick_message(u8 *, s32 *, s32 *);
 extern s32 message_trigger_play(u8 *, s32, s32);
 extern void moby_set_state(u8 *, s32, s32);
-extern void func_0047D038(u8 *, s32);
+extern void squad_notice_add_for_moby(u8 *, s32);
 
 static inline s32 once(u8 *moby) {
     if ((moby[0xBE] ^ 1) & 1) {
@@ -71,7 +71,7 @@ void message_trigger_update(u8 *moby) {
         hit = 0;
         t = moby[0xBE] & 4;
         flag = t != 0;
-        if (func_L01_00569478(pvars, 0) != 0) {
+        if (squad_condition_is_met(pvars, 0) != 0) {
             hit = low;
             x94 = pvars[0x94];
         } else {
@@ -122,7 +122,7 @@ void message_trigger_update(u8 *moby) {
         break;
     case 3:
         if (once(moby) && *(s32 *)(pvars + 0x7C) >= 0) {
-            func_0047D038(moby_array + (*(s32 *)(pvars + 0x7C) << 8), 0);
+            squad_notice_add_for_moby(moby_array + (*(s32 *)(pvars + 0x7C) << 8), 0);
         }
         *(u16 *)(moby + 0x34) |= 2;
         break;

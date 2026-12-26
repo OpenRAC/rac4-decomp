@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -20,7 +21,7 @@ typedef struct {
     u8 pad73[0x80 - 0x73];
 } PadSnapshot;
 
-extern PadSlot D_001AF090[2][4];
+extern PadSlot pad_port_states[2][4];
 extern PadSnapshot *pad_get_dma_data(s32 port, s32 slot, PadSnapshot *out);
 
 /* Returns actuator information of an open, ready controller: the actuator count when `index` is
@@ -29,7 +30,7 @@ s32 pad_info_act(s32 port, s32 slot, s32 index, s32 field)
 {
     PadSnapshot pad;
 
-    if (!D_001AF090[port][slot].open) {
+    if (!pad_port_states[port][slot].open) {
         return 0;
     }
     pad_get_dma_data(port, slot, &pad);

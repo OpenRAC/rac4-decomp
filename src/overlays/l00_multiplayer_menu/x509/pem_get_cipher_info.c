@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 extern s32 libc_strncmp(char *, char *, s32);
@@ -10,9 +11,9 @@ extern s32 evp_decrypt_init(s32, s32, s32, void *);
 extern void evp_cipher_ctx_cleanup(s32);
 extern s32 evp_get_cipher_by_name(char *);
 extern s32 pem_decode_iv(char **, void *, s32);
-extern char D_004AE2A8[];
-extern char D_004AE2B8[];
-extern char D_004AE2C8[];
+extern char str_proc_type[];
+extern char str_encrypted[];
+extern char str_dek_info[];
 
 /* Parses the PEM Proc-Type and DEK-Info header lines into a cipher context with its IV. Returns
    1 for a valid or empty header, 0 on error. */
@@ -25,7 +26,7 @@ s32 pem_get_cipher_info(char *header, s32 ctx) {
     evp_cipher_ctx_cleanup(ctx);
     if (header == 0) return 1;
     if (*header == 0 || *header == '\n') return 1;
-    if (libc_strncmp(header, D_004AE2A8, 11) != 0) {
+    if (libc_strncmp(header, str_proc_type, 11) != 0) {
         ERR_put_error(9, 0x76, 0x6B, 0, 0);
         return 0;
     }
@@ -34,7 +35,7 @@ s32 pem_get_cipher_info(char *header, s32 ctx) {
     header++;
     if (*header != ',') return 0;
     header++;
-    if (libc_strncmp(header, D_004AE2B8, 9) != 0) {
+    if (libc_strncmp(header, str_encrypted, 9) != 0) {
         ERR_put_error(9, 0x76, 0x6A, 0, 0);
         return 0;
     }
@@ -45,7 +46,7 @@ s32 pem_get_cipher_info(char *header, s32 ctx) {
         return 0;
     }
     header++;
-    if (libc_strncmp(header, D_004AE2C8, 10) != 0) {
+    if (libc_strncmp(header, str_dek_info, 10) != 0) {
         ERR_put_error(9, 0x76, 0x69, 0, 0);
         return 0;
     }

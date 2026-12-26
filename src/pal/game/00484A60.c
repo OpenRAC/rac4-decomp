@@ -1,6 +1,7 @@
 /* cflags: @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 #define MARKED (1 << 31)
 
@@ -67,14 +68,14 @@ typedef struct {
     s64 f1A0, f1A8;
 } Data;
 
-extern s32 func_00476ED0(void *);
-extern void func_004740D0(u8 *, s32, f32);
+extern s32 moby_get_motion_vars_pal(void *);
+extern void moby_set_anim_frame_pal(u8 *, s32, f32);
 
 /* Set up the record of an object and normalize the parameters of its animations once. The do-while
    keeps the loop counter behind the clears, as in retail. */
 s32 func_00484A60(Object *obj)
 {
-    Data *d = (Data *)func_00476ED0(obj);
+    Data *d = (Data *)moby_get_motion_vars_pal(obj);
     s32 i;
 
     if (!d) {
@@ -115,7 +116,7 @@ s32 func_00484A60(Object *obj)
             continue;
         }
         if (!obj->model->animations[obj->id]->descriptor->params) {
-            func_004740D0((u8 *)obj, i, 0.0f);
+            moby_set_anim_frame_pal((u8 *)obj, i, 0.0f);
         }
         if (!(p->flags & MARKED)) {
             p->flags |= MARKED;

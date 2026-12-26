@@ -12,9 +12,9 @@ typedef union {
     u32 word;
 } Type1;
 
-extern s32 func_003F5440(u8 *output);
+extern s32 dnas_get_driver_clock(u8 *output);
 extern void dnas_random_seed(u32 seed);
-extern s32 func_003F5440(u8 *output);
+extern s32 dnas_get_driver_clock(u8 *output);
 
 /* Pack the four seed bytes returned by the record routines. */
 static inline u32 record_seed(const u8 *output)
@@ -28,13 +28,13 @@ static inline u32 record_seed(const u8 *output)
     return seed.word;
 }
 
-/* Seeds the random generator with four of the eight bytes that func_003F5440 reads (probably the
+/* Seeds the random generator with four of the eight bytes that `dnas_get_driver_clock` reads (probably the
    clock). Returns 0. */
 s32 dnas_seed_from_clock(void)
 {
     u8 clock_bytes[8];
 
-    func_003F5440(clock_bytes);
+    dnas_get_driver_clock(clock_bytes);
     dnas_random_seed(record_seed(clock_bytes));
     return 0;
 }

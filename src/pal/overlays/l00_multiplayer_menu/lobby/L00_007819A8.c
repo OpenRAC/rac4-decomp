@@ -2,6 +2,7 @@
 
 #include "pal/global_002234A4.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/net.h"
 
 typedef struct {
@@ -23,7 +24,7 @@ extern s32 net_send_request_4_25(void *, void (*callback)(void), s32);
 
 static inline void prepare_request(Request *request)
 {
-    Context *context = D_002234A4;
+    Context *context = mp_session_pal;
     char *name = context->x64;
     request->x00 = D_00221A18[0];
     libc_strcpy(request->x15, name);

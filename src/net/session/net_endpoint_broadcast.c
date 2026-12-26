@@ -2,11 +2,11 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u16 f0; u16 f2; } Hdr;
+typedef struct { u16 length_flags; u16 f2; } Hdr;
 typedef struct { void *data; s32 size; } Vec;
 typedef struct { Vec v[8]; u32 total; s32 count; } Msg;
 typedef struct { u32 f0; u32 f4; u8 data[0x12]; } Pkt;
-typedef struct { char _p0[0x3C]; s32 list[2]; void *f44; char _p48[0x54 - 0x48]; s32 f54; char _p58[0x6C - 0x58]; u32 f6C; } Obj;
+typedef struct { char _p0[0x3C]; s32 list[2]; void *f44; char _p48[0x54 - 0x48]; s32 flush_requested; char _p58[0x6C - 0x58]; u32 max_payload_size; } Obj;
 
 extern void *net_queue_last(void *arg0);
 extern void net_packet_write_header(Obj *o, void *peer, u16 flags, s32 len, Hdr *h);
@@ -30,7 +30,7 @@ s32 net_endpoint_broadcast(Obj *endpoint, u16 send_flags, Msg *spans)
     if (!spans) {
         return 2;
     }
-    if (spans->total == 0 || endpoint->f6C < spans->total) {
+    if (spans->total == 0 || endpoint->max_payload_size < spans->total) {
         return 2;
     }
     if (send_flags & 0x4000) {
@@ -41,7 +41,7 @@ s32 net_endpoint_broadcast(Obj *endpoint, u16 send_flags, Msg *spans)
         return 0;
     }
     if (send_flags & 0x1000) {
-        endpoint->f54 = 1;
+        endpoint->flush_requested = 1;
     }
     queued = net_queue_last(endpoint->list);
     if (queued) {
@@ -62,7 +62,7 @@ s32 net_endpoint_broadcast(Obj *endpoint, u16 send_flags, Msg *spans)
         } else {
             h.min = 2;
         }
-        if (queued->f0 != 0 && h.size < queued->f0 && h.size >= h.min && endpoint->f6C >= h.len + spans->total + h.size) {
+        if (queued->f0 != 0 && h.size < queued->f0 && h.size >= h.min && endpoint->max_payload_size >= h.len + spans->total + h.size) {
             result = net_queue_append_message((s32)endpoint, (s32)endpoint->list, send_flags, queued, spans);
             if (result == 0) {
                 goto fail;
@@ -73,8 +73,8 @@ s32 net_endpoint_broadcast(Obj *endpoint, u16 send_flags, Msg *spans)
         net_packet_write_header(endpoint, 0, send_flags, spans->total, &header);
         ((u8 *)&tmp)[0] = ((u8 *)&header)[0];
         ((u8 *)&tmp)[1] = ((u8 *)&header)[1];
-        tmp.f0 &= 0xF800;
-        if (tmp.f0 & 0x6000) {
+        tmp.length_flags &= 0xF800;
+        if (tmp.length_flags & 0x6000) {
             h.size = 4;
         } else {
             h.size = 2;

@@ -56,7 +56,7 @@ typedef struct {
 } Reent;
 
 extern Glue *libc_sfmoreglue(Reent *, s32);
-extern void func_0011C6C0(Reent *);
+extern void libc_sinit(Reent *);
 
 FILE_ *libc_sfp(Reent *d) {
     FILE_ *fp;
@@ -64,7 +64,7 @@ FILE_ *libc_sfp(Reent *d) {
     Glue *g;
 
     if (d->didinit == 0) {
-        func_0011C6C0(d);
+        libc_sinit(d);
     }
     for (g = &d->glue;; g = g->next) {
         for (fp = g->iobs, n = g->niobs; --n >= 0; fp++) {

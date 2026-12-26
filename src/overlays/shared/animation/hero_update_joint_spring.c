@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 f00;
@@ -29,14 +30,14 @@ typedef struct {
     f32 time_scale;
 } Hero;
 
-extern void func_0046C718(void *, s32, Spring *);
-extern void func_0046C7D0(void *, Spring *);
+extern void moby_add_joint_modifier(void *, s32, Spring *);
+extern void moby_remove_joint_modifier(void *, Spring *);
 extern f32 angle_spring_step(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern vu0_q func_L00_005E9E58(vu0_q *, vu0_q *, vu0_q *, f32, f32, f32);
-extern s32 func_L00_00695380(vu0_q, f32);
-extern s32 func_L00_00695438(vu0_q, f32);
+extern vu0_q vector_spring_toward_position(vu0_q *, vu0_q *, vu0_q *, f32, f32, f32);
+extern s32 vector_all_xyz_below(vu0_q, f32);
+extern s32 vector_all_xyz_above(vu0_q, f32);
 extern void *func_L00_006ACA48(Hero *, s32);
-extern f32 D_0021DDEC;
+extern f32 hero_motion_rate_scale;
 
 static __inline__ s32 near_xyz(vu0_q a, vu0_q b) {
     s32 flags;
@@ -55,8 +56,8 @@ static __inline__ s32 at_rest(Spring *spring) {
     s32 r = 0;
 
     if (spring->target[0] == 0.0f && spring->target[1] == 0.0f && spring->target[2] == 0.0f
-        && near_xyz(spring->goal, vu0_const_x(0)) && func_L00_00695380(spring->position, 0.003f)
-        && func_L00_00695438(spring->position, -0.003f) && spring->size == 1.0f && fabs_asm(spring->angle[0]) < 0.005f
+        && near_xyz(spring->goal, vu0_const_x(0)) && vector_all_xyz_below(spring->position, 0.003f)
+        && vector_all_xyz_above(spring->position, -0.003f) && spring->size == 1.0f && fabs_asm(spring->angle[0]) < 0.005f
         && fabs_asm(spring->angle[1]) < 0.005f && fabs_asm(spring->angle[2]) < 0.005f) {
         r = 1;
     }
@@ -109,17 +110,17 @@ void hero_update_joint_spring(Hero *hero, Spring *spring) {
 
         if (rest) {
             if (spring->active) {
-                func_0046C7D0(moby, spring);
+                moby_remove_joint_modifier(moby, spring);
             }
         } else {
             f32 *angle = spring->angle;
 
-            angle_spring_step(&angle[0], spring->target[0], &spring->speed[0], spring->stiffness * D_0021DDEC * hero->time_scale, spring->damping * D_0021DDEC * hero->time_scale, 0.0f, 2);
-            angle_spring_step(&spring->angle[1], spring->target[1], &spring->speed[1], spring->stiffness * D_0021DDEC * hero->time_scale, spring->damping * D_0021DDEC * hero->time_scale, 0.0f, 2);
-            angle_spring_step(&spring->angle[2], spring->target[2], &spring->speed[2], spring->stiffness * D_0021DDEC * hero->time_scale, spring->damping * D_0021DDEC * hero->time_scale, 0.0f, 2);
-            func_L00_005E9E58(&spring->position, &spring->goal, &spring->velocity, spring->stiffness, spring->damping, 0.0f);
+            angle_spring_step(&angle[0], spring->target[0], &spring->speed[0], spring->stiffness * hero_motion_rate_scale * hero->time_scale, spring->damping * hero_motion_rate_scale * hero->time_scale, 0.0f, 2);
+            angle_spring_step(&spring->angle[1], spring->target[1], &spring->speed[1], spring->stiffness * hero_motion_rate_scale * hero->time_scale, spring->damping * hero_motion_rate_scale * hero->time_scale, 0.0f, 2);
+            angle_spring_step(&spring->angle[2], spring->target[2], &spring->speed[2], spring->stiffness * hero_motion_rate_scale * hero->time_scale, spring->damping * hero_motion_rate_scale * hero->time_scale, 0.0f, 2);
+            vector_spring_toward_position(&spring->position, &spring->goal, &spring->velocity, spring->stiffness, spring->damping, 0.0f);
             if (spring->active == 0) {
-                func_0046C718(moby, spring->joint, spring);
+                moby_add_joint_modifier(moby, spring->joint, spring);
             }
             spring->rotation = euler_quat(angle);
             spring->scale = vu0_set_xyz(spring->scale, uniform(spring->size));

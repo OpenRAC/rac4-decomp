@@ -50,9 +50,9 @@ typedef struct {
 } FILE_;
 
 extern s32 libc_fflush(void *);
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 extern s32 libc_glue_write(s32, char *, s32);
-extern char D_00192128[];
+extern char str_ungetc_error_static_buffer_overflow_char[];
 extern s32 libc_impure_ptr_view[];
 
 s32 libc_ungetc(s32 c, FILE_ *fp) {
@@ -64,7 +64,7 @@ s32 libc_ungetc(s32 c, FILE_ *fp) {
     }
     do {
         if (*(s32 *)(fp->data + 0x38) == 0) {
-            func_0011C6C0(fp->data);
+            libc_sinit(fp->data);
         }
     } while (0);
     fp->flags &= ~0x20;
@@ -85,7 +85,7 @@ s32 libc_ungetc(s32 c, FILE_ *fp) {
     c = (u8)c;
     if (fp->ubbase != 0) {
         if (fp->r >= fp->ubsize) {
-            libc_glue_write(1, D_00192128, 0x44);
+            libc_glue_write(1, str_ungetc_error_static_buffer_overflow_char, 0x44);
             return -1;
         }
         *--fp->p = c;

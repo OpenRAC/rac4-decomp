@@ -10,11 +10,11 @@ typedef struct { u8 pad0[0x44]; f32 health; } HealthOut;
 typedef struct { u8 pad0[4]; HealthOut *out; } Bar;
 typedef struct {
     u8 pad0[0x408];
-    s16 f408;
+    s16 shield_timer;
     u8 pad40A[0x420 - 0x40A];
-    s16 f420;
+    s16 invulnerable_timer;
     u8 pad422[0x266D - 0x422];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x2E20 - 0x266E];
     f32 health;
     u8 pad2E24[0x2E80 - 0x2E24];
@@ -29,12 +29,12 @@ typedef struct {
 
 extern s32 game_difficulty[1];
 extern s32 is_online_game[1];
-extern DamageRow D_003DD468[];
-extern f32 D_003DD9A0[];
+extern DamageRow difficulty_scales[];
+extern f32 hero_armor_damage_multipliers[];
 
 static inline f32 level_scale(s32 level) {
     if (is_online_game[0] == 1) {
-        return D_003DD9A0[level];
+        return hero_armor_damage_multipliers[level];
     }
     return 1.0f;
 }
@@ -43,11 +43,11 @@ static inline f32 level_scale(s32 level) {
 void hero_take_damage(Hero *hero, f32 amount) {
     s32 mode;
 
-    if (!hero->f266D || hero->f420 != 0 || amount <= 0.0f) return;
+    if (!hero->is_local || hero->invulnerable_timer != 0 || amount <= 0.0f) return;
     hero->lastHit = amount;
-    amount *= D_003DD468[game_difficulty[0]].scale;
+    amount *= difficulty_scales[game_difficulty[0]].scale;
     mode = is_online_game[0];
-    if (mode == 1 || hero->f408 != 0) {
+    if (mode == 1 || hero->shield_timer != 0) {
         amount *= level_scale(hero->level);
     }
     hero->flash = 360;

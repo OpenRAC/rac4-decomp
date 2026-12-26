@@ -7,12 +7,12 @@ typedef struct {
     u16 f16;
     char pad18[7];
     u8 f1F;
-} Type1;
+} ViewInstanceEntry;
 
 typedef struct {
-    Type1 *start;
-    Type1 *end;
-} Type2;
+    ViewInstanceEntry *start;
+    ViewInstanceEntry *end;
+} ViewInstanceList;
 
 extern s32 D_0023AC14[];
 extern s32 D_00324880[];
@@ -21,10 +21,10 @@ extern s32 *D_00221E80;
 extern s32 D_00221E74;
 extern s32 D_00221E78;
 extern s32 D_00221E7C;
-extern Type2 D_00221E48__pal;
+extern ViewInstanceList D_00221E48__pal;
 extern s32 *hero_count_ptr;
-extern Type1 *D_00221EA0[];
-extern Type1 *D_00221EB0__pal[];
+extern ViewInstanceEntry *D_00221EA0[];
+extern ViewInstanceEntry *D_00221EB0__pal[];
 extern s32 D_00221EC0__pal[];
 extern s32 D_00221ED0__pal[];
 extern s32 D_00221EE0__pal[];
@@ -32,8 +32,8 @@ extern s32 D_00221EE0__pal[];
 /* Resets the entry lists: clears the counters, then marks every 0x20-byte entry of the main list and, with two
    or more players, of each per-player list as free (f14 = 0xFFFF, f16 = 0, f1F = 0xFF). */
 void func_004E58F8(void) {
-    Type1 *q;
-    Type1 *p;
+    ViewInstanceEntry *q;
+    ViewInstanceEntry *p;
     s32 i;
 
     D_00221E58 = D_0023AC14[0];

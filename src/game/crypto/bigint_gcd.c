@@ -3,7 +3,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00410468(s32 *);
+extern void bigint_init(s32 *);
 extern s32 bigint_mod(void *, void *, void *);
 extern s32 bigint_compare(void *, void *);
 typedef struct BigInt { s32 capacity; s32 count; u64 *words; s32 pad; } BigInt;
@@ -19,8 +19,8 @@ s32 bigint_gcd(BigInt *a, BigInt *b, BigInt *result)
     s32 error;
     s32 last;
 
-    func_00410468((s32 *)&t0);
-    func_00410468((s32 *)&t1);
+    bigint_init((s32 *)&t0);
+    bigint_init((s32 *)&t1);
     goto start;
 again:
     error = bigint_mod(result, &t1, &t0);

@@ -6,33 +6,33 @@
 
 
 extern void *crypto_malloc(s32);
-extern void *func_L00_004FAD00(void *, s32, s32);
+extern void *crypto_realloc(void *, s32, s32);
 extern void crypto_free(void *);
 extern void libc_memset(void *, s32, s32);
 
-typedef struct S_00516238 {
+typedef struct ScriptVm {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ s32 f18;
-    /* 0x1C */ long *f1C;
+    /* 0x1C */ long *program;
     /* 0x20 */ s32 pad20;
     /* 0x24 */ s32 f24;
-    /* 0x28 */ s32 f28;
+    /* 0x28 */ s32 label_count;
     /* 0x2C */ u8 pad2C[0x10];
     /* 0x3C */ void *f3C;
-    /* 0x40 */ s32 *f40;
+    /* 0x40 */ s32 *label_positions;
     /* 0x44 */ u8 pad44[0x8C];
     /* 0xD0 */ s32 fD0;
-} S_00516238;
+} ScriptVm;
 
 /* Loads a program into a script VM: scans its instructions to record label positions and the
    highest slot index, then allocates the tables. Returns 0. */
 s32 script_vm_load_program(void *vm_arg, void *program_arg) {
-    S_00516238 *ctx = vm_arg;
+    ScriptVm *ctx = vm_arg;
     long *program = program_arg;
     s32 label_count = 0;
     s32 max_slot = 0;
     s32 i = 0;
-    s32 capacity = ctx->f28;
+    s32 capacity = ctx->label_count;
     s32 *labels;
     unsigned long instruction;
     s32 label;
@@ -43,13 +43,13 @@ s32 script_vm_load_program(void *vm_arg, void *program_arg) {
         labels = crypto_malloc(0x10);
         capacity = 4;
     } else {
-        labels = ctx->f40;
-        ctx->f40 = 0;
+        labels = ctx->label_positions;
+        ctx->label_positions = 0;
     }
     libc_memset(labels, 0xFF, capacity * 4);
     ctx->fD0 = -1;
     ctx->f18 = 0;
-    ctx->f1C = program;
+    ctx->program = program;
     instruction = program[i++];
     ctx->f18++;
     while (instruction != 0) {
@@ -71,9 +71,9 @@ s32 script_vm_load_program(void *vm_arg, void *program_arg) {
         }
         if (label >= 0) {
             if (capacity < label + 1) {
-                labels = func_L00_004FAD00(labels, (label + 5) * 4, capacity * 4);
+                labels = crypto_realloc(labels, (label + 5) * 4, capacity * 4);
                 capacity = label + 4;
-                ctx->f28 = capacity;
+                ctx->label_count = capacity;
                 for (j = label_count; j < capacity; j++) {
                     labels[j] = 0xFFFF;
                 }
@@ -89,11 +89,11 @@ s32 script_vm_load_program(void *vm_arg, void *program_arg) {
         instruction = program[i++];
         ctx->f18++;
     }
-    ctx->f28 = label_count;
-    if (ctx->f40 != 0) {
-        crypto_free(ctx->f40);
+    ctx->label_count = label_count;
+    if (ctx->label_positions != 0) {
+        crypto_free(ctx->label_positions);
     }
-    ctx->f40 = labels;
+    ctx->label_positions = labels;
     max_slot++;
     ctx->f24 = max_slot;
     if (max_slot > 0) {

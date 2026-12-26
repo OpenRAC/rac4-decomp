@@ -3,14 +3,14 @@
 #include "common.h"
 #include "names/core.h"
 
-extern s32 func_00128310(s32);
+extern s32 kputchar(s32);
 /* Outputs a character on the serial console, turning a newline into carriage return plus
    newline. */
 void serialPutchar(s32 ch) {
     if (ch == '\n') {
-        func_00128310('\r');
-        func_00128310('\n');
+        kputchar('\r');
+        kputchar('\n');
     } else {
-        func_00128310(ch);
+        kputchar(ch);
     }
 }

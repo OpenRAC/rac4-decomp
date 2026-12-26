@@ -17,8 +17,8 @@ typedef struct {
 } Type2;
 
 typedef struct {
-    s64 *key;
-    s32 n;
+    s64 *limbs;
+    s32 top;
 } Type3;
 
 extern int bn_expand(int a1, int a2);
@@ -32,7 +32,7 @@ extern u8 bn_exp_recipe_65537[];
 s32 bn_exp_recipe_select(Type3 *exponent, u8 **out, s32 unused_arg, Type2 *ctx) {
     Type1 *ent = &ctx->e[ctx->count];
     u8 *p = 0;
-    s32 n = exponent->n;
+    s32 n = exponent->top;
     s32 w = n << 6;
     s32 window, table_size, len, sz;
     s64 key;
@@ -41,7 +41,7 @@ s32 bn_exp_recipe_select(Type3 *exponent, u8 **out, s32 unused_arg, Type2 *ctx) 
         return 0;
     }
     if (n == 1) {
-        key = *exponent->key;
+        key = *exponent->limbs;
         if (key == 0x10001) {
             p = bn_exp_recipe_65537;
         } else if (key == 0x11) {

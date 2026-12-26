@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 struct Moby;
 
@@ -17,7 +18,7 @@ typedef struct {
     u8 pad144[0x38F - 0x144];
     u8 f38F;
     u8 pad390[0x470 - 0x390];
-    s32 f470;
+    s32 spline_index;
     u8 pad474[0x490 - 0x474];
     f32 range;
     f32 turn; /* degrees */
@@ -25,7 +26,7 @@ typedef struct {
     u8 pad49C[0x4A0 - 0x49C];
     s32 timer;
     s32 f4A4;
-    s32 f4A8;
+    s32 wait_timer;
     u8 pad4AC[0x4B0 - 0x4AC];
     s32 f4B0;
     u8 pad4B4[0x4B8 - 0x4B4];
@@ -35,7 +36,7 @@ typedef struct {
     vu0_q home;
     vu0_q goal;
     vu0_q aim;
-} Vars;
+} ExploderVars;
 
 /* An object. */
 typedef struct Moby {
@@ -43,7 +44,7 @@ typedef struct Moby {
     vu0_q position;
     u8 state;
     u8 pad21[0xAC - 0x21];
-    Vars *vars;
+    ExploderVars *vars;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
     u8 padBF[0xF0 - 0xBF];
@@ -57,25 +58,25 @@ typedef struct {
     u8 pad08[0xD8 - 8];
     f32 fD8;
     f32 fDC;
-} Motion;
+} MotionVars;
 
 extern s32 D_00222B20[2];
 
 extern s32 timer_tick(s32 *);
 extern s32 rand_int(s32, s32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
-extern Motion *func_004765F0(Moby *);
-extern void func_00480EC8(Moby *, vu0_q, f32);
-extern s32 func_00480F40(Moby *);
+extern MotionVars *moby_get_motion_vars(Moby *);
+extern void moby_walk_to(Moby *, vu0_q, f32);
+extern s32 moby_mover_hold_position(Moby *);
 extern s32 moby_start_action(Moby *, s32, s32 (*)(s32, s32), s32, s32, s32, f32);
-extern s32 func_00483368(Moby *);
+extern s32 moby_get_jump_state(Moby *);
 extern s32 func_00510CA8(Moby *);
 extern s32 func_L01_004C2ED8(Moby *);
-extern s32 func_L01_004C3280(Moby *);
+extern s32 enemy_blow_up_into_pieces(Moby *);
 extern void func_L01_004C36D8(Moby *);
-extern s32 func_L01_004C3718(Moby *);
+extern s32 exploder_update_damage(Moby *);
 extern void func_L01_004C3870(Moby *);
 extern void func_L01_004C3980(Moby *, s32);
 extern s32 func_L01_004C3A18(Moby *);
@@ -83,8 +84,8 @@ extern s32 func_L01_004C3A58(Moby *, s32);
 extern s32 func_L01_004C3BC0(s32, s32);
 extern void func_L01_00550790(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_L01_0055B180(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
-extern s32 func_L01_005AB0C0(Moby *, vu0_q, f32, f32);
-extern s32 func_L01_005AB670(Moby *, s32, f32);
+extern s32 moby_try_circle_point(Moby *, vu0_q, f32, f32);
+extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
 extern s32 func_L01_005B4EB0(Moby *, Moby *);
 
 /* Says once for each state that it is new. */
@@ -115,7 +116,7 @@ static __inline__ f32 distance2_xy(vu0_q a, vu0_q b) {
 }
 
 /* Is the target close enough to strike. */
-static __inline__ s32 in_reach(Moby *moby, Vars *vars) {
+static __inline__ s32 in_reach(Moby *moby, ExploderVars *vars) {
     s32 reached = 0;
 
     if (distance_xy(moby->position, vars->spot) < 2.5f && fabs_asm(vu0_lane_z(vars->spot) - vu0_lane_z(moby->position)) < 4.0f) {
@@ -125,7 +126,7 @@ static __inline__ s32 in_reach(Moby *moby, Vars *vars) {
 }
 
 /* The same, but a target that is held already counts as near. */
-static __inline__ s32 in_reach_or_held(Moby *moby, Vars *vars) {
+static __inline__ s32 in_reach_or_held(Moby *moby, ExploderVars *vars) {
     s32 reached = 0;
 
     if ((vars->f140 == vars->target || distance_xy(moby->position, vars->spot) < 2.5f) &&
@@ -136,12 +137,12 @@ static __inline__ s32 in_reach_or_held(Moby *moby, Vars *vars) {
 }
 
 /* Is the creature at its goal. */
-static __inline__ s32 at_goal(Moby *moby, Vars *vars) {
+static __inline__ s32 at_goal(Moby *moby, ExploderVars *vars) {
     return distance2_xy(moby->position, vars->goal) < vars->reach * vars->reach;
 }
 
 /* Blows itself up, or starts to strike. */
-static __inline__ void strike(Moby *moby, Vars *vars) {
+static __inline__ void strike(Moby *moby, ExploderVars *vars) {
     if (vars->f4BC == 0) {
         moby_set_state(moby, 8, -1);
     } else {
@@ -151,27 +152,27 @@ static __inline__ void strike(Moby *moby, Vars *vars) {
 
 /* Update of a creature that wanders round its home, chases its target and blows up beside it. */
 void func_L01_004C2818(Moby *moby) {
-    Vars *vars = moby->vars;
+    ExploderVars *vars = moby->vars;
     s32 roaming;
     f32 ground;
 
     if (func_L01_004C2ED8(moby)) {
         return;
     }
-    if (func_L01_004C3718(moby)) {
+    if (exploder_update_damage(moby)) {
         return;
     }
     roaming = 1;
     switch (moby->state) {
     case 1:
     case 10:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         if (first(moby)) {
-            vars->f4A8 = rand_int(0xF, 0x3C);
+            vars->wait_timer = rand_int(0xF, 0x3C);
             vars->timer = rand_int(0x78, 0x168);
-            func_00472798(&vars->goal, -vars->range, vars->range);
+            vector_random_speed(&vars->goal, -vars->range, vars->range);
             vars->goal = vu0_add_xyz(vars->goal, vars->home);
             ground = collision_ground_height(vars->goal, 0, moby, 0.5f, 32.0f);
             vars->goal = vu0_set_z(vars->goal, vu0_float_x(ground));
@@ -180,17 +181,17 @@ void func_L01_004C2818(Moby *moby) {
             break;
         }
         if (vars->f123 == 0) {
-            func_00480EC8(moby, vars->goal, vars->rate * 0.016666668f);
-            if (((func_004765F0(moby)->flags & 4) && func_004765F0(moby)->fDC == 0.0f && func_004765F0(moby)->fD8 == 0.0f) ||
+            moby_walk_to(moby, vars->goal, vars->rate * 0.016666668f);
+            if (((moby_get_motion_vars(moby)->flags & 4) && moby_get_motion_vars(moby)->fDC == 0.0f && moby_get_motion_vars(moby)->fD8 == 0.0f) ||
                 vars->timer == 0) {
                 moby_set_state(moby, moby->state, -1);
             }
         }
-        timer_tick(&vars->f4A8);
+        timer_tick(&vars->wait_timer);
         timer_tick(&vars->timer);
         break;
     case 3:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         roaming = 0;
@@ -204,7 +205,7 @@ void func_L01_004C2818(Moby *moby) {
             if (vars->target != NULL) {
                 func_L01_005B4EB0(moby, vars->target);
             }
-            func_L01_005AB0C0(moby, vars->aim, vars->turn * 0.017453292f, vars->rate * 0.016666668f);
+            moby_try_circle_point(moby, vars->aim, vars->turn * 0.017453292f, vars->rate * 0.016666668f);
             if (vars->target != NULL) {
                 if (func_00510CA8(vars->target)) {
                     if ((u8)in_reach_or_held(moby, vars)) {
@@ -217,24 +218,24 @@ void func_L01_004C2818(Moby *moby) {
                 }
             }
         } else {
-            func_00480F40(moby);
+            moby_mover_hold_position(moby);
         }
         break;
     case 4:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         roaming = 0;
-        if (func_L01_005AB670(moby, vars->f470, vars->rate * 0.016666668f)) {
+        if (moby_follow_spline_by_index(moby, vars->spline_index, vars->rate * 0.016666668f)) {
             moby_set_state(moby, 1, -1);
         }
         break;
     case 5:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         roaming = 0;
-        func_00480EC8(moby, vars->goal, vars->rate * 0.016666668f);
+        moby_walk_to(moby, vars->goal, vars->rate * 0.016666668f);
         if ((u8)at_goal(moby, vars)) {
             moby_set_state(moby, 1, -1);
         }
@@ -256,14 +257,14 @@ void func_L01_004C2818(Moby *moby) {
         if (first(moby)) {
             vars->timer = rand_int(0x1E, 0x3C);
         }
-        func_00480F40(moby);
+        moby_mover_hold_position(moby);
         if (timer_tick(&vars->timer)) {
             func_L01_0055B180(moby, &moby->position, &moby->fF0, 1, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
         }
         break;
     case 8:
         if (first(moby)) {
-            func_L01_004C3280(moby);
+            enemy_blow_up_into_pieces(moby);
         }
         return;
     case 2:

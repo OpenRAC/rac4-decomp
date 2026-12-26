@@ -10,8 +10,8 @@ s32 dme_ring_normalize(NetTransferQueue *ring, s32 compact) {
     if (ring == NULL) {
         return 2;
     }
-    if (compact != 0 && ring->f14 == 0) {
+    if (compact != 0 && ring->scratch == 0) {
         return 0xC9;
     }
-    return dme_ring_repack(ring, compact, ring->f14);
+    return dme_ring_repack(ring, compact, ring->scratch);
 }

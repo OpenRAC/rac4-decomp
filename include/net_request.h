@@ -14,7 +14,7 @@ typedef struct {
     s32 fC;
     s32 f10;
     s32 f14;
-    s32 f18;
+    s32 skip_next_reply;
 } RequestRecord;
 
 typedef void (*RequestCallback)(void *, s32);

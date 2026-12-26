@@ -2,70 +2,70 @@
 # Add a file only when tools/audit_relocs.py resolves all its relocations on the US disc with 0 mismatches.
 # The first 38 were on main before the check. Audited on 2026-12-17 with audit_relocs.py's checker at their
 # places in config/us/map.tsv: 295 relocations, 0 mismatches, 0 unresolved.
-src/core/audio/0014B938.c
+src/core/audio/voice_search_period_candidates.c
 src/core/audio/voice_track_period.c
-src/core/audio/0014BCC8.c
+src/core/audio/voice_collect_correlation_maxima.c
 src/core/audio/voice_reject_short_period.c
-src/core/audio/00152618.c
+src/core/audio/headset_enumerate.c
 src/core/pad/usb_keyboard_read_events.c
 src/core/pad/usb_keyboard_events_to_chars.c
-src/core/pad/00154C00.c
+src/core/pad/usb_keyboard_claim_slot.c
 src/core/pad/usb_keyboard_get_held_keys.c
-src/core/pad/00154F70.c
-src/game/crypto/003FBDD8.c
+src/core/pad/usb_mouse_close.c
+src/game/crypto/dnas_alloc_aligned.c
 src/game/crypto/crypto_process_buffer_128.c
-src/net/dme/01EA2750.c
+src/net/dme/dme_default_connect_settings.c
 src/net/dme/dme_on_address_resolved.c
-src/net/rt/01EA8CA0.c
-src/net/session/01EAB6A8.c
-src/net/session/01EABC10.c
-src/net/rt/01EB5540.c
-src/net/rt/01EB5B88.c
-src/net/objects/01ECAA58.c
+src/net/rt/rt_discovery_query.c
+src/net/session/net_clock_get_uptime.c
+src/net/session/net_server_clock_advance.c
+src/net/rt/rt_send_platform_stream_list.c
+src/net/rt/rt_get_platform_status.c
+src/net/objects/net_stream_create.c
 src/net/objects/01ECCE40.c
-src/net/objects/01ECD868.c
+src/net/objects/net_alloc_buffers.c
 src/net/objects/net_handle_object_create.c
 src/net/objects/01ECEA28.c
-src/net/objects/01ECEB10.c
-src/net/media/01ECFE78.c
-src/net/lobby/01ED8790.c
+src/net/objects/net_handle_stream_data.c
+src/net/media/net_media_get_channel_member_count.c
+src/net/lobby/net_field_cursor_read.c
 src/net/ssl/ssl_process_records.c
 src/net/ssl/asn1_lookup_oid.c
-src/net/web/01EE7098.c
-src/net/web/01EE7260.c
-src/net/web/ui/01EF5938.c
-src/net/web/ui/tags/01EF9D10.c
-src/net/web/ui/tags/01EFA118.c
-src/net/web/ui/tags/01EFAFCC.c
-src/net/web/ui/widgets/01F01120.c
-src/net/web/ui/widgets/01F01DD0.c
-src/net/web/ui/widgets/01F03950.c
+src/net/web/web_page_build_from_document.c
+src/net/web/web_page_build_alt_document.c
+src/net/web/ui/button_tag_set_defaults.c
+src/net/web/ui/tags/text_area_tag_clear_text.c
+src/net/web/ui/tags/text_area_tag_move_line.c
+src/net/web/ui/tags/text_area_tag_advance_cursor.c
+src/net/web/ui/widgets/ui_table_handle_input.c
+src/net/web/ui/widgets/ui_table_alloc_cells.c
+src/net/web/ui/widgets/hidden_input_tag_set_value.c
 # From #283, audited the same way on 2026-12-17: 0 mismatches, 0 unresolved.
-src/core/libc/00124F98.c
-src/core/libc/00125B30.c
+src/core/libc/libc_malloc_r.c
+src/core/libc/libc_realloc_r.c
 src/game/dnas/dnas_block_info.c
 src/game/dnas/dnas_block_info_2.c
-src/net/dme/01EA23A8.c
-src/net/dme/01EA5EC8.c
-src/net/dme/01EA6470.c
-src/net/session/01EBF9D0.c
-src/net/session/01EC0FA8.c
-src/net/objects/01ECA710.c
-src/net/objects/01ECD368.c
+src/net/dme/dme_on_join_result.c
+src/net/dme/dme_register_handlers.c
+src/net/dme/dme_apply_id_update.c
+src/net/session/net_endpoint_alloc_connection.c
+src/net/session/net_endpoint_accept_handshake.c
+src/net/objects/net_object_create.c
+src/net/objects/net_remove_peer.c
 src/net/objects/net_handle_object_update.c
-src/net/xml/01EE4AA0.c
-src/net/web/ui/tags/01EFAD0C.c
-src/net/web/ui/tags/01EFF30C.c
-src/net/web/ui/widgets/01F02C18.c
+src/net/xml/xml_parser_append_text.c
+src/net/web/ui/tags/text_area_tag_update_vertical_targets.c
+src/net/web/ui/tags/form_tag_submit.c
+src/net/web/ui/widgets/ui_table_move_selection.c
 
 # From the #112 batch 11, audited the same way on 2026-12-17: 33 relocations, 0 mismatches, 0 unresolved.
-src/net/web/ui/01EF4504.c
+src/net/web/ui/ui_focus_move_by_position.c
 
 # NTSC-U 01EE74F0 uses D_0019B460 from network_setup.h. Verified 7/7 relocations.
-src/net/web/01EE74F0.c
+src/net/web/web_page_set_default_focus.c
 
 # NTSC-U 01ED6218 uses D_00169CD0, which has the same address on both discs. The full-build relocation audit resolves it with 0 mismatches.
-src/net/lobby/01ED6218.c
+src/net/lobby/net_lobby_update_resolve_only.c
 
 # NTSC-U versions of matched PAL functions, audited with audit_relocs.py on 2026-12-22: 234 relocations, 0 mismatches, 0 unresolved.
 src/game/dnas/sce_dnas_malloc_init.c
@@ -78,8 +78,8 @@ src/game/crypto/alg_register_key_info_8.c
 src/game/crypto/alg_register_key_info_12.c
 src/game/crypto/alg_register_length_entry.c
 src/game/crypto/alg_call_registered_hook.c
-src/game/crypto/00408740.c
-src/game/crypto/004088B8.c
+src/game/crypto/alg_list_create.c
+src/game/crypto/alg_list_size_for_key.c
 src/game/crypto/alg_load_named_key.c
 src/game/crypto/alg_make_key_digest.c
 src/game/crypto/alg_copy_key_entry.c
@@ -97,32 +97,30 @@ src/game/crypto/rsa_key_fetch_two_prime.c
 src/game/crypto/rsa_object_init.c
 
 # NTSC-U versions of matched PAL functions, audited with audit_relocs.py on a full build on 2026-12-23: 0 mismatches, 0 unresolved.
-src/game/dnas/003F6600.c
-src/game/dnas/003F66F0.c
-src/game/dnas/003F67E0.c
-src/game/dnas/003F6C80.c
-src/game/dnas/003F6D70.c
-src/game/dnas/003F9398.c
-src/game/dnas/003F97C0.c
-src/game/crypto/003FCEC0.c
-src/game/crypto/003FF8A0.c
-src/game/crypto/003FF8B8.c
-src/game/crypto/003FF918.c
-src/game/crypto/003FF980.c
-src/game/crypto/003FF9E0.c
-src/game/crypto/003FFA58.c
-src/game/crypto/003FFAC0.c
-src/game/crypto/00408678.c
-src/game/crypto/00408C10.c
-src/game/crypto/00408EF0.c
-src/game/crypto/003FFA40.c
-src/game/crypto/003FFB10.c
+src/game/dnas/dnas_init_cipher_encrypt_context.c
+src/game/dnas/dnas_init_triple_des_encrypt.c
+src/game/dnas/dnas_init_triple_des_decrypt.c
+src/game/dnas/dnas_run_exit_schedule.c
+src/game/dnas/malloc_pages.c
+src/game/crypto/dnas_get_cipher_method.c
+src/game/crypto/des3_key_type_get.c
+src/game/crypto/des3_key_load.c
+src/game/crypto/des3_key_fetch.c
+src/game/crypto/des_key_load.c
+src/game/crypto/des_key_fetch.c
+src/game/crypto/des_parity_key_load.c
+src/game/crypto/des_parity_key_fetch.c
+src/game/crypto/alg_list_fill_marks.c
+src/game/crypto/alg_store_named_key.c
+src/game/crypto/alg_decode_key_record.c
+src/game/crypto/des_parity_key_type_get.c
+src/game/crypto/byte_key_type_get.c
 src/net/media/net_media_get_channel_talkers.c
-src/net/dme/01EA0368.c
+src/net/dme/dme_send_peer_description.c
 src/net/objects/01ECE8F8.c
-src/net/web/01EE73DC.c
-src/game/dnas/003F6B90.c
+src/net/web/web_page_visit_document_nodes.c
+src/game/dnas/dnas_init_des_decrypt.c
 # NTSC-U versions of functions that #341 matched on PAL too, audited with audit_relocs.py on a full build on 2026-12-25: 52 relocations, 0 mismatches, 0 unresolved.
-src/net/web/01EE6B80.c
-src/net/web/ui/widgets/01F0682C.c
-src/game/weapons/00415B88.c
+src/net/web/web_page_load_url.c
+src/net/web/ui/widgets/url_escape_string.c
+src/game/weapons/mine_spawn_explosion_debris.c

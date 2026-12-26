@@ -9,18 +9,18 @@ typedef struct Type1 {
 } Type1;
 typedef struct Type2 {
     u8 pad0[0x18];
-    s32 f18;
+    s32 cert_store;
     u8 pad1c[0x74];
     s32 f90;
     s32 f94;
-    s32 f98;
-    s32 f9C;
+    s32 custom_verify_callback;
+    s32 custom_verify_argument;
 } Type2;
 typedef struct Type3 {
     u8 pad0[0xDC];
-    Type2 *fDC;
+    Type2 *ctx;
     u8 padE0[8];
-    long fE8;
+    long verify_result;
 } Type3;
 extern s32 ssl_dispatch_custom_verify(void *, void *, s32, s32, void *);
 extern s32 ssl_dispatch_chain_verify(void *, void *, s32, s32, s32, void *);
@@ -33,13 +33,13 @@ s32 ssl_verify_peer_chain(Type3 *ssl, Type1 *chain) {
     if (chain == 0 || chain->f0 == 0) {
         return 0;
     }
-    ctx = ssl->fDC;
-    if (ctx->f98 != 0) {
-        ret = ssl_dispatch_custom_verify(ssl, chain, ctx->f98, ctx->f9C, &ssl->fE8);
+    ctx = ssl->ctx;
+    if (ctx->custom_verify_callback != 0) {
+        ret = ssl_dispatch_custom_verify(ssl, chain, ctx->custom_verify_callback, ctx->custom_verify_argument, &ssl->verify_result);
     } else {
-        ret = ssl_dispatch_chain_verify(ssl, chain, ctx->f18, ctx->f90, ctx->f94, &ssl->fE8);
+        ret = ssl_dispatch_chain_verify(ssl, chain, ctx->cert_store, ctx->f90, ctx->f94, &ssl->verify_result);
     }
-    if (ssl->fE8 == 0x32) {
+    if (ssl->verify_result == 0x32) {
         ERR_put_error(0x14, 0xD0, 0xC2, 0, 0);
     }
     if (ret != 0) {

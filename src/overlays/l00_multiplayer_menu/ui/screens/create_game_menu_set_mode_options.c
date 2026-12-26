@@ -23,61 +23,61 @@ typedef struct {
 
 typedef struct {
     u8 p0[0x58];
-    Type2 *f58;
-} Type3;
+    Type2 *vt;
+} ModeOptionWidget;
 
 typedef struct {
     u8 p0[0xB8];
     s32 widgets[0x20];
-    Type3 *option_table;
-} Type1;
+    ModeOptionWidget *option_table;
+} CreateGameMenuOptions;
 
 extern u8 D_00220A60;
 
 /* Fills the option table of the create game screen with the widgets that belong to the selected
    game mode (0 to 4), keeping its selection and scroll values. */
-void create_game_menu_set_mode_options(Type1 *menu) {
-    Type3 *o;
-    Type3 *t;
+void create_game_menu_set_mode_options(CreateGameMenuOptions *menu) {
+    ModeOptionWidget *o;
+    ModeOptionWidget *t;
     s32 game_mode;
     s32 selection;
     s32 scroll;
 
-    game_mode = ((Type3 *)menu->widgets[1])->f58->fA8((Type3 *)menu->widgets[1]);
-    selection = menu->option_table->f58->fA8(menu->option_table);
-    scroll = menu->option_table->f58->f90(menu->option_table);
+    game_mode = ((ModeOptionWidget *)menu->widgets[1])->vt->fA8((ModeOptionWidget *)menu->widgets[1]);
+    selection = menu->option_table->vt->fA8(menu->option_table);
+    scroll = menu->option_table->vt->f90(menu->option_table);
     if (game_mode == 0) {
-        menu->option_table->f58->f12C(menu->option_table, 0x10, (T16){
+        menu->option_table->vt->f12C(menu->option_table, 0x10, (T16){
             menu->widgets[0], menu->widgets[1], menu->widgets[2], menu->widgets[3], menu->widgets[5], menu->widgets[6], menu->widgets[7], menu->widgets[8], menu->widgets[9], menu->widgets[10], menu->widgets[11], menu->widgets[12], menu->widgets[13], menu->widgets[14], menu->widgets[15], menu->widgets[16]
         });
     } else if (game_mode == 1) {
-        menu->option_table->f58->f12C(menu->option_table, 0x10, (T16){
+        menu->option_table->vt->f12C(menu->option_table, 0x10, (T16){
             menu->widgets[0], menu->widgets[1], menu->widgets[2], menu->widgets[3], menu->widgets[5], menu->widgets[6], menu->widgets[7], menu->widgets[8], menu->widgets[9], menu->widgets[10], menu->widgets[4], menu->widgets[24], menu->widgets[25], menu->widgets[26], menu->widgets[27], menu->widgets[28]
         });
         if (D_00220A60 != 0) {
-            t = (Type3 *)menu->widgets[26];
-            t->f58->f24(t, 3, 0);
+            t = (ModeOptionWidget *)menu->widgets[26];
+            t->vt->f24(t, 3, 0);
         }
     } else if (game_mode == 2) {
         o = menu->option_table;
-        o->f58->f12C(o, 0xE, (T14){
+        o->vt->f12C(o, 0xE, (T14){
             menu->widgets[0], menu->widgets[1], menu->widgets[2], menu->widgets[3], menu->widgets[5], menu->widgets[6], menu->widgets[7], menu->widgets[8], menu->widgets[9], menu->widgets[10], menu->widgets[4], menu->widgets[29], menu->widgets[30], menu->widgets[31]
         });
     } else if (game_mode == 3) {
         o = menu->option_table;
-        o->f58->f12C(o, 0xF, (T15){
+        o->vt->f12C(o, 0xF, (T15){
             menu->widgets[0], menu->widgets[1], menu->widgets[2], menu->widgets[3], menu->widgets[5], menu->widgets[6], menu->widgets[7], menu->widgets[8], menu->widgets[9], menu->widgets[10], menu->widgets[4], menu->widgets[20], menu->widgets[21], menu->widgets[22], menu->widgets[23]
         });
     } else if (game_mode == 4) {
         o = menu->option_table;
-        o->f58->f12C(o, 0xE, (T14){
+        o->vt->f12C(o, 0xE, (T14){
             menu->widgets[0], menu->widgets[1], menu->widgets[2], menu->widgets[3], menu->widgets[5], menu->widgets[6], menu->widgets[7], menu->widgets[8], menu->widgets[9], menu->widgets[10], menu->widgets[4], menu->widgets[17], menu->widgets[18], menu->widgets[19]
         });
         if (D_00220A60 != 0) {
-            t = (Type3 *)menu->widgets[19];
-            t->f58->f24(t, 3, 0);
+            t = (ModeOptionWidget *)menu->widgets[19];
+            t->vt->f24(t, 3, 0);
         }
     }
-    menu->option_table->f58->fA4(menu->option_table, selection);
-    menu->option_table->f58->f88(menu->option_table, scroll);
+    menu->option_table->vt->fA4(menu->option_table, selection);
+    menu->option_table->vt->f88(menu->option_table, scroll);
 }

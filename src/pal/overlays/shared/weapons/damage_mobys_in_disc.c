@@ -45,12 +45,12 @@ typedef struct {
 } Damage;
 
 extern Moby *sphere_hit_mobys[];
-extern u32 D_00220C20;
-extern u32 D_00220C28;
+extern u32 guber_uid_type_shift;
+extern u32 guber_uid_type_mask;
 
-extern void func_00474B88(Damage *, Moby *, s32, vu0_q, f32);
+extern void damage_record_init_pal(Damage *, Moby *, s32, vu0_q, f32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern Guber *func_005123A0(Moby *);
+extern Guber *moby_get_guber(Moby *);
 extern void moby_damage_queue(Moby *, Damage *);
 
 static __inline__ Moby *root_of(Moby *m) {
@@ -74,11 +74,11 @@ static __inline__ Moby *root_of(Moby *m) {
 }
 
 static __inline__ Guber *player_of(Moby *moby) {
-    Guber *object = func_005123A0(moby);
+    Guber *object = moby_get_guber(moby);
     Guber *player = 0;
 
     if (object != 0) {
-        player = ((object->id & D_00220C28) >> D_00220C20) == 0 ? object : 0;
+        player = ((object->id & guber_uid_type_mask) >> guber_uid_type_shift) == 0 ? object : 0;
     }
     return player;
 }
@@ -118,7 +118,7 @@ s32 damage_mobys_in_disc(Moby *self, vu0_q center, s16 *crate_wait, f32 radius, 
     s32 i;
     s32 count;
 
-    func_00474B88(&damage, self, 0x8801, vu0_zero_r(), amount);
+    damage_record_init_pal(&damage, self, 0x8801, vu0_zero_r(), amount);
     damage.kind = 9;
     damage.count = 1;
     damage.cls = self->cls;

@@ -15,7 +15,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;

@@ -31,22 +31,22 @@ typedef struct {
     u8 pad04[0x28];
 } Ring;
 
-extern vu0_q D_00222610;
-extern vu0_q D_00222650;
-f32 D_002225E8[3] = {1.25f, 1.5f, 2.0f};
-f32 D_002225F8[3] = {1.25f, 1.6f, 2.2f};
-vu0_q *D_00222620 = &D_00222610;
-f32 D_00222624 = 0.17f;
-f32 D_00222628[3] = {1.25f, 1.5f, 2.0f};
-f32 D_00222638[3] = {1.25f, 1.75f, 2.4f};
-vu0_q *D_00222660 = &D_00222650;
-f32 D_00222664 = 0.62f;
+extern vu0_q gun_turret_front_shield_offset;
+extern vu0_q turret_mount_offset;
+f32 gun_turret_front_shield_ring_scale[3] = {1.25f, 1.5f, 2.0f};
+f32 gun_turret_front_shield_flash_scale[3] = {1.25f, 1.6f, 2.2f};
+vu0_q *gun_turret_shield_offset_ptr = &gun_turret_front_shield_offset;
+f32 gun_turret_front_shield_pitch = 0.17f;
+f32 gun_turret_rear_shield_ring_scale[3] = {1.25f, 1.5f, 2.0f};
+f32 gun_turret_rear_shield_flash_scale[3] = {1.25f, 1.75f, 2.4f};
+vu0_q *gun_turret_rear_shield_offset_ptr = &turret_mount_offset;
+f32 gun_turret_rear_shield_pitch = 0.62f;
 extern s32 game_frame_count;
 extern s32 draw_camera;
-extern Ring D_003ABD28[6];
-extern Ring D_003ABE30[6];
+extern Ring gun_turret_shield_first_rings[6];
+extern Ring gun_turret_shield_second_rings[6];
 
-extern void func_L00_00695700(vu0_q *, f32);
+extern void matrix_make_rotation_y(vu0_q *, f32);
 extern f32 angle_distance(f32, f32);
 extern f32 angle_add(f32, f32);
 extern s32 color_mix(s32, s32, f32);
@@ -164,9 +164,9 @@ void gun_turret_draw_shield(Moby *moby) {
 
     if (vars == 0)
         return;
-    func_L00_00695700(spin, D_00222624);
+    matrix_make_rotation_y(spin, gun_turret_front_shield_pitch);
     turn_rows(first, spin, moby->rows);
-    func_L00_00695700(spin, D_00222664);
+    matrix_make_rotation_y(spin, gun_turret_rear_shield_pitch);
     turn_rows(second, spin, moby->rows);
     if (vars->shield_timer != 0) {
         s32 has_first = 0;
@@ -179,20 +179,20 @@ void gun_turret_draw_shield(Moby *moby) {
 
                 if (turn_between(0.0f, vars->yaw[i]) < 1.5707964f) {
                     if (!has_first) {
-                        flash_base(first_base, first, &D_002225F8[0], &D_002225F8[1], &D_002225F8[2], D_00222620, moby);
+                        flash_base(first_base, first, &gun_turret_front_shield_flash_scale[0], &gun_turret_front_shield_flash_scale[1], &gun_turret_front_shield_flash_scale[2], gun_turret_shield_offset_ptr, moby);
                         has_first = 1;
                     }
                     angle[0] = vars->yaw[i];
-                    angle[1] = angle_add(vars->pitch[i], D_00222624);
+                    angle[1] = angle_add(vars->pitch[i], gun_turret_front_shield_pitch);
                     angle[2] = 0.0f;
                     flash_matrix(out, angle, first_base);
                 } else {
                     if (!has_second) {
-                        flash_base(second_base, second, &D_00222638[0], &D_00222638[1], &D_00222638[2], D_00222660, moby);
+                        flash_base(second_base, second, &gun_turret_rear_shield_flash_scale[0], &gun_turret_rear_shield_flash_scale[1], &gun_turret_rear_shield_flash_scale[2], gun_turret_rear_shield_offset_ptr, moby);
                         has_second = 1;
                     }
                     angle[0] = vars->yaw[i];
-                    angle[1] = angle_add(vars->pitch[i], D_00222664);
+                    angle[1] = angle_add(vars->pitch[i], gun_turret_rear_shield_pitch);
                     angle[2] = 0.0f;
                     flash_matrix(out, angle, second_base);
                 }
@@ -212,15 +212,15 @@ void gun_turret_draw_shield(Moby *moby) {
     glow = glow > 1.0f ? 1.0f : glow;
     color = color_mix(0x80806040, 0xFF806040, glow);
     for (i = 0; i < 5; i++)
-        D_003ABD28[i].color = color;
-    D_003ABD28[5].color = color & 0xFF000000;
-    ring_base(first_base, first, &D_002225E8[0], &D_002225E8[1], &D_002225E8[2], D_00222620, moby);
+        gun_turret_shield_first_rings[i].color = color;
+    gun_turret_shield_first_rings[5].color = color & 0xFF000000;
+    ring_base(first_base, first, &gun_turret_front_shield_ring_scale[0], &gun_turret_front_shield_ring_scale[1], &gun_turret_front_shield_ring_scale[2], gun_turret_shield_offset_ptr, moby);
     round = 40.0f;
     glow = (game_frame_count % 40) / round;
-    draw_glow_tube(&draw_camera, first_base, D_003ABD28, 6, 0.0f, glow, 0x20, 0, 0x10, 1);
+    draw_glow_tube(&draw_camera, first_base, gun_turret_shield_first_rings, 6, 0.0f, glow, 0x20, 0, 0x10, 1);
     for (i = 0; i < 5; i++)
-        D_003ABE30[i].color = color;
-    D_003ABE30[5].color = color & 0xFF000000;
-    ring_base(second_base, second, &D_00222628[0], &D_00222628[1], &D_00222628[2], D_00222660, moby);
-    draw_glow_tube(&draw_camera, second_base, D_003ABE30, 6, 0.0f, -glow, 0x20, 0, 0x10, 1);
+        gun_turret_shield_second_rings[i].color = color;
+    gun_turret_shield_second_rings[5].color = color & 0xFF000000;
+    ring_base(second_base, second, &gun_turret_rear_shield_ring_scale[0], &gun_turret_rear_shield_ring_scale[1], &gun_turret_rear_shield_ring_scale[2], gun_turret_rear_shield_offset_ptr, moby);
+    draw_glow_tube(&draw_camera, second_base, gun_turret_shield_second_rings, 6, 0.0f, -glow, 0x20, 0, 0x10, 1);
 }

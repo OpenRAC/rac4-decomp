@@ -13,13 +13,13 @@ typedef struct {
 typedef struct {
     u8 pad00[0x23];
     u8 f23;
-} Obj;
+} Moby;
 
 extern f32 math_cos(f32);
 extern u32 color_mix(u32, u32, f32);
-extern void func_004700B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_004700C8(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
-extern void *func_00476F50(void *);
+extern void moby_set_rgb(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void moby_get_rgb(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
+extern void *moby_get_tint_vars(void *);
 extern void moby_clear_tint(void *arg0, void *arg1);
 
 static inline f32 ratio(s32 t, f32 span) {
@@ -33,7 +33,7 @@ static inline f32 wave(s32 t, s32 period) {
 /* Advances a moby's color tint by one frame: mode 0 records the current color, 1 flashes and
    fades back, 2 and 3 pulse, 4 blinks, 5 holds the target color and 6 fades over 30 frames;
    finished tints are cleared. */
-void moby_update_tint(Obj *moby, TintState *tint) {
+void moby_update_tint(Moby *moby, TintState *tint) {
     s32 r, g, b;
     s32 a;
     s32 color;
@@ -41,7 +41,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
     f32 len;
 
     if (tint == 0) {
-        tint = func_00476F50(moby);
+        tint = moby_get_tint_vars(moby);
         if (tint == 0) {
             return;
         }
@@ -49,7 +49,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
     switch (tint->mode) {
     case 0:
         if (!(tint->flags & 2)) {
-            func_004700C8(moby, &r, &g, &b);
+            moby_get_rgb(moby, &r, &g, &b);
             tint->saved_color = (moby->f23 << 24) | (b << 16) | (g << 8) | r;
         }
         break;
@@ -60,7 +60,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_004700B0(moby, r, g, b);
+            moby_set_rgb(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
@@ -70,7 +70,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_004700B0(moby, r, g, b);
+            moby_set_rgb(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
@@ -85,7 +85,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
             b = (color >> 16) & 0xFF;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            func_004700B0(moby, r, g, b);
+            moby_set_rgb(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
@@ -99,7 +99,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
         b = (color >> 16) & 0xFF;
         g = (color >> 8) & 0xFF;
         r = color & 0xFF;
-        func_004700B0(moby, r, g, b);
+        moby_set_rgb(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }
@@ -119,7 +119,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
                 g = (tint->color >> 8) & 0xFF;
                 r = tint->color & 0xFF;
             }
-            func_004700B0(moby, r, g, b);
+            moby_set_rgb(moby, r, g, b);
             if (tint->flags & 1) {
                 moby->f23 = a;
             }
@@ -130,7 +130,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
         b = (tint->color >> 16) & 0xFF;
         g = (tint->color >> 8) & 0xFF;
         r = tint->color & 0xFF;
-        func_004700B0(moby, r, g, b);
+        moby_set_rgb(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }
@@ -145,7 +145,7 @@ void moby_update_tint(Obj *moby, TintState *tint) {
         b = (color >> 16) & 0xFF;
         g = (color >> 8) & 0xFF;
         r = color & 0xFF;
-        func_004700B0(moby, r, g, b);
+        moby_set_rgb(moby, r, g, b);
         if (tint->flags & 1) {
             moby->f23 = a;
         }

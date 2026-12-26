@@ -13,25 +13,25 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 collision;
     u8 pad14[0x10];
-    f32 f24;
+    f32 scale;
     u8 pad28[0x46 - 0x28];
-    u8 f46;
+    u8 kind;
 } Class;
 
-struct Vars;
+struct MineVars;
 
 typedef struct Moby {
     u8 pad0[0xC];
-    f32 fC;
+    f32 bounding_radius;
     vu0_q pos;
     u8 state;
     u8 pad21[2];
-    u8 f23;
+    u8 alpha;
     Class *cls;
     u8 pad28[4];
-    u8 f2C;
+    u8 hit_slot;
     u8 pad2D[3];
     u8 f30;
     u8 pad31[3];
@@ -41,24 +41,24 @@ typedef struct Moby {
     u8 pad64[3];
     u8 f67;
     u8 pad68[8];
-    f32 f70;
+    f32 scale;
     u8 pad74[0x98 - 0x74];
-    s32 f98;
+    s32 collision;
     s32 f9C;
     u8 padA0[0xAC - 0xA0];
-    struct Vars *vars;
+    struct MineVars *vars;
     u8 padB0[8];
-    struct Moby *fB8;
+    struct Moby *parent;
     s16 type;
     u8 padBE[0xF0 - 0xBE];
     f32 rot[3];
 } Moby;
 
-typedef struct Vars {
+typedef struct MineVars {
     u8 pad0[0x30];
-    Moby *f30;
+    Moby *attached_moby;
     u8 pad34[0xC];
-    vu0_q vel;
+    vu0_q velocity;
     u8 pad50[0x10];
     vu0_q f60;
     u8 pad70[0x10];
@@ -76,21 +76,21 @@ typedef struct Vars {
     s32 fA0;
     f32 fA4;
     f32 fA8;
-    s32 fAC;
+    s32 sound_handle;
     f32 fB0;
     f32 fB4;
     s32 fB8;
     u8 padBC[4];
-    u16 fC0;
+    u16 owner_index;
     s16 fC2;
     u8 fC4;
     u8 fC5;
     s16 fC6;
     u8 padC8[0xC];
-    f32 fD4;
-    f32 fD8;
-    s32 fDC;
-    s32 fE0;
+    f32 damage;
+    f32 splash_damage;
+    s32 fuse_timer;
+    s32 damage_flags;
     u8 padE4[0x110 - 0xE4];
     vu0_q f110;
     u8 pad120[0x30];
@@ -101,7 +101,7 @@ typedef struct Vars {
     s32 f1F8;
     s32 f1FC;
     s32 f200;
-} Vars;
+} MineVars;
 
 typedef struct {
     u8 pad0[0xF0];
@@ -109,22 +109,22 @@ typedef struct {
     u8 pad100[0x404 - 0x100];
     s16 f404;
     u8 pad406[4];
-    s16 f40A;
+    s16 damage_boost_timer;
     u8 pad40C[0x22F0 - 0x40C];
-    Moby *f22F0;
+    Moby *weapon_moby;
     u8 pad22F4[0x2663 - 0x22F4];
-    u8 f2663;
+    u8 weapons_disabled;
     u8 pad2664[0x26E4 - 0x2664];
-    s32 f26E4;
+    s32 inventory;
     u8 pad26E8[0x2E20 - 0x26E8];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0x2EF0 - 0x2E24];
-    Moby *f2EF0;
+    Moby *moby;
     u8 pad2EF4[0x2F10 - 0x2EF4];
-    s32 f2F10;
-    s32 f2F14;
+    s32 player_index;
+    s32 team;
     u8 pad2F18[0x2FB0 - 0x2F18];
-    f32 f2FB0;
+    f32 damage_multiplier;
 } Hero;
 
 struct Unit;
@@ -171,7 +171,7 @@ typedef struct {
     f32 f1C;
     s32 f20;
     s32 pad24[3];
-} Damage;
+} DamageRecord;
 
 typedef struct {
     u8 pad0[0x20];
@@ -202,7 +202,7 @@ typedef struct {
     u8 f10;
     u8 pad11[0xB];
     Moby *f1C;
-} Sound;
+} SoundInstance;
 
 typedef struct {
     u8 pad0[0x14];
@@ -221,7 +221,7 @@ typedef struct {
     s32 f10;
     s32 f14;
     u8 f18;
-} Message;
+} MineMessage;
 
 typedef struct {
     u8 pad0[8];
@@ -240,20 +240,20 @@ typedef struct {
 
 extern s32 is_online_game;
 extern s32 game_frame_count;
-extern f32 D_00220ED8;
-extern s32 D_00220B90;
-extern s32 D_00220B88;
+extern f32 mine_damage_scale_per_extra;
+extern s32 object_id_type_mask;
+extern s32 object_id_type_shift;
 extern s32 D_00221280[2];
 extern void *D_0022121C;
-extern s32 D_00221E60;
-extern s32 D_00221E68;
-extern Contact D_00239740;
+extern s32 water_areas;
+extern s32 water_area_count;
+extern Contact coll_hit;
 extern HitSlot damage_queue[];
 extern Moby *found_mobys[];
-extern s32 D_003CFB38[];
+extern s32 mine_team_colors[];
 extern Moby *target_mobys[];
 extern List mine_lists[];
-extern s32 D_002120FC[];
+extern s32 mine_dme_message_type[];
 extern s32 current_level;
 extern Net online_session_state;
 
@@ -261,59 +261,59 @@ extern void func_0047ECC8(Moby *);
 extern s32 color_cycle_get(s32);
 extern void moby_delete(Moby *);
 extern Hero *hero_get_by_index(s16);
-extern f32 func_00548478(s32, s32, s32, s32);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern f32 func_00548398(s32, s32, s32, s32);
-extern s16 func_0054A7E0(s32, s32);
+extern s16 weapon_get_omega_mod(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 timer_tick(s32 *);
 extern s32 timer_tick_short(s16 *);
-extern void func_0044EC80(void *, Moby *, vu0_q, s32, f32, s32, s32);
+extern void moby_emit_burn_effects(void *, Moby *, vu0_q, s32, f32, s32, s32);
 extern Hit *moby_damage_get(Moby *, s32, s32);
-extern Unit *func_00510EE0(Moby *);
+extern Unit *moby_resolve_from_parents(Moby *);
 extern void func_00416D80(Moby *, Hero *, Moby *);
-extern Link *func_004765F0(Moby *);
+extern Link *moby_get_motion_vars(Moby *);
 extern void moby_set_state(Moby *, u8, s32);
-extern Item *func_00549B00(s32);
-extern Item *func_00549AE8(s32);
-extern void func_00421CC8(Moby *, Vars *, s16, s32, s32, s32, s32);
-extern void func_00422130(Moby *, Vars *, s16, s32, s32);
-extern s32 func_004EA370(vu0_q *, vu0_q *, vu0_q *, s32, f32);
+extern Item *omega_mod_def_get(s32);
+extern Item *alpha_mod_def_get(s32);
+extern void charge_attached_update(Moby *, MineVars *, s16, s32, s32, s32, s32);
+extern void moby_timed_attachment_update(Moby *, MineVars *, s16, s32, s32);
+extern s32 gravity_apply_magnetic_surface(vu0_q *, vu0_q *, vu0_q *, s32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 water_surface_height(vu0_q, vu0_q *);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
-extern void func_00492B90(vu0_q *, vu0_q *, u32, f32, f32);
+extern void particle_spawn_over_floor(vu0_q *, vu0_q *, u32, f32, f32);
 extern u8 *weapon_def_get(s32, s32);
 extern f32 math_sin(f32);
 extern f32 angle_add(f32, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern s32 func_00415808(s32, Moby *, s32);
-extern void moby_damage_queue(Moby *, Damage *);
-extern s32 func_00445488(void);
-extern void func_004E8458(s32, s32, s32, f32, f32, f32, f32);
-extern Moby *func_00414EC8(void *, u8, u8, f32, f32);
-extern void func_00492D80(vu0_q *, vu0_q *, s32, s32);
-extern Unit *func_005112C8(Moby *);
+extern s32 weapon_can_damage_moby(s32, Moby *, s32);
+extern void moby_damage_queue(Moby *, DamageRecord *);
+extern s32 collision_hit_material(void);
+extern void water_disturb_surface(s32, s32, s32, f32, f32, f32, f32);
+extern Moby *water_ripple_spawn(void *, u8, u8, f32, f32);
+extern void particle_spawn_gray_speck(vu0_q *, vu0_q *, s32, s32);
+extern Unit *moby_get_guber(Moby *);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 func_00474090(vu0_q);
-extern vu0_q func_004FE0E0(vu0_q, vu0_q);
-extern vu0_q func_00477B90(f32);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
+extern vu0_q vector_random_in_box(f32);
 extern f32 math_atan2(f32, f32);
 extern f32 func_00415790(f32, f32, f32);
-extern void func_00416F60(Moby *);
-extern s32 func_00477FE0(Moby *);
-extern void func_0041ACF0(Moby *, vu0_q *, vu0_q *);
-extern void func_0041ADF0(Moby *, vu0_q *, f32);
-extern f32 func_0041AE88(Moby *, vu0_q *);
-extern void func_0041AF20(Moby *);
-extern s32 func_00443A38(vu0_q *, s32, Moby *, Damage *, f32);
-extern s32 func_004420A0(vu0_q *, s32, Moby *, f32);
+extern void mine_link_effects_init(Moby *);
+extern s32 moby_pvar_header_word08(Moby *);
+extern void mine_find_ground_point(Moby *, vu0_q *, vu0_q *);
+extern void mine_offset_along_normal(Moby *, vu0_q *, f32);
+extern f32 mine_height_of_point(Moby *, vu0_q *);
+extern void mine_flatten_velocity(Moby *);
+extern s32 coll_sphere_mobys(vu0_q *, s32, Moby *, DamageRecord *, f32);
+extern s32 coll_sphere_push(vu0_q *, s32, Moby *, f32);
 extern void math_approach(f32 *, f32, f32);
-extern void func_00478018(Moby *, Moby *, vu0_q, f32 *, vu0_q *, f32 *);
-extern Sound *sound_from_handle(s16);
+extern void platform_move_pose(Moby *, Moby *, vu0_q, f32 *, vu0_q *, f32 *);
+extern SoundInstance *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
 extern Health *func_0053CC88(Moby *);
 extern s32 func_00512748(Hero *);
@@ -321,23 +321,23 @@ extern s32 color_mix(s32, s32, f32);
 extern s32 sound_is_playing_on_moby(Moby *, s16);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s16 weapon_get_level(s32, s32);
-extern void func_004742B0(Damage *, Moby *, s32, f32, vu0_q);
+extern void damage_record_init(DamageRecord *, Moby *, s32, f32, vu0_q);
 extern void moby_wobble(Moby *, f32 *, f32 *, f32, f32, f32);
-extern s32 func_00415E88(Moby *);
+extern s32 mine_ignores_moby(Moby *);
 extern f32 angle_wrap(f32);
-extern Body *func_00476690(Moby *);
-extern void func_005241C0(f32, Unit *, vu0_q *, vu0_q *);
-extern void dme_send_app(s32, s32, s32, s32, s32, Message *);
-extern void func_004777C8(Moby *, vu0_q, s32, f32, f32);
-extern void func_00477B10(Moby *, List *);
-extern void func_00415EC8(Moby *);
+extern Body *moby_get_damage_vars(Moby *);
+extern void hero_apply_gravity(f32, Unit *, vu0_q *, vu0_q *);
+extern void dme_send_app(s32, s32, s32, s32, s32, MineMessage *);
+extern void explosion_small_spawn(Moby *, vu0_q, s32, f32, f32);
+extern void moby_index_list_remove(Moby *, List *);
+extern void mine_delete(Moby *);
 extern void mine_explode(Moby *, Hero *, s32);
-extern void func_00416F88(Moby *);
+extern void mine_draw_link(Moby *);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void shadow_blob_add(Moby *, f32, f32);
 
 /* The collision flags of a mine. */
-s32 D_0021E458 = 2;
+s32 mine_ground_test_flags = 2;
 
 static __inline__ f32 dot(vu0_q a, vu0_q b) {
     vu0_q saved[1];
@@ -450,7 +450,7 @@ static __inline__ void tilt(Moby *moby, vu0_q r, f32 step) {
 
 /* The last hit on the object, if it is in the mask. */
 static __inline__ Hit *last_hit(Moby *moby, s32 mask, s32 kind) {
-    if (moby->f2C == 0xFF || (&damage_queue[0] + moby->f2C)->moby != moby) {
+    if (moby->hit_slot == 0xFF || (&damage_queue[0] + moby->hit_slot)->moby != moby) {
         return 0;
     }
     return moby_damage_get(moby, mask, kind);
@@ -458,11 +458,11 @@ static __inline__ Hit *last_hit(Moby *moby, s32 mask, s32 kind) {
 
 /* The unit of an object when it is a player, else 0. */
 static __inline__ Unit *player_of(Moby *moby) {
-    Unit *unit = func_005112C8(moby);
+    Unit *unit = moby_get_guber(moby);
     Unit *player = 0;
 
     if (unit != 0) {
-        player = ((unit->id & D_00220B90) >> D_00220B88) ? 0 : unit;
+        player = ((unit->id & object_id_type_mask) >> object_id_type_shift) ? 0 : unit;
     }
     return player;
 }
@@ -472,13 +472,13 @@ static __inline__ void lower(Moby *moby, Body *body, vu0_q *out, vu0_q *pos) {
     Unit *player = player_of(moby);
 
     if (player != 0) {
-        func_005241C0(-body->f14, player, out, pos);
+        hero_apply_gravity(-body->f14, player, out, pos);
     }
 }
 
 static __inline__ s32 sound_playing(Moby *moby, s32 id) {
     s32 playing = 0;
-    Sound *sound = sound_from_handle(id);
+    SoundInstance *sound = sound_from_handle(id);
 
     if (sound != 0 && moby == sound->f1C) {
         playing = sound->f10 != 0;
@@ -486,17 +486,17 @@ static __inline__ s32 sound_playing(Moby *moby, s32 id) {
     return playing;
 }
 
-static __inline__ void stop_sound(Moby *moby, Vars *vars) {
-    Sound *sound = sound_from_handle(vars->fAC);
+static __inline__ void stop_sound(Moby *moby, MineVars *vars) {
+    SoundInstance *sound = sound_from_handle(vars->sound_handle);
 
     if (sound != 0 && moby == sound->f1C && sound->f10 != 0) {
-        sound_stop_handle(vars->fAC);
-        vars->fAC = -1;
+        sound_stop_handle(vars->sound_handle);
+        vars->sound_handle = -1;
     }
 }
 
 /* Back to the colour of the mine's owner. */
-static __inline__ void reset_color(Moby *moby, Vars *vars) {
+static __inline__ void reset_color(Moby *moby, MineVars *vars) {
     moby->color = vars->f1F8;
     if (vars->f1FC == 2) {
         moby->color = color_cycle_get(0x80);
@@ -531,7 +531,7 @@ static __inline__ void set_angle(f32 *p, f32 angle) {
 }
 
 /* Raises the homing speed up to a limit. */
-static __inline__ void speed_up(Vars *vars, f32 gain, f32 limit) {
+static __inline__ void speed_up(MineVars *vars, f32 gain, f32 limit) {
     vars->f84 += gain;
     if (vars->f84 > limit) {
         vars->f84 = limit;
@@ -540,7 +540,7 @@ static __inline__ void speed_up(Vars *vars, f32 gain, f32 limit) {
 
 /* The hero's damage upgrades. */
 static __inline__ s32 upgrades(Hero *hero) {
-    return hero != 0 ? alpha_mod_installed_count(hero->f26E4, 6, 4) : 0;
+    return hero != 0 ? alpha_mod_installed_count(hero->inventory, 6, 4) : 0;
 }
 
 /* Whether a surface material keeps nothing on it. */
@@ -599,7 +599,7 @@ static __inline__ void pack_position(u16 *out, vu0_q v) {
  * - part, compared with the hit object also when the target has no part (0x2B0(sp), read at 41A05C).
  */
 void mine_update(Moby *moby) {
-    Vars *vars = moby->vars;
+    MineVars *vars = moby->vars;
     Hero *hero;
     s32 moving;
     s32 line_hit;
@@ -608,10 +608,10 @@ void mine_update(Moby *moby) {
 
     if (vars->f1FC == 0) {
         if (is_online_game != 1 || moby->state != 0) {
-            moby->f23 = 0x80;
+            moby->alpha = 0x80;
         }
     } else {
-        moby->f23 = 0x60;
+        moby->alpha = 0x60;
         moby->flags |= 0xA00;
         func_0047ECC8(moby);
         if (vars->f1FC == 2) {
@@ -620,66 +620,66 @@ void mine_update(Moby *moby) {
     }
     f = 0.0f;
     moving = 0;
-    if (vars->fC0 >= 10) {
+    if (vars->owner_index >= 10) {
         moby_delete(moby);
         return;
     }
-    hero = hero_get_by_index(vars->fC0);
-    if (hero == 0 || hero->f2EF0 == 0 || hero->f2EF0->state == 0xFE || hero->f2EF0->state == 0xFD ||
-        moby->fB8->type != hero->f2EF0->type || moby->fB8 != hero->f2EF0) {
+    hero = hero_get_by_index(vars->owner_index);
+    if (hero == 0 || hero->moby == 0 || hero->moby->state == 0xFE || hero->moby->state == 0xFD ||
+        moby->parent->type != hero->moby->type || moby->parent != hero->moby) {
         mine_explode(moby, hero, 0);
         return;
     }
     if (moby->state == 0) {
-        vars->fDC = hero->f40A;
-        vars->fD4 = func_00548478(hero->f26E4, 6, 0, (s32)hero->f2FB0);
-        if (vars->fD4 == 0.0f) {
-            vars->fD4 = func_00548398(6, 0, 0, 1);
+        vars->fuse_timer = hero->damage_boost_timer;
+        vars->damage = weapon_get_level_value(hero->inventory, 6, 0, (s32)hero->damage_multiplier);
+        if (vars->damage == 0.0f) {
+            vars->damage = func_00548398(6, 0, 0, 1);
         }
-        vars->fD8 = func_00548478(hero->f26E4, 6, 1, (s32)hero->f2FB0);
-        if (vars->fD8 == 0.0f) {
-            vars->fD8 = func_00548398(6, 0, 1, 1);
+        vars->splash_damage = weapon_get_level_value(hero->inventory, 6, 1, (s32)hero->damage_multiplier);
+        if (vars->splash_damage == 0.0f) {
+            vars->splash_damage = func_00548398(6, 0, 1, 1);
         }
-        vars->fE0 = 0;
-        if (func_0054A7E0(hero->f26E4, 6) == 3) {
-            vars->fE0 |= 0x800000;
+        vars->damage_flags = 0;
+        if (weapon_get_omega_mod(hero->inventory, 6) == 3) {
+            vars->damage_flags |= 0x800000;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 7) {
-            vars->fE0 |= 0x80;
+        if (weapon_get_omega_mod(hero->inventory, 6) == 7) {
+            vars->damage_flags |= 0x80;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 8) {
-            vars->fE0 |= 0x40;
+        if (weapon_get_omega_mod(hero->inventory, 6) == 8) {
+            vars->damage_flags |= 0x40;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 6) {
-            vars->fE0 |= 0x100;
+        if (weapon_get_omega_mod(hero->inventory, 6) == 6) {
+            vars->damage_flags |= 0x100;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 5) {
-            vars->fE0 |= 0x400;
+        if (weapon_get_omega_mod(hero->inventory, 6) == 5) {
+            vars->damage_flags |= 0x400;
         }
         vars->fC6 = 0;
-        if (func_0054A7E0(hero->f26E4, 6) == 1) {
+        if (weapon_get_omega_mod(hero->inventory, 6) == 1) {
             vars->fC6 = 2;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 4) {
+        if (weapon_get_omega_mod(hero->inventory, 6) == 4) {
             vars->fC6 = 0x10;
         }
-        if (func_0054A7E0(hero->f26E4, 6) == 2) {
+        if (weapon_get_omega_mod(hero->inventory, 6) == 2) {
             vars->fC6 = 4;
         }
         if (is_online_game == 1) {
-            moby->f98 = 0;
+            moby->collision = 0;
         }
     } else {
         if (is_online_game == 1) {
-            moby->f98 = moby->cls->f10;
+            moby->collision = moby->cls->collision;
         }
-        if ((f32)vars->fDC > 0.0f && timer_tick(&vars->fDC) == 2) {
-            vars->fD4 *= 0.25f;
-            vars->fD8 *= 0.25f;
+        if ((f32)vars->fuse_timer > 0.0f && timer_tick(&vars->fuse_timer) == 2) {
+            vars->damage *= 0.25f;
+            vars->splash_damage *= 0.25f;
         }
     }
-    if ((f32)vars->fDC > 0.0f) {
-        func_0044EC80(D_00221280, moby, pcpyld_asm(0, vu0_z_const(0)), 0xFFFF, 0.6f, moby->color, 0);
+    if ((f32)vars->fuse_timer > 0.0f) {
+        moby_emit_burn_effects(D_00221280, moby, pcpyld_asm(0, vu0_z_const(0)), 0xFFFF, 0.6f, moby->color, 0);
     }
     {
         Hit *hit = last_hit(moby, 0x0FFFFFFF, 0);
@@ -688,9 +688,9 @@ void mine_update(Moby *moby) {
             s32 ok = 1;
 
             if (hit->f20 != 0) {
-                Unit *unit = func_00510EE0(hit->f20);
+                Unit *unit = moby_resolve_from_parents(hit->f20);
 
-                if (unit != 0 && hit->f20->type != 0x23FA && unit->methods->f1C(unit, hero->f2F14)) {
+                if (unit != 0 && hit->f20->type != 0x23FA && unit->methods->f1C(unit, hero->team)) {
                     ok = 0;
                 }
             }
@@ -702,15 +702,15 @@ void mine_update(Moby *moby) {
             }
         }
     }
-    moby->f2C = 0xFF;
+    moby->hit_slot = 0xFF;
     if (moby->state == 0x20) {
-        if (vars->f30 == 0 || vars->f30->state == 0xFE || vars->f30->state == 0xFD || func_004765F0(vars->f30) == 0 ||
-            (func_004765F0(vars->f30)->f4 & 0x100)) {
+        if (vars->attached_moby == 0 || vars->attached_moby->state == 0xFE || vars->attached_moby->state == 0xFD || moby_get_motion_vars(vars->attached_moby) == 0 ||
+            (moby_get_motion_vars(vars->attached_moby)->f4 & 0x100)) {
             moby_set_state(moby, 0x80, -1);
         } else {
-            Item item = *func_00549B00(2);
+            Item item = *omega_mod_def_get(2);
 
-            func_00421CC8(moby, vars, item.f26, 0x10, 0x40, 0x80, 1);
+            charge_attached_update(moby, vars, item.f26, 0x10, 0x40, 0x80, 1);
         }
         if (moby->state == 0x80) {
             mine_explode(moby, hero, 0);
@@ -718,14 +718,14 @@ void mine_update(Moby *moby) {
         return;
     }
     if (moby != 0 && hero != 0 && moby->state == 0x40) {
-        if (vars->f30 == 0 || vars->f30->state == 0xFE || vars->f30->state == 0xFD || func_004765F0(vars->f30) == 0 ||
-            (func_004765F0(vars->f30)->f4 & 0x100) || (vars->f30->flags & 1)) {
+        if (vars->attached_moby == 0 || vars->attached_moby->state == 0xFE || vars->attached_moby->state == 0xFD || moby_get_motion_vars(vars->attached_moby) == 0 ||
+            (moby_get_motion_vars(vars->attached_moby)->f4 & 0x100) || (vars->attached_moby->flags & 1)) {
             moby_set_state(moby, 0x80, -1);
         } else {
             Item item;
 
-            item = *func_00549B00(2);
-            func_00422130(moby, vars, item.f26, 0x80, 1);
+            item = *omega_mod_def_get(2);
+            moby_timed_attachment_update(moby, vars, item.f26, 0x80, 1);
         }
         if (moby->state == 0x80) {
             mine_explode(moby, hero, 0);
@@ -734,19 +734,19 @@ void mine_update(Moby *moby) {
     }
     dir = unit(vars->f60);
     if (hero != 0 && moby->state == 0 &&
-        (hero->f2663 != 0 || hero->f2EF0->f23 < 0x40 || hero->f2E20 <= 0.0f || (f32)hero->f404 > 0.0f)) {
+        (hero->weapons_disabled != 0 || hero->moby->alpha < 0x40 || hero->health <= 0.0f || (f32)hero->f404 > 0.0f)) {
         moby->flags |= 0x41;
     } else {
         moby->flags &= ~0x41;
     }
     if (hero == 0 ||
-        (!(hero->f22F0 != 0 && (hero->f22F0->type == 0x1098 || hero->f22F0->type == 0x2094)) && moby->state == 0)) {
-        func_00415EC8(moby);
+        (!(hero->weapon_moby != 0 && (hero->weapon_moby->type == 0x1098 || hero->weapon_moby->type == 0x2094)) && moby->state == 0)) {
+        mine_delete(moby);
         return;
     }
     if (moby->state == 0) {
-        if (hero->f22F0 == 0 || (hero->f22F0->type != 0x1098 && hero->f22F0->type != 0x2094)) {
-            func_00415EC8(moby);
+        if (hero->weapon_moby == 0 || (hero->weapon_moby->type != 0x1098 && hero->weapon_moby->type != 0x2094)) {
+            mine_delete(moby);
         }
         return;
     }
@@ -754,7 +754,7 @@ void mine_update(Moby *moby) {
     prev = load(&moby->pos);
     if (!(moby->state & 4)) {
         if (vars->f94 == 0) {
-            if (func_004EA370(&vars->f60, &moby->pos, &vars->vel, vars->f82 == -1, 0.0032777779f)) {
+            if (gravity_apply_magnetic_surface(&vars->f60, &moby->pos, &vars->velocity, vars->f82 == -1, 0.0032777779f)) {
                 vars->f82 = -1;
             } else {
                 vars->f82 = 1;
@@ -762,29 +762,29 @@ void mine_update(Moby *moby) {
             {
                 vu0_q at = moby->pos;
 
-                moby->pos = vu0_add_xyz(vars->vel, at);
+                moby->pos = vu0_add_xyz(vars->velocity, at);
             }
         } else {
-            vars->vel = vu0_sub_z(vars->vel, vu0_const_x(0x398EB90D));
+            vars->velocity = vu0_sub_z(vars->velocity, vu0_const_x(0x398EB90D));
             if (rand_below(5) == 0) {
                 vu0_q up;
                 f32 height = water_surface_height(moby->pos, &up);
 
-                up = vu0_scale_xyz(vars->vel, vu0_const_x(0x3E800000));
-                func_00492B90(&moby->pos, &up, 0x88A0A0A0, rand_range(0.05f, 0.1f) * 210000.0f, height);
+                up = vu0_scale_xyz(vars->velocity, vu0_const_x(0x3E800000));
+                particle_spawn_over_floor(&moby->pos, &up, 0x88A0A0A0, rand_range(0.05f, 0.1f) * 210000.0f, height);
             }
         }
     }
     {
-        Damage damage;
+        DamageRecord damage;
         s32 extra;
         vu0_q up, side;
 
         damage.f10 = moby;
-        damage.f14 = vars->fE0 | 0x81801;
-        damage.f1C = vars->fD4;
+        damage.f14 = vars->damage_flags | 0x81801;
+        damage.f1C = vars->damage;
         damage.f20 = 1;
-        damage.v = vars->vel;
+        damage.v = vars->velocity;
         if (vars->f82 == -1) {
             up = vars->f60;
             up = unit(up);
@@ -806,7 +806,7 @@ void mine_update(Moby *moby) {
         if (extra > 0) {
             damage.f14 |= 0x20;
             damage.f19 += extra;
-            damage.v = vu0_scale_xyz(damage.v, vu0_float_x(extra * D_00220ED8 + 1.0f));
+            damage.v = vu0_scale_xyz(damage.v, vu0_float_x(extra * mine_damage_scale_per_extra + 1.0f));
         }
 
         if ((moby->state & 4) || vars->f80 < 0xD2) {
@@ -830,14 +830,14 @@ void mine_update(Moby *moby) {
         }
         line_hit = 0;
         if (is_online_game == 1) {
-            func_004EE000(hero->f2F14);
+            func_004EE000(hero->team);
         }
         if (!(moby->state & 4)) {
             line_hit = coll_test_line(&prev, &moby->pos, 0, moby, 0);
-            if (!(D_00239740.hit != 0 &&
-                  ((D_00239740.hit->type == moby->type && D_00239740.hit != vars->f1F4) ||
-                   func_00415808(hero->f2F14, D_00239740.hit, 0)))) {
-                line_hit = coll_test_line(&prev, &moby->pos, D_0021E458, moby, 0);
+            if (!(coll_hit.hit != 0 &&
+                  ((coll_hit.hit->type == moby->type && coll_hit.hit != vars->f1F4) ||
+                   weapon_can_damage_moby(hero->team, coll_hit.hit, 0)))) {
+                line_hit = coll_test_line(&prev, &moby->pos, mine_ground_test_flags, moby, 0);
             }
             if (line_hit) {
                 moby->flags |= 0x4000;
@@ -853,37 +853,37 @@ void mine_update(Moby *moby) {
                 vu0_q vel;
                 f32 vz;
 
-                can = func_00415808(hero->f2F14, D_00239740.hit, 0) != 0;
+                can = weapon_can_damage_moby(hero->team, coll_hit.hit, 0) != 0;
                 if (can) {
-                    f32 far = length(vu0_sub_xyz(D_00239740.hit->pos, moby->pos));
+                    f32 far = length(vu0_sub_xyz(coll_hit.hit->pos, moby->pos));
                     f32 reach = 6.0f;
 
-                    damage.f1C = vars->fD8 + (reach - far) / reach * (vars->fD4 - vars->fD8);
-                    if (damage.f1C > 0.0f && func_0054A7E0(hero->f26E4, 6) != 2) {
-                        moby_damage_queue(D_00239740.hit, &damage);
+                    damage.f1C = vars->splash_damage + (reach - far) / reach * (vars->damage - vars->splash_damage);
+                    if (damage.f1C > 0.0f && weapon_get_omega_mod(hero->inventory, 6) != 2) {
+                        moby_damage_queue(coll_hit.hit, &damage);
                     }
                 }
-                vel = vars->vel;
-                if (func_00445488() == 2) {
-                    vz = dot(vars->vel, unit(*(vu0_q *)&D_00239740.normal));
+                vel = vars->velocity;
+                if (collision_hit_material() == 2) {
+                    vz = dot(vars->velocity, unit(*(vu0_q *)&coll_hit.normal));
                 } else {
                     vz = vec_z(vel);
                 }
-                if (vars->f94 == 0 && func_00445488() == 0 && vz < 0.0f) {
+                if (vars->f94 == 0 && collision_hit_material() == 0 && vz < 0.0f) {
                     vu0_q splash;
                     vu0_q drop;
                     Moby *ring;
                     s32 i;
 
-                    func_004E8458(D_00221E60, D_00221E68, 1, vec_x(moby->pos), vec_y(moby->pos), 0.5f, -0.35f);
-                    vars->vel = vu0_zero();
+                    water_disturb_surface(water_areas, water_area_count, 1, vec_x(moby->pos), vec_y(moby->pos), 0.5f, -0.35f);
+                    vars->velocity = vu0_zero();
                     vars->f94 = 1;
-                    vars->vel = vu0_set_z(vars->vel, vu0_const_x(0xBCCCCCCE));
+                    vars->velocity = vu0_set_z(vars->velocity, vu0_const_x(0xBCCCCCCE));
                     splash = moby->pos;
-                    splash = vu0_copy_z(splash, *(vu0_q *)&D_00239740.pos);
-                    ring = func_00414EC8(&splash, 3, 0, 2.0f, 1.025f);
+                    splash = vu0_copy_z(splash, *(vu0_q *)&coll_hit.pos);
+                    ring = water_ripple_spawn(&splash, 3, 0, 2.0f, 1.025f);
                     if (ring != 0) {
-                        ring->f23 = 0x70;
+                        ring->alpha = 0x70;
                     }
                     for (i = 0; i < 16; i++) {
                         f32 angle = rand_angle();
@@ -892,87 +892,87 @@ void mine_update(Moby *moby) {
 
                         drop = spray(angle, size);
                         life = rand_int(0x5A, 0x78);
-                        func_00492D80(&splash, &drop, rand_below(2), life);
+                        particle_spawn_gray_speck(&splash, &drop, rand_below(2), life);
                     }
-                } else if (vars->f94 != 0 || func_00445488() != 0) {
-                    if (D_00239740.hit != 0 && can && D_00239740.hit->type != moby->type && hero != 0 &&
-                        D_00239740.hit != hero->f2EF0) {
-                        func_00416D80(moby, hero, D_00239740.hit);
+                } else if (vars->f94 != 0 || collision_hit_material() != 0) {
+                    if (coll_hit.hit != 0 && can && coll_hit.hit->type != moby->type && hero != 0 &&
+                        coll_hit.hit != hero->moby) {
+                        func_00416D80(moby, hero, coll_hit.hit);
                         if (moby->state != 1) {
                             Unit *player;
 
-                            moby->pos = *(vu0_q *)&D_00239740.pos;
+                            moby->pos = *(vu0_q *)&coll_hit.pos;
                             player = player_of(moby);
                             if (player == 0 || player->f2659 == 0) {
                                 place_z(&moby->pos, collision_ground_height(moby->pos, 0, 0, 0.5f, 32.0f));
                             }
                             moby->pos = vu0_add_xyz(moby->pos, hover);
                         }
-                    } else if (D_00239740.hit != 0 && D_00239740.hit->type == moby->type) {
+                    } else if (coll_hit.hit != 0 && coll_hit.hit->type == moby->type) {
                         vu0_q facing_up;
 
-                        *(vu0_q *)&D_00239740.normal = vu0_sub_xyz(moby->pos, D_00239740.hit->pos);
+                        *(vu0_q *)&coll_hit.normal = vu0_sub_xyz(moby->pos, coll_hit.hit->pos);
                         if (is_online_game != 1 && vars->f1F0 != 0 && vars->f1F4 != 0 && vars->f1F4->type == moby->type &&
                             vars->f1F4->state != 0xFE && vars->f1F4->state != 0xFD) {
                             vu0_q away;
 
-                            normalize((vu0_q *)&D_00239740.normal);
-                            vars->vel = func_004FE0E0(vars->vel, *(vu0_q *)&D_00239740.normal);
-                            vars->vel = vu0_scale_xyz(vars->vel, vu0_const_x(0x3ECCCCCD));
-                            away = func_00477B90(1.0f);
+                            normalize((vu0_q *)&coll_hit.normal);
+                            vars->velocity = vector_reflect_off_plane(vars->velocity, *(vu0_q *)&coll_hit.normal);
+                            vars->velocity = vu0_scale_xyz(vars->velocity, vu0_const_x(0x3ECCCCCD));
+                            away = vector_random_in_box(1.0f);
                             away = vu0_set_z(away, vu0_float_x(rand_range(0.3f, 0.5f)));
                             away = vu0_resize_own(away, rand_range(0.0500000045f, 0.083333336f));
-                            vars->vel = vu0_add_xyz(vars->vel, away);
+                            vars->velocity = vu0_add_xyz(vars->velocity, away);
                         } else {
-                            normalize((vu0_q *)&D_00239740.normal);
-                            vars->vel = func_004FE0E0(vars->vel, *(vu0_q *)&D_00239740.normal);
-                            vars->vel = vu0_scale_xyz(vars->vel, vu0_const_x(0x3ECCCCCD));
+                            normalize((vu0_q *)&coll_hit.normal);
+                            vars->velocity = vector_reflect_off_plane(vars->velocity, *(vu0_q *)&coll_hit.normal);
+                            vars->velocity = vu0_scale_xyz(vars->velocity, vu0_const_x(0x3ECCCCCD));
                         }
                         k = 0.05235988f;
-                        facing_up = turn(facing_up, *(vu0_q *)&D_00239740.normal, moby->rot[2]);
+                        facing_up = turn(facing_up, *(vu0_q *)&coll_hit.normal, moby->rot[2]);
                         tilt(moby, facing_up, k);
                         moby->pos = prev;
-                        func_00416F60(moby);
-                        vars->f1F4 = D_00239740.hit;
+                        mine_link_effects_init(moby);
+                        vars->f1F4 = coll_hit.hit;
                         vars->f1F0 = rand_int(10, 25);
-                    } else if ((D_00239740.hit != 0 && hero != 0 && D_00239740.hit != hero->f2EF0) || D_00239740.count > 0) {
-                        s32 loose = is_loose(func_00445488());
+                    } else if ((coll_hit.hit != 0 && hero != 0 && coll_hit.hit != hero->moby) || coll_hit.count > 0) {
+                        s32 loose = is_loose(collision_hit_material());
 
                         if (vars->f94 != 0 || loose) {
-                            func_00416D80(moby, hero, D_00239740.hit);
-                            moby->pos = *(vu0_q *)&D_00239740.pos;
+                            func_00416D80(moby, hero, coll_hit.hit);
+                            moby->pos = *(vu0_q *)&coll_hit.pos;
                             moby->pos = vu0_add_xyz(moby->pos, hover);
-                            vu0_resize_copy(func_004FE0E0(vars->vel, *(vu0_q *)&D_00239740.normal), 0.033333335f);
-                            dir = unit(*(vu0_q *)&D_00239740.normal);
+                            vu0_resize_copy(vector_reflect_off_plane(vars->velocity, *(vu0_q *)&coll_hit.normal), 0.033333335f);
+                            dir = unit(*(vu0_q *)&coll_hit.normal);
                         } else {
                             vu0_q facing_up, land, push, normal, moved;
                             f32 facing, fall;
                             s32 stick;
 
-                            land = *(vu0_q *)&D_00239740.pos;
-                            if (D_00239740.hit != 0) {
-                                moving = func_00477FE0(D_00239740.hit);
+                            land = *(vu0_q *)&coll_hit.pos;
+                            if (coll_hit.hit != 0) {
+                                moving = moby_pvar_header_word08(coll_hit.hit);
                             }
-                            moby->pos = *(vu0_q *)&D_00239740.pos;
-                            moved = vu0_resize_at((vu0_q *)&D_00239740.normal, 0.0026944445f);
+                            moby->pos = *(vu0_q *)&coll_hit.pos;
+                            moved = vu0_resize_at((vu0_q *)&coll_hit.normal, 0.0026944445f);
                             push = moved;
                             add_to(&moby->pos, moved);
-                            vars->vel = func_004FE0E0(vars->vel, *(vu0_q *)&D_00239740.normal);
-                            vars->vel = vu0_scale_xyz(vars->vel, vu0_const_x(0x3F19999A));
-                            normal = unit(*(vu0_q *)&D_00239740.normal);
+                            vars->velocity = vector_reflect_off_plane(vars->velocity, *(vu0_q *)&coll_hit.normal);
+                            vars->velocity = vu0_scale_xyz(vars->velocity, vu0_const_x(0x3F19999A));
+                            normal = unit(*(vu0_q *)&coll_hit.normal);
                             facing = dot(normal, dir);
-                            if (func_00445488() == 2) {
-                                set_vec(&vars->f60, vu0_resize_at((vu0_q *)&D_00239740.normal, 0.0032777779f));
-                                fall = dot(vars->vel, normal) * 0.5f;
-                                moved = vu0_resize_own_ones((vu0_q *)&D_00239740.normal, -fall);
-                                add_to(&vars->vel, moved);
+                            if (collision_hit_material() == 2) {
+                                set_vec(&vars->f60, vu0_resize_at((vu0_q *)&coll_hit.normal, 0.0032777779f));
+                                fall = dot(vars->velocity, normal) * 0.5f;
+                                moved = vu0_resize_own_ones((vu0_q *)&coll_hit.normal, -fall);
+                                add_to(&vars->velocity, moved);
                                 if (vars->fB0 == 0.0f) {
                                     vars->fB0 = fall * 4.0f;
                                     vars->fB4 = vz > 0.0f ? 0.7853982f : -2.3561945f;
                                     vars->fB8 = game_frame_count;
                                 }
                             } else {
-                                vars->vel = vu0_scale_z(vars->vel, vu0_const_x(0x3F000000));
+                                vars->velocity = vu0_scale_z(vars->velocity, vu0_const_x(0x3F000000));
                                 if (vars->fB0 == 0.0f) {
                                     f32 angle;
 
@@ -987,15 +987,15 @@ void mine_update(Moby *moby) {
                             }
                             stick = 0;
                             if (facing > 0.70700002f && vz < 0.0f) {
-                                if (func_00445488() == 2) {
+                                if (collision_hit_material() == 2) {
                                     vu0_q ground;
 
-                                    func_0041ACF0(moby, &ground, &moby->pos);
+                                    mine_find_ground_point(moby, &ground, &moby->pos);
                                     if (dot(vu0_sub_xyz(ground, moby->pos), normal) > 0.0f) {
                                         moby->pos = ground;
                                     }
-                                    moved = vu0_resize_at((vu0_q *)&D_00239740.normal, dot(vars->vel, normal) * -2.0f);
-                                    add_to(&vars->vel, moved);
+                                    moved = vu0_resize_at((vu0_q *)&coll_hit.normal, dot(vars->velocity, normal) * -2.0f);
+                                    add_to(&vars->velocity, moved);
                                     stick = 1;
                                 } else {
                                     f32 z = collision_ground_height(moby->pos, 0, 0, 0.5f, 32.0f);
@@ -1004,26 +1004,26 @@ void mine_update(Moby *moby) {
                                         z = func_00474090(moby->pos);
                                     }
                                     moby->pos = vu0_max_z(moby->pos, vu0_float_x(z));
-                                    vars->vel = vu0_scale_z(vars->vel, vu0_const_x(0xBF800000));
+                                    vars->velocity = vu0_scale_z(vars->velocity, vu0_const_x(0xBF800000));
                                 }
-                                if (length(vars->vel) < 0.008333334f || moving != 0) {
+                                if (length(vars->velocity) < 0.008333334f || moving != 0) {
                                     s32 n;
                                     s32 i;
 
-                                    vars->vel = vu0_zero_r();
+                                    vars->velocity = vu0_zero_r();
                                     moby->f30 = 0x40;
                                     moby->state |= 4;
-                                    n = func_00443A38(&moby->pos, D_0021E458, moby, 0, 0.35f);
+                                    n = coll_sphere_mobys(&moby->pos, mine_ground_test_flags, moby, 0, 0.35f);
                                     for (i = 0; i < n; i++) {
                                         if (player_of(found_mobys[i]) != 0) {
                                             mine_explode(moby, hero, 0);
                                             return;
                                         }
                                     }
-                                    moby->f98 = moby->cls->f10;
+                                    moby->collision = moby->cls->collision;
                                     moby->f9C = 0;
-                                    if (D_00239740.hit != 0 && moving != 0) {
-                                        vars->f8C = D_00239740.hit;
+                                    if (coll_hit.hit != 0 && moving != 0) {
+                                        vars->f8C = coll_hit.hit;
                                     }
                                     if (stick) {
                                         vars->f82 = -1;
@@ -1035,11 +1035,11 @@ void mine_update(Moby *moby) {
                                 moby->pos = vu0_add_xyz(moby->pos, hover);
                             }
                             normal = vu0_add_xyz(vu0_resize_at(&push, 0.01f), land);
-                            if (coll_test_line(&normal, &moby->pos, D_0021E458, 0, 0)) {
-                                moby->pos = *(vu0_q *)&D_00239740.pos;
+                            if (coll_test_line(&normal, &moby->pos, mine_ground_test_flags, 0, 0)) {
+                                moby->pos = *(vu0_q *)&coll_hit.pos;
                             }
                             k = 0.05235988f;
-                            facing_up = turn(facing_up, *(vu0_q *)&D_00239740.normal, moby->rot[2]);
+                            facing_up = turn(facing_up, *(vu0_q *)&coll_hit.normal, moby->rot[2]);
                             tilt(moby, facing_up, k);
                         }
                     }
@@ -1049,26 +1049,26 @@ void mine_update(Moby *moby) {
             vu0_q ground;
 
             if (vars->f1FC == 0) {
-                math_approach(&moby->f70, moby->cls->f24 * 1.85f, moby->cls->f24 * 0.05f);
+                math_approach(&moby->scale, moby->cls->scale * 1.85f, moby->cls->scale * 0.05f);
             }
-            func_0041ACF0(moby, &ground, &moby->pos);
+            mine_find_ground_point(moby, &ground, &moby->pos);
             if (vars->f8C != 0) {
                 /* The usual test for an object that is gone; the null check repeats the one above. */
                 if (vars->f8C == 0 || vars->f8C->state == 0xFE || vars->f8C->state == 0xFD) {
                     moby->f67 = 1;
                     vars->f8C = 0;
-                } else if (D_00239740.hit != 0) {
-                    moving = func_00477FE0(D_00239740.hit);
+                } else if (coll_hit.hit != 0) {
+                    moving = moby_pvar_header_word08(coll_hit.hit);
                     if (moving != 0) {
-                        func_00478018(moby, vars->f8C, moby->pos, moby->rot, &moby->pos, moby->rot);
+                        platform_move_pose(moby, vars->f8C, moby->pos, moby->rot, &moby->pos, moby->rot);
                     }
                     if (length(vu0_sub_xyz(moby->pos, ground)) < 0.2f) {
                         moby->pos = ground;
                         vars->f80 = 0;
-                        if (D_00239740.hit != 0) {
-                            moving = func_00477FE0(D_00239740.hit);
+                        if (coll_hit.hit != 0) {
+                            moving = moby_pvar_header_word08(coll_hit.hit);
                             if (moving != 0) {
-                                vars->f8C = D_00239740.hit;
+                                vars->f8C = coll_hit.hit;
                             }
                         }
                     }
@@ -1076,7 +1076,7 @@ void mine_update(Moby *moby) {
                 if (moving == 0) {
                     moby->state = 1;
                     stop_sound(moby, vars);
-                    func_0041AF20(moby);
+                    mine_flatten_velocity(moby);
                     vars->f8C = 0;
                     vars->f80 = 0xDC;
                 }
@@ -1084,14 +1084,14 @@ void mine_update(Moby *moby) {
                 if (length(vu0_sub_xyz(moby->pos, ground)) < 0.2f) {
                     moby->pos = ground;
                     vars->f80 = 0;
-                    if (D_00239740.hit != 0 && func_00477FE0(D_00239740.hit) != 0) {
-                        vars->f8C = D_00239740.hit;
+                    if (coll_hit.hit != 0 && moby_pvar_header_word08(coll_hit.hit) != 0) {
+                        vars->f8C = coll_hit.hit;
                     }
                 } else {
                     moby->state = 1;
                     stop_sound(moby, vars);
                     reset_color(moby, vars);
-                    func_0041AF20(moby);
+                    mine_flatten_velocity(moby);
                     vars->f80 = 0xDC;
                 }
             }
@@ -1116,7 +1116,7 @@ void mine_update(Moby *moby) {
                         moby->state = 1;
                         stop_sound(moby, vars);
                         reset_color(moby, vars);
-                        func_0041AF20(moby);
+                        mine_flatten_velocity(moby);
                         vars->f98 = 0;
                         vars->f80 = 0xDC;
                         store_ones(&vars->f110);
@@ -1129,24 +1129,24 @@ void mine_update(Moby *moby) {
                 }
             }
             if (vars->f98 != 0 && (moby->state & 0x10)) {
-                Damage touch;
+                DamageRecord touch;
                 s32 extra;
                 vu0_q step, point;
                 f32 power;
 
                 advance(&vars->f90, 0.31997705f);
                 if (is_online_game == 1) {
-                    moby->color = color_mix(D_003CFB38[func_00512748(hero)], 0x80FFFFFF, math_sin(vars->f90) * 0.5f + 0.5f);
+                    moby->color = color_mix(mine_team_colors[func_00512748(hero)], 0x80FFFFFF, math_sin(vars->f90) * 0.5f + 0.5f);
                 } else if (vars->f1FC == 2) {
                     moby->color = color_cycle_get(0x80);
                 } else {
                     moby->color = color_mix(0x8000FFFF, 0x800000FF, math_sin(vars->f90) * 0.5f + 0.5f);
                 }
-                if (sound_is_playing_on_moby(moby, vars->fAC) == 0) {
-                    vars->fAC = sound_play_moby(1, 4, moby);
+                if (sound_is_playing_on_moby(moby, vars->sound_handle) == 0) {
+                    vars->sound_handle = sound_play_moby(1, 4, moby);
                 }
                 if (is_online_game == 1) {
-                    if (weapon_get_level(hero->f26E4, 6) == 0) {
+                    if (weapon_get_level(hero->inventory, 6) == 0) {
                         speed_up(vars, 0.0022222223f, 0.13333334f);
                     } else {
                         speed_up(vars, 0.006666667f, 0.20000002f);
@@ -1155,13 +1155,13 @@ void mine_update(Moby *moby) {
                     speed_up(vars, 0.0111111114f, 0.40000004f);
                 }
                 if (vars->f96 == 1) {
-                    func_0041ADF0(moby, &moby->pos, 0.05f);
+                    mine_offset_along_normal(moby, &moby->pos, 0.05f);
                     if (timer_tick_short(&vars->f9E)) {
                         vars->f9E = 7;
                         vars->f96 = 2;
                     }
                 } else if (vars->f96 == 2) {
-                    func_0041ADF0(moby, &moby->pos, -0.05f);
+                    mine_offset_along_normal(moby, &moby->pos, -0.05f);
                     if (timer_tick_short(&vars->f9E)) {
                         vars->f96 = 0;
                     }
@@ -1174,30 +1174,30 @@ void mine_update(Moby *moby) {
                 }
                 moby->pos = vu0_add_xyz(moby->pos, step);
                 touch.f19 = 3;
-                power = hero != 0 ? func_00548478(hero->f26E4, 6, 0, (s32)hero->f2FB0) : func_00548398(6, 0, 0, 1);
-                func_004742B0(&touch, moby, 0x801, power, step);
+                power = hero != 0 ? weapon_get_level_value(hero->inventory, 6, 0, (s32)hero->damage_multiplier) : func_00548398(6, 0, 0, 1);
+                damage_record_init(&touch, moby, 0x801, power, step);
                 touch.f19 = weapon_def_get(6, 0)[0x2F];
                 if (is_online_game == 1) {
                     touch.f19 = 3;
                 }
-                touch.f14 = vars->fE0;
+                touch.f14 = vars->damage_flags;
                 extra = upgrades(hero);
                 if (extra > 0) {
                     touch.f14 |= 0x20;
                     touch.f19 += extra;
-                    touch.v = vu0_scale_xyz(touch.v, vu0_float_x(extra * D_00220ED8 + 1.0f));
+                    touch.v = vu0_scale_xyz(touch.v, vu0_float_x(extra * mine_damage_scale_per_extra + 1.0f));
                 }
                 point = moby->pos;
-                func_0041ADF0(moby, &point, 0.35f);
-                if (alpha_mod_installed_count(hero->f26E4, 6, 5) > 0) {
+                mine_offset_along_normal(moby, &point, 0.35f);
+                if (alpha_mod_installed_count(hero->inventory, 6, 5) > 0) {
                     /* Read and not used: the copy is on the disc (4196EC, 0x90(sp)). */
-                    Item item = *func_00549AE8(5);
+                    Item item = *alpha_mod_def_get(5);
                 }
                 if (is_online_game == 1) {
-                    func_004EE000(hero->f2F14);
+                    func_004EE000(hero->team);
                 }
-                if (func_00443A38(&point, 0x1000, moby, &touch, 0.55f)) {
-                    Moby *hit = D_00239740.hit;
+                if (coll_sphere_mobys(&point, 0x1000, moby, &touch, 0.55f)) {
+                    Moby *hit = coll_hit.hit;
 
                     if (hit != 0 && (hit->flags & 0x1000) && hit->type != 0x363 && hit->type != 0x1099 &&
                         hit->type != 0x458 && hit->type != 0x365 && hit->type != 0x367) {
@@ -1208,12 +1208,12 @@ void mine_update(Moby *moby) {
                     func_004EE150();
                 }
                 point = moby->pos;
-                func_0041ADF0(moby, &point, 0.45f);
+                mine_offset_along_normal(moby, &point, 0.45f);
                 if (is_online_game == 1) {
-                    func_004EE000(hero->f2F14);
+                    func_004EE000(hero->team);
                 }
-                if (func_004420A0(&point, D_0021E458, moby, 0.45f)) {
-                    moby->pos = vu0_add_xyz(moby->pos, vu0_sub_xyz(*(vu0_q *)&D_00239740.f30, point));
+                if (coll_sphere_push(&point, mine_ground_test_flags, moby, 0.45f)) {
+                    moby->pos = vu0_add_xyz(moby->pos, vu0_sub_xyz(*(vu0_q *)&coll_hit.f30, point));
                 }
                 if (is_online_game == 1) {
                     func_004EE150();
@@ -1225,12 +1225,12 @@ void mine_update(Moby *moby) {
             {
                 moby_wobble(moby, &vars->fA4, &vars->fA8, 0.5235988f, 0.008726647f, 0.0049451f);
                 if (moby->state & 4) {
-                    vars->vel = vu0_sub_xyz(moby->pos, prev);
+                    vars->velocity = vu0_sub_xyz(moby->pos, prev);
                 }
             }
         }
         if (vars->f1FC != 0 && vars->f200 > 0 && vars->f80 > 0) {
-            func_0044EC80(D_00221280, moby, 0, 0xFFFF, 1.0f, -1, 0);
+            moby_emit_burn_effects(D_00221280, moby, 0, 0xFFFF, 1.0f, -1, 0);
         }
         if (!(moby->state & 2) && timer_tick_short(&vars->f80)) {
             moby->state |= 2;
@@ -1239,12 +1239,12 @@ void mine_update(Moby *moby) {
         {
             Hit *hit = last_hit(moby, 0x81800, 0);
 
-            if (hit != 0 && func_00415E88(hit->f20) == 0 && hit->f20->type != moby->type) {
+            if (hit != 0 && mine_ignores_moby(hit->f20) == 0 && hit->f20->type != moby->type) {
                 s32 ok = 1;
-                Unit *unit = func_00510EE0(hit->f20);
+                Unit *unit = moby_resolve_from_parents(hit->f20);
 
                 if (unit != 0) {
-                    unit->methods->f1C(unit, hero->f2F14);
+                    unit->methods->f1C(unit, hero->team);
                     ok = 0;
                 }
                 if (ok) {
@@ -1252,7 +1252,7 @@ void mine_update(Moby *moby) {
                 }
             }
         }
-        moby->f2C = 0xFF;
+        moby->hit_slot = 0xFF;
         if (moby->state & 4) {
             if (vars->fB0 > 0.05f) {
                 vars->fB0 *= 0.988f;
@@ -1285,7 +1285,7 @@ void mine_update(Moby *moby) {
                 s32 near = 0;
 
                 if (hero != 0 && length_xy(vu0_sub_xyz(hero->fF0, moby->pos)) < 1.4f &&
-                    fabs_asm(func_0041AE88(moby, &hero->fF0)) < 0.9f) {
+                    fabs_asm(mine_height_of_point(moby, &hero->fF0)) < 0.9f) {
                     near = has(moby->state, 0x10);
                 }
                 if ((u8)near) {
@@ -1306,16 +1306,16 @@ void mine_update(Moby *moby) {
                     Health *health;
                     f32 distance;
 
-                    if (target->f98 == 0) {
+                    if (target->collision == 0) {
                         continue;
                     }
-                    if (target->cls->f46 != 5 && target->cls->f46 != 0xD && target->cls->f46 != 1 && target->cls->f46 != 0x10) {
+                    if (target->cls->kind != 5 && target->cls->kind != 0xD && target->cls->kind != 1 && target->cls->kind != 0x10) {
                         continue;
                     }
                     if (target->type == 0x20D7) {
                         continue;
                     }
-                    body = func_00476690(target);
+                    body = moby_get_damage_vars(target);
                     if (body != 0) {
                         point = target->pos;
                         lower(target, body, &point, &target->pos);
@@ -1325,7 +1325,7 @@ void mine_update(Moby *moby) {
                     if ((u8)is_farther(moby->pos, point, range)) {
                         continue;
                     }
-                    if (func_00415808(hero->f2F14, target, 0) == 0) {
+                    if (weapon_can_damage_moby(hero->team, target, 0) == 0) {
                         continue;
                     }
                     if (length(vu0_sub_xyz(moby->pos, point)) < 2.0f) {
@@ -1342,7 +1342,7 @@ void mine_update(Moby *moby) {
                     if (health != 0 && health->f2E8 <= 0.0f) {
                         continue;
                     }
-                    if (distance < range && fabs_asm(func_0041AE88(moby, &point)) - target->fC * 0.5f < 3.0f &&
+                    if (distance < range && fabs_asm(mine_height_of_point(moby, &point)) - target->bounding_radius * 0.5f < 3.0f &&
                         (vars->f98 == 0 || vars->f98->state == 0xFE || vars->f98->state == 0xFD || vars->fC4 == 0) &&
                         (best == 0 || distance < best_distance)) {
                         best = target;
@@ -1355,22 +1355,22 @@ void mine_update(Moby *moby) {
                     Moby *part;
 
                     from = moby->pos;
-                    func_0041ADF0(moby, &from, 1.0f);
+                    mine_offset_along_normal(moby, &from, 1.0f);
                     to = best->pos;
-                    func_0041ADF0(moby, &to, 2.0f);
-                    link = func_004765F0(best);
+                    mine_offset_along_normal(moby, &to, 2.0f);
+                    link = moby_get_motion_vars(best);
                     if (link != 0 && link->f5C != 0) {
                         part = link->f5C;
                     }
-                    if (coll_test_line(&from, &to, D_0021E458, moby, 0) == 0 || D_00239740.hit == best || D_00239740.hit == part) {
+                    if (coll_test_line(&from, &to, mine_ground_test_flags, moby, 0) == 0 || coll_hit.hit == best || coll_hit.hit == part) {
                         Unit *unit;
 
                         moby->state |= 0x10;
-                        if (vars->fAC != -1) {
+                        if (vars->sound_handle != -1) {
                             if (sound_playing(moby, 3)) {
                                 stop_sound(moby, vars);
                             }
-                            vars->fAC = -1;
+                            vars->sound_handle = -1;
                         }
                         sound_play_moby(0, 0, moby);
                         vars->f98 = best;
@@ -1382,15 +1382,15 @@ void mine_update(Moby *moby) {
                         set_vec(&vars->f150, vu0_scale_xyz(ones(), vu0_const_x(0x3F400000)));
                         vars->fC4 = 1;
                         if (is_online_game == 1) {
-                            moby->color = D_003CFB38[func_00512748(hero)];
+                            moby->color = mine_team_colors[func_00512748(hero)];
                         } else if (vars->f1FC == 2) {
                             moby->color = color_cycle_get(0x80);
                         } else {
                             moby->color = 0x8000FFFF;
                         }
-                        unit = func_005112C8(best);
+                        unit = moby_get_guber(best);
                         if (unit != 0) {
-                            s32 kind = (unit->id & D_00220B90) >> D_00220B88;
+                            s32 kind = (unit->id & object_id_type_mask) >> object_id_type_shift;
 
                             if (kind == 0 || kind == 2) {
                                 s32 ok = 0;
@@ -1401,16 +1401,16 @@ void mine_update(Moby *moby) {
                                     ok = unit->f2B8->f266D != 0;
                                 }
                                 if (ok) {
-                                    Message message;
+                                    MineMessage message;
 
                                     message.f18 = 0xE;
-                                    message.f14 = (hero->f2F10 << 16) | vars->fC2;
+                                    message.f14 = (hero->player_index << 16) | vars->fC2;
                                     message.fC = 0x20;
                                     message.f10 = unit->id;
                                     message.f8 = online_session_state.f218;
                                     pack_position(message.pos, best->pos);
                                     if (online_session_state.f258 == 0) {
-                                        dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, D_002120FC[0], 0x1C, &message);
+                                        dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, mine_dme_message_type[0], 0x1C, &message);
                                     }
                                 }
                             }
@@ -1421,14 +1421,14 @@ void mine_update(Moby *moby) {
         }
 done:
         if (vars->fA0 < 0) {
-            func_004777C8(moby, moby->pos, -1, 0.33f, 0.0f);
-            func_00477B10(moby, &mine_lists[hero->f2F10]);
-            func_00415EC8(moby);
+            explosion_small_spawn(moby, moby->pos, -1, 0.33f, 0.0f);
+            moby_index_list_remove(moby, &mine_lists[hero->player_index]);
+            mine_delete(moby);
             return;
         }
-        if (coll_test_line(&prev, &moby->pos, D_0021E458, moby, 0)) {
+        if (coll_test_line(&prev, &moby->pos, mine_ground_test_flags, moby, 0)) {
             moby->pos = prev;
-            if (D_00239740.hit == 0 || func_00415E88(D_00239740.hit) == 0) {
+            if (coll_hit.hit == 0 || mine_ignores_moby(coll_hit.hit) == 0) {
                 moby->f67 = 1;
             }
         }
@@ -1436,7 +1436,7 @@ done:
             mine_explode(moby, hero, 0);
             return;
         }
-        callback_list_append(&D_0022121C, func_00416F88, moby);
+        callback_list_append(&D_0022121C, mine_draw_link, moby);
         shadow_blob_add(moby, 0.25f, 0.0f);
     }
 }

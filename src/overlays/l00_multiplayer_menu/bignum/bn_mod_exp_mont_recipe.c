@@ -46,7 +46,7 @@ typedef struct MONT_004FE728 {
     BN_004FE728 rr;
 } MONT_004FE728;
 
-extern s32 func_L00_00538508(BN_004FE728 *, unsigned long);
+extern s32 BN_set_word(BN_004FE728 *, unsigned long);
 
 extern MONT_004FE728 *bn_mont_ctx_new(void);
 
@@ -68,9 +68,9 @@ typedef struct {
 } Mont_004FECA0;
 extern BN_004FE728 *bn_copy(BN_004FE728 *, BN_004FE728 *);
 extern s32 bn_exp_recipe_select(BN_004FE728 *, unsigned char **, s32, CTX_004FECA0 *);
-extern void func_L00_00538098(BN_004FE728 *, s32);
+extern void bn_zero_extend(BN_004FE728 *, s32);
 extern BN_004FE728 *bn_expand(BN_004FE728 *, s32);
-extern void func_L00_00538F08(unsigned long *, unsigned long *, s32, unsigned long *, s32);
+extern void bn_mul_normal(unsigned long *, unsigned long *, s32, unsigned long *, s32);
 extern void bn_mont_reduce_words(unsigned long *, unsigned long *, unsigned long *, s32, unsigned long);
 extern void bn_sqr_normal(unsigned long *, unsigned long *, s32, unsigned long *);
 extern void *libc_memcpy(void *, void *, s32);
@@ -97,11 +97,11 @@ s32 bn_mod_exp_mont_recipe(BN_004FE728 *result, BN_004FE728 *base, BN_004FE728 *
     }
     tos = ctx->tos;
     if (base->top == 0 || (base->top == 1 && base->d[0] == 0)) {
-        func_L00_00538508(result, 0);
+        BN_set_word(result, 0);
         return 1;
     }
     if (exponent->top == 0 || (exponent->top == 1 && exponent->d[0] == 0)) {
-        func_L00_00538508(result, 1);
+        BN_set_word(result, 1);
         return 1;
     }
     if (exponent->top == 1 && exponent->d[0] == 1) {
@@ -133,7 +133,7 @@ s32 bn_mod_exp_mont_recipe(BN_004FE728 *result, BN_004FE728 *base, BN_004FE728 *
     } else if (base->top < word_count) {
         reduced_base = &ctx->bn[ctx->tos++];
         reduced_base->top = base->top;
-        func_L00_00538098(reduced_base, word_count);
+        bn_zero_extend(reduced_base, word_count);
         for (j = 0; j < base->top; j++) {
             reduced_base->d[j] = base->d[j];
         }
@@ -142,7 +142,7 @@ s32 bn_mod_exp_mont_recipe(BN_004FE728 *result, BN_004FE728 *base, BN_004FE728 *
         if (!bn_mod(reduced_base, base, modulus, (CTX_004FE728 *)ctx)) {
             goto err;
         }
-        func_L00_00538098(reduced_base, word_count);
+        bn_zero_extend(reduced_base, word_count);
     }
 
     j = table_size * word_count + (exponent->top * i + 5) / 4;
@@ -163,14 +163,14 @@ s32 bn_mod_exp_mont_recipe(BN_004FE728 *result, BN_004FE728 *base, BN_004FE728 *
     Dd = D->d;
     Bd = B->d;
     Cd = C->d;
-    func_L00_00538F08(Dd, reduced_base->d, word_count, RRd, word_count);
+    bn_mul_normal(Dd, reduced_base->d, word_count, RRd, word_count);
     bn_mont_reduce_words(table[0], Dd, Nd, word_count, n0);
     if (table_size >= 2) {
         bn_sqr_normal(Dd, table[0], word_count, Bd);
         bn_mont_reduce_words(Bd, Dd, Nd, word_count, n0);
         for (i = 1; i < table_size; i++) {
             table[i] = table[i - 1] + word_count;
-            func_L00_00538F08(Dd, table[i - 1], word_count, Bd, word_count);
+            bn_mul_normal(Dd, table[i - 1], word_count, Bd, word_count);
             bn_mont_reduce_words(table[i], Dd, Nd, word_count, n0);
         }
     }
@@ -188,13 +188,13 @@ s32 bn_mod_exp_mont_recipe(BN_004FE728 *result, BN_004FE728 *base, BN_004FE728 *
             break;
         }
         if (n != 0 || v != 1) {
-            func_L00_00538F08(Dd, Cd, word_count, table[v >> 1], word_count);
+            bn_mul_normal(Dd, Cd, word_count, table[v >> 1], word_count);
             bn_mont_reduce_words(Cd, Dd, Nd, word_count, n0);
             if (ctx->flags & 0x4000) {
                 goto err;
             }
         } else {
-            func_L00_00538F08(Dd, Cd, word_count, reduced_base->d, word_count);
+            bn_mul_normal(Dd, Cd, word_count, reduced_base->d, word_count);
             bn_mont_reduce_words(result->d, Dd, Nd, word_count, n0);
             goto done;
         }

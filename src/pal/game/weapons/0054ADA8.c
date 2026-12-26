@@ -2,22 +2,22 @@
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
 
-typedef struct Type1 Type1;
+typedef struct UpgradeableWeaponMoby UpgradeableWeaponMoby;
 
 typedef struct {
     u8 pad[0x33C];
-    Type1 *f33C;
+    UpgradeableWeaponMoby *f33C;
 } Type2;
 
-struct Type1 {
+struct UpgradeableWeaponMoby {
     u8 pad[0x20];
-    u8 f20;
+    u8 state;
     u8 pad21[0x53];
     s16 f74;
     u8 pad76[0x36];
-    Type2 *fAC;
+    Type2 *pvars;
     u8 padB0[0xC];
-    s16 fBC;
+    s16 class_id;
 };
 
 typedef struct {
@@ -27,23 +27,23 @@ typedef struct {
 
 extern s32 is_online_game;
 extern void *weapon_def_get(s32 selector, s32 mode);
-extern s32 func_004EE7E0(Type1 *object);
+extern s32 menu_preview_owns_moby(UpgradeableWeaponMoby *object);
 
 // Select the state word for the requested object and progression level.
-void func_0054ADA8(Type1 *object, s32 selector, s32 level)
+void func_0054ADA8(UpgradeableWeaponMoby *object, s32 selector, s32 level)
 {
     Type3 *description = weapon_def_get(selector, 0);
     s32 threshold = is_online_game == 1 ? 1 : 9;
 
     if (selector == 15) {
-        Type1 *linked;
+        UpgradeableWeaponMoby *linked;
 
-        if (object->fBC != 0x2106 || func_004EE7E0(object) != 0)
+        if (object->class_id != 0x2106 || menu_preview_owns_moby(object) != 0)
             return;
-        linked = object->fAC->f33C;
-        if (!linked || linked->f20 == 0xFE || linked->f20 == 0xFD)
+        linked = object->pvars->f33C;
+        if (!linked || linked->state == 0xFE || linked->state == 0xFD)
             return;
-        if (linked->fBC != 0x210B)
+        if (linked->class_id != 0x210B)
             return;
         object = linked;
     }
@@ -105,7 +105,7 @@ void func_0054ADA8(Type1 *object, s32 selector, s32 level)
         object->f74 = 7;
         break;
     case 9:
-        if (object->fBC == 0x24F2) {
+        if (object->class_id == 0x24F2) {
             if (level >= threshold) {
                 object->f74 = 1;
                 break;
@@ -113,7 +113,7 @@ void func_0054ADA8(Type1 *object, s32 selector, s32 level)
             object->f74 = 0;
             return;
         }
-        if (object->fBC != description->f3C)
+        if (object->class_id != description->f3C)
             return;
         if (level >= threshold)
             object->f74 = 7;

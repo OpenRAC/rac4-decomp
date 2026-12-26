@@ -1,12 +1,13 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 /* C adapted from rac3 func_L39_004D5370 (L39); names from relocations vs retail. */
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
 
 extern u8 dnas_session[];
-extern s32 func_00126BE0(s32);
+extern s32 wait_sema(s32);
 extern s32 dnas_transition(s32, s32, s32);
 
 /* Closes the connection, clears 32 bytes of session data, takes the state lock and moves the
@@ -22,6 +23,6 @@ void dnas_finish_operation(s32 result, s32 closing)
         q[i] = 0;
     }
     p = dnas_session;
-    func_00126BE0(*(s32 *)(p + 0x106D4));
+    wait_sema(*(s32 *)(p + 0x106D4));
     dnas_transition(0, closing ? -1 : *(s32 *)(p + 0x106B4), result);
 }

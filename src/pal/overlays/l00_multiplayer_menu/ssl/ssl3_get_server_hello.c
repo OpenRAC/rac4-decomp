@@ -3,12 +3,12 @@
 #include "names/pal/core.h"
 #include "names/pal/levels.h"
 
-typedef struct Type3 {
+typedef struct SslSession {
     u8 pad0[0x44];
     s32 f44;
     u8 f48[0xAC - 0x48];
     void *fAC;
-} Type3;
+} SslSession;
 
 typedef struct Type5 {
     u8 pad0[0x44];
@@ -22,16 +22,16 @@ typedef struct Type6 {
     u8 *f4;
 } Type6;
 
-typedef struct Type7 {
+typedef struct SslMethod {
     u8 pad0[0x38];
     void *(*f38)(u8 *);
     s32 (*f3C)(void *, void *);
-} Type7;
+} SslMethod;
 
 typedef struct Type1 {
     s32 f0;
     u8 pad4[0x8 - 0x4];
-    Type7 *f8;
+    SslMethod *f8;
     u8 padC[0x3C - 0xC];
     Type6 *f3C;
     u8 pad40[0x54 - 0x40];
@@ -39,7 +39,7 @@ typedef struct Type1 {
     u8 pad58[0x5C - 0x58];
     s32 f5C;
     u8 pad60[0xB0 - 0x60];
-    Type3 *fB0;
+    SslSession *fB0;
     u8 padB4[0x100 - 0xB4];
     unsigned long f100;
 } Type1;
@@ -47,7 +47,7 @@ typedef struct Type1 {
 extern s64 func_L00_00527340(Type1 *, s32, s32, s32, u64, s32 *);
 extern s32 ssl3_send_alert(Type1 *, s32, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_0011A2DC(const void *, const void *, u32);
+extern s32 libc_memcmp(const void *, const void *, u32);
 extern void *libc_memcpy(void *, const void *, u32);
 extern s32 ssl_get_new_session(Type1 *, s32);
 extern s32 ssl_get_sorted_ciphers(Type1 *);
@@ -55,7 +55,7 @@ extern s32 sk_find(void *, s32);
 
 /* OpenSSL ssl3_get_server_hello (s3_clnt.c): checks the version, stores the server random,
  * keeps or replaces the session id, then checks the cipher and compression bytes. */
-s32 func_L00_00503108(Type1 *arg0)
+s32 ssl3_get_server_hello(Type1 *arg0)
 {
     s32 ok;
     s64 n;
@@ -85,7 +85,7 @@ s32 func_L00_00503108(Type1 *arg0)
         ERR_put_error(0x14, 0x92, 0x451, 0, 0);
         goto f_err;
     }
-    if (j != 0 && j == arg0->fB0->f44 && func_0011A2DC(p, arg0->fB0->f48, j) == 0) {
+    if (j != 0 && j == arg0->fB0->f44 && libc_memcmp(p, arg0->fB0->f48, j) == 0) {
         arg0->f5C = 1;
     } else {
         arg0->f5C = 0;

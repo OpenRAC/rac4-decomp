@@ -2,29 +2,29 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Stream {
+typedef struct LineBuffer {
     s32 size;
     s32 unk4;
     char *buf;
     s32 count;
     s32 pos;
-} Stream;
+} LineBuffer;
 
 typedef struct File {
     u8 pad0[0x20];
-    Stream *stream;
+    LineBuffer *stream;
     s32 handle;
 } File;
 
 extern void bio_reset_retry_flags(File *f);
-extern s32 func_L00_00516990(s32 handle, char *buf, s32 size);
+extern s32 bio_read(s32 handle, char *buf, s32 size);
 extern void bio_copy_next_retry(File *f);
 
 /* Reads one line of at most size-1 bytes from the filter's buffer into out, refilling it from
    the underlying handle, and null-terminates it. Returns the byte count, or the read error if
    nothing was read. */
 s32 buffer_gets(File *bio, char *out, s32 size) {
-    Stream *buffer;
+    LineBuffer *buffer;
     s32 total;
     s32 found_newline;
     s32 i;
@@ -56,7 +56,7 @@ s32 buffer_gets(File *bio, char *out, s32 size) {
                 return total;
             }
         } else {
-            i = func_L00_00516990(bio->handle, buffer->buf, buffer->size);
+            i = bio_read(bio->handle, buffer->buf, buffer->size);
             if (i <= 0) {
                 bio_copy_next_retry(bio);
                 if (i < 0) {

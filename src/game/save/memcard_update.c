@@ -11,18 +11,18 @@
 typedef struct {
     u8 pad[0x64C]; s32 f64C; u8 pad650[0x10]; s32 f660, f664;
 } CardAssetSource;
-extern CardAssetSource D_001C2040;
-extern s32 *D_0023AB18[];
+extern CardAssetSource disc_file_table;
+extern s32 *save_data_work_buffer[];
 extern u8 save_common_sections[], save_repeated_sections[];
 extern s32 save_block_size(void *);
 extern void func_004694B0(void);
-extern void func_001634A8(s32);
-extern u32 func_00163808(s32, s32, s32, s32, s32, s32, s32);
+extern void disc_read_wait(s32);
+extern u32 disc_read_blocking(s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct {
     s32 port;  s32 slot;  s32 card_type;  s32 free_kb;
     s32 card_status;   s32 formatted;   s16 save_slot;   s16 f1A;   s32 f1C;
-    s32 f20, f24, f28, f2C, f30, f34;
+    s32 f20, file_size, bad_sections, common_size, repeated_size, f34;
     u8 pad38[0x1C]; s32 f54; u8 pad58[0x1C]; s32 f74;
     u8 pad78[0x1C]; s32 f94; u8 pad98[0x3C];
 } CardSlot;
@@ -36,18 +36,18 @@ typedef struct { u8 p0[0x10]; s32 size; u8 p14[0xC]; u8 name[0x20]; } CardFileEn
 typedef struct { s32 type; s32 size; u8 d[0x40]; } SaveChunk;
 typedef struct { u8 pad[0x20]; u8 flags; } SaveMetadata;
 extern CardJob memcard_state;
-extern SaveMetadata D_00171B40;
-extern CardFileEntry D_00241D40[];
-extern u8 D_00241D60[];
-extern char D_001718FD[], D_00171928[];
-extern char memcard_dir_name[], D_00171860[], D_00171878[], D_0017188D[], D_00171898[], D_001718AD[], D_001718B8[];
-extern char D_001718CD[], D_001718E8[], D_0017193D[], D_00171908[];
+extern SaveMetadata player_progress;
+extern CardFileEntry memcard_dir_entries[];
+extern u8 memcard_first_dir_entry_name[];
+extern char str_net_bin[], str_ratchet_patch_bin[];
+extern char memcard_dir_name[], memcard_save_search_pattern[], memcard_icon_sys_path[], str_icon_sys[], str_ratchet_static_ico[], str_static_ico[], memcard_game_file_path[];
+extern char D_001718CD[], memcard_net_file_path[], str_patch_bin[], memcard_save_file_format[];
 extern u32 current_level;
-extern char D_0021F178[], D_0021F180[], D_0021F188[], D_003D09E0[], D_003D0A00[], D_003D0A20[];
-extern char D_003D0A40[], D_003D0A60[], D_003D0A80[], D_003D0AA0[];
-extern s32 D_003D80C0[];
+extern char str_save[], str_bin[], memcard_save_path_format[], str_bascus_97199_ratchet_save_bin[], str_besces_50916_ratchet_save_bin[], str_biscps_15037_ratchet_save_bin[];
+extern char str_bascus_97268_ratchet_save_bin[], str_besces_51607_ratchet_save_bin[], str_biscps_15056_ratchet_save_bin[], str_bascka_20011_ratchet_save_bin[];
+extern s32 save_common_write_sections[];
 extern s16 D_0020694C[];
-extern u8 D_001FB530[], D_001FB538[], D_00205530[];
+extern u8 save_common_section_buffer[], save_loaded_section_buffer[], save_repeated_section_buffer[];
 extern s32 mc_sync(s32, s32 *, s32 *);
 extern s32 mc_get_info(s32, s32, s32 *, s32 *, s32 *);
 extern s32 mc_format(s32, s32);
@@ -58,7 +58,7 @@ extern s32 libc_strcmp(u8 *, char *);
 extern s32 libc_strncmp(u8 *, char *, s32);
 extern void libc_strcpy(void *, const char *);
 extern s32 libc_sprintf(void *, const char *, ...);
-extern s32 func_0013A160(s32, s32, char *, s32);
+extern s32 mc_open(s32, s32, char *, s32);
 extern s32 mc_read(s32, void *, s32);
 extern s32 mc_write(s32, void *, s32);
 extern s32 mc_close(s32);
@@ -67,7 +67,7 @@ extern s32 mc_delete(s32, s32, char *);
 extern s32 mc_seek(s32, s32, s32);
 extern s32 save_section_pack(void *, s32, void *);
 extern s32 save_checksum_ok(void *);
-extern void func_00468D90(void *, s32, s32);
+extern void save_slot_summary_load(void *, s32, s32);
 extern s32 save_section_unpack();
 
 void memcard_update(void) {
@@ -89,7 +89,7 @@ void memcard_update(void) {
             if (memcard_state.status != 0) {
                 memcard_state.c[memcard_state.pollSlot].save_slot = -4;
                 memcard_state.c[memcard_state.pollSlot].card_status = memcard_state.status;
-                memcard_state.c[memcard_state.pollSlot].f28 = -1;
+                memcard_state.c[memcard_state.pollSlot].bad_sections = -1;
                 memcard_state.c[memcard_state.pollSlot].f20 = 0;
                 memcard_state.c[memcard_state.pollSlot].f34 = -1;
                 memcard_state.c[memcard_state.pollSlot].f54 = -1;
@@ -170,7 +170,7 @@ void memcard_update(void) {
             memcard_state.pending = 0;
             break;
         case 7:
-            if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, D_00171860, 0, 0xD, D_00241D40) == 0) {
+            if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, memcard_save_search_pattern, 0, 0xD, memcard_dir_entries) == 0) {
                 memcard_state.step = 0;
                 memcard_state.state = 8;
             }
@@ -188,18 +188,18 @@ void memcard_update(void) {
                         i = 0;
                         total = 0;
                         for (; i < memcard_state.status; i++) {
-                            CardFileEntry *de = &D_00241D40[i];
+                            CardFileEntry *de = &memcard_dir_entries[i];
                             blocks = (u32)(de->size + 0x3FF) >> 10;
-                            if (libc_strcmp(D_00241D40[i].name, D_0017188D) == 0) fa = 1;
-                            if (libc_strcmp(D_00241D40[i].name, D_001718AD) == 0) fb = 1;
-                            if (libc_strcmp(D_00241D40[i].name, D_001718CD) == 0) fc = 1;
-                            if (libc_strcmp(D_00241D40[i].name, D_001718FD) == 0) fd = 1;
-                            if (libc_strcmp(D_00241D40[i].name, D_0017193D) == 0) {
-                                memcard_state.c[memcard_state.slot].f24 = de->size;
+                            if (libc_strcmp(memcard_dir_entries[i].name, str_icon_sys) == 0) fa = 1;
+                            if (libc_strcmp(memcard_dir_entries[i].name, str_static_ico) == 0) fb = 1;
+                            if (libc_strcmp(memcard_dir_entries[i].name, D_001718CD) == 0) fc = 1;
+                            if (libc_strcmp(memcard_dir_entries[i].name, str_net_bin) == 0) fd = 1;
+                            if (libc_strcmp(memcard_dir_entries[i].name, str_patch_bin) == 0) {
+                                memcard_state.c[memcard_state.slot].file_size = de->size;
                                 if ((u32)de->size > 0x10000) blocks = 0x40;
                             }
                             total += blocks;
-                            if (libc_strncmp(D_00241D40[i].name, D_0021F178, 4) == 0 && libc_strncmp(D_00241D40[i].name + 5, D_0021F180, 4) == 0) {
+                            if (libc_strncmp(memcard_dir_entries[i].name, str_save, 4) == 0 && libc_strncmp(memcard_dir_entries[i].name + 5, str_bin, 4) == 0) {
                                 n = de->name[4] - '0';
                                 if (n >= 0) {
                                     if (n < 5) name_buffer[n] = 1;
@@ -235,8 +235,8 @@ void memcard_update(void) {
                     memcard_state.pending = 0;
                     break;
                 case 1:
-                    libc_sprintf(path, D_00171908, 0);
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, path, 1) == 0) memcard_state.step++;
+                    libc_sprintf(path, memcard_save_file_format, 0);
+                    if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, path, 1) == 0) memcard_state.step++;
                     break;
                 case 2:
                     if (memcard_state.status >= 0) {
@@ -258,13 +258,13 @@ void memcard_update(void) {
                     break;
                 case 3:
                     memcard_state.transferLength = 8;
-                    if (mc_read(memcard_state.descriptor, &memcard_state.c[memcard_state.slot].f2C, 8) == 0) memcard_state.step = 4;
+                    if (mc_read(memcard_state.descriptor, &memcard_state.c[memcard_state.slot].common_size, 8) == 0) memcard_state.step = 4;
                     break;
                 case 4:
                     if (memcard_state.status == memcard_state.transferLength) {
-                        memcard_state.c[memcard_state.slot].f28 = 0;
-                        if (memcard_state.c[memcard_state.slot].f2C != save_block_size(save_common_sections)) memcard_state.c[memcard_state.slot].f28++;
-                        if (memcard_state.c[memcard_state.slot].f30 != save_block_size(save_repeated_sections)) memcard_state.c[memcard_state.slot].f28++;
+                        memcard_state.c[memcard_state.slot].bad_sections = 0;
+                        if (memcard_state.c[memcard_state.slot].common_size != save_block_size(save_common_sections)) memcard_state.c[memcard_state.slot].bad_sections++;
+                        if (memcard_state.c[memcard_state.slot].repeated_size != save_block_size(save_repeated_sections)) memcard_state.c[memcard_state.slot].bad_sections++;
                         memcard_state.pending = 0;
                         memcard_state.step = 5;
                     } else {
@@ -333,9 +333,9 @@ void memcard_update(void) {
                     break;
                 case 3: {
                         s32 *ptr;
-                        ptr = D_0023AB18[0];
-                        func_001634A8(1);
-                        func_00163808(0, (s32)ptr, D_001C2040.f660 + D_001C2040.f64C, D_001C2040.f664, 0, 0, 0);
+                        ptr = save_data_work_buffer[0];
+                        disc_read_wait(1);
+                        disc_read_blocking(0, (s32)ptr, disc_file_table.f660 + disc_file_table.f64C, disc_file_table.f664, 0, 0, 0);
                         memcard_state.step = 4;
                         memcard_state.pending = 0;
                         break;
@@ -346,21 +346,21 @@ void memcard_update(void) {
                     break;
                 case 5: case 9: case 13: case 17: case 21: case 26:
                     switch (memcard_state.step) {
-                        case 5: libc_strcpy(name_buffer, D_00171878); break;
-                        case 9: libc_strcpy(name_buffer, D_00171898); break;
-                        case 26: libc_strcpy(name_buffer, D_001718B8); break;
-                        case 13: libc_strcpy(name_buffer, D_001718E8); break;
-                        case 17: libc_strcpy(name_buffer, D_00171928); break;
-                        case 21: libc_sprintf(name_buffer, D_00171908, memcard_state.c[memcard_state.slot].save_slot); break;
+                        case 5: libc_strcpy(name_buffer, memcard_icon_sys_path); break;
+                        case 9: libc_strcpy(name_buffer, str_ratchet_static_ico); break;
+                        case 26: libc_strcpy(name_buffer, memcard_game_file_path); break;
+                        case 13: libc_strcpy(name_buffer, memcard_net_file_path); break;
+                        case 17: libc_strcpy(name_buffer, str_ratchet_patch_bin); break;
+                        case 21: libc_sprintf(name_buffer, memcard_save_file_format, memcard_state.c[memcard_state.slot].save_slot); break;
                     }
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 0x203) == 0) {
+                    if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 0x203) == 0) {
                         memcard_state.descriptor = -1;
                         memcard_state.step++;
                     }
                     break;
                 case 6: case 10: case 14: case 18: case 22: case 27:
                     if (memcard_state.status >= 0) {
-                        s32 *ptr = D_0023AB18[0];
+                        s32 *ptr = save_data_work_buffer[0];
                         if (memcard_state.descriptor < 0) memcard_state.descriptor = memcard_state.status;
                         switch (memcard_state.step) {
                             case 6:
@@ -378,18 +378,18 @@ void memcard_update(void) {
                                 memcard_state.transferBuffer = (s32)&current_level;
                                 break;
                             case 14: {
-                                    s32 n = save_section_pack(D_001FB530, 0, D_003D80C0);
-                                    memcard_state.transferBuffer = (s32)D_001FB530;
+                                    s32 n = save_section_pack(save_common_section_buffer, 0, save_common_write_sections);
+                                    memcard_state.transferBuffer = (s32)save_common_section_buffer;
                                     memcard_state.transferLength = n;
                                     memcard_state.blocks += (memcard_state.transferLength + 0x3FF) >> 10;
                                     break;
                                 }
                             case 18:
-                                ((s32 *)D_001FB530)[0] = 0;
+                                ((s32 *)save_common_section_buffer)[0] = 0;
                                 memcard_state.transferLength = 0x10000;
                                 memcard_state.blocks += 0x40;
-                                memcard_state.transferBuffer = (s32)D_001FB530;
-                                ((s32 *)D_001FB530)[1] = 0;
+                                memcard_state.transferBuffer = (s32)save_common_section_buffer;
+                                ((s32 *)save_common_section_buffer)[1] = 0;
                                 break;
                             case 22: {
                                     s32 n = save_block_size(save_common_sections);
@@ -449,10 +449,10 @@ void memcard_update(void) {
                     memcard_state.pending = 0;
                     break;
                 case 29:
-                    memcard_state.c[memcard_state.slot].f2C = save_block_size(save_common_sections);
-                    memcard_state.c[memcard_state.slot].f30 = save_block_size(save_repeated_sections);
+                    memcard_state.c[memcard_state.slot].common_size = save_block_size(save_common_sections);
+                    memcard_state.c[memcard_state.slot].repeated_size = save_block_size(save_repeated_sections);
                     memcard_state.c[memcard_state.slot].save_slot = -1;
-                    memcard_state.c[memcard_state.slot].f28 = 0;
+                    memcard_state.c[memcard_state.slot].bad_sections = 0;
                     memcard_state.state = 0;
                     memcard_state.slot = 0;
                     break;
@@ -465,11 +465,11 @@ void memcard_update(void) {
         case 12:
             switch (memcard_state.step) {
                 case 0:
-                    if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, D_00171860, 0, 1, D_00241D40) == 0) memcard_state.step = 1;
+                    if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, memcard_save_search_pattern, 0, 1, memcard_dir_entries) == 0) memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status == 1) {
-                        libc_sprintf(name_buffer, D_0021F188, memcard_dir_name, D_00241D60);
+                        libc_sprintf(name_buffer, memcard_save_path_format, memcard_dir_name, memcard_first_dir_entry_name);
                         if (mc_delete(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer) == 0) memcard_state.step = 2;
                         break;
                     }
@@ -487,7 +487,7 @@ void memcard_update(void) {
                     memcard_state.pending = 0;
                     break;
                 case 2:
-                    if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, D_00171860, 1, 1, D_00241D40) == 0) memcard_state.step = 1;
+                    if (mc_get_dir(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, memcard_save_search_pattern, 1, 1, memcard_dir_entries) == 0) memcard_state.step = 1;
                     break;
                 case 3:
                     if (mc_delete(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, memcard_dir_name) == 0) memcard_state.step = 4;
@@ -538,9 +538,9 @@ void memcard_update(void) {
         case 23:
             switch (memcard_state.step) {
                 case 0:
-                    if (memcard_state.state == 0x17) libc_sprintf(name_buffer, D_00171908, memcard_state.c[memcard_state.slot].f1A);
-                    else libc_sprintf(name_buffer, D_00171908, memcard_state.c[memcard_state.slot].save_slot);
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) memcard_state.step++;
+                    if (memcard_state.state == 0x17) libc_sprintf(name_buffer, memcard_save_file_format, memcard_state.c[memcard_state.slot].f1A);
+                    else libc_sprintf(name_buffer, memcard_save_file_format, memcard_state.c[memcard_state.slot].save_slot);
+                    if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) memcard_state.step++;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
@@ -561,7 +561,7 @@ void memcard_update(void) {
                     break;
                 case 2:
                     memcard_state.transferLength = 8;
-                    if (mc_read(memcard_state.descriptor, &memcard_state.c[memcard_state.slot].f2C, 8) == 0) memcard_state.step = 3;
+                    if (mc_read(memcard_state.descriptor, &memcard_state.c[memcard_state.slot].common_size, 8) == 0) memcard_state.step = 3;
                     break;
                 case 3:
                     if (memcard_state.status == memcard_state.transferLength) {
@@ -589,16 +589,16 @@ void memcard_update(void) {
                     }
                     break;
                 case 4:
-                    memcard_state.transferLength = memcard_state.c[memcard_state.slot].f2C;
-                    if (mc_read(memcard_state.descriptor, D_001FB530, memcard_state.transferLength) == 0) memcard_state.step = 5;
+                    memcard_state.transferLength = memcard_state.c[memcard_state.slot].common_size;
+                    if (mc_read(memcard_state.descriptor, save_common_section_buffer, memcard_state.transferLength) == 0) memcard_state.step = 5;
                     break;
                 case 5:
                     if (memcard_state.status == memcard_state.transferLength) {
                         if (memcard_state.state == 0x17) {
-                            func_00468D90(D_001FB530, memcard_state.slot, memcard_state.c[memcard_state.slot].f1A);
+                            save_slot_summary_load(save_common_section_buffer, memcard_state.slot, memcard_state.c[memcard_state.slot].f1A);
                             memcard_state.step = 8;
                         } else {
-                            memcard_state.c[memcard_state.slot].f28 = save_section_unpack(D_001FB530, D_001FB530 + memcard_state.status, 0, save_common_sections);
+                            memcard_state.c[memcard_state.slot].bad_sections = save_section_unpack(save_common_section_buffer, save_common_section_buffer + memcard_state.status, 0, save_common_sections);
                             memcard_state.step = 6;
                         }
                         memcard_state.pending = 0;
@@ -624,12 +624,12 @@ void memcard_update(void) {
                     }
                     break;
                 case 6:
-                    memcard_state.transferLength = memcard_state.c[memcard_state.slot].f30;
-                    if (mc_read(memcard_state.descriptor, D_00205530, memcard_state.transferLength) == 0) memcard_state.step = 7;
+                    memcard_state.transferLength = memcard_state.c[memcard_state.slot].repeated_size;
+                    if (mc_read(memcard_state.descriptor, save_repeated_section_buffer, memcard_state.transferLength) == 0) memcard_state.step = 7;
                     break;
                 case 7:
                     if (memcard_state.status == memcard_state.transferLength) {
-                        memcard_state.c[memcard_state.slot].f28 += save_section_unpack(D_00205530, D_00205530 + memcard_state.status, memcard_state.slotVariant, save_repeated_sections);
+                        memcard_state.c[memcard_state.slot].bad_sections += save_section_unpack(save_repeated_section_buffer, save_repeated_section_buffer + memcard_state.status, memcard_state.slotVariant, save_repeated_sections);
                         memcard_state.slotVariant++;
                         if (memcard_state.slotVariant < 15) memcard_state.step = 6;
                         else memcard_state.step = 8;
@@ -670,7 +670,7 @@ void memcard_update(void) {
             }
             break;
         case 15:
-            if (memcard_state.c[memcard_state.slot].f28 != 0) {
+            if (memcard_state.c[memcard_state.slot].bad_sections != 0) {
                 memcard_state.error = 0x2717;
                 memcard_state.state = 0;
                 memcard_state.slot = 0;
@@ -689,8 +689,8 @@ void memcard_update(void) {
         case 16:
             switch (memcard_state.step) {
                 case 0:
-                    libc_sprintf(name_buffer, D_00171908, memcard_state.c[memcard_state.slot].save_slot);
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 2) == 0) memcard_state.step = 1;
+                    libc_sprintf(name_buffer, memcard_save_file_format, memcard_state.c[memcard_state.slot].save_slot);
+                    if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 2) == 0) memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
@@ -724,7 +724,7 @@ void memcard_update(void) {
                     }
                     break;
                 case 4:
-                    if (mc_write(memcard_state.descriptor, D_001FB530, save_block_size(save_common_sections)) == 0) memcard_state.step = 5;
+                    if (mc_write(memcard_state.descriptor, save_common_section_buffer, save_block_size(save_common_sections)) == 0) memcard_state.step = 5;
                     break;
                 case 5:
                     if (memcard_state.status == save_block_size(save_common_sections)) {
@@ -751,10 +751,10 @@ void memcard_update(void) {
                     }
                     break;
                 case 6:
-                    if (mc_seek(memcard_state.descriptor, memcard_state.c[0].f2C + 8 + memcard_state.slotVariant * memcard_state.c[0].f30, 0) == 0) memcard_state.step = 7;
+                    if (mc_seek(memcard_state.descriptor, memcard_state.c[0].common_size + 8 + memcard_state.slotVariant * memcard_state.c[0].repeated_size, 0) == 0) memcard_state.step = 7;
                     break;
                 case 7:
-                    if (memcard_state.status == memcard_state.c[0].f2C + 8 + memcard_state.slotVariant * memcard_state.c[0].f30) memcard_state.step = 8;
+                    if (memcard_state.status == memcard_state.c[0].common_size + 8 + memcard_state.slotVariant * memcard_state.c[0].repeated_size) memcard_state.step = 8;
                     else if (mc_close(memcard_state.descriptor) == 0) {
                         memcard_state.state = 0;
                         memcard_state.slot = 0;
@@ -762,7 +762,7 @@ void memcard_update(void) {
                     }
                     break;
                 case 8:
-                    if (mc_write(memcard_state.descriptor, D_00205530, save_block_size(save_repeated_sections)) == 0) memcard_state.step = 9;
+                    if (mc_write(memcard_state.descriptor, save_repeated_section_buffer, save_block_size(save_repeated_sections)) == 0) memcard_state.step = 9;
                     break;
                 case 9:
                     if (memcard_state.status == save_block_size(save_repeated_sections)) {
@@ -798,9 +798,9 @@ void memcard_update(void) {
             break;
         case 17: {
                 s32 *ptr;
-                ptr = D_0023AB18[0];
-                func_001634A8(1);
-                func_00163808(0, (s32)ptr, D_001C2040.f660 + D_001C2040.f64C, D_001C2040.f664, 0, 0, 0);
+                ptr = save_data_work_buffer[0];
+                disc_read_wait(1);
+                disc_read_blocking(0, (s32)ptr, disc_file_table.f660 + disc_file_table.f64C, disc_file_table.f664, 0, 0, 0);
                 memcard_state.step = 0x12;
                 memcard_state.pending = 0;
                 break;
@@ -808,14 +808,14 @@ void memcard_update(void) {
         case 18:
             if (D_0020694C[0] == 0) {
                 s32 *ptr;
-                ptr = D_0023AB18[0];
+                ptr = save_data_work_buffer[0];
                 memcard_state.step = 0x13;
                 memcard_state.transferBuffer = (s32)ptr + ptr[4];
             }
             memcard_state.pending = 0;
             break;
         case 19:
-            if (memcard_state.c[memcard_state.slot].f28 != 0) {
+            if (memcard_state.c[memcard_state.slot].bad_sections != 0) {
                 memcard_state.error = 0x2718;
                 memcard_state.state = 0;
                 memcard_state.slot = 0;
@@ -835,8 +835,8 @@ void memcard_update(void) {
         case 20:
             switch (memcard_state.step) {
                 case 0:
-                    libc_sprintf(name_buffer, D_00171908, memcard_state.c[memcard_state.slot].save_slot);
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 2) == 0) memcard_state.step = 1;
+                    libc_sprintf(name_buffer, memcard_save_file_format, memcard_state.c[memcard_state.slot].save_slot);
+                    if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 2) == 0) memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
@@ -895,15 +895,15 @@ void memcard_update(void) {
         case 33:
             switch (memcard_state.step) {
                 case 0:
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port,
-                        memcard_state.c[memcard_state.slot].slot, D_001718E8, 1) == 0)
+                    if (mc_open(memcard_state.c[memcard_state.slot].port,
+                        memcard_state.c[memcard_state.slot].slot, memcard_net_file_path, 1) == 0)
                         memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
-                        memcard_state.transferBuffer = (s32)D_001FB530;
+                        memcard_state.transferBuffer = (s32)save_common_section_buffer;
                         memcard_state.descriptor = memcard_state.status;
-                        memcard_state.transferLength = save_block_size(D_003D80C0);
+                        memcard_state.transferLength = save_block_size(save_common_write_sections);
                         if (mc_read(memcard_state.descriptor,
                             (void *)memcard_state.transferBuffer, memcard_state.transferLength) == 0)
                             memcard_state.step = 2;
@@ -944,7 +944,7 @@ void memcard_update(void) {
                         memcard_state.error = 0x35;
                         memcard_state.errorSlot = memcard_state.slot;
                     } else {
-                        memcard_state.c[memcard_state.slot].f28 = save_section_unpack(D_001FB530, D_001FB530 + memcard_state.transferLength, 0, D_003D80C0);
+                        memcard_state.c[memcard_state.slot].bad_sections = save_section_unpack(save_common_section_buffer, save_common_section_buffer + memcard_state.transferLength, 0, save_common_write_sections);
                     }
                     memcard_state.state = 0;
                     memcard_state.slot = 0;
@@ -960,14 +960,14 @@ void memcard_update(void) {
         case 35:
             switch (memcard_state.step) {
                 case 0:
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port,
-                        memcard_state.c[memcard_state.slot].slot, D_001718E8, 2) == 0)
+                    if (mc_open(memcard_state.c[memcard_state.slot].port,
+                        memcard_state.c[memcard_state.slot].slot, memcard_net_file_path, 2) == 0)
                         memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
                         memcard_state.descriptor = memcard_state.status;
-                        memcard_state.transferLength = save_block_size(D_003D80C0) + 8;
+                        memcard_state.transferLength = save_block_size(save_common_write_sections) + 8;
                         if (mc_write(memcard_state.descriptor,
                             (void *)memcard_state.transferBuffer, memcard_state.transferLength) == 0)
                             memcard_state.step = 2;
@@ -1025,15 +1025,15 @@ void memcard_update(void) {
                 s32 q = memcard_state.step / 5;
                 s32 m = memcard_state.step % 5;
                 switch (q) {
-                    case 0: libc_sprintf(name_buffer, D_003D09E0, m); break;
-                    case 1: libc_sprintf(name_buffer, D_003D0A00, m); break;
-                    case 2: libc_sprintf(name_buffer, D_003D0A20, m); break;
+                    case 0: libc_sprintf(name_buffer, str_bascus_97199_ratchet_save_bin, m); break;
+                    case 1: libc_sprintf(name_buffer, str_besces_50916_ratchet_save_bin, m); break;
+                    case 2: libc_sprintf(name_buffer, str_biscps_15037_ratchet_save_bin, m); break;
                     case 3: *(u8 *)name_buffer = 0; break;
                 }
                 if (*(u8 *)name_buffer == 0) {
                     memcard_state.state = 0x1C;
                     memcard_state.pending = 0;
-                } else if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) {
+                } else if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) {
                     memcard_state.state = 0x1A;
                 }
                 break;
@@ -1041,7 +1041,7 @@ void memcard_update(void) {
         case 26:
             if (memcard_state.status >= 0) {
                 memcard_state.descriptor = memcard_state.status;
-                if (mc_read(memcard_state.descriptor, D_001FB530, 0x2800) == 0) memcard_state.state = 0x1B;
+                if (mc_read(memcard_state.descriptor, save_common_section_buffer, 0x2800) == 0) memcard_state.state = 0x1B;
             } else {
                 memcard_state.pending = 0;
                 memcard_state.state = 0x19;
@@ -1052,13 +1052,13 @@ void memcard_update(void) {
             if (memcard_state.status >= 0x2800) {
                 SaveChunk *ent;
                 if (mc_close(memcard_state.descriptor) != 0) return;
-                if (save_checksum_ok(D_001FB538) != 0) {
-                    ent = (SaveChunk *)(D_001FB538 + 8);
+                if (save_checksum_ok(save_loaded_section_buffer) != 0) {
+                    ent = (SaveChunk *)(save_loaded_section_buffer + 8);
                     while (ent->type != -1) {
                         if (ent->type == 10) {
-                            D_00171B40.flags |= 0x40;
+                            player_progress.flags |= 0x40;
                             if (ent->d[0x1F] != 0) {
-                                D_00171B40.flags |= 1;
+                                player_progress.flags |= 1;
                                 memcard_state.c[memcard_state.slot].f1C++;
                             }
                             break;
@@ -1079,10 +1079,10 @@ void memcard_update(void) {
             memcard_state.c[memcard_state.slot].f1C++;
         case 29:
             switch (memcard_state.step / 5) {
-                case 0: libc_sprintf(name_buffer, D_003D0A40, memcard_state.step % 4); break;
-                case 1: libc_sprintf(name_buffer, D_003D0A60, memcard_state.step % 4); break;
-                case 2: libc_sprintf(name_buffer, D_003D0A80, memcard_state.step % 4); break;
-                case 3: libc_sprintf(name_buffer, D_003D0AA0, memcard_state.step % 4); break;
+                case 0: libc_sprintf(name_buffer, str_bascus_97268_ratchet_save_bin, memcard_state.step % 4); break;
+                case 1: libc_sprintf(name_buffer, str_besces_51607_ratchet_save_bin, memcard_state.step % 4); break;
+                case 2: libc_sprintf(name_buffer, str_biscps_15056_ratchet_save_bin, memcard_state.step % 4); break;
+                case 3: libc_sprintf(name_buffer, str_bascka_20011_ratchet_save_bin, memcard_state.step % 4); break;
                 case 4: *(u8 *)name_buffer = 0; break;
             }
             if (*(u8 *)name_buffer == 0) {
@@ -1091,14 +1091,14 @@ void memcard_update(void) {
                 memcard_state.pending = 0;
                 break;
             }
-            if (func_0013A160(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) {
+            if (mc_open(memcard_state.c[memcard_state.slot].port, memcard_state.c[memcard_state.slot].slot, (char *)name_buffer, 1) == 0) {
                 memcard_state.state = 0x1E;
             }
             break;
         case 30:
             if (memcard_state.status >= 0) {
                 memcard_state.descriptor = memcard_state.status;
-                if (mc_read(memcard_state.descriptor, D_001FB530, 0x2800) == 0) memcard_state.state = 0x1F;
+                if (mc_read(memcard_state.descriptor, save_common_section_buffer, 0x2800) == 0) memcard_state.state = 0x1F;
             } else {
                 memcard_state.pending = 0;
                 memcard_state.state = 0x1D;
@@ -1109,17 +1109,17 @@ void memcard_update(void) {
             if (memcard_state.status >= 0x2800) {
                 SaveChunk *ent;
                 if (mc_close(memcard_state.descriptor) != 0) return;
-                if (save_checksum_ok(D_001FB538) != 0) {
-                    ent = (SaveChunk *)(D_001FB538 + 8);
+                if (save_checksum_ok(save_loaded_section_buffer) != 0) {
+                    ent = (SaveChunk *)(save_loaded_section_buffer + 8);
                     while (ent->type != -1) {
                         if (ent->type == 10) {
                             u8 *d = ent->d;
-                            D_00171B40.flags |= 0x80;
-                            if (d[0x29] != 0) { D_00171B40.flags |= 2; memcard_state.c[memcard_state.slot].f1C++; }
-                            if (d[0x1D] != 0) { D_00171B40.flags |= 4; memcard_state.c[memcard_state.slot].f1C++; }
-                            if (d[0x25] != 0) { D_00171B40.flags |= 8; memcard_state.c[memcard_state.slot].f1C++; }
-                            if (d[0x2D] != 0) { D_00171B40.flags |= 0x10; memcard_state.c[memcard_state.slot].f1C++; }
-                            if (d[0x1C] != 0) { D_00171B40.flags |= 0x20; memcard_state.c[memcard_state.slot].f1C++; }
+                            player_progress.flags |= 0x80;
+                            if (d[0x29] != 0) { player_progress.flags |= 2; memcard_state.c[memcard_state.slot].f1C++; }
+                            if (d[0x1D] != 0) { player_progress.flags |= 4; memcard_state.c[memcard_state.slot].f1C++; }
+                            if (d[0x25] != 0) { player_progress.flags |= 8; memcard_state.c[memcard_state.slot].f1C++; }
+                            if (d[0x2D] != 0) { player_progress.flags |= 0x10; memcard_state.c[memcard_state.slot].f1C++; }
+                            if (d[0x1C] != 0) { player_progress.flags |= 0x20; memcard_state.c[memcard_state.slot].f1C++; }
                             break;
                         }
                         ent = (SaveChunk *)((u8 *)ent + ((ent->size + 3) / 4 * 4 + 8));
@@ -1140,14 +1140,14 @@ void memcard_update(void) {
         case 39:
             switch (memcard_state.step) {
                 case 0:
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port,
-                        memcard_state.c[memcard_state.slot].slot, D_00171928, 1) == 0)
+                    if (mc_open(memcard_state.c[memcard_state.slot].port,
+                        memcard_state.c[memcard_state.slot].slot, str_ratchet_patch_bin, 1) == 0)
                         memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
                         memcard_state.descriptor = memcard_state.status;
-                        memcard_state.transferLength = memcard_state.c[memcard_state.slot].f24;
+                        memcard_state.transferLength = memcard_state.c[memcard_state.slot].file_size;
                         if (mc_read(memcard_state.descriptor,
                             (void *)memcard_state.transferBuffer, memcard_state.transferLength) == 0)
                             memcard_state.step = 2;
@@ -1200,7 +1200,7 @@ void memcard_update(void) {
             break;
         case 36:
             if ((u32)((memcard_state.c[memcard_state.slot].free_kb << 10) + 0x10000)
-                < (u32)memcard_state.c[memcard_state.slot].f24) {
+                < (u32)memcard_state.c[memcard_state.slot].file_size) {
                 memcard_state.errorSlot = memcard_state.slot;
                 memcard_state.error = 0x48;
                 memcard_state.state = 0;
@@ -1215,14 +1215,14 @@ void memcard_update(void) {
         case 37:
             switch (memcard_state.step) {
                 case 0:
-                    if (func_0013A160(memcard_state.c[memcard_state.slot].port,
-                        memcard_state.c[memcard_state.slot].slot, D_00171928, 0x202) == 0)
+                    if (mc_open(memcard_state.c[memcard_state.slot].port,
+                        memcard_state.c[memcard_state.slot].slot, str_ratchet_patch_bin, 0x202) == 0)
                         memcard_state.step = 1;
                     break;
                 case 1:
                     if (memcard_state.status >= 0) {
                         memcard_state.descriptor = memcard_state.status;
-                        memcard_state.transferLength = memcard_state.c[memcard_state.slot].f24;
+                        memcard_state.transferLength = memcard_state.c[memcard_state.slot].file_size;
                         if (mc_write(memcard_state.descriptor, (void *)memcard_state.transferBuffer, memcard_state.transferLength) == 0) memcard_state.step = 2;
                     } else {
                         memcard_state.error = 0x45;

@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/game_data.h"
 
-extern s32 D_003DA6B0[];
-extern volatile void *D_221E20;
+extern s32 gs_texture_flush_packet[];
+extern volatile void *display_list_cursor_short;
 
-/* Initialize structure at D_221E20 with pointers and constants */
+/* Initialize structure at `display_list_cursor_short` with pointers and constants */
 void func_004E7B88(void) {
-    *(s32 *)D_221E20 = 0x30000003;
-    *(s32 *)((u8 *)D_221E20 + 0x4) = (s32)&D_003DA6B0[0];
-    *(s32 *)((u8 *)D_221E20 + 0x8) = 0;
-    *(s32 *)((u8 *)D_221E20 + 0xC) = 0x50000003;
-    D_221E20 = (void *)((u8 *)D_221E20 + 0x10);
+    *(s32 *)display_list_cursor_short = 0x30000003;
+    *(s32 *)((u8 *)display_list_cursor_short + 0x4) = (s32)&gs_texture_flush_packet[0];
+    *(s32 *)((u8 *)display_list_cursor_short + 0x8) = 0;
+    *(s32 *)((u8 *)display_list_cursor_short + 0xC) = 0x50000003;
+    display_list_cursor_short = (void *)((u8 *)display_list_cursor_short + 0x10);
 }

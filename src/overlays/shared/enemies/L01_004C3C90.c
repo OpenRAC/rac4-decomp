@@ -4,9 +4,9 @@
 typedef int u128 __attribute__((mode(TI)));
 extern s32 func_L00_005F6AE0(void *, s32, void *, s32, s32, s32, f32);
 extern void func_L01_004C36D8(u8 *object);
-extern void func_L01_0056D280(u8 *, s32, void *, u8 *, u8 *);
+extern void encounter_member_setup(u8 *, s32, void *, u8 *, u8 *);
 extern s32 moby_list_add(void *arg0, s32 arg1);
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern char func_L01_004C3B40[];
 
 /* Sets the moby up from a parent moby: copies position, rotation, settings and a 16 entry table
@@ -52,6 +52,6 @@ void func_L01_004C3C90(void *moby, s32 arg1, void *parent) {
         var_a1 += 1;
     } while (var_a2 >= 0);
     moby_list_add(*(u8 **)((u8 *)parent_pvars + 0x320) + 0xD0, moby);
-    func_L01_0056D280(moby, 0, 0, 0, *(u8 **)((u8 *)parent_pvars + 0x320));
-    func_L01_00591BD8(moby, 3, -1);
+    encounter_member_setup(moby, 0, 0, 0, *(u8 **)((u8 *)parent_pvars + 0x320));
+    moby_set_state_level(moby, 3, -1);
 }

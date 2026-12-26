@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -26,30 +27,30 @@ typedef struct {
     u8 pad260[0x18];
     Seat *seat;
     u8 pad27C[4];
-    vu0_q f280;
+    vu0_q fire_direction;
     u8 pad290[0x7C];
     void *target;
     u8 pad310[0x10];
-    vu0_q f320;
+    vu0_q target_velocity;
     f32 lock;
     u8 pad334[0x5C];
     vu0_q aim;
-} Vars;
+} TurretGunVars;
 
 typedef struct {
     u8 pad00[0x54];
-    u8 f54;
-    u8 f55;
+    u8 anim_id;
+    u8 anim_flags;
     u8 pad56[0x56];
-    Vars *vars;
+    TurretGunVars *vars;
 } Moby;
 
-extern s32 func_00439288(s32, void *);
-extern s32 func_00453CE8(s32 *);
-extern void func_0046D160(Moby *, s32, vu0_q *);
-extern void func_004740D0(Moby *, s32, f32);
-extern void func_00474148(Moby *, s32, s32, f32);
-extern void func_L00_005F4188(void *, vu0_q *, s32);
+extern s32 rumble_start_id(s32, void *);
+extern s32 timer_tick_pal(s32 *);
+extern void moby_joint_world_matrix_pal(Moby *, s32, vu0_q *);
+extern void moby_set_anim_frame_pal(Moby *, s32, f32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void moby_get_aim_point(void *, vu0_q *, s32);
 extern s32 func_L01_006BA920(Hero *, s32, u8, s32, vu0_q *, s32);
 
 /* Distance between two points. */
@@ -82,35 +83,35 @@ static __inline__ vu0_q difference(vu0_q from, vu0_q to)
 /* The turret's guns: its animations, and while a fire button is held a shot at the target, from the two barrels in turn. */
 void turret_fire_guns(Moby *moby)
 {
-    Vars *vars = moby->vars;
+    TurretGunVars *vars = moby->vars;
     Hero *hero = vars->seat->hero;
     vu0_q barrel[4], point, way;
     f32 speed;
 
     if (hero->pad->pressed & 0xA8) {
         vars->timer = 0;
-        func_00474148(moby, vars->side, 6, 2.0f);
+        moby_set_anim(moby, vars->side, 6, 2.0f);
     } else if (hero->pad->held & 0xA8) {
-        if (vars->timer == 6 && moby->f54 != (vars->side ^ 1)) {
-            func_00474148(moby, vars->side ^ 1, 4, 4.0f);
+        if (vars->timer == 6 && moby->anim_id != (vars->side ^ 1)) {
+            moby_set_anim(moby, vars->side ^ 1, 4, 4.0f);
         }
-    } else if (moby->f55 & 2) {
-        func_004740D0(moby, 2, 0.0f);
+    } else if (moby->anim_flags & 2) {
+        moby_set_anim_frame_pal(moby, 2, 0.0f);
     }
-    if (func_00453CE8(&vars->timer) == 0) {
+    if (timer_tick_pal(&vars->timer) == 0) {
         return;
     }
     if ((hero->pad->held & 0xA8) == 0) {
         return;
     }
     speed = 1.5000001f;
-    func_0046D160(moby, vars->side + 2, barrel);
+    moby_joint_world_matrix_pal(moby, vars->side + 2, barrel);
     if (vars->lock >= 0.9f) {
         f32 blend = (vars->lock - 0.9f) / 0.100000024f;
         f32 lead = distance(barrel[3], vars->aim) / speed;
 
-        func_L00_005F4188(vars->target, &point, 0);
-        point = vu0_add_xyz(point, vu0_scale_xyz(vars->f320, vu0_float_x(lead * blend)));
+        moby_get_aim_point(vars->target, &point, 0);
+        point = vu0_add_xyz(point, vu0_scale_xyz(vars->target_velocity, vu0_float_x(lead * blend)));
     } else {
         point = vars->aim;
     }
@@ -118,9 +119,9 @@ void turret_fire_guns(Moby *moby)
     if (dot(way, barrel[0]) > 0.0f) {
         way = vu0_resize_at_slot(&way, speed);
     } else {
-        way = vu0_resize_at_slot(&vars->f280, speed);
+        way = vu0_resize_at_slot(&vars->fire_direction, speed);
     }
-    func_00439288(0x1B, hero->pad);
+    rumble_start_id(0x1B, hero->pad);
     func_L01_006BA920(hero, 0xB, vars->side, 0, &way, 1);
     vars->timer = 7;
     vars->side ^= 1;

@@ -3,7 +3,7 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-/* PAL donor: src/overlays/l00_multiplayer_menu/dnas/L00_004F92E0.c at 3e23bca0. */
+/* PAL donor: src/overlays/l00_multiplayer_menu/dnas/dnas_menu_block_exit.c at 3e23bca0. */
 
 typedef s32 (*Action)(u32, u32, u32, s32, const void *);
 extern Action dnas_exit_operations[];

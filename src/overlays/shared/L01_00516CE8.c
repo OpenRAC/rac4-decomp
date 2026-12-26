@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -13,7 +14,7 @@ typedef struct {
     f32 height;
     u8 pad24[0x4];
     s8 f28;
-} Vars;
+} DropshipVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -24,13 +25,13 @@ typedef struct {
     u8 f31;
     s16 f32;
     u8 pad34[0x78];
-    Vars *vars;
+    DropshipVars *vars;
 } Moby;
 
-Moby *D_002227C8 = 0;
+Moby *item_dropship_moby = 0;
 extern s32 current_level;
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s16 D_003BAB60[];
 extern u32 tip_seen_bits[];
 extern u8 D_001F8DF4[];
@@ -43,7 +44,7 @@ static __inline__ s32 is_taken(u32 id) {
 
 /* The number of the first item of the level that is running. */
 static __inline__ s16 first_item(void) {
-    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? current_level - 20 : current_level];
+    return D_003BAB60[multiplayer_match_mode == 0 && coop_campaign_active == 1 ? current_level - 20 : current_level];
 }
 
 /* Whether bit 2 of the flags is set. */
@@ -54,13 +55,13 @@ static __inline__ s32 is_flag_set(s32 flags) {
 /* First update of the moby: records it, then picks state 1 or 4 from whether its item is already taken.
  * Returns 1 while in the first state. */
 s32 func_L01_00516CE8(Moby *moby) {
-    Vars *vars;
+    DropshipVars *vars;
 
     if (moby->state != 0) {
         return 0;
     }
     vars = moby->vars;
-    D_002227C8 = moby;
+    item_dropship_moby = moby;
     moby->f30 = 0xFF;
     moby->f32 = 0x3E8;
     moby->f31 = 1;

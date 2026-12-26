@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/pal/level_41.h"
 
-typedef struct PlayerUiRecord {
+typedef struct LeaderScoreEntry {
     s32 f0;
     f32 f4;
     u8 pad8[0x14];
@@ -8,11 +9,11 @@ typedef struct PlayerUiRecord {
     s32 f20;
     u8 pad24[0xC];
     s32 f30;
-} PlayerUiRecord;
+} LeaderScoreEntry;
 
 extern void func_004B01F0(u8 **, u8 **);
-extern u8 D_L41_00310278[];
-extern PlayerUiRecord D_L41_00310290[];
+extern u8 leader_score_entries_changed_l41[];
+extern LeaderScoreEntry leader_score_entries_l41[];
 
 /* Picks a record by matching the id against two player ids, marks the data dirty, and sets the
    record's value with its timer at 1. */
@@ -25,8 +26,8 @@ void func_L41_0055EE78(s32 id, s32 value) {
     } else if (*(s32 *)p[1] == id) {
         id = 1;
     }
-    D_L41_00310278[0] = 1;
-    D_L41_00310290[id].f1C = -1;
-    D_L41_00310290[id].f20 = value;
-    D_L41_00310290[id].f4 = 1.0f;
+    leader_score_entries_changed_l41[0] = 1;
+    leader_score_entries_l41[id].f1C = -1;
+    leader_score_entries_l41[id].f20 = value;
+    leader_score_entries_l41[id].f4 = 1.0f;
 }

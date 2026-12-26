@@ -1,9 +1,10 @@
 /* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void assert_fail(void *, s32);
-extern char D_0019D750[];
+extern char str_utf8_util_cpp[];
 /* Classifies a UTF-8 byte: 0 for ASCII, 1, 2 or 3 for a lead byte with that many followers, 4
    for a follower byte; asserts and returns 5 otherwise. */
 s32 utf8_byte_class(s8 byte) {
@@ -25,7 +26,7 @@ s32 utf8_byte_class(s8 byte) {
                 kind = 2;
                 break;
             default:
-                assert_fail(D_0019D750, 0x38);
+                assert_fail(str_utf8_util_cpp, 0x38);
                 kind = 5;
                 break;
             }

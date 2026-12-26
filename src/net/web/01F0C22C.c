@@ -1,5 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 #include "common.h"
+#include "names/net.h"
+#include "names/resident_data.h"
 
 typedef struct
 {
@@ -10,7 +12,7 @@ typedef struct
     u32 unk10;
     u32 unk14;
     u32 unk18;
-} Type2;
+} WebHostVtable;
 
 typedef struct
 {
@@ -18,25 +20,25 @@ typedef struct
     u32 unk4;
     u32 unk8;
     u32 unkC;
-    Type2 *unk10;
-} Type1;
+    WebHostVtable *vtable;
+} WebHost;
 
-extern s32 D_0016F6AC;
+extern s32 browser_init_host_notified;
 
 /* Runs the object's slot when initialisation succeeded */
 void func_01F0C22C(void)
 {
-  Type1 *p;
+  WebHost *p;
   int new_var;
-  new_var = D_0016F6AC;
+  new_var = browser_init_host_notified;
   if (new_var == 0)
   {
-    if (func_01EEED28((u8 *) func_01EEE12C()) != 0)
+    if (web_manager_is_idle((u8 *) web_get_manager()) != 0)
     {
-      p = (Type1 *) func_01EEE45C();
-      ((s32 (*)(Type1 *)) p->unk10->unk18)(p);
+      p = (WebHost *) web_get_host();
+      ((s32 (*)(WebHost *)) p->vtable->unk18)(p);
       new_var = 1;
-      D_0016F6AC = new_var;
+      browser_init_host_notified = new_var;
     }
   }
 }

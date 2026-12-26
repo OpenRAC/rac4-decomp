@@ -2,21 +2,21 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Node { struct Node *f0, *f4; } Node;
-typedef struct { char _p0[8]; Node *f8, *fC; } List;
+typedef struct RtKeyEntryLink { struct RtKeyEntryLink *prev, *next; } RtKeyEntryLink;
+typedef struct { char _p0[8]; RtKeyEntryLink *head, *tail; } RtKeyEntryList;
 /* Unlinks entry `entry` from list `list` without freeing it. */
-void rt_unlink_key_entry(List *list, Node *entry) {
+void rt_unlink_key_entry(RtKeyEntryList *list, RtKeyEntryLink *entry) {
     if (list == 0 || entry == 0) {
         return;
     }
-    if (entry->f4 != 0) {
-        entry->f4->f0 = entry->f0;
+    if (entry->next != 0) {
+        entry->next->prev = entry->prev;
     } else {
-        list->fC = entry->f0;
+        list->tail = entry->prev;
     }
-    if (entry->f0 != 0) {
-        entry->f0->f4 = entry->f4;
+    if (entry->prev != 0) {
+        entry->prev->next = entry->next;
     } else {
-        list->f8 = entry->f4;
+        list->head = entry->next;
     }
 }

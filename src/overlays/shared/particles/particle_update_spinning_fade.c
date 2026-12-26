@@ -1,6 +1,7 @@
 /* cflags: @divpad */
 #include "common.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -20,7 +21,7 @@ typedef struct {
     SpinFadeVars f20;
 } SpinFadeParticle;
 
-s32 D_0021EC8C = 0;
+s32 particle_spin_fade_duration = 0;
 extern s32 timer_tick(SpinFadeVars *);
 extern void particle_free(SpinFadeParticle *);
 extern f32 angle_add(f32, f32);
@@ -44,7 +45,7 @@ void particle_update_spinning_fade(SpinFadeParticle *particle)
     vars->angle = angle;
     time_left = vars->time_left;
     particle->rotation = (s32)((angle * 128.0f) / 3.1415927f) - 0x80;
-    duration = D_0021EC8C;
+    duration = particle_spin_fade_duration;
 
     {
         s32 a;

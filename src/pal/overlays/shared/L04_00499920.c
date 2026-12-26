@@ -4,6 +4,7 @@
 #include "vu0_axis_held.h"
 #include "names/pal/game.h"
 #include "names/pal/level_04.h"
+#include "names/pal/levels.h"
 
 /* A joint of a walker: its place and its turn. */
 typedef struct {
@@ -32,7 +33,7 @@ typedef struct {
     u8 pad2E4[4];
     f32 f2E8[2];
     struct Moby *flames[2];
-    f32 f2F8[2];
+    f32 hip_angle[2];
     f32 thruster_angle[2];
     u8 pad308[0x3F8 - 0x308];
     f32 f3F8;
@@ -57,14 +58,14 @@ typedef struct Moby {
 
 /* The joints of the hips and of the two flames. */
 s32 thruster_hip_joints[2] = { 4, 5 };
-s32 D_00221B08[2] = { 6, 7 };
-extern f32 func_00454328(f32, f32);
-extern f32 func_00454370(f32, f32);
-extern void func_00453CB8(vu0_q *, vu0_q *, vu0_q *);
-extern Moby *func_0046C1F0(s32, s32);
-extern void func_0046C6B0(Moby *);
+s32 thruster_leg_joints_full[2] = { 6, 7 };
+extern f32 angle_add_pal(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
+extern void quat_multiply(vu0_q *, vu0_q *, vu0_q *);
+extern Moby *moby_spawn_pal(s32, s32);
+extern void moby_delete_pal(Moby *);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
-extern void func_L00_00698EB8(vu0_q *, f32);
+extern void matrix_make_rotation_y(vu0_q *, f32);
 
 /* One of a walker's joints. */
 static __inline__ Joint *joint_of(Vars *vars, s32 index) {
@@ -155,7 +156,7 @@ static __inline__ vu0_q product(vu0_q first, vu0_q second) {
 
     copy(&a, first);
     copy(&b, second);
-    func_00453CB8(&out, &a, &b);
+    quat_multiply(&out, &a, &b);
     return out;
 }
 
@@ -178,7 +179,7 @@ static __inline__ void turn_basis(vu0_q *basis, const vu0_q *m) {
 /* Animates the hover vehicle's two rear thrusters: turns the hip joints by speed and turn rate,
    sets each leg joint from its spring angle, and keeps a flame moby (class 0x213C) on each while
    its push is large enough. */
-void func_L04_00499920(Moby *moby) {
+void hover_vehicle_animate_thrusters(Moby *moby) {
     f32 thrust[2];
     Vars *vars = moby->vars;
     Vehicle *vehicle = vars->vehicle;
@@ -197,7 +198,7 @@ void func_L04_00499920(Moby *moby) {
     if (vehicle->flags & 8) {
         for (i = 0; i < 2; i++) {
             if (vars->flames[i] != 0) {
-                func_0046C6B0(vars->flames[i]);
+                moby_delete_pal(vars->flames[i]);
                 vars->flames[i] = 0;
             }
         }
@@ -230,23 +231,23 @@ void func_L04_00499920(Moby *moby) {
     ahead = vehicle->speed * 1.25f + vars->f2E0 * 10.0f;
     ahead = clamped(ahead, -0.50000006f, 0.50000006f);
     scale_to(&side, vehicle->turn_speed, -2.0f);
-    thrust[0] = func_00454328(ahead, side);
-    thrust[1] = func_00454370(ahead, side);
+    thrust[0] = angle_add_pal(ahead, side);
+    thrust[1] = angle_sub_pal(ahead, side);
     sway = (vars->f3F8 + vars->f3FC) * -0.6f;
     for (i = 0; i < 2; i++) {
         Moby *part;
 Joint *joint;        vu0_q rest;
 
-        vars->thruster_angle[i] = func_00454328(vars->thruster_angle[i], thrust[i]);
-        swing = func_00454328(vars->thruster_angle[i], sway);
-        joint = joint_of(vars, D_00221B08[i]);
+        vars->thruster_angle[i] = angle_add_pal(vars->thruster_angle[i], thrust[i]);
+        swing = angle_add_pal(vars->thruster_angle[i], sway);
+        joint = joint_of(vars, thruster_leg_joints_full[i]);
         turn_to(&first, 1, &swing, &vf15);
         turn_to(&rest, 0, &vars->f2E8[i], &vf15);
         joint->turn = rest;
         joint->turn = product(first, rest);
         if (thrust[i] < 0.06981318f) {
             if (vars->flames[i] != 0) {
-                func_0046C6B0(vars->flames[i]);
+                moby_delete_pal(vars->flames[i]);
                 vars->flames[i] = 0;
             }
         } else {
@@ -255,16 +256,16 @@ Joint *joint;        vu0_q rest;
 
             part = vars->flames[i];
             if (part == 0) {
-                part = func_0046C1F0(0x213C, 0);
+                part = moby_spawn_pal(0x213C, 0);
                 vars->flames[i] = part;
                 part->f32_ = moby->f32_;
                 part->flags |= 0x800;
                 part->f31 = 1;
-                vars->f2F8[i] = 0;
+                vars->hip_angle[i] = 0;
             }
-            moby_attach_to_joint(moby, part, D_00221B08[i], i * 2);
-            vars->f2F8[i] = func_00454328(vars->f2F8[i], thrust[i] * 0.22f);
-            func_L00_00698EB8(m, vars->f2F8[i]);
+            moby_attach_to_joint(moby, part, thruster_leg_joints_full[i], i * 2);
+            vars->hip_angle[i] = angle_add_pal(vars->hip_angle[i], thrust[i] * 0.22f);
+            matrix_make_rotation_y(m, vars->hip_angle[i]);
             turn_basis(part->basis, m);
             fade = thrust[i] - 0.06981318f;
             span = 0.2792527f;

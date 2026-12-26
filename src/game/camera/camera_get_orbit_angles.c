@@ -9,7 +9,7 @@ typedef struct {
     f32 distance;
 } Aim;
 
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -82,7 +82,7 @@ void camera_get_orbit_angles(Aim *orbit, vu0_q *target, vu0_q *origin, vu0_q *fo
         length = 0.0001f;
     }
     along = along / length;
-    angle = 1.5707964f - func_00453958(along);
+    angle = 1.5707964f - fast_asin(along);
     unit = unit_of(flat);
     if (dot(*side, unit) < 0.0f) {
         angle = -angle;
@@ -95,7 +95,7 @@ void camera_get_orbit_angles(Aim *orbit, vu0_q *target, vu0_q *origin, vu0_q *fo
         length = 0.0001f;
     }
     along = along / length;
-    angle = -(1.5707964f - func_00453958(along));
+    angle = -(1.5707964f - fast_asin(along));
     unit = unit_of(way);
     if (dot(*up, unit) < 0.0f) {
         angle = -angle;

@@ -23,19 +23,19 @@ typedef struct {
  * f2C the size of the two glowing squares. */
 typedef struct {
     u8 pad00[4];
-    s32 f04;
+    s32 nozzle;
     u8 pad08[0x20 - 8];
-    f32 f20;
+    f32 cone_size;
     u8 pad24[0x2C - 0x24];
-    f32 f2C;
-} Flame;
+    f32 glow_square_size;
+} ThrusterFlameVars;
 
 /* An object of the game: its place, what its class keeps, its class and its axes. */
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Flame *vars;
+    ThrusterFlameVars *vars;
     u8 padB0[0xBC - 0xB0];
     s16 classId;
     u8 padBE[0xC0 - 0xBE];
@@ -46,45 +46,45 @@ typedef struct {
  * back. */
 typedef struct {
     u8 pad00[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x270 - 0xB0];
-    vu0_q f270;
+    vu0_q down;
     u8 pad280[0x19B0 - 0x280];
-    f32 f19B0;
+    f32 camera_heading;
     u8 pad19B4[0x23E0 - 0x19B4];
     Moby *f23E0;
 } Player;
 
-/* A point as func_0044D2D0 reads it. */
+/* A point as `vu1_add_vertex_streams_packet` reads it. */
 typedef struct {
     f32 x, y, z;
 } Vertex;
 
-/* func_004495D8 makes the word of a setting, func_0044E528 sends one to the GS, `gfx_draw_textured_quad` draws a square and
- * func_0044D2D0 the points of the cone. */
-extern u64 func_004495D8(s32, s32);
-extern void func_0044B3D0(void);
-extern void func_0044D2D0(s32, void *, void *, void *, s32);
+/* `texture_cache_get_tex0` makes the word of a setting, `gs_set_register_cached_pal` sends one to the GS, `gfx_draw_textured_quad` draws a square and
+ * `vu1_add_vertex_streams_packet` the points of the cone. */
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void vu1_sprite_program_setup(void);
+extern void vu1_add_vertex_streams_packet(s32, void *, void *, void *, s32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
-extern void func_0044E528(void *, s32, u64, s32);
-extern f32 func_00454328(f32, f32);
+extern void gs_set_register_cached_pal(void *, s32, u64, s32);
+extern f32 angle_add_pal(f32, f32);
 extern void moby_joint_world_positions(Moby *, s32, Joints *, vu0_q *);
-extern f32 func_00472EB8(f32, f32);
+extern f32 rand_range_pal(f32, f32);
 extern s32 func_00526388(Player *);
 extern Player *D_0021EE38;
-extern vu0_q D_003CD7C0[], D_003CED30[], D_003CED70[];
+extern vu0_q thruster_cone_mesh_positions[], thruster_first_square_mesh[], thruster_second_square_mesh[];
 
 /* The points of the cone and the corners of the two squares. */
-vu0_q *D_0021E750 = D_003CD7C0;
-vu0_q *D_0021E754 = D_003CED30;
-vu0_q *D_0021E758 = D_003CED70;
+vu0_q *thruster_flame_cone_vertices = thruster_cone_mesh_positions;
+vu0_q *thruster_flame_first_square_corners = thruster_first_square_mesh;
+vu0_q *thruster_flame_second_square_corners = thruster_second_square_mesh;
 
 /* The places of the nozzles while the player state is 2: how far behind, how far up and how far to the side
  * of the player, and the length of the flame. */
-f32 D_0021E75C = 0.25f;
-f32 D_0021E760 = 0.25f;
-f32 D_0021E764 = 0.25f;
-f32 D_0021E768 = 0.11f;
+f32 thruster_flame_back_offset = 0.25f;
+f32 thruster_flame_height_offset = 0.25f;
+f32 thruster_flame_side_offset = 0.25f;
+f32 thruster_flame_end_spacing = 0.11f;
 
 /* The joints of the two nozzles. */
 extern Joints D_0021E770[];
@@ -92,11 +92,11 @@ extern Joints D_0021E778[];
 extern s32 D_00221370[2];
 
 /* The camera, and the points, colours and places in the texture of the cone. */
-extern Vertex D_002225A0[];
+extern Vertex thruster_flame_cone_positions[];
 extern vu0_q camera_position[];
-extern f32 D_003CE400[][2];
-extern u32 D_003CEA20[];
-extern f32 D_003CEDB0[][2];
+extern f32 thruster_cone_mesh_uvs[][2];
+extern u32 thruster_cone_mesh_colors[];
+extern f32 thruster_square_uvs[][2];
 
 /* The way from b to a. */
 static __inline__ void sub_to(vu0_q *out, const vu0_q *a, const vu0_q *b) {
@@ -189,13 +189,13 @@ static __inline__ void turn_vertex(Vertex *out, vu0_q v, const vu0_q *m) {
  * moves on by 0.025 a frame.
  * Read before they are set, as on the disc: glow[3] and the last row of matrix (the camera square and the place of the
  * moby use what is left in those slots), and back and offset, of which only the w is left. */
-void func_00425C00(Moby *moby) {
+void thruster_flame_draw(Moby *moby) {
     Quad quad;
     vu0_q matrix[4];
     vu0_q points[2];
     vu0_q front, side, forward, back, offset, up, right;
     Moby *pack;
-    Flame *flame;
+    ThrusterFlameVars *flame;
     s32 left, i, acc, two;
     vu0_q w;
 
@@ -219,14 +219,14 @@ void func_00425C00(Moby *moby) {
     quad.registers[0] = 0;
 
     if (func_00526388(D_0021EE38) == 2) {
-        offset = at_angle(offset, func_00454328(D_0021EE38->f19B0, flame->f04 ? 1.5707964f : -1.5707964f), D_0021E764);
-        back = at_angle(back, func_00454328(D_0021EE38->f19B0, 3.1415927f), D_0021E75C);
-        back = added(back, D_0021EE38->fA0);
+        offset = at_angle(offset, angle_add_pal(D_0021EE38->camera_heading, flame->nozzle ? 1.5707964f : -1.5707964f), thruster_flame_side_offset);
+        back = at_angle(back, angle_add_pal(D_0021EE38->camera_heading, 3.1415927f), thruster_flame_back_offset);
+        back = added(back, D_0021EE38->position);
         back = added(back, offset);
-        back = vu0_add_z(back, vu0_load_x(D_0021E760));
+        back = vu0_add_z(back, vu0_load_x(thruster_flame_height_offset));
         points[0] = points[1] = back;
-        points[1] = vu0_add_z(points[1], vu0_load_x(D_0021E768));
-    } else if (flame->f04 != 0) {
+        points[1] = vu0_add_z(points[1], vu0_load_x(thruster_flame_end_spacing));
+    } else if (flame->nozzle != 0) {
         joint_points(pack, D_0021E770, points);
     } else {
         joint_points(pack, D_0021E778, points);
@@ -276,39 +276,39 @@ void func_00425C00(Moby *moby) {
         view[2] = vu0_turn4_row(local[2], matrix[0], matrix[1], matrix[2], matrix[3], acc);
         view[3] = vu0_turn4_row(local[3], matrix[0], matrix[1], matrix[2], matrix[3], acc);
 
-        quad.registers[1] = func_004495D8(12, 1);
+        quad.registers[1] = texture_cache_get_tex0(12, 1);
 
         /* The first square across the flame. */
         for (i = 0; i < 4; i++) {
             quad.color[i] = 0x80808080;
             if (i == 0 || i == two) {
-                quad.corner[i] = vu0_scale_xyz(D_0021E754[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(thruster_flame_first_square_corners[i], vu0_load_x(flame->glow_square_size));
             } else {
-                quad.corner[i] = vu0_scale_xyz(D_0021E754[i], vu0_load_x(flame->f2C));
-                lower(&quad.corner[i], func_00472EB8(0.0f, 0.1f));
+                quad.corner[i] = vu0_scale_xyz(thruster_flame_first_square_corners[i], vu0_load_x(flame->glow_square_size));
+                lower(&quad.corner[i], rand_range_pal(0.0f, 0.1f));
             }
-            quad.uv[i][0] = D_003CEDB0[i][0];
-            quad.uv[i][1] = D_003CEDB0[i][1];
+            quad.uv[i][0] = thruster_square_uvs[i][0];
+            quad.uv[i][1] = thruster_square_uvs[i][1];
         }
         gfx_draw_textured_quad(D_00221370, &quad, view, 0);
 
         /* The second one. */
         for (i = 0; i < 4; i++) {
             if (i == 0 || i == 2) {
-                quad.corner[i] = vu0_scale_xyz(D_0021E758[i], vu0_load_x(flame->f2C));
+                quad.corner[i] = vu0_scale_xyz(thruster_flame_second_square_corners[i], vu0_load_x(flame->glow_square_size));
             } else {
-                quad.corner[i] = vu0_scale_xyz(D_0021E758[i], vu0_load_x(flame->f2C));
-                lower(&quad.corner[i], func_00472EB8(0.0f, 0.1f));
+                quad.corner[i] = vu0_scale_xyz(thruster_flame_second_square_corners[i], vu0_load_x(flame->glow_square_size));
+                lower(&quad.corner[i], rand_range_pal(0.0f, 0.1f));
             }
         }
         gfx_draw_textured_quad(D_00221370, &quad, view, 0);
 
-        quad.registers[1] = func_004495D8(11, 1);
+        quad.registers[1] = texture_cache_get_tex0(11, 1);
         place = vu0_add_xyz(shortened(matrix[2]), matrix[3]);
         forward = apart(camera_position[0], glow[3]);
         vu0_normalize(&forward);
 
-        right = vu0_cross_xyz(forward, D_0021EE38->f270, forward);
+        right = vu0_cross_xyz(forward, D_0021EE38->down, forward);
         right = vu0_resize_at_slot(&right, -1.0f);
         up = vu0_cross_xyz(right, forward, right);
 
@@ -321,27 +321,27 @@ void func_00425C00(Moby *moby) {
         quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x7F2020FF;
 
         for (j = 0; j < 4; j++) {
-            quad.corner[j] = vu0_scale_xyz(D_0021E754[j], vu0_const_x(0x3DCCCCCD));
+            quad.corner[j] = vu0_scale_xyz(thruster_flame_first_square_corners[j], vu0_const_x(0x3DCCCCCD));
             turn_to(&quad.corner[j], quad.corner[j], glow);
         }
         gfx_draw_textured_quad(D_00221370, &quad, 0, 0);
-        func_0044E528(D_00221370, 6, func_004495D8(13, 1), 0);
-        func_0044E528(D_00221370, 0x42, quad.registers[3], 0);
-        func_0044E528(D_00221370, 8, 0, 0);
-        func_0044E528(D_00221370, 0x14, 0xFF9000000260UL, 0);
-        func_0044E528(D_00221370, 0x4A, 0, 0);
-        func_0044B3D0();
+        gs_set_register_cached_pal(D_00221370, 6, texture_cache_get_tex0(13, 1), 0);
+        gs_set_register_cached_pal(D_00221370, 0x42, quad.registers[3], 0);
+        gs_set_register_cached_pal(D_00221370, 8, 0, 0);
+        gs_set_register_cached_pal(D_00221370, 0x14, 0xFF9000000260UL, 0);
+        gs_set_register_cached_pal(D_00221370, 0x4A, 0, 0);
+        vu1_sprite_program_setup();
 
         /* The cone. */
         for (i = 0; i < 196; i++) {
-            turn_vertex(&D_002225A0[i], vu0_scale_xyz(D_0021E750[i], vu0_load_x(flame->f20)), matrix);
+            turn_vertex(&thruster_flame_cone_positions[i], vu0_scale_xyz(thruster_flame_cone_vertices[i], vu0_load_x(flame->cone_size)), matrix);
 
-            D_003CE400[i][1] -= 0.025f;
-            if (D_003CE400[i][1] < -7.0f) {
-                D_003CE400[i][1] += 7.0f;
+            thruster_cone_mesh_uvs[i][1] -= 0.025f;
+            if (thruster_cone_mesh_uvs[i][1] < -7.0f) {
+                thruster_cone_mesh_uvs[i][1] += 7.0f;
             }
         }
-        func_0044D2D0(0x94, D_002225A0, D_003CEA20, D_003CE400, 1);
-        func_0044D2D0(0x32, &D_002225A0[0x92], &D_003CEA20[0x92], &D_003CE400[0x92], 1);
+        vu1_add_vertex_streams_packet(0x94, thruster_flame_cone_positions, thruster_cone_mesh_colors, thruster_cone_mesh_uvs, 1);
+        vu1_add_vertex_streams_packet(0x32, &thruster_flame_cone_positions[0x92], &thruster_cone_mesh_colors[0x92], &thruster_cone_mesh_uvs[0x92], 1);
     }
 }

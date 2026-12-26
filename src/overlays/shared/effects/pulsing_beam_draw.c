@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -20,12 +21,12 @@ typedef struct {
 } Moby;
 
 extern s32 game_frame_count[1];
-extern s32 D_00222590[2];
-extern s32 D_002225A8[2];
+extern s32 quad_corners[2];
+extern s32 draw_camera[2];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern f32 math_sin(f32);
 extern void draw_disc_rim_band(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
-extern s32 func_L01_00626740(s32, void *);
+extern s32 sound_voice_is_active(s32, void *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void sound_stop_by_index(s32, void *);
 
@@ -55,13 +56,13 @@ void pulsing_beam_draw(Moby *moby) {
         scale_row(&rows[0], width_scale);
         scale_row(&rows[1], width_scale);
         scale_row(&rows[2], vu0_const_x(0x42C80000));
-        gs_set_blend_mode(D_00222590, 1, 1, 1);
+        gs_set_blend_mode(quad_corners, 1, 1, 1);
         color = (fabs_asm(math_sin(game_frame_count[0] % 360 * 0.017453292f)) * 0.5f + 0.4f) * 128.0f;
-        draw_disc_rim_band(D_002225A8, rows, (color << 24) | 0xFF8040, 0, -(game_frame_count[0] % 120) / 120.0f, 0.0f, 16, 10.0f, 1, 0);
-        if (!func_L01_00626740(0, moby)) {
+        draw_disc_rim_band(draw_camera, rows, (color << 24) | 0xFF8040, 0, -(game_frame_count[0] % 120) / 120.0f, 0.0f, 16, 10.0f, 1, 0);
+        if (!sound_voice_is_active(0, moby)) {
             vars->sound = sound_play_moby(0, 4, moby);
         }
-    } else if (func_L01_00626740(0, moby)) {
+    } else if (sound_voice_is_active(0, moby)) {
         sound_stop_by_index(0, moby);
     }
 }

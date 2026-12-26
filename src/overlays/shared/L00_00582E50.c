@@ -2,18 +2,20 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
 
 extern s32 D_00223120[2];
-extern u8 *D_00276718[];
-extern vu0_q func_0047ACC0(vu0_q, s32);
+extern u8 *particle_texture_table[];
+extern vu0_q gravity_get_direction(vu0_q, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern vu0_q func_L00_005EC1D0(f32, f32);
+extern vu0_q vector_random_components_in_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *func_00494078(vu0_q *, vu0_q *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_00472798(vu0_q *, f32, f32);
-extern void func_00494B40(vu0_q *, vu0_q *, s32, f32);
+extern u8 *particle_spawn_spinning_flyer(vu0_q *, vu0_q *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern void vector_random_speed(vu0_q *, f32, f32);
+extern void particle_spawn_ray(vu0_q *, vu0_q *, s32, f32);
 
 typedef struct {
     u8 pad[0x10];
@@ -28,7 +30,7 @@ void func_L00_00582E50(Object *blast)
     s32 level = 0;
     s32 i;
 
-    func_0047ACC0(blast->position, 1);
+    gravity_get_direction(blast->position, 1);
     for (i = 2; i >= 0; i--) {
         f32 pitch = rand_range(-0.9599311f, -1.3962634f);
         f32 yaw = rand_angle();
@@ -39,26 +41,26 @@ void func_L00_00582E50(Object *blast)
 
         velocity = vector_from_angles(D_00223120, rand_range(0.0f, 0.5f) * 0.016666668f, yaw, pitch);
         size = rand_range(0.65f, 0.85f) * 210000.0f;
-        offset = func_L00_005EC1D0(0.0f, 0.3f);
+        offset = vector_random_components_in_range(0.0f, 0.3f);
         position = vu0_add_xyz(blast->position, offset);
         color = 0x28323232;
         if (level >= 2) {
             color = (color & 0xFF000000) | 0x204080;
         }
-        particle = func_00494078(&position, &velocity, color, 0x08101010, size, 0.5f, rand_int(15, 25), 1, 1, -1, 1);
+        particle = particle_spawn_spinning_flyer(&position, &velocity, color, 0x08101010, size, 0.5f, rand_int(15, 25), 1, 1, -1, 1);
         if (particle != 0) {
-            particle[2] = D_00276718[0x5B][1];
+            particle[2] = particle_texture_table[0x5B][1];
             if (level == 2) {
-                particle[2] = D_00276718[0x5B][3];
+                particle[2] = particle_texture_table[0x5B][3];
             }
             if (level == 3) {
-                particle[2] = D_00276718[0x5B][3];
+                particle[2] = particle_texture_table[0x5B][3];
             }
         }
     }
-    func_00472798(&start, 0.0f, 0.025f);
+    vector_random_speed(&start, 0.0f, 0.025f);
     start = vu0_add_xyz(start, blast->position);
     direction = vu0_sub_xyz(blast->position, start);
     direction = vu0_resize_by(&direction, -0.012500001f, ones);
-    func_00494B40(&start, &direction, 20, 5.0f);
+    particle_spawn_ray(&start, &direction, 20, 5.0f);
 }

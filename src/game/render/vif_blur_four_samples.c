@@ -2,8 +2,9 @@
 #include "common.h"
 #include "stack_args.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
-extern u8 D_00003E90[8];
+extern u8 vu1_rect_program_entry[8];
 extern void vif_add_textured_rect_strips(u64 **, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void vif_blur_four_samples(u64 **cursor, s32 *count, s32 texture, s32 width, s32 height, s32 pages, s32 log_width, s32 log_height,
@@ -25,7 +26,7 @@ void vif_blur_four_samples(u64 **cursor, s32 *count, s32 texture, s32 width, s32
     *(*cursor)++ = (target >> 13) | ((s64)target_pages << 16);
     *(*cursor)++ = 0x32000000A8ULL;
     *(*cursor)++ = 0x80808080;
-    payload = ((s32)D_00003E90 >> 3) | 0x14000000;
+    payload = ((s32)vu1_rect_program_entry >> 3) | 0x14000000;
     *(*cursor)++ = (u32)(*count | 0x72068000) | 0x4D07410E00000000ULL;
     *(*cursor)++ = ((u64)payload << 32) | 0x143;
     *(*cursor)++ = 0;

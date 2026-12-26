@@ -12,12 +12,12 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x18];
-    s32 f18;
-} Status;
+    s32 result_code;
+} JoinStatus;
 
 typedef struct {
     u8 pad00[0x28];
-    Status status;
+    JoinStatus status;
 } Server;
 
 typedef struct {
@@ -31,7 +31,7 @@ typedef struct {
     Server *f48;
     u8 pad4C[0x60 - 0x4C];
     s32 *room;
-} Session;
+} MultiplayerSession;
 
 typedef struct {
     u8 pad000[0x60];
@@ -61,29 +61,29 @@ extern s32 libc_strlen(char *);
 extern char *libc_strcpy(char *, char *);
 extern char *text_get(s32);
 extern s32 mp_lobby_slot_find(s32);
-extern int *func_L00_0070C368(int *);
-extern void func_L00_0070C3E0(int *, int);
-extern s32 func_L00_0070C410(s32);
-extern s32 func_L00_0070C538(int *, s32);
+extern int *mp_game_settings_construct(int *);
+extern void mp_game_settings_destructor(int *, int);
+extern s32 mp_game_setting_index(s32);
+extern s32 mp_game_setting_value_get(int *, s32);
 extern void func_L00_0070C8C0(int *, void *);
-extern s32 func_L00_0070D508(void);
+extern s32 mp_lobby_count_players(void);
 extern void mp_lobby_set_game_destination(s32, s32, s32, char *);
 extern s32 mp_menu_show_message_box(Ui *, char *, char *, s32, s32, s32, s32, f32);
-extern s32 func_L00_00719B80(Ui *, char *, char *, s32, s32, s32, s32, s32, s32);
-extern void func_L00_007647B0(s32);
-extern s32 func_L00_0076EAE8(Server *, s32, char *, s32, s32, s32, s32);
-extern void *func_L00_0076F548(Server *);
-extern s32 func_L00_007777A8(s32 *, s32, const char *, s32);
+extern s32 mp_menu_show_text_entry(Ui *, char *, char *, s32, s32, s32, s32, s32, s32);
+extern void mp_menu_play_sound(s32);
+extern s32 mp_game_join(Server *, s32, char *, s32, s32, s32, s32);
+extern void *mp_game_get_info(Server *);
+extern s32 mp_channel_join(s32 *, s32, const char *, s32);
 
 extern u8 mp_chat_log_wrapped;
 extern s32 mp_chat_log_next;
-extern char D_00220AB0[];
+extern char mp_game_dialog_blank_title[];
 extern Ui *mp_menu_manager;
-extern Session *mp_session;
+extern MultiplayerSession *mp_session;
 extern Local mp_lobby_slots[];
 extern Config online_session_state;
-s32 D_00220A94 __attribute__((weak)) = -1;
-s32 D_00220A98 __attribute__((weak)) = -1;
+s32 mp_current_game_world_id __attribute__((weak)) = -1;
+s32 mp_current_game_id __attribute__((weak)) = -1;
 
 static inline u8 is_local(s32 id)
 {
@@ -122,7 +122,7 @@ static inline Config *config(void)
 
 static inline s32 setting(int *object, s32 key)
 {
-    return func_L00_0070C538(object, func_L00_0070C410(key));
+    return mp_game_setting_value_get(object, mp_game_setting_index(key));
 }
 
 /* Joins the game at the given channel and game id, asking for a password when the game needs one
@@ -137,12 +137,12 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
     int object[0x119];
     char text[0x10];
     Ui *ui = mp_menu_manager;
-    Session *session = mp_session;
+    MultiplayerSession *session = mp_session;
     Server *server = session->f48;
     Player *player = session->player;
     s32 *room = session->room;
-    Status *status;
-    void *request = func_L00_0076F548(server);
+    JoinStatus *status;
+    void *request = mp_game_get_info(server);
     s32 result;
     s32 done;
     s32 friends;
@@ -157,14 +157,14 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
     s32 none;
 
     if (request == 0) {
-        mp_menu_show_message_box(ui, D_00220AB0, text_get(0x131F), 4, 0, 0, 0, 0.6f);
+        mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x131F), 4, 0, 0, 0, 0.6f);
         return 0;
     }
-    func_L00_0070C368(object);
+    mp_game_settings_construct(object);
     func_L00_0070C8C0(object, request);
     if (setting(object, 0x44) == 1) {
-        mp_menu_show_message_box(ui, D_00220AB0, text_get(0x12F4), 4, 0, 0, 0, 0.6f);
-        func_L00_0070C3E0(object, 2);
+        mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12F4), 4, 0, 0, 0, 0.6f);
+        mp_game_settings_destructor(object, 2);
         return 0;
     }
     result = 1;
@@ -175,7 +175,7 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
     locked = setting(object, 0x41) == 1;
     count = ui->f60;
     if (is_local(mp_session->player->id)) {
-        time = func_L00_0070D508() - count;
+        time = mp_lobby_count_players() - count;
         sel = player->id;
     } else if (is_known(player->id)) {
         sel = mp_lobby_slots[0].id;
@@ -191,8 +191,8 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
     text[0] = 0;
     if (locked) {
         if (no_prompts) {
-            mp_menu_show_message_box(ui, D_00220AB0, text_get(0x1FCF), 0x18, 0, 0, 0, 0.6f);
-            func_L00_0070C3E0(object, 2);
+            mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x1FCF), 0x18, 0, 0, 0, 0.6f);
+            mp_game_settings_destructor(object, 2);
             return 0;
         }
         if (password != 0) {
@@ -202,7 +202,7 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
                 s32 answer;
 
                 done = 1;
-                answer = func_L00_00719B80(ui, text_get(0x1183), text, 0, 0xE, 0, 0, 0, 1);
+                answer = mp_menu_show_text_entry(ui, text_get(0x1183), text, 0, 0xE, 0, 0, 0, 1);
                 if (answer == 2 || libc_strlen(text) == 0) {
                     char *title = text_get(0x351C);
 
@@ -220,7 +220,7 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
             mp_chat_log_wrapped = 0;
             mp_chat_log_next = 0;
             do {
-                result = func_L00_007777A8(room, channel_id, D_00220AB0, 0);
+                result = mp_channel_join(room, channel_id, mp_game_dialog_blank_title, 0);
                 done = 1;
                 if (result == 0) {
                     char *title = text_get(0x2ED6);
@@ -236,45 +236,45 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
             do {
             retry:
                 done = 1;
-                result = func_L00_0076EAE8(server, game_id, text, guest, mode, time, sel);
+                result = mp_game_join(server, game_id, text, guest, mode, time, sel);
                 if (result == 0) {
                     s32 answer;
 
                     if (no_prompts == 0 && config()->f638 == 2) {
-                        if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x12F5), 4, 0, 0, 0, 0.6f) == 8) {
+                        if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12F5), 4, 0, 0, 0, 0.6f) == 8) {
                             done = 0;
                         }
                     } else if (no_prompts == 0 && config()->f638 == 4) {
-                        if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x12F6), 4, 0, 0, 0, 0.6f) == 8) {
+                        if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12F6), 4, 0, 0, 0, 0.6f) == 8) {
                             done = 0;
                         }
                     } else if (no_prompts == 0 && config()->f638 == 7) {
-                        if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x1600), 4, 0, 0, 0, 0.6f) == 8) {
+                        if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x1600), 4, 0, 0, 0, 0.6f) == 8) {
                             done = 0;
                         }
                     } else if (no_prompts == 0 && (session->f14 == 0xA ? (session->f14 = 0, 1) : (session->f14 = 0, 0))) {
-                        if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x12D0), 4, 0, 0, 0, 0.6f) == 8) {
+                        if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12D0), 4, 0, 0, 0, 0.6f) == 8) {
                             done = 0;
                         }
                     } else if (no_prompts == 0 && config()->f638 == 5) {
-                        if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x12F4), 4, 0, 0, 0, 0.6f) == 8) {
+                        if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12F4), 4, 0, 0, 0, 0.6f) == 8) {
                             done = 0;
                         }
-                    } else if (status->f18 == -0x3D1) {
+                    } else if (status->result_code == -0x3D1) {
                         if (friends) {
-                            if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x1733), 4, 0, 0, 0, 0.6f) == 8) {
+                            if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x1733), 4, 0, 0, 0, 0.6f) == 8) {
                                 done = 0;
                             }
                         } else {
-                            if (mp_menu_show_message_box(ui, D_00220AB0, text_get(0x131F), 4, 0, 0, 0, 0.6f) == 8) {
+                            if (mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x131F), 4, 0, 0, 0, 0.6f) == 8) {
                                 done = 0;
                             }
                         }
                     } else {
                         if (no_prompts) {
-                            answer = mp_menu_show_message_box(ui, D_00220AB0, text_get(0x1FCF), 0x10, 0, 0, 0, 0.6f);
+                            answer = mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x1FCF), 0x10, 0, 0, 0, 0.6f);
                         } else {
-                            answer = mp_menu_show_message_box(ui, D_00220AB0, text_get(0x1FCF), 0x18, 0, 0, 0, 0.6f);
+                            answer = mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x1FCF), 0x18, 0, 0, 0, 0.6f);
                         }
                         if (answer == 8) {
                             done = 0;
@@ -285,25 +285,25 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
                     goto retry;
                 }
                 if (result != 0) {
-                    D_00220A98 = game_id;
+                    mp_current_game_id = game_id;
                     config()->fB8 = friends;
                     mine.v = 0;
                     none = -1;
                 }
             } while (0);
             if (result != 0) {
-                D_00220A94 = channel_id;
+                mp_current_game_world_id = channel_id;
                 if (mp_session->player->id != none && mp_session->player->id == mp_lobby_slots[0].id) {
                     mine.v = 1;
                 }
                 if (mine.v) {
                     mp_lobby_set_game_destination(channel_id, game_id, locked, text);
                 }
-                func_L00_007647B0(0x33);
+                mp_menu_play_sound(0x33);
                 ui->f118 = 0x21;
             }
         }
     }
-    func_L00_0070C3E0(object, 2);
+    mp_game_settings_destructor(object, 2);
     return result;
 }

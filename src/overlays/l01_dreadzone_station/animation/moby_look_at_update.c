@@ -59,7 +59,7 @@ typedef struct {
 
 extern s32 D_00222B50;
 extern Player *hero_pointers[];
-extern s32 func_L01_0055D508(void *, void *, s32);
+extern s32 mem_equal(void *, void *, s32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
 extern f32 angle_distance(f32, f32);
@@ -106,7 +106,7 @@ void moby_look_at_update(Moby *moby, Look *look, s32 first_joint, s32 second_joi
     look->split = split;
     gain = look->gain;
     damping = look->damping;
-    if (!func_L01_0055D508(((u8 *)&D_00222B50), look, 16)) {
+    if (!mem_equal(((u8 *)&D_00222B50), look, 16)) {
         delta = vu0_sub_xyz(look->target, moby->position);
         yaw = angle_sub(math_atan2(vec_x(delta), vec_y(delta)), moby->heading);
         pitch = -math_atan2(length_xy(delta), vec_z(delta));

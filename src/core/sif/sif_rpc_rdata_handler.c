@@ -7,7 +7,7 @@ typedef struct Packet {
     u32 words[16];
 } Packet;
 
-extern Packet *func_0012A020(Client *client);
+extern Packet *sif_rpc_get_fpacket(Client *client);
 extern Packet *sif_rpc_get_fpacket_by_index(Client *client, s32 index);
 extern s32 isceSifSendCmd(u32 command, void *packet, s32 size,
                          const void *extra, u32 remoteAddress, s32 extraSize);
@@ -25,7 +25,7 @@ void sif_rpc_rdata_handler(Packet *request, Client *pool)
     if (request->words[4] & 4) {
         packet = sif_rpc_get_fpacket_by_index(pool, request->words[4] >> 16);
     } else {
-        packet = func_0012A020(pool);
+        packet = sif_rpc_get_fpacket(pool);
     }
     {
         u32 selfAddress = request->words[5];

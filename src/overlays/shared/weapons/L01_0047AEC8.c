@@ -6,13 +6,13 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q normal;
     u8 pad20[0xC];
-    u8 f2C;
+    u8 is_flat_ground;
     u8 pad2D[7];
-    s32 f34;
+    s32 owner;
     s32 f38;
-} Vars;
+} GroundSheetVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -23,7 +23,7 @@ typedef struct {
     u8 f31;
     s16 f32;
     u8 pad34[0xAC - 0x34];
-    Vars *fAC;
+    GroundSheetVars *fAC;
     u8 padB0[0xBC - 0xB0];
     s16 fBC;
 } Object;
@@ -34,13 +34,13 @@ typedef struct {
 } Hit;
 
 extern Hit trace_result;
-extern vu0_q D_00242360;
+extern vu0_q collision_hit_point;
 typedef struct {
     vu0_q *f0;
 } Pointer;
 
-extern vu0_q D_00221A00[];
-Pointer D_00221A10 = { D_00221A00 };
+extern vu0_q ground_sheet_normal[];
+Pointer ground_sheet_normal_ptr = { ground_sheet_normal };
 Object *D_002219F8 = 0;
 extern Object *moby_spawn(s32, s32);
 extern f32 rand_range_signed(f32, f32);
@@ -51,7 +51,7 @@ extern void moby_set_state(void *, s32, s32);
 Object *func_L01_0047AEC8(vu0_q point, vu0_q normal, s32 owner) {
     vu0_q temp[1], start[1], end[1];
     Object *o = moby_spawn(0x26EA, 0x50);
-    Vars *vars;
+    GroundSheetVars *vars;
     Object *last;
     vu0_q *top;
     f32 r;
@@ -65,11 +65,11 @@ Object *func_L01_0047AEC8(vu0_q point, vu0_q normal, s32 owner) {
     o->f31 = 1;
     o->f10 = point;
     o->f20 = 0;
-    vars->f10 = normal;
-    vars->f34 = owner;
+    vars->normal = normal;
+    vars->owner = owner;
     vars->f38 = 0;
-    temp[0] = vu0_dot_xyz(normal, *D_00221A10.f0);
-    vars->f2C = vu0_read_x(temp[0]) > 0.8f;
+    temp[0] = vu0_dot_xyz(normal, *ground_sheet_normal_ptr.f0);
+    vars->is_flat_ground = vu0_read_x(temp[0]) > 0.8f;
     temp[0] = vu0_rotated_axis();
     start[0] = vu0_add_xyz(o->f10, vu0_scale_xyz(temp[0], vu0_const_x(0x3F800000)));
     r = rand_range_signed(1.4f, 2.0f);
@@ -81,8 +81,8 @@ Object *func_L01_0047AEC8(vu0_q point, vu0_q normal, s32 owner) {
     end[0] = vu0_sub_x_xyz(start[0], vu0_const_x(0x40800000));
     if (coll_test_line(top, end, 0x80, 0, 0)
         && ((trace_result.f18 != 0 && trace_result.f18->f20 != 0xFE && trace_result.f18->f20 != 0xFD)
-            || fabs_asm(vu0_lane_z(D_00242360) - vu0_lane_z(o->f10)) > 0.3f)) {
-        vars->f2C = 0;
+            || fabs_asm(vu0_lane_z(collision_hit_point) - vu0_lane_z(o->f10)) > 0.3f)) {
+        vars->is_flat_ground = 0;
     }
     moby_set_state(o, 0, -1);
     last = D_002219F8;

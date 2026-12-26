@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern int func_L00_005BC9B8(void *);
 extern short func_L00_005E60D0(int, int);
 extern void func_L00_005F6C28(void *, int, int);
 extern void func_L01_0056CDB0(void *);
-extern void func_L01_00591BD8(void *, int, int);
+extern void moby_set_state_level(void *, int, int);
 
 // Handle an event for the object: event 0 stores a func_L00_005E60D0 value at
 // +0x4A0, event 1 runs func_L00_005F6C28 once the +0x4A0 check passes, event 4
@@ -21,7 +22,7 @@ int func_L01_004C22F0(void *object, int event) {
         break;
     case 4:
         func_L01_0056CDB0(object);
-        func_L01_00591BD8(object, 3, -1);
+        moby_set_state_level(object, 3, -1);
         break;
     }
     return 1;

@@ -44,11 +44,11 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 #include "menu_entry_array.h"
 
@@ -66,22 +66,22 @@ typedef struct {
     s32 f14;
     s32 f18;
     MenuEntryArray *f1C;
-    s32 f20;
+    s32 error_depth;
     s32 f24;
     s32 f28;
     PalRegisteredEntries entries;
-} PalRegisteredRecord;
+} X509StoreContext;
 
 extern MenuEntryArray *x509_store_ctx_ex_data_methods[];
 extern s32 crypto_set_ex_index(s32 index, MenuEntryArray **table, s64 key, s32 a, s32 b, s32 c, s32 d);
 extern void *libc_memset(void *, s32, u32);
 extern void crypto_new_ex_data(MenuEntryArray *table, void *record, MenuEntryArray **entries);
 extern void crypto_free_ex_data(MenuEntryArray *table, void *record, MenuEntryArray **entries);
-extern void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release);
+extern void sk_pop_free(MenuEntryArray *array, MenuEntryRelease release);
 extern void X509_free(void *entry);
 
 /* Returns the chain depth at which the last verification error happened. */
-s32 X509_STORE_CTX_get_error_depth(const PalRegisteredRecord *ctx)
+s32 X509_STORE_CTX_get_error_depth(const X509StoreContext *ctx)
 {
-    return ctx->f20;
+    return ctx->error_depth;
 }

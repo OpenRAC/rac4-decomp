@@ -9,7 +9,7 @@ typedef struct {
 } BigInt;
 
 extern void *lib_malloc(s32);
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 
 /* Raises the capacity of a big number to count words without keeping its value. Returns 0 or
@@ -34,13 +34,13 @@ s32 bigint_grow_discard(s32 capacity_needed, BigInt *number)
     }
     new_words = lib_malloc(bytes);
     if (new_words != NULL) {
-        func_00403308(number->words, 0, number->capacity * 8);
+        mem_set_checked(number->words, 0, number->capacity * 8);
         lib_free(number->words);
         number->capacity = capacity_needed;
         number->words = new_words;
         error = 0;
     } else {
-        func_00403308(number->words, 0, number->capacity * 8);
+        mem_set_checked(number->words, 0, number->capacity * 8);
         lib_free(number->words);
         number->capacity = 0;
         number->words = NULL;

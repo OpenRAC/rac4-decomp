@@ -3,22 +3,23 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     u8 pad0[0x2C];
     u8 *f2C;
 } Textures;
 
-extern Textures D_00270918;
+extern Textures particle_texture_lists;
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern int func_0047BDC0(vu0_q, f32, f32 *);
+extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void *particle_type_64_spawn(void *, void *, s32, f32, f32, f32, u32, u32, s32);
 extern u32 func_00474DB0(u32, u32, f32);
 extern u32 color_swap_channels(u32, s32);
 extern s32 rand_int(s32, s32);
-extern void func_00491FC8(void *, void *, u32, u32, f32, s32, s32, s32, s32, s32);
+extern void particle_spawn_falling_spark(void *, void *, u32, u32, f32, s32, s32, s32, s32, s32);
 
 /* Two ways to set a velocity: all four lanes, or without w. */
 static __inline__ void set_velocity(vu0_q *v, f32 x, f32 y, f32 z) {
@@ -60,7 +61,7 @@ void mine_water_burst(u8 *moby) {
     s32 cr, cg, cb;
 
     water = collision_ground_height(vu0_add_z(*(vu0_q *)(moby + 0x10), vu0_scalar(0x40600000)), 0, 0, 0.5f, 32.0f);
-    if (func_0047BDC0(vu0_set_w(*(vu0_q *)(moby + 0x10), vu0_unit_r()), 64.0f, (f32 *)&hit) < 0) {
+    if (camera_test_sphere(vu0_set_w(*(vu0_q *)(moby + 0x10), vu0_unit_r()), 64.0f, (f32 *)&hit) < 0) {
         return;
     }
     droplets = 100;
@@ -109,6 +110,6 @@ void mine_water_burst(u8 *moby) {
         c2 = color_swap_channels(c2, 0);
         size = random_size();
         t = rand_int(0x5A, 0x96);
-        func_00491FC8(&pos2, &vel2, c1, c2, size, t, 1, D_00270918.f2C[0], -1, 0);
+        particle_spawn_falling_spark(&pos2, &vel2, c1, c2, size, t, 1, particle_texture_lists.f2C[0], -1, 0);
     }
 }

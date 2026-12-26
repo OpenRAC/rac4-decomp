@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_06.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -18,9 +19,9 @@ typedef struct {
     u8 fD;
     u8 pad0E[2];
     s32 next;
-    f32 f14;
+    f32 speed;
     u8 pad18[4];
-    f32 f1C;
+    f32 base_speed;
     s32 node;
     u8 pad24[4];
     u8 loops;
@@ -46,13 +47,13 @@ typedef struct {
     void (*start)(Moby *, Moby *, s32);
 } Hook;
 
-extern Moby *D_00222614;
-extern Path *D_002940C0[];
+extern Moby *moby_array;
+extern Path *level_splines[];
 extern s32 timer_tick_short(s16 *);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern void moby_set_state(Moby *, s32, s32);
 extern s32 moby_path_mover_init(Moby *, Vars *);
-extern s32 func_L06_004C7010(Moby *, Vars *);
+extern s32 path_mover_has_required_riders(Moby *, Vars *);
 extern void moby_path_mover_apply_point_event(Moby *, Vars *);
 
 /* Squared distance of two points in the ground plane. */
@@ -77,8 +78,8 @@ void moby_path_mover_update(Moby *moby)
     if (moby->state == 0 && moby_path_mover_init(moby, vars) == 0) {
         return;
     }
-    other = D_00222614 + vars->other;
-    path = D_002940C0[vars->path];
+    other = moby_array + vars->other;
+    path = level_splines[vars->path];
     hook = class_vtable_get(other->kind, 0, 0x48);
     switch (moby->state) {
     case 1:
@@ -102,7 +103,7 @@ void moby_path_mover_update(Moby *moby)
         moby_set_state(moby, 3, -1);
         /* fall through */
     case 3:
-        if (func_L06_004C7010(moby, vars) == 0) {
+        if (path_mover_has_required_riders(moby, vars) == 0) {
             break;
         }
         moby_set_state(moby, 4, -1);
@@ -113,7 +114,7 @@ void moby_path_mover_update(Moby *moby)
         break;
     case 5:
         if (vars->fD != 0) {
-            func_L06_004C7010(moby, vars);
+            path_mover_has_required_riders(moby, vars);
         }
         if (distance2_xy(*(path->points + vars->node), other->position) < 4.0f) {
             moby_path_mover_apply_point_event(moby, vars);
@@ -133,10 +134,10 @@ void moby_path_mover_update(Moby *moby)
                 if (vars->loops != 0) {
                     vars->node = 0;
                 } else {
-                    vars->f14 = 0.0f;
-                    vars->f1C = 0.0f;
+                    vars->speed = 0.0f;
+                    vars->base_speed = 0.0f;
                     if (vars->next != -1) {
-                        D_00222614[vars->next].flags |= 4;
+                        moby_array[vars->next].flags |= 4;
                     }
                     moby_set_state(moby, 7, -1);
                 }
@@ -147,17 +148,17 @@ void moby_path_mover_update(Moby *moby)
         break;
     case 6:
         if (vars->fD != 0) {
-            func_L06_004C7010(moby, vars);
+            path_mover_has_required_riders(moby, vars);
         }
         if (timer_tick_short(&vars->timer) != 0) {
-            vars->f14 = vars->f1C;
+            vars->speed = vars->base_speed;
             moby_set_state(moby, 5, -1);
         }
         break;
     case 7:
         if (vars->node < path->count - 1 && (moby->flags & 4)) {
-            vars->f14 = 1.0f;
-            vars->f1C = 1.0f;
+            vars->speed = 1.0f;
+            vars->base_speed = 1.0f;
             moby_path_mover_apply_point_event(moby, vars);
             moby->flags &= 0xFB;
         }

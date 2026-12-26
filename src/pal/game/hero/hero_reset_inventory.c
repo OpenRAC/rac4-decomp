@@ -10,10 +10,10 @@ typedef struct HeroMethods {
 extern s32 is_online_game;
 extern u8 *match_rules;
 extern void inventory_clear_weapons(void *inventory, s32 retained, s32 reset);
-extern void func_00526E50(Hero *hero);
-extern void func_004A89C0(s32 context);
+extern void hero_release_all_item_slots(Hero *hero);
+extern void recent_weapons_clear(s32 context);
 extern void func_004A8AB8(s32 context);
-extern void func_00523CF0(Hero *hero, s32 item, s32 mode, s32 slot);
+extern void hero_give_weapon(Hero *hero, s32 item, s32 mode, s32 slot);
 extern void weapon_give(void *inventory, s32 item, s32 level, s32 force, s32 skip_existing);
 #define AT(type, offset) (*(type *)((u32)hero + (offset)))
 /* Clears the hero's inventory, quick select and every item slot and request. In multiplayer it
@@ -23,9 +23,9 @@ void hero_reset_inventory(Hero *hero)
     s32 *slot_item, *chosen, *wanted, *previous, *requested, *restore;
     s32 i;
     inventory_clear_weapons(AT(void *, 0x26E4), 1, is_online_game != 1);
-    func_00526E50(hero);
+    hero_release_all_item_slots(hero);
     if (AT(u8, 0x266D)) {
-        func_004A89C0(AT(HeroMethods *, 0x14)->context(hero));
+        recent_weapons_clear(AT(HeroMethods *, 0x14)->context(hero));
         func_004A8AB8(AT(HeroMethods *, 0x14)->context(hero));
     }
     restore = (s32 *)((u32)hero + 0x26BC);
@@ -45,10 +45,10 @@ void hero_reset_inventory(Hero *hero)
     }
     AT(u8, 0x266C) = 0;
     if (is_online_game == 1) {
-        func_00523CF0(hero, 0x12, 0, -1);
+        hero_give_weapon(hero, 0x12, 0, -1);
         weapon_give(AT(void *, 0x26E4), 0xE, 0, 0, 0);
         if (*(s8 *)(match_rules + 9) != 0 && match_rules[0x2A] == 1)
-            func_00523CF0(hero, 0xD, 0, -1);
+            hero_give_weapon(hero, 0xD, 0, -1);
     }
 }
 #undef AT

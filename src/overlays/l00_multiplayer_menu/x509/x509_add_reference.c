@@ -5,9 +5,9 @@
 #include "names/levels.h"
 
 
-extern s32 func_L00_004FAAF0(void *, s32, s32, char *, s32);
+extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern char x509_asn1_source_file[];
 /* Adds one reference to a certificate (the count at +0x14) under lock 3. */
 void x509_add_reference(s32 *certificate) {
-    func_L00_004FAAF0(certificate + 5, 1, 3, x509_asn1_source_file, 0x61);
+    crypto_add_lock(certificate + 5, 1, 3, x509_asn1_source_file, 0x61);
 }

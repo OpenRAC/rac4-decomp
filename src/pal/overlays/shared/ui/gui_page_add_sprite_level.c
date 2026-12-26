@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
@@ -29,14 +30,14 @@ struct Object {
 };
 
 extern Manager gui_manager_level[];
-extern Manager *func_00502150(void);
-extern Allocator *func_00502218(Manager *, s32);
+extern Manager *gui_manager_init(void);
+extern Allocator *gui_manager_get_heap(Manager *, s32);
 extern void gui_heap_alloc_size_set_level(s32);
 extern s32 gui_heap_alloc_size_get_level(void);
 extern s32 gui_page_has_element(void *, u32);
-extern void *func_0015DB90(u32, void *);
+extern void *placement_new(u32, void *);
 extern Object *func_L00_006AC2B8(void *);
-extern s32 func_00501618(void *, Object *, u32);
+extern s32 gui_page_insert_element(void *, Object *, u32);
 
 static inline Manager *get_manager(void)
 {
@@ -44,7 +45,7 @@ static inline Manager *get_manager(void)
     if (manager->table) {
         return manager;
     }
-    return func_00502150();
+    return gui_manager_init();
 }
 
 /* Adds a sprite element under the key to the current page unless it already has one, allocating
@@ -68,14 +69,14 @@ s32 gui_page_add_sprite_level(u32 element_id)
     gui_heap_alloc_size_set_level(0x50);
     size = gui_heap_alloc_size_get_level();
     if (entry != NULL && gui_page_has_element(entry, element_id) == 0) {
-        allocator = func_00502218(get_manager(), 1);
+        allocator = gui_manager_get_heap(get_manager(), 1);
         block = allocator->vtable->allocate(allocator, size);
         if (block != NULL) {
-            sprite = func_L00_006AC2B8(func_0015DB90(0x50, block));
-            result = func_00501618(entry, sprite, element_id) != 0;
+            sprite = func_L00_006AC2B8(placement_new(0x50, block));
+            result = gui_page_insert_element(entry, sprite, element_id) != 0;
             if (!result) {
                 sprite->vtable->destroy(sprite, 2);
-                allocator = func_00502218(get_manager(), 1);
+                allocator = gui_manager_get_heap(get_manager(), 1);
                 allocator->vtable->release(allocator, block);
             }
         }

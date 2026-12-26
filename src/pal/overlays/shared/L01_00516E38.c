@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
-extern s32 func_00453CE8(void *p);
-extern s32 func_0045E0A0(s32);
-extern s32 func_L01_00516F58(void *object);
-extern void func_L01_00516F88(void *object);
+extern s32 timer_tick_pal(void *p);
+extern s32 message_is_pending(s32);
+extern s32 moby_activate_if_idle(void *object);
+extern void message_pick_and_request(void *object);
 extern void func_L01_00517380(void *object);
-extern void func_L01_00572880(s16 a, s32 b);
+extern void message_cancel_pal(s16 a, s32 b);
 extern void func_00474368(u8 *object, s32 new_state, s32 param);
 extern s32 D_0021E8A4;
-extern s32 D_0021E8A8;
+extern s32 coop_campaign_active;
 extern s32 current_mission;
 extern s16 message_candidates[];
-extern s32 D_00269A40[];
+extern s32 current_zone_index[];
 
 /* Updates one object: on state 1 it sets the flag at +0xBE and runs its helpers, then clears the entries at `message_candidates` when the counter is high enough. */
 void func_L01_00516E38(u8 *object)
@@ -26,7 +28,7 @@ void func_L01_00516E38(u8 *object)
     u8 *end;
 
     slot = *(s32 **)(object + 0xAC);
-    if (func_L01_00516F58(object) == 0) {
+    if (moby_activate_if_idle(object) == 0) {
         if (object[0x20] == 1) {
             flags = object[0xBE];
             if (((flags ^ 1) & 1) != 0) {
@@ -37,12 +39,12 @@ void func_L01_00516E38(u8 *object)
             }
             if (set != 0) {
                 *slot = 2250;
-                if (D_0021E8A4 == 0 && D_0021E8A8 == 0) {
+                if (D_0021E8A4 == 0 && coop_campaign_active == 0) {
                     func_L01_00517380(object);
                 }
             }
-            if (func_00453CE8(slot) != 0) {
-                func_L01_00516F88(object);
+            if (timer_tick_pal(slot) != 0) {
+                message_pick_and_request(object);
                 func_00474368(object, 2, -1);
                 count = current_mission;
             } else {
@@ -52,12 +54,12 @@ void func_L01_00516E38(u8 *object)
             count = current_mission;
         }
         big = count >= 8;
-        if (big || D_00269A40[0] != 0) {
+        if (big || current_zone_index[0] != 0) {
             entry = (u8 *)message_candidates;
             end = entry + 0x78;
             do {
-                if (func_0045E0A0(*(s16 *)entry) != 0) {
-                    func_L01_00572880(*(s16 *)entry, 0);
+                if (message_is_pending(*(s16 *)entry) != 0) {
+                    message_cancel_pal(*(s16 *)entry, 0);
                 }
                 entry += 0x14;
             } while ((s32)entry < (s32)end);

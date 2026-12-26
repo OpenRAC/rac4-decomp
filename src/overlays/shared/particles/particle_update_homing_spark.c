@@ -34,11 +34,11 @@ typedef struct {
 } Particle;
 
 extern s32 is_multiplayer;
-extern u8 *D_0021E698;
+extern u8 *local_hero;
 f32 homing_spark_swirl_speed = 0.2f;
-extern void func_004EDD90(vu0_q *dst, vu0_q *src, s32 flags);
-extern vu0_q func_0047ACC0(u128 v, s32 flags);
-extern s32 func_L00_006954F0(vu0_q v, f32 radius);
+extern void platform_carry_point(vu0_q *dst, vu0_q *src, s32 flags);
+extern vu0_q gravity_get_direction(u128 v, s32 flags);
+extern s32 vector_xy_both_below(vu0_q v, f32 radius);
 extern s32 timer_tick_short(s16 *timer);
 extern void particle_free(Particle *particle);
 
@@ -108,7 +108,7 @@ void particle_update_homing_spark(Particle *particle) {
     particle->color = (alpha << 24) | (particle->color & 0xFFFFFF);
     set_step(&step, vars->velocity);
     particle->position = vu0_add_xyz(particle->position, step);
-    func_004EDD90(&particle->position, &particle->position, 0);
+    platform_carry_point(&particle->position, &particle->position, 0);
     if (vars->target != 0) {
         vu0_q offset = vu0_sub_xyz(vars->target->position, particle->position);
 
@@ -118,13 +118,13 @@ void particle_update_homing_spark(Particle *particle) {
             u128 frame;
 
             if (is_multiplayer == 0) {
-                side = vu0_cross_xyz(offset, *(vu0_q *)(D_0021E698 + 0x270), offset);
+                side = vu0_cross_xyz(offset, *(vu0_q *)(local_hero + 0x270), offset);
             } else {
-                side = vu0_cross_xyz(offset, func_0047ACC0(frame, 0), offset);
+                side = vu0_cross_xyz(offset, gravity_get_direction(frame, 0), offset);
             }
             side = resized(side, homing_spark_swirl_speed);
             particle->position = vu0_add_xyz(particle->position, side);
-            if (func_L00_006954F0(offset, 0.500001f)) {
+            if (vector_xy_both_below(offset, 0.500001f)) {
                 push = resized_open(offset, 0.03f);
             } else {
                 push = vu0_resize_at(&offset, length_of(step));

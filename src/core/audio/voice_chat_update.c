@@ -36,39 +36,39 @@ typedef struct {
 } Peers;
 
 extern Profile online_session_state;
-extern Stream D_002120D0;
+extern Stream voice_send_stream;
 extern s32 voice_player_sounds[];
 extern u8 D_0021DC00[];
-extern s32 D_0021DBDC;
+extern s32 net_voice_status_message_type;
 extern Peers *match_setup;
-extern s32 D_0021DF60;
-extern s32 D_0021E054;
+extern s32 target_frame_rate;
+extern s32 voice_vblank_count;
 extern s32 voice_playback_queued_us;
 extern u8 D_0021B2D0[6][320];
 
-s32 D_0021E098 = 0;
-s32 D_0021E09C = 0;
-s32 D_0021E0A0 = 6;
-void *D_0021E0A4 = NULL;
-s32 D_0021E0AC = 0;
-s32 *D_0021E0B0 = NULL;
-s32 D_0021E0C0 = 0;
-s32 D_0021E0C4 = 0;
+s32 voice_chat_update_count = 0;
+s32 voice_local_is_talking = 0;
+s32 voice_decode_blocks_remaining = 6;
+void *voice_codec = NULL;
+s32 voice_roster_count = 0;
+s32 *voice_roster_ids = NULL;
+s32 voice_capture_started = 0;
+s32 voice_send_start_time = 0;
 s32 D_0021E0C8 = 0;
-u8 D_0021E0CC = 0;
-s32 D_0021E0D0 = -1;
-extern s32 D_0021DC10;
+u8 voice_was_ready_to_send = 0;
+s32 voice_last_playback_vblank = -1;
+extern s32 voice_dme_status;
 
-extern s32 func_00161448(void);
-extern s32 func_001614C0(s32 *);
+extern s32 voice_headset_poll_connection(void);
+extern s32 voice_capture_start(s32 *);
 extern s32 voice_headset_is_open(void);
-extern s32 func_00162908(s32);
-extern s32 func_00162D60(void);
-extern s32 func_00162DC0(void *, u8 *);
+extern s32 voice_roster_find_player(s32);
+extern s32 voice_playback_has_audio(void);
+extern s32 voice_playback_decode(void *, u8 *);
 extern s32 voice_playback_next_block(void);
-extern void func_00163300(void);
-extern s32 func_00163290(s32);
-extern void func_00161CF0(void);
+extern void voice_playback_queues_expire(void);
+extern s32 voice_playback_queue_is_free(s32);
+extern void voice_headset_update(void);
 extern s32 dme_get_stream(s32, s32, s32);
 extern s32 dme_get_voice_status(s32, s32);
 extern s32 dme_stop_stream(s32, s32);
@@ -101,13 +101,13 @@ void voice_chat_update(void)
         if (!connection)
             return;
     }
-    D_0021E098++;
-    D_002120D0.active = 0;
-    func_00161448();
-    dme_get_stream(connection, D_002120D0.channel, (s32)D_0021DC00);
-    dme_get_voice_status(connection, (s32)&D_0021DC10);
-    if (!D_0021E0C0)
-        func_001614C0(&D_0021E0C0);
+    voice_chat_update_count++;
+    voice_send_stream.active = 0;
+    voice_headset_poll_connection();
+    dme_get_stream(connection, voice_send_stream.channel, (s32)D_0021DC00);
+    dme_get_voice_status(connection, (s32)&voice_dme_status);
+    if (!voice_capture_started)
+        voice_capture_start(&voice_capture_started);
     if (primary) {
         s32 found;
         s32 i;
@@ -118,66 +118,66 @@ void voice_chat_update(void)
                 found = 1;
         }
         if (!found)
-            D_0021E09C = 0;
+            voice_local_is_talking = 0;
     } else {
         s32 found;
         s32 i;
         dme_my_index((s32)&id, online_session_state.secondary);
-        id = func_00162908(id);
+        id = voice_roster_find_player(id);
         found = 0;
-        for (i = 0; !found && i < D_0021E0AC; i++) {
-            if (D_0021E0B0[i] != -1 && D_0021E0B0[i] != id)
+        for (i = 0; !found && i < voice_roster_count; i++) {
+            if (voice_roster_ids[i] != -1 && voice_roster_ids[i] != id)
                 found = 1;
         }
         if (!found)
-            D_0021E09C = 0;
+            voice_local_is_talking = 0;
     }
-    if (D_0021E09C && D_0021E0C0 && voice_headset_is_open())
+    if (voice_local_is_talking && voice_capture_started && voice_headset_is_open())
         ready = 1;
     else
         ready = 0;
-    if (!D_0021E0CC) {
+    if (!voice_was_ready_to_send) {
         if (ready) {
-            if (!D_002120D0.state && D_0021DC10 == 1 && voice_headset_is_open())
-                D_002120D0.state = 2;
+            if (!voice_send_stream.state && voice_dme_status == 1 && voice_headset_is_open())
+                voice_send_stream.state = 2;
         } else {
             goto reset;
         }
     } else if (ready) {
-        if (D_0021E0C0 == 1 && D_002120D0.state == 2) {
-            dme_get_local_time(&D_0021E0C4);
-            D_002120D0.state = 1;
+        if (voice_capture_started == 1 && voice_send_stream.state == 2) {
+            dme_get_local_time(&voice_send_start_time);
+            voice_send_stream.state = 1;
         }
-    } else if (D_002120D0.state == 1) {
-        dme_stop_stream(connection, D_002120D0.id);
-        D_002120D0.ticks = 0;
-        D_002120D0.state = 0;
-        D_0021E0C4 = 0;
-    } else if (D_002120D0.state == 2) {
-        D_002120D0.ticks = 0;
-        D_002120D0.state = 0;
-        D_0021E0C4 = 0;
+    } else if (voice_send_stream.state == 1) {
+        dme_stop_stream(connection, voice_send_stream.id);
+        voice_send_stream.ticks = 0;
+        voice_send_stream.state = 0;
+        voice_send_start_time = 0;
+    } else if (voice_send_stream.state == 2) {
+        voice_send_stream.ticks = 0;
+        voice_send_stream.state = 0;
+        voice_send_start_time = 0;
     }
     goto update;
 reset:
-    if (D_002120D0.state) {
-        D_002120D0.ticks = 0;
-        D_002120D0.state = 0;
-        D_0021E0C4 = 0;
+    if (voice_send_stream.state) {
+        voice_send_stream.ticks = 0;
+        voice_send_stream.state = 0;
+        voice_send_start_time = 0;
     }
 update:
     dme_get_local_time(&D_0021E0C8);
-    if (D_0021E098 % 30 == 0 && D_002120D0.state == 1)
-        D_002120D0.ticks++;
-    D_0021E0CC = ready;
-    if ((D_0021E0D0 != D_0021E054 || D_0021DF60 == 30 || *hero_count_ptr >= 2) && voice_playback_queued_us < 120000 && func_00162D60()) {
-        block = D_0021B2D0[6 - D_0021E0A0];
-        D_0021E0D0 = D_0021E054;
+    if (voice_chat_update_count % 30 == 0 && voice_send_stream.state == 1)
+        voice_send_stream.ticks++;
+    voice_was_ready_to_send = ready;
+    if ((voice_last_playback_vblank != voice_vblank_count || target_frame_rate == 30 || *hero_count_ptr >= 2) && voice_playback_queued_us < 120000 && voice_playback_has_audio()) {
+        block = D_0021B2D0[6 - voice_decode_blocks_remaining];
+        voice_last_playback_vblank = voice_vblank_count;
         idx = 1;
         do {
             --idx;
-            func_00162DC0(D_0021E0A4, block);
-            if (--D_0021E0A0 == 0)
+            voice_playback_decode(voice_codec, block);
+            if (--voice_decode_blocks_remaining == 0)
                 goto complete;
         } while (idx);
         goto flush;
@@ -186,19 +186,19 @@ complete:
             destination = (void *)voice_playback_next_block();
             if (destination) {
                 __builtin_memcpy(destination, D_0021B2D0, sizeof(D_0021B2D0));
-                D_0021E0A0 = 6;
+                voice_decode_blocks_remaining = 6;
             }
         }
 flush:
         online_session_state.flush = 1;
     }
-    func_00163300();
+    voice_playback_queues_expire();
     for (i = 0; i < 10; i++) {
-        if (voice_player_sounds[i] != -1 && func_00163290(voice_player_sounds[i]) == 1)
+        if (voice_player_sounds[i] != -1 && voice_playback_queue_is_free(voice_player_sounds[i]) == 1)
             voice_player_sounds[i] = -1;
     }
-    func_00161CF0();
-    if (primary && D_0021E054 % 60 == 0) {
+    voice_headset_update();
+    if (primary && voice_vblank_count % 60 == 0) {
         status = voice_headset_is_open();
         if (online_session_state.host) {
             Peers *peers = match_setup;
@@ -213,7 +213,7 @@ flush:
             message = status;
             if (online_session_state.offline)
                 return;
-            dme_send_app(online_session_state.kind | 0x50, connection, online_session_state.slot, D_0021DBDC, 4, &message);
+            dme_send_app(online_session_state.kind | 0x50, connection, online_session_state.slot, net_voice_status_message_type, 4, &message);
         }
     }
 }

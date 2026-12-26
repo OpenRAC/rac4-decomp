@@ -2,132 +2,132 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct Type2 Type2;
-struct Type2 {
-    struct Type3 *f0;
-    f32 f4;
+typedef struct AnimLayer AnimLayer;
+struct AnimLayer {
+    struct AnimSequence *f0;
+    f32 frame;
     s32 f8;
-    u16 fC;
+    u16 key;
     char padE[2];
-    Type2 *f10;
+    AnimLayer *next;
     char pad14;
-    u8 f15;
+    u8 anim_flags;
     u8 f16;
     u8 f17;
-    f32 f18;
-    f32 f1C;
+    f32 weight;
+    f32 weight_step;
 };
 
-typedef struct Type4 {
+typedef struct AnimKey {
     u16 f0;
     u16 f2;
-} Type4;
+} AnimKey;
 
-typedef struct Type3 {
+typedef struct AnimSequence {
     char pad0[0x11];
     u8 f11;
     u8 f12;
     char pad13[0xD];
-    Type4 f20[0];
-} Type3;
+    AnimKey keys[0];
+} AnimSequence;
 
-typedef struct Type1 {
+typedef struct Moby {
     char pad0[0x24];
-    void *f24;
+    void *moby_class;
     char pad28[0x18];
-    Type3 *f40;
-    f32 f44;
-    f32 f48;
-    u16 f4C;
+    AnimSequence *sequence;
+    f32 frame;
+    f32 playback_rate;
+    u16 key;
     char pad4E[2];
-    Type2 *f50;
-    u8 f54;
-    u8 f55;
+    AnimLayer *anim_layers;
+    u8 anim_index;
+    u8 anim_flags;
     char pad56[2];
     s32 f58;
     char pad5C[0x10];
     u8 f6C;
     u8 f6D;
-} Type1;
+} Moby;
 
 extern void *anim_layer_alloc(u8 *object);
-extern void func_0046FBA0(void *a0, void *a1);
+extern void anim_cache_capture_pose(void *a0, void *a1);
 extern void anim_layer_free(u8 *entry);
 extern void moby_update_pose(u8 *arg0);
 
 /* Fade the blend weight, then unlink and free the record when it expires. */
-void moby_fade_out_anim_layer(Type1 *moby, Type2 *layer, s32 frames) {
-    Type2 **p;
-    Type2 *cur;
+void moby_fade_out_anim_layer(Moby *moby, AnimLayer *layer, s32 frames) {
+    AnimLayer **p;
+    AnimLayer *cur;
 
     if (frames > 0) {
-        layer->f1C = 1.0f / frames;
-        layer->f18 -= layer->f1C;
-        if (!(layer->f18 <= 0.0f)) {
+        layer->weight_step = 1.0f / frames;
+        layer->weight -= layer->weight_step;
+        if (!(layer->weight <= 0.0f)) {
             return;
         }
     }
-    p = &moby->f50;
+    p = &moby->anim_layers;
     while (1) {
         cur = *p;
         if (cur == NULL) {
             break;
         }
         if (cur == layer) {
-            *p = layer->f10;
+            *p = layer->next;
             anim_layer_free((u8 *)layer);
             break;
         }
-        p = &cur->f10;
+        p = &cur->next;
     }
 }
 
-static inline Type4 *anim_keys(Type3 *anim) {
-    return anim->f20;
+static inline AnimKey *anim_keys(AnimSequence *anim) {
+    return anim->keys;
 }
 
 /* Set the animation and frame key. Keep the previous pose for a multi-frame blend. */
-void moby_start_anim_blend(Type1 *moby, Type3 *anim, s32 sequence, f32 frame, s32 blend_frames) {
-    Type2 *e;
-    Type2 **p;
-    Type2 *cur;
+void moby_start_anim_blend(Moby *moby, AnimSequence *anim, s32 sequence, f32 frame, s32 blend_frames) {
+    AnimLayer *e;
+    AnimLayer **p;
+    AnimLayer *cur;
     f32 inv;
 
     if (blend_frames >= 2) {
         e = anim_layer_alloc((u8 *)moby);
         if (e != NULL) {
             inv = 1.0f / blend_frames;
-            e->f10 = moby->f50;
-            moby->f50 = e;
-            e->f0 = moby->f40;
-            e->f4 = moby->f44;
+            e->next = moby->anim_layers;
+            moby->anim_layers = e;
+            e->f0 = moby->sequence;
+            e->frame = moby->frame;
             e->f8 = 0;
-            e->fC = moby->f4C;
-            e->f15 = moby->f55;
+            e->key = moby->key;
+            e->anim_flags = moby->anim_flags;
             e->f16 = 0xFF;
-            e->f18 = 1.0f - inv;
+            e->weight = 1.0f - inv;
             e->f17 = 0xFF;
-            e->f1C = inv;
-            func_0046FBA0(e, moby->f24);
+            e->weight_step = inv;
+            anim_cache_capture_pose(e, moby->moby_class);
         }
     } else {
-        p = &moby->f50;
+        p = &moby->anim_layers;
         while (*p != NULL) {
             cur = *p;
-            if (cur->f1C > 0.0f) {
-                *p = cur->f10;
+            if (cur->weight_step > 0.0f) {
+                *p = cur->next;
                 anim_layer_free((u8 *)cur);
             } else {
-                p = &cur->f10;
+                p = &cur->next;
             }
         }
     }
-    moby->f54 = sequence;
-    moby->f40 = anim;
-    moby->f48 = 1.0f;
-    moby->f44 = frame;
-    moby->f55 = 0;
-    moby->f4C = anim_keys(anim)[(s32)frame].f0;
+    moby->anim_index = sequence;
+    moby->sequence = anim;
+    moby->playback_rate = 1.0f;
+    moby->frame = frame;
+    moby->anim_flags = 0;
+    moby->key = anim_keys(anim)[(s32)frame].f0;
     moby->f6C = anim->f12;
     moby->f6D = anim->f11;
     if (moby->f58 != 0) {

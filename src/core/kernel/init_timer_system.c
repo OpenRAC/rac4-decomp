@@ -4,27 +4,27 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 {
-    struct Type1 *f0;
+typedef struct TimerAlarm {
+    struct TimerAlarm *next;
     u8 pad4[0x40 - 4];
-} Type1;
+} TimerAlarm;
 typedef struct {
-    u64 f0;
+    u64 overflow_count;
     int id;
     int fC;
-    int f10;
-    Type1 *f14;
-} Type2;
-extern Type2 timer_system_state;
-extern Type1 timer_counter_pool[];
+    int allocated_count;
+    TimerAlarm *free_list;
+} TimerSystem;
+extern TimerSystem timer_system_state;
+extern TimerAlarm timer_counter_pool[];
 extern s32 libc_memset();
-extern void func_0012E8C8(void);
-extern int func_00126890(int var1, void *var2, int f0, void *arg);
-extern int func_00127668(int var1);
+extern void init_alarm_pool(void);
+extern int add_intc_handler_arg(int var1, void *var2, int f0, void *arg);
+extern int enable_intc_safe(int var1);
 extern void set_timer2_count(int n);
-extern void func_0012DC10(int n);
+extern void set_timer2_mode(int n);
 extern void set_timer2_compare(int n);
-extern int func_0012E078();
+extern int timer_interrupt_handler();
 int disable_interrupts(void);
 int enable_interrupts(void);
 
@@ -41,16 +41,16 @@ int init_timer_system(int clock_mode)
     if (timer_system_state.id >= 0) {
         return 0x80008001;
     }
-    timer_system_state.f0 = 0;
-    timer_system_state.f10 = 0;
+    timer_system_state.overflow_count = 0;
+    timer_system_state.allocated_count = 0;
     libc_memset(timer_counter_pool, 0, 0x2000);
-    timer_system_state.f14 = timer_counter_pool;
+    timer_system_state.free_list = timer_counter_pool;
     for (i = 0x7F; i >= 0; i--) {
-        timer_counter_pool[i].f0 = &timer_counter_pool[i + 1];
+        timer_counter_pool[i].next = &timer_counter_pool[i + 1];
     }
-    timer_counter_pool[0x7F].f0 = 0;
-    func_0012E8C8();
-    handler_id = func_00126890(0xB, func_0012E078, 0, 0);
+    timer_counter_pool[0x7F].next = 0;
+    init_alarm_pool();
+    handler_id = add_intc_handler_arg(0xB, timer_interrupt_handler, 0, 0);
     if (handler_id < 0) {
         return 0x80009021;
     }
@@ -64,8 +64,8 @@ int init_timer_system(int clock_mode)
         mode |= 0xC80;
         set_timer2_compare(0xFFFF);
     }
-    func_0012DC10(mode);
-    func_00127668(0xB);
+    set_timer2_mode(mode);
+    enable_intc_safe(0xB);
     if (interrupts_were_on) {
         enable_interrupts();
     }

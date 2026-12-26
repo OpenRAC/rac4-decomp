@@ -10,21 +10,21 @@ typedef struct {
     f32 max_speed;
     u8 pad10[0x34 - 0x10];
     s32 f34;
-} Rope;
+} SwingRope;
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Rope *rope;
+    SwingRope *rope;
     u8 padB0[0xF8 - 0xB0];
     f32 yaw;
 } Target;
 
 typedef struct {
     u8 pad00[0x54];
-    u8 f54;
-} Info;
+    u8 anim_id;
+} Moby;
 
 typedef struct {
     u8 pad0000[0xA0];
@@ -38,13 +38,13 @@ typedef struct {
     u8 pad0160[0x2CC - 0x160];
     f32 height_above_ground;
     u8 pad02D0[0x2FE - 0x2D0];
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad0300[0x370 - 0x300];
     s32 state_frames;
     u8 pad0374[0x640 - 0x374];
     f32 anim_speed;
     u8 pad0644[0x648 - 0x644];
-    s32 f648;
+    s32 anim_flags;
     u8 pad064C[0x17A0 - 0x64C];
     f32 target_yaw;
     u8 pad17A4[0x1ED4 - 0x17A4];
@@ -55,7 +55,7 @@ typedef struct {
     f32 rope_length;
     f32 rope_length_velocity;
     f32 swing_yaw;
-    f32 f1EF0;
+    f32 swing_gravity;
     f32 f1EF4;
     f32 f1EF8;
     s16 f1EFC;
@@ -69,27 +69,27 @@ typedef struct {
     u8 pad25C8[0x2E08 - 0x25C8];
     f32 stick_amount;
     u8 pad2E0C[0x2EF0 - 0x2E0C];
-    Info *moby;
+    Moby *moby;
 } Hero;
 
 typedef struct {
     f32 value;
 } Rate;
 
-extern Rate D_0021DE74;
+extern Rate hero_motion_rate_scale;
 extern Rate seconds_per_frame;
 extern Rate seconds_per_frame_squared;
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
 extern void hero_read_stick_movement(Hero *, s32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_set_anim(Hero *, s32, s32, f32, s32);
-extern void func_005253B8(Hero *, vu0_q *, vu0_q *, f32);
-extern f32 func_00525D80(Hero *, vu0_q *);
+extern void hero_apply_gravity(Hero *, vu0_q *, vu0_q *, f32);
+extern f32 hero_get_point_height(Hero *, vu0_q *);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -208,8 +208,8 @@ void hero_swing_update(Hero *hero) {
     s32 below;
     vu0_q way, at, rope, offset, raw;
 
-    if (hero->f648 & 2) {
-        if (hero->moby->f54 == 0x1F) {
+    if (hero->anim_flags & 2) {
+        if (hero->moby->anim_id == 0x1F) {
             hero_set_anim(hero, 0x20, 10, 10.0f, 0);
             hero->anim_speed = 0.3f;
         }
@@ -219,13 +219,13 @@ void hero_swing_update(Hero *hero) {
         if (hero->swing_target->rope->f34 != 0) {
             heading = hero->swing_target->yaw;
             if (90.0f < angle_distance(heading, hero->rotation[2])) {
-                heading = func_00454328(heading, 3.1415927f);
+                heading = angle_add_pal(heading, 3.1415927f);
             }
-            angle_spring_step(&hero->swing_yaw, &hero->f1EF8, heading, paced(D_0021DE74.value, 0.02f, hero->time_scale),
-                          paced(D_0021DE74.value, 0.3f, hero->time_scale), 0.0f, 0);
+            angle_spring_step(&hero->swing_yaw, &hero->f1EF8, heading, paced(hero_motion_rate_scale.value, 0.02f, hero->time_scale),
+                          paced(hero_motion_rate_scale.value, 0.3f, hero->time_scale), 0.0f, 0);
         }
         hero->target_yaw = hero->swing_yaw;
-        hero_turn_to_heading(hero, 0, paced(D_0021DE74.value, 0.02f, hero->time_scale), paced(D_0021DE74.value, 0.3f, hero->time_scale),
+        hero_turn_to_heading(hero, 0, paced(hero_motion_rate_scale.value, 0.02f, hero->time_scale), paced(hero_motion_rate_scale.value, 0.3f, hero->time_scale),
                       paced(seconds_per_frame.value, 4.712389f, hero->time_scale));
         rope = vu0_sub_xyz(hero->swing_target->position, hero->position);
         way = rope;
@@ -244,13 +244,13 @@ void hero_swing_update(Hero *hero) {
             swap_rows(inverse, inverse);
 
             rope = turned(rope, inverse);
-            tilt[0] = -func_00454208(sqrt_asm(vec_x(rope) * vec_x(rope) + vec_z(rope) * vec_z(rope)), vec_y(rope));
-            tilt[1] = func_00454208(vec_z(rope), vec_x(rope));
+            tilt[0] = -math_atan2_pal(sqrt_asm(vec_x(rope) * vec_x(rope) + vec_z(rope) * vec_z(rope)), vec_y(rope));
+            tilt[1] = math_atan2_pal(vec_z(rope), vec_x(rope));
         }
-        angle_spring_step(&hero->rotation[1], &hero->fC0[1], tilt[1], paced(D_0021DE74.value, 0.04f, hero->time_scale),
-                      paced(D_0021DE74.value, 0.2f, hero->time_scale), paced(seconds_per_frame.value, 9.599311f, hero->time_scale), 0);
-        angle_spring_step(&hero->rotation[0], &hero->fC0[0], tilt[0], paced(D_0021DE74.value, 0.04f, hero->time_scale),
-                      paced(D_0021DE74.value, 0.2f, hero->time_scale), paced(seconds_per_frame.value, 9.599311f, hero->time_scale), 0);
+        angle_spring_step(&hero->rotation[1], &hero->fC0[1], tilt[1], paced(hero_motion_rate_scale.value, 0.04f, hero->time_scale),
+                      paced(hero_motion_rate_scale.value, 0.2f, hero->time_scale), paced(seconds_per_frame.value, 9.599311f, hero->time_scale), 0);
+        angle_spring_step(&hero->rotation[0], &hero->fC0[0], tilt[0], paced(hero_motion_rate_scale.value, 0.04f, hero->time_scale),
+                      paced(hero_motion_rate_scale.value, 0.2f, hero->time_scale), paced(seconds_per_frame.value, 9.599311f, hero->time_scale), 0);
         below = vu0_lane_z(hero->position) < ((f32 *)&hero->swing_target->position)[2];
         if (hero->is_swinging != 0) {
             if (below != 0 && hero->state_frames > 0x21 && 0.25f < hero->stick_amount) {
@@ -271,9 +271,9 @@ void hero_swing_update(Hero *hero) {
                 vu0_q drag;
 
                 if (is_loose(hero)) {
-                    func_005253B8(hero, &hero->velocity, &hero->f150, paced(seconds_per_frame_squared.value, 40.0f, hero->time_scale) * hero->time_scale);
-                    if (hero->is_first_pull != 0 && 0.0f < func_00525D80(hero, &hero->velocity)) {
-                        func_005253B8(hero, &hero->velocity, &hero->velocity, paced(seconds_per_frame_squared.value, 57.0f, hero->time_scale));
+                    hero_apply_gravity(hero, &hero->velocity, &hero->f150, paced(seconds_per_frame_squared.value, 40.0f, hero->time_scale) * hero->time_scale);
+                    if (hero->is_first_pull != 0 && 0.0f < hero_get_point_height(hero, &hero->velocity)) {
+                        hero_apply_gravity(hero, &hero->velocity, &hero->velocity, paced(seconds_per_frame_squared.value, 57.0f, hero->time_scale));
                     }
                 }
                 {
@@ -286,7 +286,7 @@ void hero_swing_update(Hero *hero) {
             }
         }
         if (hero->swing_target != 0 && hero->swing_target->rope != 0) {
-            Rope *line = hero->swing_target->rope;
+            SwingRope *line = hero->swing_target->rope;
             f32 speed = length_xyz(hero->velocity);
 
             limit = line->max_speed * hero->time_scale;
@@ -295,7 +295,7 @@ void hero_swing_update(Hero *hero) {
                 hero->velocity = vu0_resize_at(&hero->velocity, speed);
             }
         }
-        flat_direction(&at, func_00454328(hero->rotation[2], -1.5707964f), 0.15f);
+        flat_direction(&at, angle_add_pal(hero->rotation[2], -1.5707964f), 0.15f);
         at = vu0_add_xyz(at, hero->position);
         offset = vu0_sub_xyz(vu0_add_xyz(at, hero->velocity), hero->swing_target->position);
         offset = vu0_resize_at(&offset, hero->rope_length);
@@ -317,13 +317,13 @@ void hero_swing_update(Hero *hero) {
             if (pace < limit) {
                 vu0_q push;
 
-                game_spring(&pace, &hero->f1EF4, limit, paced(D_0021DE74.value, 0.047f, hero->time_scale),
-                              paced(D_0021DE74.value, 0.3f, hero->time_scale), 0.0f);
+                game_spring(&pace, &hero->f1EF4, limit, paced(hero_motion_rate_scale.value, 0.047f, hero->time_scale),
+                              paced(hero_motion_rate_scale.value, 0.3f, hero->time_scale), 0.0f);
                 flat_direction(&push, hero->swing_yaw, hero->f1EF4);
                 hero->velocity = vu0_add_xyz(hero->velocity, push);
             }
         }
-        if (hero->is_swinging != 0 && hero->f2FE != 0 && has_turned(hero, rise)) {
+        if (hero->is_swinging != 0 && hero->airborne_frames != 0 && has_turned(hero, rise)) {
             hero->is_first_pull = 0;
         }
     }

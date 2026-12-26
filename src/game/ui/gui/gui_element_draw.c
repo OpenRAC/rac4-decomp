@@ -1,41 +1,41 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct Type1 Type1;
-typedef struct Type2 Type2;
-struct Type2 {
+typedef struct GuiElement GuiElement;
+typedef struct GuiElementVtable GuiElementVtable;
+struct GuiElementVtable {
     char _p0[0x1C];
-    void (*f1C)(Type1 *, f32);
+    void (*draw)(GuiElement *, f32);
 };
-struct Type1 {
+struct GuiElement {
     char _p0[0x8];
-    Type2 *f8;
-    s32 fC;
+    GuiElementVtable *vtable;
+    s32 flags;
     char _p10[0x1C];
-    f32 f2C;
+    f32 alpha;
 };
 
-s32 func_00501940();
-s32 func_00501960();
+s32 gui_draw_begin_uploads();
+s32 gui_draw_close_section();
 
 /* Draws the element through its draw method when it is visible and its combined alpha is above
    0.001, then restores two render settings if flag 0x4000 is set. */
-void gui_element_draw(Type1 *element, f32 alpha) {
+void gui_element_draw(GuiElement *element, f32 alpha) {
     f32 temp_f1;
     f32 var_f12;
 
     var_f12 = alpha;
-    if ((element->fC & 1) && (var_f12 > 0.001f)) {
-        temp_f1 = element->f2C;
+    if ((element->flags & 1) && (var_f12 > 0.001f)) {
+        temp_f1 = element->alpha;
         if (temp_f1 > 0.001f) {
             if (temp_f1 < 0.999f) {
                 var_f12 *= temp_f1;
             }
-            element->f8->f1C(element, var_f12);
+            element->vtable->draw(element, var_f12);
         }
     }
-    if (element->fC & 0x4000) {
-        func_00501960();
-        func_00501940();
+    if (element->flags & 0x4000) {
+        gui_draw_close_section();
+        gui_draw_begin_uploads();
     }
 }

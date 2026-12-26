@@ -1,21 +1,21 @@
 /* cflags: @ee29 -O2 -G0 */
-/* Twin of func_0012C888 (identical code apart from one argument). */
+/* Twin of `lf_stop_module` (identical code apart from one argument). */
 #include "common.h"
 #include "names/core.h"
 #include "names/resident_data.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 module_address;
+    s32 args_size;
     char f8[0xFC];
-    char f104[0xFC];
-} Type1;
+    char args[0xFC];
+} LoadModuleRequest;
 
 typedef struct {
     char f0[0xFC];
-} Type2;
+} ModuleArgumentBlock;
 
-extern Type1 loadfile_rpc_buffer;
+extern LoadModuleRequest loadfile_rpc_buffer;
 extern u8 loadfile_rpc_client[];
 extern s32 lf_bind();
 extern s32 lf_version_mismatch();
@@ -33,24 +33,24 @@ s32 _sceSifLoadModuleBuffer(s32 module_address, s32 args_size, s32 args, s32 *mo
     if (lf_version_mismatch() != 0) {
         return 0xFFFEFFFC;
     }
-    loadfile_rpc_buffer.f0 = module_address;
+    loadfile_rpc_buffer.module_address = module_address;
     if (args != 0) {
         if (args_size > 0xFC) {
-            *(Type2 *)loadfile_rpc_buffer.f104 = *(Type2 *)args;
-            loadfile_rpc_buffer.f4 = 0xFC;
+            *(ModuleArgumentBlock *)loadfile_rpc_buffer.args = *(ModuleArgumentBlock *)args;
+            loadfile_rpc_buffer.args_size = 0xFC;
         } else {
-            libc_memcpy(loadfile_rpc_buffer.f104, (void *)args, args_size);
-            loadfile_rpc_buffer.f4 = args_size;
+            libc_memcpy(loadfile_rpc_buffer.args, (void *)args, args_size);
+            loadfile_rpc_buffer.args_size = args_size;
         }
     } else {
-        loadfile_rpc_buffer.f4 = 0;
+        loadfile_rpc_buffer.args_size = 0;
     }
     if (sce_sif_call_rpc(loadfile_rpc_client, 6, 0, &loadfile_rpc_buffer, 0x200, &loadfile_rpc_buffer, 8, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
     {
-        s32 result = loadfile_rpc_buffer.f0;
-        *module_result = loadfile_rpc_buffer.f4;
+        s32 result = loadfile_rpc_buffer.module_address;
+        *module_result = loadfile_rpc_buffer.args_size;
         return result;
     }
 }

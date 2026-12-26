@@ -33,7 +33,7 @@ typedef struct {
 f32 flutter_piece_drag[1] = { 0.97f };
 extern f32 angle_add(f32, f32);
 extern s32 timer_tick(void *);
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_delete(u8 *);
 
 static __inline__ vu0_q mul_x(vu0_q v, vu0_q k) {
@@ -77,7 +77,7 @@ void flutter_piece_update(FlutterPieceMoby *moby) {
         moby_delete((u8 *)moby);
         return;
     }
-    if (pvars->life_frames < 30 && func_00453568(&moby->opacity) != 0) {
+    if (pvars->life_frames < 30 && timer_tick_byte(&moby->opacity) != 0) {
         moby_delete((u8 *)moby);
     }
 }

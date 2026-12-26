@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -23,7 +24,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x24];
-    f32 f24;
+    f32 scale;
 } Class;
 
 typedef struct {
@@ -36,7 +37,7 @@ typedef struct {
     u8 pad28[0x31 - 0x28];
     u8 f31;
     u8 pad32[2];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x70 - 0x36];
     f32 scale;
     u8 pad74[0xAC - 0x74];
@@ -50,7 +51,7 @@ typedef struct {
     vu0_q f40;
     u8 pad50[0x60 - 0x50];
     vu0_q f60[4];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0xF0 - 0xB0];
     vu0_q fF0;
     u8 pad100[0x190 - 0x100];
@@ -58,7 +59,7 @@ typedef struct {
     u8 pad1A0[0x26E4 - 0x1A0];
     s32 inventory;
     u8 pad26E8[0x2EF0 - 0x26E8];
-    s32 f2EF0;
+    s32 moby;
     u8 pad2EF4[0x2F10 - 0x2EF4];
     s32 index;
 } Player;
@@ -66,44 +67,44 @@ typedef struct {
 typedef struct {
     u8 pad0[0x38];
     s16 f38;
-} Item;
+} WeaponDef;
 
 typedef struct {
     u8 pad0[8];
-    s32 f8;
+    s32 ammo_collected;
     u8 padC[0x2A0 - 0xC];
-} Stats;
+} HeroStats;
 
 typedef struct {
     u8 pad0[0x14];
     f32 f14;
     u8 pad18[0x24 - 0x18];
-} Rate;
+} DifficultyRow;
 
-extern s32 D_0021DE3C;
+extern s32 game_state;
 extern s32 game_frame_count;
 extern s32 game_difficulty;
-extern s32 D_0021EE54;
+extern s32 multiplayer_match_mode;
 extern s32 D_0021EE58;
-extern Player *D_003367B8[];
-extern Stats hero_stats[];
-extern Rate D_L01_003BD588[];
-extern s32 D_L01_00223BEC;
+extern Player *hero_pointers_pal[];
+extern HeroStats hero_stats[];
+extern DifficultyRow D_L01_003BD588[];
+extern s32 ammo_pickup_sound_frame;
 
 extern s32 func_L01_00636CA0(void);
-extern s32 func_0043E758(Moby *);
+extern s32 moby_debris_update(Moby *);
 extern s32 ammo_pickup_find_collector(Moby *, s32);
-extern Player *func_00511CC0(s32);
-extern s32 func_00549368(s32, s32);
-extern s32 func_00549398(s32, s32);
+extern Player *local_hero_get_pal(s32);
+extern s32 weapon_get_ammo_pal(s32, s32);
+extern s32 weapon_get_max_ammo_pal(s32, s32);
 extern void weapon_add_ammo(s32, s32, s32);
-extern Item *func_0054A290__pal(s32, s32);
+extern WeaponDef *func_0054A290__pal(s32, s32);
 extern void func_L00_006216D8(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern f32 func_00476080(f32 *, f32, f32);
-extern void func_0046C6B0(Moby *);
-extern s32 func_L01_00560150(Moby *, s32);
+extern void moby_delete_pal(Moby *);
+extern s32 spheres_intersect(Moby *, s32);
 
 /* The square of the length of v. */
 static __inline__ f32 length_sq(vu0_q v) {
@@ -240,12 +241,12 @@ void ammo_pickup_update(Moby *moby) {
     s32 found, i;
     vu0_q before, offset;
 
-    if (D_0021DE3C == 2) {
+    if (game_state == 2) {
         moby->f31 = 0;
-        moby->f34 |= 1;
+        moby->mode_flags |= 1;
     } else if (func_L01_00636CA0() == 0) {
         moby->f31 = 1;
-        moby->f34 &= 0xFFFE;
+        moby->mode_flags &= 0xFFFE;
     }
     switch (moby->state) {
     case 0:
@@ -265,7 +266,7 @@ void ammo_pickup_update(Moby *moby) {
                 pvars->contact = 0;
             }
             before = pvars->speed;
-            func_0043E758(moby);
+            moby_debris_update(moby);
             limit = pvars->radius;
             limit = limit + limit;
             limit = limit * limit;
@@ -276,9 +277,9 @@ void ammo_pickup_update(Moby *moby) {
                 pvars->rest = 0;
             }
         }
-        if (ammo_pickup_find_collector(moby, moved) != 0 && pvars->player != -1 && func_00511CC0(pvars->player) != 0) {
-            Player *player = func_00511CC0(pvars->player);
-            s32 ammo_before = func_00549368(player->inventory, pvars->item);
+        if (ammo_pickup_find_collector(moby, moved) != 0 && pvars->player != -1 && local_hero_get_pal(pvars->player) != 0) {
+            Player *player = local_hero_get_pal(pvars->player);
+            s32 ammo_before = weapon_get_ammo_pal(player->inventory, pvars->item);
             f32 rate = D_L01_003BD588[game_difficulty].f14;
             f32 amount;
             s32 ammo_added;
@@ -286,8 +287,8 @@ void ammo_pickup_update(Moby *moby) {
             if (pvars->item == 2 || pvars->item == 7) {
                 rate *= 0.5f;
             }
-            amount = rate * func_00549398(player->inventory, pvars->item);
-            if (D_0021EE54 == 0 && D_0021EE58 == 1) {
+            amount = rate * weapon_get_max_ammo_pal(player->inventory, pvars->item);
+            if (multiplayer_match_mode == 0 && D_0021EE58 == 1) {
                 ammo_added = amount * 2.4000001f;
             } else {
                 ammo_added = amount;
@@ -298,19 +299,19 @@ void ammo_pickup_update(Moby *moby) {
                 ammo_added = ammo_added > 1 ? ammo_added : 2;
             }
             weapon_add_ammo(player->inventory, pvars->item, ammo_added);
-            if (D_0021EE54 != 1 && player->index < 2) {
-                hero_stats[player->index].f8 += ammo_added;
+            if (multiplayer_match_mode != 1 && player->index < 2) {
+                hero_stats[player->index].ammo_collected += ammo_added;
             }
-            if (ammo_before < func_00549368(player->inventory, pvars->item)) {
-                ammo_added = func_00549368(player->inventory, pvars->item) - ammo_before;
+            if (ammo_before < weapon_get_ammo_pal(player->inventory, pvars->item)) {
+                ammo_added = weapon_get_ammo_pal(player->inventory, pvars->item) - ammo_before;
                 func_L00_006216D8(pvars->player, func_0054A290__pal(pvars->item, 0)->f38, ammo_added);
             }
             func_00474368(moby, 2, -1);
             qzero_r(&pvars->speed);
             set_f(&pvars->pull, 0.16000001f);
-            if (abs_asm(game_frame_count - D_L01_00223BEC) > 8) {
-                func_004E2EF0(0, 0, moby);
-                D_L01_00223BEC = game_frame_count;
+            if (abs_asm(game_frame_count - ammo_pickup_sound_frame) > 8) {
+                sound_play_moby_pal(0, 0, moby);
+                ammo_pickup_sound_frame = game_frame_count;
             }
         }
         break;
@@ -320,30 +321,30 @@ void ammo_pickup_update(Moby *moby) {
         vu0_q place, step, axis, way, flight;
         s32 acc;
 
-        offset = between(&func_00511CC0(pvars->player)->fA0, &moby->pos);
-        target = 0.0f < height(offset, func_00511CC0(pvars->player)->f60) ? 0.0f : 8.0f;
+        offset = between(&local_hero_get_pal(pvars->player)->position, &moby->pos);
+        target = 0.0f < height(offset, local_hero_get_pal(pvars->player)->f60) ? 0.0f : 8.0f;
         func_00476080(&pvars->pull, target, 0.0096f);
         pull = pvars->pull;
-        step = vu0_resize_copy(func_00511CC0(pvars->player)->f40, pull);
+        step = vu0_resize_copy(local_hero_get_pal(pvars->player)->f40, pull);
         moby->pos = vu0_add_xyz(moby->pos, step);
-        move_by(&moby->pos, &func_00511CC0(pvars->player)->f190);
+        move_by(&moby->pos, &local_hero_get_pal(pvars->player)->f190);
         vu0_store_x(&speed, length_over(pvars->speed));
         func_00476080(&speed, 1.2800001f, 0.0096f);
         place = moby->pos;
-        way = vu0_sub_xyz(func_00511CC0(pvars->player)->fF0, place);
+        way = vu0_sub_xyz(local_hero_get_pal(pvars->player)->fF0, place);
         time = vu0_read_x(length(way)) / speed;
         if (time < 25.0f) {
-            func_00476080(&moby->scale, 0.0f, moby->class_->f24 / 25.0f);
+            func_00476080(&moby->scale, 0.0f, moby->class_->scale / 25.0f);
         }
         if (moby->scale == 0.0f || time <= 1.0f) {
-            func_0046C6B0(moby);
+            moby_delete_pal(moby);
             return;
         }
         flight = resized(way, speed);
         pvars->speed = flight;
         moby->pos = vu0_add_xyz(moby->pos, flight);
         step = pvars->speed;
-        axis = func_00511CC0(pvars->player)->f40;
+        axis = local_hero_get_pal(pvars->player)->f40;
         vu0_cross_onto(&axis, step);
         {
             vu0_q turn, up, from;
@@ -366,8 +367,8 @@ void ammo_pickup_update(Moby *moby) {
     if (moby->state == 1) {
         Player *player;
 
-        for (i = 0, player = D_003367B8[0]; i < 10; player = D_003367B8[++i]) {
-            if (player != 0 && func_L01_00560150(moby, player->f2EF0)) {
+        for (i = 0, player = hero_pointers_pal[0]; i < 10; player = hero_pointers_pal[++i]) {
+            if (player != 0 && spheres_intersect(moby, player->moby)) {
                 found = 1;
             }
         }
@@ -378,8 +379,8 @@ void ammo_pickup_update(Moby *moby) {
         moby->alpha = moby->alpha < 0x7C ? moby->alpha + 4 : 0x80;
     }
     if ((s8)moby->alpha >= 0) {
-        moby->f34 |= 0x2000;
+        moby->mode_flags |= 0x2000;
     } else {
-        moby->f34 &= 0xDFFF;
+        moby->mode_flags &= 0xDFFF;
     }
 }

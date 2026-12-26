@@ -12,11 +12,11 @@ typedef struct {
 } Block;
 extern void fill_words(void *, s32, s32);
 extern void copy_aligned(void *, const void *, s32);
-extern u16 func_00469470(const void *, s32);
+extern u16 save_checksum_bounded(const void *, s32);
 /* Packs the sections of a table, taking element index of each, into destination behind an 8-byte
    header of size and checksum. A section of type 0x1770 is written as zeros. Returns the bytes
    written. */
-s32 func_00469508(u8 *destination, s32 index, const Block *blocks)
+s32 save_section_pack(u8 *destination, s32 index, const Block *blocks)
 {
     s32 size = 0;
     u8 *out = destination + 8;
@@ -47,7 +47,7 @@ s32 func_00469508(u8 *destination, s32 index, const Block *blocks)
     size += 8;
     *(s32 *)(out + 4) = 0;
     *(s32 *)out = -1;
-    *(u32 *)(destination + 4) = func_00469470(destination + 8, size);
+    *(u32 *)(destination + 4) = save_checksum_bounded(destination + 8, size);
     *(s32 *)destination = size;
     return size + 8;
 }

@@ -5,7 +5,7 @@
 #include "names/levels.h"
 
 extern f32 rand_range(f32, f32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 particle_spawn_tailed_streak(vu0_q *, vu0_q *, f32, s32, s32, f32, f32, f32);
 
@@ -52,10 +52,10 @@ void effect_spawn_spark_burst(void *unused, vu0_q position, vu0_q velocity, s32 
 
             change = mul_xyz(velocity, vu0_join(vu0_xy_floats(x, y), vu0_z_float(z)));
         } else {
-            func_00472798(&change, 0.0f, spread);
+            vector_random_speed(&change, 0.0f, spread);
         }
         flight = vu0_add_xyz(velocity, change);
-        func_00472798(&place, 0.0f, radius);
+        vector_random_speed(&place, 0.0f, radius);
         if (normal != NULL) {
             vu0_q n = *normal;
 

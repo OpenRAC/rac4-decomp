@@ -4,7 +4,7 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern s32 D_0021E824;
+extern s32 multiplayer_match_mode;
 extern u8 *hero_pointers[];
 
 typedef union { vu0_q q; f32 x; } Norm;
@@ -41,7 +41,7 @@ void target_pick_near_point(u8 *moby, u8 *candidate, vu0_q *point, vu0_q *dir) {
     vu0_q ones;
     Norm norm;
 
-    if (D_0021E824 != 1) {
+    if (multiplayer_match_mode != 1) {
         range = 14.0f;
     }
     if (candidate && within(&norm, (vu0_q *)(candidate + 0x10), point, range)) {

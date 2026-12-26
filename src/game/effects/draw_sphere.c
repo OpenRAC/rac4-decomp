@@ -13,14 +13,14 @@ extern vu0_q *D_00221270;
 extern struct {
     s32 *colors;
     Uv *uvs;
-} D_00221274;
+} ribbon_strip_colors;
 extern vu0_q camera_position;
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 extern s32 color_mix(s32, s32, f32);
 extern void matrix_cofactor(vu0_q *, const vu0_q *);
-extern void func_004FE1F0(vu0_q *, f32);
+extern void matrix_make_rotation_z(vu0_q *, f32);
 
 /* A vector turned by three rows. */
 static __inline__ vu0_q turned_by(vu0_q v, const vu0_q *m, s32 *acc) {
@@ -155,15 +155,15 @@ void draw_sphere(void *context, vu0_q *matrix, s32 texture, f32 scroll, s32 colo
         amount = amount < 0.0f ? 0.0f : amount;
         shade = color_mix(faded, color, amount);
         for (i = 0; i < vertex_count; i++) {
-            D_00221274.uvs[i].u = (f32)((i / 2) & 1);
+            ribbon_strip_colors.uvs[i].u = (f32)((i / 2) & 1);
             if ((i ^ 1) & 1) {
                 keep(&D_00221270[i], place);
-                D_00221274.colors[i] = shade;
-                D_00221274.uvs[i].v = scroll;
+                ribbon_strip_colors.colors[i] = shade;
+                ribbon_strip_colors.uvs[i].v = scroll;
             }
         }
     }
-    func_004FE1F0(spin, 0.62831855f);
+    matrix_make_rotation_z(spin, 0.62831855f);
     if (rings < 0) {
         fade_step = 0.0f;
         rings = -rings;
@@ -195,8 +195,8 @@ void draw_sphere(void *context, vu0_q *matrix, s32 texture, f32 scroll, s32 colo
                 amount = (turn - facing_start) * facing_slope;
                 amount = amount > one ? one : amount;
                 amount = amount < 0.0f ? 0.0f : amount;
-                D_00221274.colors[i] = color_mix(faded, tint, amount);
-                D_00221274.uvs[i].v = scroll;
+                ribbon_strip_colors.colors[i] = color_mix(faded, tint, amount);
+                ribbon_strip_colors.uvs[i].v = scroll;
                 pos = vu0_turn_self(pos, spin);
             }
             draw_buffers_submit(&D_00221270, vertex_count, 1, 1);
@@ -223,8 +223,8 @@ void draw_sphere(void *context, vu0_q *matrix, s32 texture, f32 scroll, s32 colo
                 amount = (turn - facing_start) * facing_slope;
                 amount = amount > one ? one : amount;
                 amount = amount < 0.0f ? 0.0f : amount;
-                D_00221274.colors[i] = color_mix(faded, tint, amount);
-                D_00221274.uvs[i].v = scroll;
+                ribbon_strip_colors.colors[i] = color_mix(faded, tint, amount);
+                ribbon_strip_colors.uvs[i].v = scroll;
                 pos = vu0_turn_self(pos, spin);
             }
             draw_buffers_submit(&D_00221270, vertex_count, 1, 1);

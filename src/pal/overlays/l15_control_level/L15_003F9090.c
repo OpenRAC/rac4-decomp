@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_15.h"
 
 typedef struct {
     char _p0[0x64];
@@ -11,7 +12,7 @@ typedef struct {
     u8 active;
 } Data;
 typedef struct {
-    vu0_q f0;
+    vu0_q bounding_sphere;
     char _p10[0x10];
     u8 state;
     char _p21[0x8B];
@@ -20,12 +21,12 @@ typedef struct {
     u8 flags;
 } Moby;
 
-extern vu0_q D_002225D0;
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern vu0_q zero_vector;
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_0046C6B0(Moby *);
+extern void moby_delete_pal(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_L15_003F9360(Moby *);
 extern void func_L15_003F93E8(Moby *);
@@ -40,12 +41,12 @@ void func_L15_003F9090(Moby *moby) {
     }
     data = moby->data;
     if (data->active != 0 && (moby->flags & 4)) {
-        func_004E2EF0(0, 0, moby);
-        explosion_spawn(vu0_scale_xyz(vu0_scale_xyz(moby->f0, vu0_const_x(0x3F800000)), vu0_const_x(0x3A800000)),
+        sound_play_moby_pal(0, 0, moby);
+        explosion_spawn(vu0_scale_xyz(vu0_scale_xyz(moby->bounding_sphere, vu0_const_x(0x3F800000)), vu0_const_x(0x3A800000)),
                       0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                       0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
-                      0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_002225D0);
-        func_0046C6B0(moby);
+                      0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, zero_vector);
+        moby_delete_pal(moby);
         return;
     }
     switch (moby->state) {

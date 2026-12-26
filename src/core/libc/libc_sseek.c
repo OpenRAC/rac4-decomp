@@ -31,12 +31,12 @@ typedef struct {
     u8 *data;
 } FILE_;
 
-extern long func_0011C040(u8 *, s32, s32, s32);
+extern long libc_lseek_r(u8 *, s32, s32, s32);
 
 long libc_sseek(FILE_ *fp, s32 offset, s32 whence) {
     long ret;
 
-    ret = func_0011C040(fp->data, fp->file, offset, whence);
+    ret = libc_lseek_r(fp->data, fp->file, offset, whence);
     if (ret == -1) {
         fp->flags &= ~0x1000;
     } else {

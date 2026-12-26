@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_005015B8(s32 *arg0);
+extern void gui_object_retain(s32 *arg0);
 extern s32 gui_object_release(s32 *arg0);
 
 /* Removes the child at the index from a group, shifting the later children down and keeping
@@ -32,7 +32,7 @@ s32 gui_group_remove_at(s32 *group, s32 index) {
                     }
                     q[-1] = next;
                     if (next != 0) {
-                        func_005015B8((s32 *)next);
+                        gui_object_retain((s32 *)next);
                     }
                     i++;
                 } while (i < group[0x7A] - 1);

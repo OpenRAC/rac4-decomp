@@ -22,14 +22,14 @@ typedef struct {
     void *dst;
 } Conn_1EC38D0;
 
-extern s32 func_01EC3460();
-extern void func_01EC3498(void);
+extern s32 net_session_lock();
+extern void net_session_unlock(void);
 extern Conn_1EC38D0 *net_session_find(s32);
-extern s32 func_01EC5618(void *, s32, s32, void *, u32, s32);
+extern s32 net_link_queue_message(void *, s32, s32, void *, u32, s32);
 extern void dme_write_le16(u8 *, u16);
 extern void *libc_memcpy(void *, void *, u32);
-extern void func_01EA71C8(void *, u32 *);
-extern s32 func_01EA7D48(s32);
+extern void dme_ring_used_bytes(void *, u32 *);
+extern s32 rt_get_local_address(s32);
 
 /* Sends up to 0x200 bytes on a connected session, to one peer or with 0xFFFE or 0xFFFF as
    special targets, optionally with the reliable message type. Uses the second link unless flags
@@ -40,7 +40,7 @@ s32 net_session_send(s32 index, s32 target, s32 flags, void *data, u32 size, s32
     void *link;
     s32 message_type;
     s32 result;
-    s32 r = func_01EC3460();
+    s32 r = net_session_lock();
 
     if (r != 0) {
         return r;
@@ -68,18 +68,18 @@ s32 net_session_send(s32 index, s32 target, s32 flags, void *data, u32 size, s32
                 if (reliable != 0 && (u32)(message_type - 2) < 2) {
                     message_type += 0x30;
                 }
-                result = func_01EC5618(link, message_type, target, data, size, flags);
+                result = net_link_queue_message(link, message_type, target, data, size, flags);
             }
         }
     }
-    func_01EC3498();
+    net_session_unlock();
     return result;
 }
 
 /* Sends a payload to the set of peers given by a bit mask covering first index to last index,
    preceded by the mask's byte count and first index. The message goes out with the broadcast
    target 0xFFFF. */
-s32 func_01EC39F0(s32 index, u32 first_index, u32 last_index, void *mask, s32 flags, void *payload, u32 payload_size, s32 reliable) {
+s32 net_session_send_masked(s32 index, u32 first_index, u32 last_index, void *mask, s32 flags, void *payload, u32 payload_size, s32 reliable) {
     u8 buf[0x290];
     s32 message_type;
     void *link;
@@ -90,7 +90,7 @@ s32 func_01EC39F0(s32 index, u32 first_index, u32 last_index, void *mask, s32 fl
     u32 total;
     u32 hdr;
     s32 result;
-    s32 r = func_01EC3460();
+    s32 r = net_session_lock();
 
     if (r != 0) {
         return r;
@@ -130,11 +130,11 @@ s32 func_01EC39F0(s32 index, u32 first_index, u32 last_index, void *mask, s32 fl
                 if (reliable != 0) {
                     message_type = 0x34;
                 }
-                result = func_01EC5618(link, message_type, 0xFFFF, buf, total, flags);
+                result = net_link_queue_message(link, message_type, 0xFFFF, buf, total, flags);
             }
         }
     }
-    func_01EC3498();
+    net_session_unlock();
     return result;
 }
 
@@ -144,7 +144,7 @@ s32 net_session_get_queue_usage(s32 index, u32 *send_bytes, u32 *recv_bytes, u32
     u32 send_used;
     u32 recv_used;
     s32 ret = 0;
-    s32 r = func_01EC3460();
+    s32 r = net_session_lock();
     u32 recv_total;
     Conn_1EC38D0 *session;
     Link_1EC38D0 *link;
@@ -170,10 +170,10 @@ s32 net_session_get_queue_usage(s32 index, u32 *send_bytes, u32 *recv_bytes, u32
             if (link != 0) {
                 send_used = 0;
                 recv_used = 0;
-                func_01EA71C8(link->stats1, &send_used);
+                dme_ring_used_bytes(link->stats1, &send_used);
                 send_total += send_used;
                 send_capacity += link->sent;
-                func_01EA71C8(link->stats0, &recv_used);
+                dme_ring_used_bytes(link->stats0, &recv_used);
                 recv_capacity += link->recv;
                 recv_total += recv_used;
             }
@@ -201,21 +201,21 @@ s32 net_session_get_queue_usage(s32 index, u32 *send_bytes, u32 *recv_bytes, u32
             ret = 0xCB20;
         }
     }
-    func_01EC3498();
+    net_session_unlock();
     return ret;
 }
 
-/* Under the lock, calls func_01EA7D48 with the argument, which fills in the local address. */
-s32 func_01EC3D50(s32 address_out) {
+/* Under the lock, calls `rt_get_local_address` with the argument, which fills in the local address. */
+s32 net_session_get_local_address(s32 address_out) {
     s32 ret;
 
     s32 result;
 
-    ret = func_01EC3460();
+    ret = net_session_lock();
     if (ret != 0) {
         return ret;
     }
-    result = func_01EA7D48(address_out);
-    func_01EC3498();
+    result = rt_get_local_address(address_out);
+    net_session_unlock();
     return result;
 }

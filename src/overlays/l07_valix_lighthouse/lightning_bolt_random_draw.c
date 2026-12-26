@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_07.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -10,10 +11,10 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222420[2];
-extern u8 D_0039D268[];
+extern u8 lightning_bolt_arc_style[];
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern void func_L01_00552758(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
+extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
 /* Adds x to the x of the vector. */
@@ -50,13 +51,13 @@ void lightning_bolt_random_draw(Moby *moby, vu0_q from, vu0_q to, s32 flash_from
     change = rand_range(length - length * variance, length + length * variance);
     to = vu0_resize_at(&to, rand_range(moby->scale * (length - change), moby->scale * (length + change)));
     if (flash_from != 0) {
-        func_L01_00552758(D_00222420, from, to, size, 0x7F00207F, 0x7F000080, 1, 1);
+        effect_spawn_impact_burst(D_00222420, from, to, size, 0x7F00207F, 0x7F000080, 1, 1);
     }
     add_to(&to, from);
     if (flash_to != 0) {
-        func_L01_00552758(D_00222420, to, vu0_scale_xyz(vu0_sub_xyz(from, to), vu0_const_x(0x3F400000)), size, 0x7F00207F, 0x7F000080, 1, 1);
+        effect_spawn_impact_burst(D_00222420, to, vu0_scale_xyz(vu0_sub_xyz(from, to), vu0_const_x(0x3F400000)), size, 0x7F00207F, 0x7F000080, 1, 1);
     }
     count = rand_int(14, 16);
     parts = rand_int(2, 6);
-    func_0044E100(D_00222420, &from, &to, count, parts, 0, D_0039D268, 0, 0, 0x7F0080F0);
+    func_0044E100(D_00222420, &from, &to, count, parts, 0, lightning_bolt_arc_style, 0, 0, 0x7F0080F0);
 }

@@ -24,38 +24,38 @@ typedef struct {
     s32 fC;
     f32 f10;
     f32 f14;
-    s32 f18;
+    s32 barred_surfaces;
     u8 pad1C[0xC];
     f32 f28;
     u8 pad2C[6];
     u8 f32;
     u8 f33;
     u8 pad34[0x20];
-    void *f54;
+    void *platform;
     u8 pad58[0x18];
     s32 f70;
     u8 pad74[8];
     s32 f7C;
     u8 pad80[0x38];
-    f32 fB8;
-    f32 fBC;
+    f32 move_speed;
+    f32 speed;
     u8 padC0[0x10];
     f32 fD0;
     f32 fD4;
     u8 padD8[8];
     f32 fE0;
-    f32 fE4;
-    s32 fE8;
+    f32 ground_height;
+    s32 surface_type;
     u8 padEC[4];
-    s32 fF0;
-    s32 fF4;
+    s32 ground_frames;
+    s32 air_frames;
     u8 padF8[0x28];
-    vu0_q f120;
+    vu0_q velocity;
 } Motion;
 
 extern s32 game_frame_count;
-extern Motion *func_004765F0(void *);
-extern void func_00478018(void *, void *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
+extern Motion *moby_get_motion_vars(void *);
+extern void platform_move_pose(void *, void *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern s32 moby_motion_collide(void *, void *, s32);
 extern s32 func_00488828(Moby *);
 extern void moby_motion_find_ground(void *, void *, vu0_q *, f32);
@@ -75,15 +75,15 @@ static __inline__ vu0_q moved(vu0_q step, vu0_q pos) {
 static __inline__ s32 is_barred(Motion *mover, f32 z, f32 slack) {
     s32 barred = 0;
 
-    if (z <= mover->fE4 + slack && !(mover->f0 & 0x80)) {
-        barred = (mover->f18 >> mover->fE8) & 1;
+    if (z <= mover->ground_height + slack && !(mover->f0 & 0x80)) {
+        barred = (mover->barred_surfaces >> mover->surface_type) & 1;
     }
     return barred;
 }
 
 /* Moves an object by one step over the ground: stops it in front of edges, slopes and barred ground, sets it down, and counts its frames on the ground and in the air. */
 s32 moby_motion_move(Moby *moby, vu0_q move, f32 speed) {
-    Motion *motion = func_004765F0(moby);
+    Motion *motion = moby_get_motion_vars(moby);
     f32 old, slack;
     s32 loose, air;
 
@@ -105,12 +105,12 @@ s32 moby_motion_move(Moby *moby, vu0_q move, f32 speed) {
     if (motion->f4 & 0x100) {
         return 0;
     }
-    old = motion->fBC;
-    if (motion->f54 != 0) {
-        func_00478018(moby, motion->f54, moby->f10.q, &moby->fF0, &moby->f10.q, &moby->fF0);
+    old = motion->speed;
+    if (motion->platform != 0) {
+        platform_move_pose(moby, motion->platform, moby->f10.q, &moby->fF0, &moby->f10.q, &moby->fF0);
     }
-    motion->f120 = move;
-    motion->fB8 = motion->fBC = length(move);
+    motion->velocity = move;
+    motion->move_speed = motion->speed = length(move);
     motion->fD0 = motion->fD4 = speed;
     if (!(motion->f0 & 0x400)) {
         moby_motion_collide(moby, motion, 0);
@@ -121,7 +121,7 @@ s32 moby_motion_move(Moby *moby, vu0_q move, f32 speed) {
         slack = 0.0f;
     }
     if (!(motion->f0 & 0x800)) {
-        vu0_q spot = moved(motion->f120, moby->f10.q);
+        vu0_q spot = moved(motion->velocity, moby->f10.q);
         vu0_q pos;
         s32 barred, edge, steep, low;
         f32 height;
@@ -130,44 +130,44 @@ s32 moby_motion_move(Moby *moby, vu0_q move, f32 speed) {
         barred = is_barred(motion, moby->f10.f[2], slack);
         edge = 0;
         pos = moby->f10.q;
-        height = motion->fE4;
-        if (!loose && motion->fF0 != 0 && (motion->f0 & 2) && height < vec_z(pos) - motion->f14) {
+        height = motion->ground_height;
+        if (!loose && motion->ground_frames != 0 && (motion->f0 & 2) && height < vec_z(pos) - motion->f14) {
             edge = 1;
         }
         steep = 0;
-        if (!loose && motion->fF0 != 0 && (motion->f0 & 2) && motion->fE0 > motion->f28 && height < vec_z(pos)) {
+        if (!loose && motion->ground_frames != 0 && (motion->f0 & 2) && motion->fE0 > motion->f28 && height < vec_z(pos)) {
             steep = 1;
         }
         height = motion->f10;
-        low = moby->f10.f[2] + height < motion->fE4;
+        low = moby->f10.f[2] + height < motion->ground_height;
         if (barred || edge || low || steep) {
-            motion->fBC = 0.0f;
-            moby_motion_find_ground(moby, motion, &moby->f10.q, motion->fBC);
+            motion->speed = 0.0f;
+            moby_motion_find_ground(moby, motion, &moby->f10.q, motion->speed);
         } else {
             moby->f10.q = spot;
         }
     } else {
-        moby->f10.q = moved(motion->f120, moby->f10.q);
+        moby->f10.q = moved(motion->velocity, moby->f10.q);
     }
-    air = motion->fE4 + slack < vec_z(moby->f10.q);
+    air = motion->ground_height + slack < vec_z(moby->f10.q);
     if ((u8)air) {
-        motion->fF0 = 0;
-        motion->fF4++;
+        motion->ground_frames = 0;
+        motion->air_frames++;
     } else {
-        moby->f10.q = vu0_set_z(moby->f10.q, vu0_float_x(motion->fE4));
-        motion->fF4 = 0;
-        motion->fF0++;
+        moby->f10.q = vu0_set_z(moby->f10.q, vu0_float_x(motion->ground_height));
+        motion->air_frames = 0;
+        motion->ground_frames++;
         if (motion->fE0 < motion->f28) {
             motion->f7C = 0;
         }
     }
-    if (motion->fF0 == 1) {
+    if (motion->ground_frames == 1) {
         motion->f4 |= 0x800;
     }
-    if (motion->fBC != old || motion->fF0 == 1 || motion->fF4 == 1) {
+    if (motion->speed != old || motion->ground_frames == 1 || motion->air_frames == 1) {
         motion->fC = 1;
     }
-    motion->fBC = 0.0f;
+    motion->speed = 0.0f;
     motion->f4 |= 0x100000;
     return 1;
 }

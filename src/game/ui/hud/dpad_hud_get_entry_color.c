@@ -6,9 +6,9 @@ extern Entry dpad_commands[];
 extern s32 is_online_game;
 extern s32 D_0021EDD8;
 s32 D_0021F728[2] = { 13, 12 };
-extern s32 func_00498120(s32);
-extern u32 func_00498918(s32, s32);
-extern u32 func_004989C0(s32 a0, s32 a1);
+extern s32 ui_player_get_equipped_weapon(s32);
+extern u32 ui_palette_get_color(s32, s32);
+extern u32 ui_player_get_color(s32 a0, s32 a1);
 extern s32 gui_context_current(void);
 
 /* Returns the color of a d-pad entry: by its command type in single player, and in multiplayer a
@@ -19,16 +19,16 @@ u32 dpad_hud_get_entry_color(s32 direction)
     u32 color;
 
     if (is_online_game == 0 && D_0021EDD8 == 1) {
-        color = func_00498918(4, 3);
-        if (func_00498120(player == 0) == D_0021F728[direction])
+        color = ui_palette_get_color(4, 3);
+        if (ui_player_get_equipped_weapon(player == 0) == D_0021F728[direction])
             color = ((s32)((f32)(color >> 24) * 0.2f) << 24) | (color & 0xFFFFFF);
     } else {
         switch (dpad_commands[direction].a) {
         case 9:
-            color = func_00498918(4, 3);
+            color = ui_palette_get_color(4, 3);
             break;
         case 12:
-            color = func_004989C0(0, 2);
+            color = ui_player_get_color(0, 2);
             break;
         default:
             color = 0x80D0D0D0;

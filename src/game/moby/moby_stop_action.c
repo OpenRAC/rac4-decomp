@@ -2,7 +2,7 @@
 #include "names/game.h"
 
 typedef void (*Callback)(void *, s32);
-extern void *func_004765F0(void *);
+extern void *moby_get_motion_vars(void *);
 
 typedef struct Descriptor {
     u8 unknown0[5];
@@ -31,7 +31,7 @@ s32 moby_stop_action(void *moby, s32 action, s32 lock)
     Descriptor *descriptor;
     u32 anim_flags;
 
-    motion = (u32)func_004765F0(moby);
+    motion = (u32)moby_get_motion_vars(moby);
     if (motion == 0) {
         return 0;
     }

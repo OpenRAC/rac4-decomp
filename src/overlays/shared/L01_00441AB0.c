@@ -3,6 +3,7 @@
 #include "vu0_reg.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -67,8 +68,8 @@ f32 D_0022157C = 0.5f;
 f32 D_00221580 = 1.0f;
 f32 D_00221584 = 0.1f;
 f32 D_00221588 = 0.1f;
-f32 D_0022158C = 8.0f;
-f32 D_00221590 = 1.0f;
+f32 flash_streak_length_scale = 8.0f;
+f32 flash_streak_width_scale = 1.0f;
 f32 D_00221594 = 0.1f;
 
 /* The corners and colours of the quad that is drawn. */
@@ -84,9 +85,9 @@ extern s32 game_frame_count;
 extern s32 current_view;
 extern vu0_q camera_position[];
 extern Camera D_00230450[];
-extern Key D_003A6578[];
-extern Key D_003A6620[];
-extern vu0_q D_003AC880[];
+extern Key flash_draw_life_fraction_keys[];
+extern Key flash_draw_age_keys[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
 
 extern void moby_delete(void *);
@@ -119,7 +120,7 @@ static __inline__ void put_at(vu0_q *out, const vu0_q *v, const vu0_q *m) {
 
 /* Corner i of a square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003AC880[i];
+    return unit_square_corners[i];
 }
 
 /* The point v turned and moved by the rows of m; the first row comes by value. */
@@ -288,10 +289,10 @@ static __inline__ void copy_matrix(vu0_q *to, const vu0_q *from) {
 
 /* FAKEMATCH: the disc saves $s2 (the word of a width) and $s4 (the word of the root of 2) with sq. Both are 32-bit variables, and GCC saves with sq
  * only a register that an insn sets in a 128-bit mode: no C form gives both. (The compiler drops the first attribute of a list.) */
-void func_L01_00441AB0(Moby *moby) __attribute__((register_precision(s2, 128))) __attribute__((register_precision(s2, 128))) __attribute__((register_precision(s4, 128)));
+void flash_draw(Moby *moby) __attribute__((register_precision(s2, 128))) __attribute__((register_precision(s2, 128))) __attribute__((register_precision(s4, 128)));
 
 /* Draws a shot's glow: the head, the streak and the fading trail behind it. */
-void func_L01_00441AB0(Moby *moby) {
+void flash_draw(Moby *moby) {
     Vars *vars;
     Key *key, *next_key;
     f32 life_fraction, key_fraction;
@@ -330,11 +331,11 @@ void func_L01_00441AB0(Moby *moby) {
     if (vars->color.both != 0) {
         s32 i = 0;
 
-        while (D_003A6578[i + 1].time < life_fraction) {
+        while (flash_draw_life_fraction_keys[i + 1].time < life_fraction) {
             i++;
         }
-        key = &D_003A6578[i];
-        next_key = &D_003A6578[i + 1];
+        key = &flash_draw_life_fraction_keys[i];
+        next_key = &flash_draw_life_fraction_keys[i + 1];
         key_fraction = (life_fraction - key->time) / (next_key->time - key->time);
         if (vars->joint >= 0) {
             vu0_q m[4];
@@ -392,8 +393,8 @@ void func_L01_00441AB0(Moby *moby) {
         }
     }
     if (vars->color.c.streak != 0) {
-        len = D_0022158C * vars->length * mix(key->streak_len, next_key->streak_len, key_fraction);
-        width = D_00221590 * vars->size * mix(key->streak_width, next_key->streak_width, key_fraction);
+        len = flash_streak_length_scale * vars->length * mix(key->streak_len, next_key->streak_len, key_fraction);
+        width = flash_streak_width_scale * vars->size * mix(key->streak_width, next_key->streak_width, key_fraction);
         depth = D_00221594 * vars->size;
         alpha = mix(key->streak_alpha, next_key->streak_alpha, key_fraction);
         if (1.0f < alpha) {
@@ -460,11 +461,11 @@ void func_L01_00441AB0(Moby *moby) {
                 }
                 age = (life_fraction - s) / vars->trail_time;
                 n = 0;
-                while (D_003A6620[n + 1].time < age) {
+                while (flash_draw_age_keys[n + 1].time < age) {
                     n++;
                 }
-                key = &D_003A6620[n];
-                next_key = &D_003A6620[n + 1];
+                key = &flash_draw_age_keys[n];
+                next_key = &flash_draw_age_keys[n + 1];
                 key_fraction = (age - key->time) / (next_key->time - key->time);
                 size = mix(key->size, next_key->size, key_fraction);
                 width = D_00221580 * vars->trail_size * size * fade2;
@@ -484,8 +485,8 @@ void func_L01_00441AB0(Moby *moby) {
                     billboard(&end, a, w1, w2, depth);
                 }
                 {
-                    len = D_0022158C * vars->trail_length * mix(key->streak_len, next_key->streak_len, key_fraction) * fade2;
-                    width = D_00221590 * vars->trail_size * mix(key->streak_width, next_key->streak_width, key_fraction) * fade2;
+                    len = flash_streak_length_scale * vars->trail_length * mix(key->streak_len, next_key->streak_len, key_fraction) * fade2;
+                    width = flash_streak_width_scale * vars->trail_size * mix(key->streak_width, next_key->streak_width, key_fraction) * fade2;
                     depth = D_00221594 * vars->trail_size * fade2;
                     alpha = mix(key->streak_alpha, next_key->streak_alpha, key_fraction);
                     color = color_mix(vars->trail_streak_color & 0xFF000000, vars->trail_streak_color, alpha * fade);

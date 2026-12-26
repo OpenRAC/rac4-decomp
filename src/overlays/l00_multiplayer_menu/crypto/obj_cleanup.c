@@ -3,15 +3,15 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct HashTable HashTable;
+struct HashTable {
     char _p0[0x28];
     s64 f28;
 };
 
-s32 func_L00_004F89B0(void *);
+s32 lh_free(void *);
 s32 lh_doall(void *, void *);
-extern Type1 *obj_added_table;
+extern HashTable *obj_added_table;
 void obj_reset_added_references(void);
 void obj_count_added_reference(void);
 void obj_release_added_entry(void);
@@ -24,7 +24,7 @@ void obj_cleanup(void) {
         lh_doall(obj_added_table, obj_reset_added_references);
         lh_doall(obj_added_table, obj_count_added_reference);
         lh_doall(obj_added_table, obj_release_added_entry);
-        func_L00_004F89B0(obj_added_table);
+        lh_free(obj_added_table);
         obj_added_table = NULL;
     }
 }

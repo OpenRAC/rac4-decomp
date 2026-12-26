@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern u8 *func_L00_005DD000(s32 arg0, s32 arg1);
 extern void func_L00_005E4118(void *);
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 
 /* Spawns a class 0x2083 moby at this one's position, stores it at vars+0x60, sets a 6.25 timer
    value and enters state 1. */
@@ -34,5 +35,5 @@ void func_L06_00408D38(u8 *moby) {
     *(s32 *)(timer + 8) = *(s32 *)(timer + 8) | 8;
     *(s16 *)(moby + 0x6E) = -1;
     *(u16 *)(moby + 0x36) = *(u16 *)(moby + 0x36) | 0x10;
-    func_L01_00591BD8(moby, 1, -1);
+    moby_set_state_level(moby, 1, -1);
 }

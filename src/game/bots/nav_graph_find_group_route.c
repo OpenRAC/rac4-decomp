@@ -1,6 +1,7 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     u16 first, count, offset;
@@ -29,7 +30,7 @@ typedef struct {
     u8 p3044[4];
     Entry *entries;
 } Manager;
-extern Manager *D_2214D8;
+extern Manager *nav_graph_short;
 
 /* Finds the cheapest route between nodes of different groups of one area, adding the in-group
    legs at both ends to the route between the groups. Writes the next node, gate and cost, or
@@ -45,10 +46,10 @@ void nav_graph_find_group_route(u16 from_node, u16 to_node, s32 mask, u16 *next_
     *next_node = 0xFFFF;
     *next_gate = 0xFFFF;
     *cost = 0xFFFFFF;
-    obj1 = D_2214D8->objects + from_node * 32;
-    obj2 = D_2214D8->objects + to_node * 32;
-    pair = D_2214D8->pairs + (*(u16 *)(obj1 + 8) * D_2214D8->width + *(u16 *)(obj2 + 8));
-    rec = (Rec *)((u32)D_2214D8->recs + (u32)pair->first * 12);
+    obj1 = nav_graph_short->objects + from_node * 32;
+    obj2 = nav_graph_short->objects + to_node * 32;
+    pair = nav_graph_short->pairs + (*(u16 *)(obj1 + 8) * nav_graph_short->width + *(u16 *)(obj2 + 8));
+    rec = (Rec *)((u32)nav_graph_short->recs + (u32)pair->first * 12);
     rec_end = (Rec *)((u32)rec + (u32)pair->count * 12);
     for (; (u32)rec < (u32)rec_end; rec++) {
         if (rec->c == 0xFFFF) {
@@ -71,9 +72,9 @@ void nav_graph_find_group_route(u16 from_node, u16 to_node, s32 mask, u16 *next_
                 Cell *cell;
                 Entry *f;
                 Entry *f_end;
-                grid = (Grid *)((u32)*(u16 *)(obj2 + 8) * 12 + (u32)D_2214D8->grids);
-                cell = D_2214D8->cells + (grid->offset + (rec->b - grid->first) * grid->count + (to_node - grid->first));
-                f = (Entry *)((u32)D_2214D8->entries + (u32)cell->first * 8);
+                grid = (Grid *)((u32)*(u16 *)(obj2 + 8) * 12 + (u32)nav_graph_short->grids);
+                cell = nav_graph_short->cells + (grid->offset + (rec->b - grid->first) * grid->count + (to_node - grid->first));
+                f = (Entry *)((u32)nav_graph_short->entries + (u32)cell->first * 8);
                 f_end = (Entry *)((u32)f + (u32)cell->count * 8);
                 for (; (u32)f < (u32)f_end; f++) {
                     s32 c;
@@ -96,9 +97,9 @@ void nav_graph_find_group_route(u16 from_node, u16 to_node, s32 mask, u16 *next_
             Cell *cell;
             Entry *e;
             Entry *e_end;
-            grid = (Grid *)((u32)*(u16 *)(obj1 + 8) * 12 + (u32)D_2214D8->grids);
-            cell = D_2214D8->cells + (grid->offset + (from_node - grid->first) * grid->count + (rec->a - grid->first));
-            e = (Entry *)((u32)D_2214D8->entries + (u32)cell->first * 8);
+            grid = (Grid *)((u32)*(u16 *)(obj1 + 8) * 12 + (u32)nav_graph_short->grids);
+            cell = nav_graph_short->cells + (grid->offset + (from_node - grid->first) * grid->count + (rec->a - grid->first));
+            e = (Entry *)((u32)nav_graph_short->entries + (u32)cell->first * 8);
             e_end = (Entry *)((u32)e + (u32)cell->count * 8);
             for (; (u32)e < (u32)e_end; e++) {
                 if (e->first == 0xFFFF) {
@@ -120,9 +121,9 @@ void nav_graph_find_group_route(u16 from_node, u16 to_node, s32 mask, u16 *next_
                     Cell *cell2;
                     Entry *f;
                     Entry *f_end;
-                    grid2 = (Grid *)((u32)*(u16 *)(obj2 + 8) * 12 + (u32)D_2214D8->grids);
-                    cell2 = D_2214D8->cells + (grid2->offset + (rec->b - grid2->first) * grid2->count + (to_node - grid2->first));
-                    f = (Entry *)((u32)D_2214D8->entries + (u32)cell2->first * 8);
+                    grid2 = (Grid *)((u32)*(u16 *)(obj2 + 8) * 12 + (u32)nav_graph_short->grids);
+                    cell2 = nav_graph_short->cells + (grid2->offset + (rec->b - grid2->first) * grid2->count + (to_node - grid2->first));
+                    f = (Entry *)((u32)nav_graph_short->entries + (u32)cell2->first * 8);
                     f_end = (Entry *)((u32)f + (u32)cell2->count * 8);
                     for (; (u32)f < (u32)f_end; f++) {
                         s32 c;

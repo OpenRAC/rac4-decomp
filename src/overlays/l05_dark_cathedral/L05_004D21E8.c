@@ -22,22 +22,22 @@ typedef struct {
     s32 f2C;
     s32 f30;
     f32 f34;
-} Bomblet;
+} BombletVars;
 
 typedef struct Moby {
     u8 pad00[0x10];
     vu0_q position;
     u8 state;
     u8 pad21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0x2C - 0x28];
-    u8 f2C;
+    u8 hit_slot;
     u8 pad2D[0x31 - 0x2D];
     u8 f31;
     u8 pad32[0x70 - 0x32];
     f32 scale;
     u8 pad74[0xAC - 0x74];
-    Bomblet *vars;
+    BombletVars *vars;
     u8 padB0[0xB8 - 0xB0];
     struct Moby *owner;
     s16 classId;
@@ -65,7 +65,7 @@ typedef struct {
     s32 f50;
     s32 surface;
     s32 f58;
-} Move;
+} SweepParams;
 
 typedef struct {
     vu0_q push;
@@ -76,7 +76,7 @@ typedef struct {
     u16 classId;
     f32 damage;
     s32 enabled;
-} Damage;
+} DamageRecord;
 
 typedef struct {
     f32 value;
@@ -106,37 +106,37 @@ extern f32 angle_add(f32, f32);
 extern void moby_delete(Moby *);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern void moby_damage_queue(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, DamageRecord *);
 extern void shadow_blob_add(Moby *, f32, f32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern f32 math_approach(f32 *, f32, f32);
-extern Health *func_00476690(Moby *);
+extern Health *moby_get_damage_vars(Moby *);
 extern s32 func_004776D8(Moby *);
-extern vu0_q func_0047ACC0(vu0_q, s32);
-extern Squad *func_0047D4E8(void);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern Squad *squad_get(void);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void func_004EA168(vu0_q *, vu0_q *, f32);
-extern void func_004EA8B0(s32);
-extern void func_004EA8D0(s32, vu0_q *, s32, s32);
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
-extern s16 func_004EDE40(s32);
+extern void projectile_path_release(s32);
+extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
+extern s16 hero_held_class_id(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern s32 func_L01_006369E8(Move *, s32);
+extern s32 projectile_collide_bounce(SweepParams *, s32);
 extern s32 func_L01_0063B370(s32);
 
-s32 D_0021E698 = 0;
-f32 D_00222058 = 0.95f;
-f32 D_00222068 = 0.225f;
+s32 local_play_mode = 0;
+f32 bouncing_bomb_restitution_l05 = 0.95f;
+f32 str_fff_4 = 0.225f;
 f32 D_00222078 = 0.5f;
-extern s32 D_0021E694;
+extern s32 is_multiplayer;
 extern s32 D_0021E6E8;
 extern s32 D_0021E6EC;
 extern s32 D_0022014C[2];
-extern Options D_00222080;
+extern Options bouncing_bomb_sweep_options_l05;
 extern s32 zero_vector[2];
-extern Player *D_0021E678;
-extern Slot D_0023F300[];
-extern Moby *D_00244740[];
+extern Player *current_hero;
+extern Slot damage_queue[];
+extern Moby *coll_sphere_hits[];
 extern Player *hero_list[];
 
 /*
@@ -220,7 +220,7 @@ static __inline__ void turn(vu0_q *v, vu0_q axis, f32 angle) {
  * What hit the bomb itself in this frame, 0 for nothing.
  */
 static __inline__ u8 *struck(Moby *moby, s32 mask, s32 keep) {
-    if (moby->f2C == 0xFF || (&D_0023F300[0] + moby->f2C)->moby != moby) {
+    if (moby->hit_slot == 0xFF || (&damage_queue[0] + moby->hit_slot)->moby != moby) {
         return 0;
     }
     return moby_damage_get(moby, mask, keep);
@@ -258,16 +258,16 @@ static __inline__ Moby *pick_target(s32 kind) {
     Moby *target = hero_list[0]->moby;
 
     if (kind != 0) {
-        if (D_0021E694 == 0 && D_0021E698 == 1) {
+        if (is_multiplayer == 0 && local_play_mode == 1) {
             target = hero_list[1]->moby;
         } else {
             f32 least = 0.0f;
             s32 i;
 
             for (i = 0; i < 4; i++) {
-                Moby *member = func_0047D4E8()->members[i];
+                Moby *member = squad_get()->members[i];
 
-                if (member != 0 && least < func_00476690(member)->value) {
+                if (member != 0 && least < moby_get_damage_vars(member)->value) {
                     target = member;
                     break;
                 }
@@ -284,20 +284,20 @@ static __inline__ Moby *pick_target(s32 kind) {
  * something hits it, or when it is armed and its target is in range.
  * State 2 removes it.
  */
-void func_L05_004D21E8(Moby *moby) {
-    Bomblet *bomb = moby->vars;
-    vu0_q normal = func_0047ACC0(moby->position, 1);
+void bouncing_bomb_update_l05(Moby *moby) {
+    BombletVars *bomb = moby->vars;
+    vu0_q normal = gravity_get_direction(moby->position, 1);
     f32 scale;
 
-    if (func_004EDE40(0)) {
-        func_004EDD90(&moby->position, &moby->position, 0);
+    if (hero_held_class_id(0)) {
+        platform_carry_point(&moby->position, &moby->position, 0);
     }
     math_approach(&bomb->f34, 2.0f, 0.033333335f);
-    moby->scale = moby->f24->scale * bomb->f34;
+    moby->scale = moby->class_data->scale * bomb->f34;
     switch (moby->state) {
     case 0: {
         Options options;
-        Move move;
+        SweepParams move;
         s32 result;
         s32 surface;
         s32 burst;
@@ -306,10 +306,10 @@ void func_L05_004D21E8(Moby *moby) {
         vu0_q old = moby->position;
 
         moby->position = vu0_add_xyz(moby->position, bomb->velocity);
-        func_004EA8D0(bomb->curve, &bomb->velocity, 0, 0);
+        projectile_path_follow_ground(bomb->curve, &bomb->velocity, 0, 0);
         func_004EA168(&moby->position, &bomb->velocity, 0.0044444446f);
 
-        options = D_00222080;
+        options = bouncing_bomb_sweep_options_l05;
         move.start = old;
         move.end = moby->position;
         move.velocity = bomb->velocity;
@@ -317,13 +317,13 @@ void func_L05_004D21E8(Moby *moby) {
         move.options = &options;
         move.mode = 3;
         move.radius = 0.01f;
-        move.bounce = D_00222058;
+        move.bounce = bouncing_bomb_restitution_l05;
         move.factor = 1.25f;
         move.flags = 0;
         move.f4C = 0;
         move.f58 = 0;
 
-        result = func_L01_006369E8(&move, 0);
+        result = projectile_collide_bounce(&move, 0);
         surface = func_L01_0063B370(move.surface);
         moby->position = move.end;
         bomb->velocity = move.velocity;
@@ -338,24 +338,24 @@ void func_L05_004D21E8(Moby *moby) {
             vu0_q side;
             f32 angle;
 
-            count = coll_test_sphere(&moby->position, 1, D_0021E678->moby, 0, 7.0f);
+            count = coll_test_sphere(&moby->position, 1, current_hero->moby, 0, 7.0f);
             if (count != 0) {
                 f32 best = 10000.0f;
                 s32 found = -1;
 
                 for (i = 0; i < count; i++) {
-                    Moby *other = D_00244740[i];
+                    Moby *other = coll_sphere_hits[i];
                     Health *health;
                     f32 distance;
 
                     if (other->f31 == 0) continue;
                     if (func_004776D8(other)) continue;
-                    health = func_00476690(other);
+                    health = moby_get_damage_vars(other);
                     if (health == 0) continue;
                     if (health->value <= 0.0f) continue;
                     if (other == 0) continue;
-                    if (other->f24 == 0) continue;
-                    if (other->f24->kind != 5) continue;
+                    if (other->class_data == 0) continue;
+                    if (other->class_data->kind != 5) continue;
                     distance = length(vu0_sub_xyz(other->position, moby->position));
                     if (distance < best) {
                         best = distance;
@@ -364,7 +364,7 @@ void func_L05_004D21E8(Moby *moby) {
                 }
                 if (found >= 0 || hero_list[0]->moby != 0) {
                     Moby *target = pick_target(bomb->f30);
-                    Health *health = func_00476690(target);
+                    Health *health = moby_get_damage_vars(target);
                     vu0_q point = target->position;
                     vu0_q along, way;
                     f32 speed;
@@ -395,7 +395,7 @@ void func_L05_004D21E8(Moby *moby) {
             sound_play_moby(0, 0, moby);
         }
         {
-            Damage damage;
+            DamageRecord damage;
             f32 range;
             u8 *hit;
 
@@ -425,9 +425,9 @@ void func_L05_004D21E8(Moby *moby) {
 
                 hits = coll_test_sphere(&moby->position, 1, moby->owner, 0, range);
                 for (i = 0; i < hits; i++) {
-                    Moby *other = D_00244740[i];
+                    Moby *other = coll_sphere_hits[i];
 
-                    func_00476690(other);
+                    moby_get_damage_vars(other);
                     func_004776D8(other);
                     if (other == target) {
                         if (bomb->f2C == 0 && other != 0) {
@@ -467,18 +467,18 @@ void func_L05_004D21E8(Moby *moby) {
             explosion_spawn(moby->position, 0, 6, 5, 6, 8, 10, 0, scale, 0.0f, 0.0f, 0.0f,
                           0, 0, 0, 0, 0, 0, 0, D_0022014C[0], 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                           0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)zero_vector);
-            func_004EA8B0(bomb->curve);
+            projectile_path_release(bomb->curve);
             moby_delete(moby);
             return;
         }
         break;
     }
     case 2:
-        func_004EA8B0(bomb->curve);
+        projectile_path_release(bomb->curve);
         moby_delete(moby);
         return;
     }
-    scale = D_00222068;
+    scale = str_fff_4;
     if (bomb->heavy != 0) {
         scale = D_00222078;
     }

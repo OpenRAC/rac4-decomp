@@ -7,9 +7,9 @@
 
 typedef struct {
     u8 pad00[8];
-    s32 spot;
-    s32 exit;
-    s32 partner;
+    s32 first_cuboid;
+    s32 second_cuboid;
+    s32 look_at_index;
     u8 pad14[0x1C - 0x14];
     s32 timer;
     u8 pad20[0xA0 - 0x20];
@@ -18,7 +18,7 @@ typedef struct {
     s32 unkB0;
     u8 padB4[0xC0 - 0xB4];
     f32 turn;
-} Vars;
+} MissionStationVars;
 
 typedef struct {
     u8 pad00[0x10];
@@ -31,9 +31,9 @@ typedef struct {
     u8 pad36[0x67 - 0x36];
     u8 step;
     u8 pad68[0x98 - 0x68];
-    s32 unk98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
-    Vars *vars;
+    MissionStationVars *vars;
     u8 padB0[0xBE - 0xB0];
     u8 flags;
     u8 padBF;
@@ -62,7 +62,7 @@ struct Hero {
     vu0_q pos;
     vu0_q rot;
     u8 pad0C0[0x3BA - 0xC0];
-    s16 unk3BA;
+    s16 input_lock_timer;
 };
 
 typedef struct {
@@ -78,40 +78,40 @@ typedef struct {
 
 extern Hero *hero_pointers[];
 extern Spot *level_cuboids;
-extern s32 D_00269A40[];
+extern s32 current_zone_index[];
 extern s32 D_0021E89C;
 extern s32 D_0021E8A4;
-extern s32 D_0021E8A8;
+extern s32 coop_campaign_active;
 extern Camera cameras[];
 extern Moby *moby_array;
 extern s32 draw_callbacks;
 
 extern void water_start_ripple_patch(s32, s32);
-extern void func_L00_005B3E80(void);
-extern f32 func_00454328(f32, f32);
+extern void views_set_black(void);
+extern f32 angle_add_pal(f32, f32);
 extern void moby_update_bounds(Moby *);
 extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern void func_00523A60(Hero *, s32);
-extern Hud *func_0047DE20(void);
+extern Hud *squad_get_pal(void);
 extern void chunk_switch(s32, s32);
-extern void func_L01_00595F50(Moby *, s32);
-extern void func_0046D160(Moby *, s32, vu0_q *);
-extern void func_L01_00522D40(s32, vu0_q, vu0_q *, s32, s32, s32);
-extern void func_L01_00522BE0(s32, vu0_q);
-extern void func_L01_00522C48(s32, vu0_q *);
+extern void moby_set_phase(Moby *, s32);
+extern void moby_joint_world_matrix_pal(Moby *, s32, vu0_q *);
+extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
+extern void camera_scripted_set_position(s32, vu0_q);
+extern void camera_scripted_set_angles(s32, vu0_q *);
 extern s32 func_L01_0054FCC0(f32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_L01_0062B6C0(s32, Moby *);
-extern void func_004E2EF0(s32, s32, Moby *);
+extern s32 timer_tick_pal(s32 *);
+extern s32 sound_voice_is_active(s32, Moby *);
+extern void sound_play_moby_pal(s32, s32, Moby *);
 extern void sound_stop_by_index(s32, Moby *);
-extern Hero *func_00511CC0(s32);
-extern void func_L01_00690518(Hero *, vu0_q *, s32, f32);
+extern Hero *local_hero_get_pal(s32);
+extern void hero_begin_teleport(Hero *, vu0_q *, s32, f32);
 extern s32 func_00526318(Hero *);
-extern void func_00420B10(s32, s32);
-extern void func_0046D258(Moby *, s32, vu0_q *);
-extern f32 func_00454208(f32, f32);
-extern void func_00449A28(void *, void (*)(void), Moby *);
-extern void func_L01_00514958(void);
+extern void camera_end_scripted_mode(s32, s32);
+extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
+extern f32 math_atan2_pal(f32, f32);
+extern void callback_list_append_pal(void *, void (*)(void), Moby *);
+extern void moby_side_quad_draw(void);
 
 /* True the first time it is asked in a step. */
 static __inline__ s32 entered(Moby *moby) {
@@ -146,21 +146,21 @@ static __inline__ f32 flat_length(vu0_q v) {
 /* Points the camera from a place in front of an object back at it. */
 static __inline__ void look_back(Moby *moby) {
     f32 rot[4];
-    f32 pitch = -func_00454208(flat_length(vu0_neg_xyz(moby->axes[0])), vec_z(vu0_neg_xyz(moby->axes[0])));
-    f32 yaw = func_00454208(vec_x(vu0_neg_xyz(moby->axes[0])), vec_y(vu0_neg_xyz(moby->axes[0])));
+    f32 pitch = -math_atan2_pal(flat_length(vu0_neg_xyz(moby->axes[0])), vec_z(vu0_neg_xyz(moby->axes[0])));
+    f32 yaw = math_atan2_pal(vec_x(vu0_neg_xyz(moby->axes[0])), vec_y(vu0_neg_xyz(moby->axes[0])));
 
     rot[0] = 0.0f;
     rot[1] = pitch;
     rot[2] = yaw;
     rot[3] = 1.0f;
-    func_L01_00522C48(0, (vu0_q *)rot);
+    camera_scripted_set_angles(0, (vu0_q *)rot);
 }
 
 /* A place in front of and above the object's bone. */
 static __inline__ vu0_q door_place(Moby *moby) {
     vu0_q frame[4];
 
-    func_0046D160(moby, 1, frame);
+    moby_joint_world_matrix_pal(moby, 1, frame);
     return vu0_add_xyz(vu0_add_z(vu0_scale_xyz(frame[1], vu0_const_x(0x3F800000)), vu0_lit_x(1.0f)), frame[3]);
 }
 
@@ -169,9 +169,9 @@ static __inline__ void place_camera(vu0_q at, vu0_q turn) {
     f32 rot[4];
 
     *(vu0_q *)rot = turn;
-    func_L01_00522D40(0, cameras[0].pos, &cameras[0].rot, 4, 0, 0);
-    func_L01_00522BE0(0, at);
-    func_L01_00522C48(0, (vu0_q *)rot);
+    camera_scripted_start(0, cameras[0].pos, &cameras[0].rot, 4, 0, 0);
+    camera_scripted_set_position(0, at);
+    camera_scripted_set_angles(0, (vu0_q *)rot);
 }
 
 /* Makes a hero change to a state. */
@@ -186,7 +186,7 @@ static __inline__ void set_ahead(vu0_q *out, f32 angle, f32 length) {
 
 /* Runs the scene in which the heroes leave through a door, step by step. */
 s32 func_L01_00513D70(Moby *moby) {
-    Vars *vars;
+    MissionStationVars *vars;
 
     if (moby->state != 0xB && moby->state != 0xD) {
         return 0;
@@ -198,7 +198,7 @@ s32 func_L01_00513D70(Moby *moby) {
 
         for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
             if (hero != 0) {
-                hero->unk3BA = 2;
+                hero->input_lock_timer = 2;
                 water_start_ripple_patch(i, 2);
             }
         }
@@ -210,15 +210,15 @@ s32 func_L01_00513D70(Moby *moby) {
             Hero *hero;
             s32 i, n;
 
-            func_L00_005B3E80();
-            spot = &level_cuboids[vars->spot];
+            views_set_black();
+            spot = &level_cuboids[vars->first_cuboid];
             moby->pos = spot->pos;
             moby->pos = vu0_add_z(moby->pos, vu0_const_x(0x40400000));
             *(vu0_q *)moby->rot = *(vu0_q *)spot->rot;
-            moby->rot[2] = func_00454328(moby->rot[2], 4.712389f);
+            moby->rot[2] = angle_add_pal(moby->rot[2], 4.712389f);
             moby_update_bounds(moby);
             moby->visible = 1;
-            moby->unk98 = 0;
+            moby->collision = 0;
             moby->mode &= ~1;
             for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
                 if (hero != 0) {
@@ -236,7 +236,7 @@ s32 func_L01_00513D70(Moby *moby) {
                 }
             }
             for (n = 0; n < 4; n++) {
-                Moby *part = func_0047DE20()->mobys[n];
+                Moby *part = squad_get_pal()->mobys[n];
 
                 if (part != 0) {
                     part->visible = 0;
@@ -247,8 +247,8 @@ s32 func_L01_00513D70(Moby *moby) {
             vars->unkB0 = 0;
         }
         chunk_switch(1, 0);
-        if (D_00269A40[0] == 1) {
-            func_L01_00595F50(moby, 1);
+        if (current_zone_index[0] == 1) {
+            moby_set_phase(moby, 1);
         }
         break;
     case 1:
@@ -256,49 +256,49 @@ s32 func_L01_00513D70(Moby *moby) {
             Spot *spot;
             vu0_q at;
 
-            func_L00_005B3E80();
+            views_set_black();
             D_0021E89C = 0;
             at = door_place(moby);
-            spot = &level_cuboids[vars->spot];
+            spot = &level_cuboids[vars->first_cuboid];
             place_camera(at, *(vu0_q *)spot->rot);
             vars->timer = 0x21;
         }
-        if (func_L01_0054FCC0(0.012f) && func_00453CE8(&vars->timer)) {
+        if (func_L01_0054FCC0(0.012f) && timer_tick_pal(&vars->timer)) {
             vars->timer = 0x64;
-            func_L01_00595F50(moby, 2);
+            moby_set_phase(moby, 2);
         }
         break;
     case 2:
-        if (!func_L01_0062B6C0(0, moby)) {
-            func_004E2EF0(0, 4, moby);
+        if (!sound_voice_is_active(0, moby)) {
+            sound_play_moby_pal(0, 4, moby);
         }
         vars->turn = -2.0943952f;
-        if (func_00453CE8(&vars->timer)) {
+        if (timer_tick_pal(&vars->timer)) {
             sound_stop_by_index(0, moby);
-            func_L01_00595F50(moby, 3);
+            moby_set_phase(moby, 3);
         }
         break;
     case 3:
         if (entered(moby)) {
-            Spot *spot = &level_cuboids[vars->spot];
+            Spot *spot = &level_cuboids[vars->first_cuboid];
             vu0_q at;
 
             set_ahead(&at, spot->rot[2], 10.0f);
             at = vu0_add_xyz(at, spot->pos);
-            func_L01_00690518(func_00511CC0(0), &at, 0, spot->rot[2]);
-            func_00523A60(func_00511CC0(0), 1);
+            hero_begin_teleport(local_hero_get_pal(0), &at, 0, spot->rot[2]);
+            func_00523A60(local_hero_get_pal(0), 1);
         }
         vars->turn = -2.0943952f;
-        func_00523A60(func_00511CC0(0), 1);
-        if (!func_00526318(func_00511CC0(0))) {
-            hero_change(func_00511CC0(0), 0x71);
-            func_L01_00595F50(moby, 5);
+        func_00523A60(local_hero_get_pal(0), 1);
+        if (!func_00526318(local_hero_get_pal(0))) {
+            hero_change(local_hero_get_pal(0), 0x71);
+            moby_set_phase(moby, 5);
         }
         break;
     case 4:
         if (entered(moby)) {
             if (moby->state == 0xB) {
-                func_00420B10(0, 0);
+                camera_end_scripted_mode(0, 0);
             }
             if (moby->state == 0xD) {
                 Spot *spot;
@@ -306,13 +306,13 @@ s32 func_L01_00513D70(Moby *moby) {
                 Hero *hero;
                 s32 i, n;
 
-                spot = &level_cuboids[vars->spot];
+                spot = &level_cuboids[vars->first_cuboid];
                 moby->pos = spot->pos;
                 moby->pos = vu0_add_z(moby->pos, vu0_const_x(0x40400000));
                 *(vu0_q *)moby->rot = *(vu0_q *)spot->rot;
-                moby->rot[2] = func_00454328(moby->rot[2], 4.712389f);
+                moby->rot[2] = angle_add_pal(moby->rot[2], 4.712389f);
                 moby->visible = 1;
-                moby->unk98 = 0;
+                moby->collision = 0;
                 moby->mode &= ~1;
                 for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
                     if (hero != 0) {
@@ -331,10 +331,10 @@ s32 func_L01_00513D70(Moby *moby) {
                 }
                 set_ahead(&goal, spot->rot[2], 10.0f);
                 goal = vu0_add_xyz(goal, spot->pos);
-                func_00511CC0(0)->pos = goal;
-                func_00511CC0(0)->rot = *(vu0_q *)spot->rot;
+                local_hero_get_pal(0)->pos = goal;
+                local_hero_get_pal(0)->rot = *(vu0_q *)spot->rot;
                 for (n = 0; n < 4; n++) {
-                    Moby *part = func_0047DE20()->mobys[n];
+                    Moby *part = squad_get_pal()->mobys[n];
 
                     if (part != 0) {
                         part->visible = 0;
@@ -344,21 +344,21 @@ s32 func_L01_00513D70(Moby *moby) {
                 vars->unkA0 = 0;
             }
             {
-                Spot *exit = &level_cuboids[vars->exit];
+                Spot *exit = &level_cuboids[vars->second_cuboid];
 
-                func_L01_00522D40(0, exit->pos, (vu0_q *)exit->rot, 4, 0, 0);
-                func_L01_00522BE0(0, exit->pos);
-                func_L01_00522C48(0, (vu0_q *)exit->rot);
+                camera_scripted_start(0, exit->pos, (vu0_q *)exit->rot, 4, 0, 0);
+                camera_scripted_set_position(0, exit->pos);
+                camera_scripted_set_angles(0, (vu0_q *)exit->rot);
             }
-            hero_change(func_00511CC0(0), 0x71);
+            hero_change(local_hero_get_pal(0), 0x71);
             vars->timer = 8;
         }
-        func_00523A60(func_00511CC0(0), 1);
-        if (func_00453CE8(&vars->timer)) {
+        func_00523A60(local_hero_get_pal(0), 1);
+        if (timer_tick_pal(&vars->timer)) {
             if (moby->state == 0xB) {
-                func_L01_00595F50(moby, 5);
+                moby_set_phase(moby, 5);
             } else {
-                func_L01_00595F50(moby, 6);
+                moby_set_phase(moby, 6);
             }
         }
         break;
@@ -367,23 +367,23 @@ s32 func_L01_00513D70(Moby *moby) {
             vu0_q at;
             Moby *partner;
 
-            func_00420B10(0, 0);
+            camera_end_scripted_mode(0, 0);
             door_place(moby);
-            func_L01_00522D40(0, cameras[0].pos, &cameras[0].rot, 2, 0xF0, 0);
-            partner = &moby_array[vars->partner];
-            func_0046D258(partner, 0, &at);
-            func_L01_00522BE0(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
+            camera_scripted_start(0, cameras[0].pos, &cameras[0].rot, 2, 0xF0, 0);
+            partner = &moby_array[vars->look_at_index];
+            moby_joint_world_position_pal(partner, 0, &at);
+            camera_scripted_set_position(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
             look_back(partner);
-            hero_change(func_00511CC0(0), 0x71);
+            hero_change(local_hero_get_pal(0), 0x71);
             vars->timer = 0x4B;
         }
-        func_00523A60(func_00511CC0(0), 1);
+        func_00523A60(local_hero_get_pal(0), 1);
         vars->turn = -2.0943952f;
-        if (func_00453CE8(&vars->timer)) {
-            if (D_0021E8A4 == 0 && D_0021E8A8 == 1) {
+        if (timer_tick_pal(&vars->timer)) {
+            if (D_0021E8A4 == 0 && coop_campaign_active == 1) {
                 D_0021E89C = 1;
             }
-            func_L01_00595F50(moby, 7);
+            moby_set_phase(moby, 7);
         }
         break;
     case 6:
@@ -395,29 +395,29 @@ s32 func_L01_00513D70(Moby *moby) {
         if (vars->timer == -1) {
             vu0_q at;
             Moby *partner;
-            Spot *spot = &level_cuboids[vars->exit];
+            Spot *spot = &level_cuboids[vars->second_cuboid];
 
-            func_L01_00522D40(0, spot->pos, (vu0_q *)spot->rot, 2, 0xF0, 0);
-            partner = &moby_array[vars->partner];
-            func_0046D258(partner, 0, &at);
-            func_L01_00522BE0(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
+            camera_scripted_start(0, spot->pos, (vu0_q *)spot->rot, 2, 0xF0, 0);
+            partner = &moby_array[vars->look_at_index];
+            moby_joint_world_position_pal(partner, 0, &at);
+            camera_scripted_set_position(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
             look_back(partner);
             vars->timer = 0x4B;
         }
-        if (func_00453CE8(&vars->timer)) {
-            if (D_0021E8A4 == 0 && D_0021E8A8 == 1) {
+        if (timer_tick_pal(&vars->timer)) {
+            if (D_0021E8A4 == 0 && coop_campaign_active == 1) {
                 D_0021E89C = 1;
             }
-            func_L01_00595F50(moby, 7);
+            moby_set_phase(moby, 7);
         }
         break;
     case 7:
         if (entered(moby)) {
-            func_00420B10(0, 0);
+            camera_end_scripted_mode(0, 0);
         }
         vars->turn = -2.0943952f;
         break;
     }
-    func_00449A28(&draw_callbacks, func_L01_00514958, moby);
+    callback_list_append_pal(&draw_callbacks, moby_side_quad_draw, moby);
     return 1;
 }

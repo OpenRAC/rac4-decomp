@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -27,9 +28,9 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x20];
-    f32 f20;
+    f32 shake_strength;
     u8 pad24[4];
-    s32 f28;
+    s32 shake_frames;
     s32 f2C;
     u8 pad30[0x10];
     f32 f40;
@@ -37,24 +38,24 @@ typedef struct {
     s32 f48;
 } Shake;
 
-extern Shake D_0022CD80;
+extern Shake view_cameras;
 extern s32 game_frame_count;
 extern s32 current_level[2];
-extern s32 D_0022241C[2];
-extern Player *D_00362C38[];
+extern s32 draw_callbacks[2];
+extern Player *hero_list[];
 
 extern s32 func_L01_00585D40(void *);
-extern s32 func_L01_00585BB0(void *);
+extern s32 challenge_check_result(void *);
 extern void meteor_shower_init(void *);
 extern void func_L15_004A0E68(void *);
-extern void func_L15_004A0E90(vu0_q);
+extern void meteor_shower_burst(vu0_q);
 extern void meteor_shower_intro(void);
 extern void func_L01_005D74F0(s32, s32, s32);
 extern s32 timer_tick(s32 *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern s32 func_0047BDC0(f32, vu0_q, f32 *);
+extern s32 camera_test_sphere(f32, vu0_q, f32 *);
 extern void callback_list_append(void *, void (*)(void *), void *);
 extern void moby_set_state(void *, s32, s32);
 extern s32 text_get(s32);
@@ -102,18 +103,18 @@ void meteor_shower_update(Moby *moby) {
                 if (current_level[0] == 15) {
                     if (vars->delay == 0) {
                         meteor_shower_intro();
-                        D_0022CD80.f20 = 0.1f;
-                        D_0022CD80.f28 = 40;
-                        D_0022CD80.f40 = 0.1f;
-                        D_0022CD80.f48 = 40;
-                        D_0022CD80.f2C = 0;
+                        view_cameras.shake_strength = 0.1f;
+                        view_cameras.shake_frames = 40;
+                        view_cameras.f40 = 0.1f;
+                        view_cameras.f48 = 40;
+                        view_cameras.f2C = 0;
                         vars->delay = 120;
                     } else {
                         if (game_frame_count % 40 == 0) {
                             Player *player;
                             s32 i;
 
-                            for (i = 0, player = D_00362C38[0]; i < 10; i++, player = D_00362C38[i]) {
+                            for (i = 0, player = hero_list[0]; i < 10; i++, player = hero_list[i]) {
                                 if (player != 0) {
                                     vu0_q target;
 
@@ -130,24 +131,24 @@ void meteor_shower_update(Moby *moby) {
                                         above = vu0_add_xyz(above, lift(height));
                                         target = vu0_add_xyz(target, above);
                                     } while (0);
-                                    if (func_0047BDC0(100.0f, target, 0) == -1) {
+                                    if (camera_test_sphere(100.0f, target, 0) == -1) {
                                         goto again;
                                     }
-                                    func_L15_004A0E90(target);
-                                    D_0022CD80.f20 = 0.1f;
-                                    D_0022CD80.f28 = 40;
-                                    D_0022CD80.f2C = 0;
+                                    meteor_shower_burst(target);
+                                    view_cameras.shake_strength = 0.1f;
+                                    view_cameras.shake_frames = 40;
+                                    view_cameras.f2C = 0;
                                 }
                             }
                         }
-                        callback_list_append(D_0022241C, func_L15_004A0E68, 0);
+                        callback_list_append(draw_callbacks, func_L15_004A0E68, 0);
                     }
                 }
                 timer_tick(&vars->delay);
             } else if ((vars->tick_seconds_end * 60 >= vars->frames_left && vars->frames_left % 60 == 0) || vars->frames_left % 3600 == 0) {
                 sound_play_moby(0, 0x130, moby);
             }
-            if (func_L01_00585BB0(moby)) {
+            if (challenge_check_result(moby)) {
                 moby_set_state(moby, 2, -1);
             }
         }

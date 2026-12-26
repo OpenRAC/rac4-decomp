@@ -1,21 +1,22 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/menu_connection.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 extern PalConnectionRequest *bio_pop(PalConnectionRequest *request);
 extern s32 bio_free(PalConnectionRequest *request);
-extern s32 D_00499700[];
+extern s32 ssl_algorithm_flags[];
 
 extern void *func_L00_005161D8(void);
 extern PalConnectionRequest *bio_new(void *table);
 extern s32 func_L00_00517148(PalConnectionRequest *request, s32 command, s32 option, void *value);
-extern s32 func_L00_00517128(PalConnectionRequest *request, s32 command, s32 option, s32 value);
-extern PalConnectionRequest *func_L00_00517240(PalConnectionRequest *request, PalConnectionRequest *head);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern s32 bio_int_ctrl(PalConnectionRequest *request, s32 command, s32 option, s32 value);
+extern PalConnectionRequest *bio_push_pal(PalConnectionRequest *request, PalConnectionRequest *head);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 
 /* Creates or reuses the connection's write buffer BIO, resets it and sizes it, then pushes it in
    front of the write BIO or pops it off. Returns 1, or 0 on failure. */
-s32 func_L00_00501048(PalMenuConnection *connection, s32 attach)
+s32 ssl_init_buffering(PalMenuConnection *connection, s32 attach)
 {
     PalConnectionRequest *request;
 
@@ -33,15 +34,15 @@ s32 func_L00_00501048(PalMenuConnection *connection, s32 attach)
     }
 
     func_L00_00517148(request, 1, 0, NULL);
-    if (func_L00_00517128(request, 0x75, 0x800, 1) == 0 &&
-        func_L00_00517128(request, 0x75, 1, 0) == 0) {
-        func_L00_004F89C8(0x14, 0xB8, 0x807, NULL, 0);
+    if (bio_int_ctrl(request, 0x75, 0x800, 1) == 0 &&
+        bio_int_ctrl(request, 0x75, 1, 0) == 0) {
+        ERR_put_error_pal(0x14, 0xB8, 0x807, NULL, 0);
         return 0;
     }
 
     if (attach != 0) {
         if (connection->f10 != request) {
-            connection->f10 = func_L00_00517240(request, connection->f10);
+            connection->f10 = bio_push_pal(request, connection->f10);
         }
     } else if (connection->f10 == request) {
         connection->f10 = bio_pop(request);
@@ -50,7 +51,7 @@ s32 func_L00_00501048(PalMenuConnection *connection, s32 attach)
 }
 
 /* Pops the write buffer BIO off the connection, if there is one, and frees it. */
-void func_L00_00501168(PalMenuConnection *connection)
+void ssl_free_buffering(PalMenuConnection *connection)
 {
     PalConnectionRequest *request = connection->f14;
     if (request != NULL) {
@@ -72,7 +73,7 @@ s32 SSL_state(PalMenuConnection *ssl)
 }
 
 /* Returns 1. */
-s32 func_L00_005011E8(PalMenuConnection *connection)
+s32 ammo_pad_is_usable(PalMenuConnection *connection)
 {
     return 1;
 }
@@ -80,24 +81,24 @@ s32 func_L00_005011E8(PalMenuConnection *connection)
 /* Adds the given bits to the enabled algorithm flags and returns 1. */
 s32 ssl_enable_algorithms(s64 flags)
 {
-    D_00499700[0] |= (s32)flags;
+    ssl_algorithm_flags[0] |= (s32)flags;
     return 1;
 }
 
 /* Marks the connection state and reports success. */
-s32 func_L00_004FE230(PalMenuConnection *connection)
+s32 ssl2_shutdown(PalMenuConnection *connection)
 {
     connection->f2C = 3;
     return 1;
 }
 
-extern s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 arg1);
+extern s32 SSL_clear(PalMenuConnection *connection, s32 arg1);
 
-s32 func_L00_004FFF60(PalMenuConnection *connection)
+s32 SSL_accept(PalMenuConnection *connection)
 {
     if (!(SSL_state(connection) & 0x3000) ||
         (SSL_state(connection) & 0x4000)) {
-        func_L00_004FF9A8(connection, 0);
+        SSL_clear(connection, 0);
     }
     return connection->methods->f10(connection);
 }
@@ -108,7 +109,7 @@ s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length)
 {
     if (connection->f2C & 1) {
         connection->f18 = 1;
-        func_L00_004F89C8(0x14, 0xD1, 0xCF, NULL, 0);
+        ERR_put_error_pal(0x14, 0xD1, 0xCF, NULL, 0);
         return -1;
     }
     return connection->methods->f20(connection, buffer, length);

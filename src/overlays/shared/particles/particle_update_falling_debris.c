@@ -14,7 +14,7 @@ typedef struct {
 } FallVars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -30,7 +30,7 @@ typedef struct {
 extern struct { u8 *p; } D_0021EAC0;
 extern vu0_q coll_hit_point[];
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_00445488(void);
+extern s32 collision_hit_material(void);
 extern f32 water_surface_height(vu0_q, s32);
 extern void particle_spawn_drifting_puff(vu0_q *, f32, u8 *, s32, f32);
 extern void particle_spawn_level_puff(vu0_q *, s32, f32, f32);
@@ -60,7 +60,7 @@ void particle_update_falling_debris(Particle *p) {
     } else if (vars->mode == 1) {
         next = addVelocity(vars->velocity, p->position);
         if (coll_test_line(&p->position, &next, 2, 0, 0) != 0) {
-            if (func_00445488() == 0) {
+            if (collision_hit_material() == 0) {
                 particle_spawn_drifting_puff(coll_hit_point, 0.2f, D_0021EAC0.p, -1, 5250.0f);
             }
             particle_free(p);
@@ -80,7 +80,7 @@ void particle_update_falling_debris(Particle *p) {
         vu0_q next_position;
         next_position = addVelocity(vars->velocity, p->position);
         if (coll_test_line(&p->position, &next_position, 2, 0, 0) != 0) {
-            if (func_00445488() != 0) {
+            if (collision_hit_material() != 0) {
                 coll_hit_point[0] = vu0_add_z(coll_hit_point[0], vu0_const_x(0x3D4CCCCD));
                 particle_spawn_level_puff(coll_hit_point, -1, 0.25f, 3150.0f);
             }

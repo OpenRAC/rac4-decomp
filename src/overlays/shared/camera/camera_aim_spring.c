@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct { u8 pad[0x120]; f32 x120[3]; } V_3E3730;
-typedef struct { u8 pad[0x70]; V_3E3730 *x70; } O_3E3730;
-void vector_approach_axes(O_3E3730 *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 d);
-extern void vector_approach_axes(O_3E3730 *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 d);
+typedef struct { u8 pad[0x120]; f32 x120[3]; } CameraFollowData;
+typedef struct { u8 pad[0x70]; CameraFollowData *follow_data; } Camera;
+void vector_approach_axes(Camera *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 d);
+extern void vector_approach_axes(Camera *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 d);
 extern s32 func_005BC9B8(u8 *);
 extern void func_0058A6C8(u8 *, s32, void *, s32);
 

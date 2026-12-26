@@ -2,13 +2,13 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct { s32 cap; s32 n; u64 *d; } S;
+typedef struct { s32 cap; s32 n; u64 *d; } BigNumber;
 
-extern s32 bigint_bit_length(S *);
-extern s32 bigint_to_bytes(S *, u32, u32 *, u8 *);
+extern s32 bigint_bit_length(BigNumber *);
+extern s32 bigint_to_bytes(BigNumber *, u32, u32 *, u8 *);
 
 /* Writes the big number a into out as len big-endian bytes, zero-padding the front; 0x10C when max < len or a needs more than len bytes. */
-s32 func_0040F2D0__pal(S *a, u32 len, u32 max, u32 *outLen, u8 *out)
+s32 func_0040F2D0__pal(BigNumber *a, u32 len, u32 max, u32 *outLen, u8 *out)
 {
     u32 n;
     s32 i;

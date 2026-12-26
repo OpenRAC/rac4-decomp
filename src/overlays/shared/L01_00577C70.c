@@ -1,17 +1,18 @@
 #include "common.h"
+#include "names/level_01.h"
 
-extern u8 *D_0023EB40[];
+extern u8 *level_block_tables[];
 extern s32 *D_00222320;
 extern s32 *D_00222324;
 
-/* Relocates a loaded block: its three header words are offsets from the block, giving D_0023EB40[0] and the
+/* Relocates a loaded block: its three header words are offsets from the block, giving `level_block_tables`[0] and the
    two tables D_00222320 and D_00222324 (null when the offset is 0). Each table holds a count in word 0 and,
    from byte 0x1C, 16-byte entries whose first word is an offset made absolute by adding the table's address. */
 void func_L01_00577C70(s32 *block) {
     s32 i;
 
     if (block[0] != 0) {
-        D_0023EB40[0] = (u8 *)block + block[0];
+        level_block_tables[0] = (u8 *)block + block[0];
     }
     if (block[1] != 0) {
         D_00222320 = (s32 *)((u8 *)block + block[1]);

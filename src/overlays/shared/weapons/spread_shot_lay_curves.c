@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
 typedef union {
@@ -9,36 +10,36 @@ typedef union {
 } Vec;
 
 typedef struct {
-    Vec f0[15];
-} Curve;
+    Vec points[15];
+} SpreadCurve;
 
 typedef struct Moby Moby;
 
 typedef struct {
     u8 pad0[0x100];
-    Curve f100[10];
-    Moby *fA60[10];
-    s32 fA88;
+    SpreadCurve curves[10];
+    Moby *targets[10];
+    s32 target_count;
     u8 padA8C[0xA98 - 0xA8C];
-    s32 fA98;
-} Vars;
+    s32 point_count;
+} SpreadShotPvars;
 
 struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0xAC - 0x20];
-    Vars *fAC;
+    SpreadShotPvars *pvars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q fC0;
 };
 
 typedef struct {
     u8 pad0[0x14];
-    f32 f14;
+    f32 aim_height;
 } Size;
 
-extern void func_00472798(vu0_q *, f32, f32);
-extern void *func_00476690(void *);
+extern void vector_random_speed(vu0_q *, f32, f32);
+extern void *moby_get_damage_vars(void *);
 extern vu0_q bezier_point(vu0_q, vu0_q, vu0_q, vu0_q, f32);
 
 /* Works out the length of a vector and gives back its Q. */
@@ -100,7 +101,7 @@ static __inline__ void set_w(Vec *v, f32 w) {
  * test turns round the z of the last curve's.
  */
 void spread_shot_lay_curves(Moby *moby) {
-    Vars *vars = moby->fAC;
+    SpreadShotPvars *vars = moby->pvars;
     s32 i;
     s32 j;
     s32 acc;
@@ -121,31 +122,31 @@ void spread_shot_lay_curves(Moby *moby) {
         vu0_q last;
         f32 one;
         vu0_q ones;
-        Vars *curve;
+        SpreadShotPvars *curve;
         f32 total = 4.0f;
 
-        func_00472798(&first, total, total);
+        vector_random_speed(&first, total, total);
         if (vu0_lane_z(first) < 0.0f) {
             second = vu0_scale_z(second, vu0_lit_x(-1.0f));
         }
-        func_00472798(&second, total, total);
+        vector_random_speed(&second, total, total);
         if (vec_z(second) < 0.0f) {
             second = vu0_scale_z(second, vu0_lit_x(-1.0f));
         }
         front = moby->fC0;
-        if (i < vars->fA88 && vars->fA60[i] != 0) {
-            Size *size = func_00476690(vars->fA60[i]);
+        if (i < vars->target_count && vars->targets[i] != 0) {
+            Size *size = moby_get_damage_vars(vars->targets[i]);
 
-            end = vars->fA60[i]->f10;
+            end = vars->targets[i]->position;
             if (size != 0) {
-                end = vu0_add_z(end, vu0_load_x(size->f14));
+                end = vu0_add_z(end, vu0_load_x(size->aim_height));
             }
         } else {
-            func_00472798(&end, 5.0f, 10.0f);
+            vector_random_speed(&end, 5.0f, 10.0f);
             end = vu0_scale_z(end, vu0_lit_x(0.333f));
-            end = vu0_add_xyz(end, vu0_add_xyz(moby->f10, vu0_scale_xyz(front, vu0_lit_x(15.0f))));
+            end = vu0_add_xyz(end, vu0_add_xyz(moby->position, vu0_scale_xyz(front, vu0_lit_x(15.0f))));
         }
-        dir = vu0_sub_xyz(end, moby->f10);
+        dir = vu0_sub_xyz(end, moby->position);
         /* FAKEMATCH: no code. The disc's first scheduler has one more insn between the vsub.xyz and the vmul of the length, so local-alloc sees
          * the register of the moby's place die before the squares are born; cse and gcse remove every plain copy of dir. */
         __asm__("" : "=j"(dir) : "0"(dir));
@@ -153,29 +154,29 @@ void spread_shot_lay_curves(Moby *moby) {
         q = measure(dir, ones);
         ones = vu0_ones();
         step = resize(&dir, 0.3f, &ones, q);
-        p0 = vu0_add_xyz(moby->f10, step);
-        p1 = vu0_add_xyz(vu0_lerp_acc(moby->f10, end, vu0_const_x(0x3EAA7EFA), acc), first);
-        p2 = vu0_lerp_acc(moby->f10, end, vu0_const_x(0x3F2A7EFA), acc);
+        p0 = vu0_add_xyz(moby->position, step);
+        p1 = vu0_add_xyz(vu0_lerp_acc(moby->position, end, vu0_const_x(0x3EAA7EFA), acc), first);
+        p2 = vu0_lerp_acc(moby->position, end, vu0_const_x(0x3F2A7EFA), acc);
         put(&p3, same(end));
         p2 = vu0_add_xyz(p2, second);
-        curve = (Vars *)((u8 *)vars + i * sizeof(Curve));
+        curve = (SpreadShotPvars *)((u8 *)vars + i * sizeof(SpreadCurve));
         last = p0;
-        *(vu0_q *)&curve->f100[0].f0[0] = last;
+        *(vu0_q *)&curve->curves[0].points[0] = last;
         total = 0.0f;
-        for (j = 1; j < vars->fA98; j++) {
-            f32 t = (f32)j / (f32)(vars->fA98 - 1);
+        for (j = 1; j < vars->point_count; j++) {
+            f32 t = (f32)j / (f32)(vars->point_count - 1);
 
             point = bezier_point(p0, p1, p2, p3, t * t);
             total += length_of(vu0_sub_xyz(point, last), vu0_ones());
-            *(vu0_q *)&curve->f100[0].f0[j] = point;
-            *(vu0_q *)&curve->f100[0].f0[j] = vu0_set_w(point, vu0_w_float(total));
+            *(vu0_q *)&curve->curves[0].points[j] = point;
+            *(vu0_q *)&curve->curves[0].points[j] = vu0_set_w(point, vu0_w_float(total));
             last = point;
         }
         one = 1.0f;
         {
-            f32 length = ((f32 *)&vars->f100[i].f0[vars->fA98 - 1])[3];
+            f32 length = ((f32 *)&vars->curves[i].points[vars->point_count - 1])[3];
 
-            set_w(&vars->f100[i].f0[0], one / length);
+            set_w(&vars->curves[i].points[0], one / length);
         }
     }
 }

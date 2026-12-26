@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/core.h"
 #include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
@@ -66,17 +67,17 @@ typedef struct {
 extern u8 D_0021DDB5;
 extern Hit collision_hit;
 
-extern s32 func_001633D8(void);
+extern s32 random_next_int(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_00445AB0(void);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00454370(f32, f32);
-extern void *func_0046DD08(s32, s32, s32);
+extern s32 collision_hit_material(void);
+extern f32 angle_add_pal(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
+extern void *class_vtable_get_pal(s32, s32, s32);
 extern f32 collision_sweep_sphere(vu0_q, vu0_q, s32, f32, void *);
 extern s32 func_0053F520(s32);
-extern s32 func_L00_005A66B0(vu0_q *, f32, f32, s32, void *);
+extern s32 hero_probe_capsule(vu0_q *, f32, f32, s32, void *);
 extern s32 func_L00_005EAAE0(Moby *);
-extern s32 func_L00_006F48D8(vu0_q, vu0_q);
+extern s32 vehicle_coll_test_line(vu0_q, vu0_q);
 
 /* The offset of an angle and a length on the ground. */
 static __inline__ vu0_q at_angle(f32 angle, f32 length) {
@@ -219,23 +220,23 @@ vu0_q vehicle_find_exit_position(Vehicle *vehicle, s32 driver)
         count = 9;
     }
     start.at = vu0_add_z(start.at, vu0_const_x(0x3EE66666));
-    turns[0] = func_00454328(tilt, -0.061086524f);
+    turns[0] = angle_add_pal(tilt, -0.061086524f);
     height = top - bottom;
-    turns[1] = func_00454328(tilt, 0.061086524f);
-    turns[2] = func_00454328(tilt, -0.18325957f);
-    turns[3] = func_00454328(tilt, 0.18325957f);
+    turns[1] = angle_add_pal(tilt, 0.061086524f);
+    turns[2] = angle_add_pal(tilt, -0.18325957f);
+    turns[3] = angle_add_pal(tilt, 0.18325957f);
     reach = info->reach;
     if (vehicle->type == 2) {
         angle = 3.1415927f;
     }
     turn = 0.0f;
-    angle = func_00454328(angle, vehicle->moby->heading);
-    angle = func_00454328(angle, turns[vehicle->tries & 3]);
+    angle = angle_add_pal(angle, vehicle->moby->heading);
+    angle = angle_add_pal(angle, turns[vehicle->tries & 3]);
     out.at = vu0_add_xyz(start.at, vu0_join(vu0_xy_zero(), vu0_load_z(info->rise)));
-    if (vehicle->moby->oClass == 0x10C2 && !func_L00_005A66B0(&start.at, radius, height, 4, vehicle->moby)) {
+    if (vehicle->moby->oClass == 0x10C2 && !hero_probe_capsule(&start.at, radius, height, 4, vehicle->moby)) {
         return start.at;
     }
-    if (func_L00_005A66B0(&out.at, radius, height, 4, vehicle->moby)) {
+    if (hero_probe_capsule(&out.at, radius, height, 4, vehicle->moby)) {
         part = collision_sweep_sphere(start.at, out.at, 0x10004, radius, vehicle->moby);
         rank = -1;
         part_way(start.at, &out.at, &way, part);
@@ -244,7 +245,7 @@ vu0_q vehicle_find_exit_position(Vehicle *vehicle, s32 driver)
     }
     best = out.at;
     add_to(&best, tenth(vehicle->moby->basis[0]));
-    if (func_001633D8() & 1) {
+    if (random_next_int() & 1) {
         best = vu0_add_xyz(best, tenth(vehicle->moby->basis[1]));
     } else {
         best = vu0_sub_xyz(best, tenth(vehicle->moby->basis[1]));
@@ -253,14 +254,14 @@ retry:
     for (i = 0; i < count; i++) {
         if (i != 0) {
             if (i & 1) {
-                turn = func_00454370(step, turn);
+                turn = angle_sub_pal(step, turn);
             } else {
                 turn = -turn;
             }
         }
         from.at = start.at;
         stop = 0;
-        way = vu0_set_xyz(way, at_angle(func_00454328(turn, angle), reach));
+        way = vu0_set_xyz(way, at_angle(angle_add_pal(turn, angle), reach));
         to.at = vu0_add_xyz(out.at, way);
         part = collision_sweep_sphere(from.at, to.at, 0x10006, radius + 0.01f, vehicle->moby);
         if (part > 0.8f) {
@@ -271,20 +272,20 @@ retry:
             to.at = from.at;
             set_z(&from.at, ground - 2.0f);
             if (info->flies == 0) {
-                if (!func_L00_006F48D8(to.at, from.at)) {
+                if (!vehicle_coll_test_line(to.at, from.at)) {
                     continue;
                 }
-                if (func_0053F520(func_00445AB0())) {
+                if (func_0053F520(collision_hit_material())) {
                     continue;
                 }
-            } else if (func_L00_006F48D8(to.at, from.at)) {
-                if (func_0053F520(func_00445AB0())) {
+            } else if (vehicle_coll_test_line(to.at, from.at)) {
+                if (func_0053F520(collision_hit_material())) {
                     continue;
                 }
             }
             part = collision_sweep_sphere(to.at, from.at, 0x10004, radius, NULL);
             if (part > 0.0f) {
-                if (func_0053F520(func_00445AB0())) {
+                if (func_0053F520(collision_hit_material())) {
                     continue;
                 }
                 {
@@ -310,7 +311,7 @@ retry:
                 }
                 lower(&from.at);
                 height = height < 0.05f ? 0.05f : height;
-                stands = func_L00_005A66B0(&from.at, radius, height, 4, NULL);
+                stands = hero_probe_capsule(&from.at, radius, height, 4, NULL);
                 here = from.at;
                 if (stands) {
                     if ((u8)is_nearer(here, vector_at(&collision_hit.contact.point), start.at)) {
@@ -326,7 +327,7 @@ retry:
                     } else {
                         to.at = vector_at(&collision_hit.contact.point);
                         lower(&to.at);
-                        if (!func_L00_005A66B0(&to.at, radius, height, 4, NULL)) {
+                        if (!hero_probe_capsule(&to.at, radius, height, 4, NULL)) {
                             stop = 1;
                         } else if (HIT_IS_SOLID(&collision_hit)) {
                             stop = 1;
@@ -338,8 +339,8 @@ retry:
                         way = point;
                         to.at = point;
                         from.at = vu0_sub_xyz(point, vu0_join(vu0_xy_const(0, 0), vu0_z_float(radius + 0.05f)));
-                        if (func_L00_006F48D8(to.at, from.at)) {
-                            if (func_0053F520(func_00445AB0())) {
+                        if (vehicle_coll_test_line(to.at, from.at)) {
+                            if (func_0053F520(collision_hit_material())) {
                                 continue;
                             }
                             if (rank < 4) {

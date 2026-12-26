@@ -2,6 +2,7 @@
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu_items.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
@@ -63,16 +64,16 @@ typedef struct {
 } Methods;
 
 extern Slot mp_lobby_slots[];
-extern char D_L00_002213F0[], D_L00_00221410[], D_L00_00221418[], D_L00_00221420[];
-extern char D_L00_003D4030[224][64], D_L00_003D7830[224][64];
+extern char mp_staging_empty_text_l00[], mp_staging_duplicate_name_format[], mp_staging_truncated_name_format[], mp_staging_player_count_title_format[];
+extern char mp_staging_player_name_texts[224][64], mp_staging_player_labels[224][64];
 
 extern s32 mp_channel_request_players(Directory *);
 extern s32 mp_lobby_slot_find(s32);
 extern u32 libc_strlen(const char *);
 extern s32 libc_sprintf(char *, const char *, ...);
-extern const char *func_0045E850(s32);
-extern void func_L00_005C2988(char *, const char *, s32);
-extern f32 func_L00_0069C148(s32);
+extern const char *text_get(s32);
+extern void text_from_utf8_n_mp(char *, const char *, s32);
+extern f32 gui_element_get_width_level(s32);
 extern void text_copy_truncated(char *, const char *, s32, f32, f32, f32);
 
 static inline s32 players(s32 id)
@@ -103,7 +104,7 @@ void mp_staging_fill_player_list(Screen *screen)
     char *names[224];
     char duplicates[224][20];
     char *labels[224];
-    Directory *dir = ((Session *)D_002234A4)->directory;
+    Directory *dir = ((Session *)mp_session_pal)->directory;
     Page *page = NULL;
     s32 current, selected, selection, host;
     s32 i, j, k, row;
@@ -123,10 +124,10 @@ void mp_staging_fill_player_list(Screen *screen)
     current = palMenuListMethods(screen->base.fB0[8])->getValue(screen->base.fB0[8]);
     if (current != -1) selected = screen->ids[current];
     host = mp_lobby_slots[0].id;
-    names[0] = D_L00_002213F0;
+    names[0] = mp_staging_empty_text_l00;
     screen->ids[0] = host;
     if (players(host) == 2) {
-        names[1] = D_L00_002213F0;
+        names[1] = mp_staging_empty_text_l00;
         screen->ids[1] = host;
     }
     screen->count = 1;
@@ -139,9 +140,9 @@ void mp_staging_fill_player_list(Screen *screen)
             if (players(entry->id) == 2) {
                 screen->count++;
                 if (libc_strlen(entry->name) < 10)
-                    libc_sprintf(duplicates[screen->count], D_L00_00221410, entry->name);
+                    libc_sprintf(duplicates[screen->count], mp_staging_duplicate_name_format, entry->name);
                 else
-                    libc_sprintf(duplicates[screen->count], D_L00_00221418, entry->name);
+                    libc_sprintf(duplicates[screen->count], mp_staging_truncated_name_format, entry->name);
                 names[1] = duplicates[screen->count];
                 screen->ids[1] = entry->id;
                 screen->records[1] = entry->record;
@@ -158,9 +159,9 @@ void mp_staging_fill_player_list(Screen *screen)
             if (players(entry->id) == 2) {
                 screen->count++;
                 if (libc_strlen(entry->name) < 10)
-                    libc_sprintf(duplicates[screen->count], D_L00_00221410, entry->name);
+                    libc_sprintf(duplicates[screen->count], mp_staging_duplicate_name_format, entry->name);
                 else
-                    libc_sprintf(duplicates[screen->count], D_L00_00221418, entry->name);
+                    libc_sprintf(duplicates[screen->count], mp_staging_truncated_name_format, entry->name);
                 names[screen->count] = duplicates[screen->count];
                 screen->ids[screen->count] = entry->id;
                 screen->records[screen->count] = entry->record;
@@ -170,15 +171,15 @@ void mp_staging_fill_player_list(Screen *screen)
     }
     if (screen->count > 224) screen->count = 224;
     title = ((Methods *)screen->base.fB0[4]->f58)->text(screen->base.fB0[4]);
-    libc_sprintf(title, D_L00_00221420, func_0045E850(0x1005), screen->count);
-    for (k = 223; k >= 0; k--) labels[k] = D_L00_003D7830[k];
+    libc_sprintf(title, mp_staging_player_count_title_format, text_get(0x1005), screen->count);
+    for (k = 223; k >= 0; k--) labels[k] = mp_staging_player_labels[k];
     for (row = 0; row < screen->count; row++) {
         f32 scale, width;
 
-        func_L00_005C2988(D_L00_003D4030[row], names[row], libc_strlen(names[row]));
+        text_from_utf8_n_mp(mp_staging_player_name_texts[row], names[row], libc_strlen(names[row]));
         scale = ((Methods *)screen->base.fB0[8]->f58)->scale(screen->base.fB0[8]);
-        width = func_L00_0069C148(screen->base.f240 | 0x38);
-        text_copy_truncated(D_L00_003D7830[row], D_L00_003D4030[row], 0, scale, width, 0.8f);
+        width = gui_element_get_width_level(screen->base.f240 | 0x38);
+        text_copy_truncated(mp_staging_player_labels[row], mp_staging_player_name_texts[row], 0, scale, width, 0.8f);
     }
     palMenuListMethods(screen->base.fB0[8])->setItems(screen->base.fB0[8], screen->count, labels);
     palMenuListMethods(screen->base.fB0[8])->setValue(screen->base.fB0[8], selection);

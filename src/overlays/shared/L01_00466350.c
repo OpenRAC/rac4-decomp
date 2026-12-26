@@ -34,9 +34,9 @@ extern s32 draw_camera;
 extern s32 D_002239D0;
 
 /* A sample of a table with that many entries. */
-extern f32 func_L00_00695FD8(s32 *, s32, f32);
+extern f32 cyclic_curve_sample_table(s32 *, s32, f32);
 /* Draws one piece from its matrix, length, color and texture. */
-extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
+extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 /* A point on the curve between two ends that leaves and meets them in two directions. */
 extern void vector_cubic_interpolate(vu0_q *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
 
@@ -181,10 +181,10 @@ static __inline__ vu0_q turned(vu0_q v, vu0_q axis, f32 angle) {
 
 /* FAKEMATCH: the disc saves $s1, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) __attribute__((register_precision(s1, 128)));
+void beam_bolt_draw(Moby *moby, vu0_q from, f32 size, f32 speed) __attribute__((register_precision(s1, 128)));
 
 /* Draws a bolt of twelve pieces along a curve between two ends, each piece turned a little further than the one before. */
-void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) {
+void beam_bolt_draw(Moby *moby, vu0_q from, f32 size, f32 speed) {
     Vars *vars = moby->vars;
     vu0_q path[2];
     vu0_q m[4];
@@ -215,7 +215,7 @@ void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) {
         } else {
             next = vars->end;
         }
-        width = func_L00_00695FD8(&D_002239D0, 0x100, t * 0.06f + scroll) * 0.3f + 1.0f;
+        width = cyclic_curve_sample_table(&D_002239D0, 0x100, t * 0.06f + scroll) * 0.3f + 1.0f;
         if (t < 0.4f) {
             width *= t / 0.4f;
         }
@@ -230,7 +230,7 @@ void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) {
         m[2] = vu0_sub_xyz(next, place);
         m[3] = place;
         alpha = i == 0 ? (s32)(size * 128.0f) : 0x80;
-        func_L00_005B7820(&draw_camera, m, 0x30, (alpha << 24) | 0x2040FF, 6, 0, 0.0f);
+        tube_draw(&draw_camera, m, 0x30, (alpha << 24) | 0x2040FF, 6, 0, 0.0f);
         place = next;
     }
 }

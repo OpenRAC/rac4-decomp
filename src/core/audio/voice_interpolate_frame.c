@@ -105,8 +105,8 @@ typedef struct {
 } VoiceEncoder;
 
 extern f32 voice_blend_period(f32, f32, f32, f32);
-extern void func_0014B490(SampleRing *, f32 *, s32 *, s32, f32);
-extern f32 func_0014B5D8(f32 *, s32, f32 *, f32, f32);
+extern void voice_read_analysis_window(SampleRing *, f32 *, s32 *, s32, f32);
+extern f32 voice_measure_correlation_peak(f32 *, s32, f32 *, f32, f32);
 extern f32 voice_interpolate_strength(f32, f32, f32, f32 *, f32);
 
 /* Estimates the intermediate period and strength of a frame from the encoder state, doubling the
@@ -122,8 +122,8 @@ void voice_interpolate_frame(VoiceEncoder *state, f32 *frame, s32 center, s16 mo
     if (doubled == 1) {
         period += period;
     }
-    func_0014B490(state->ring, samples, &length, center, period);
-    frame[0] = func_0014B5D8(samples, length, &score, period, 0.1f);
+    voice_read_analysis_window(state->ring, samples, &length, center, period);
+    frame[0] = voice_measure_correlation_peak(samples, length, &score, period, 0.1f);
     if (doubled == 1) {
         frame[0] *= 0.5f;
     }

@@ -20,14 +20,14 @@ typedef struct {
 extern Screen scripted_scene;
 extern s32 draw_callbacks;
 extern s32 D_00222B20;
-extern void func_L01_0052C1D8(void);
+extern void scene_drifting_quad_draw(void);
 extern void callback_list_append(void *, void (*)(void), void *);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
 
 /* Early on it queues the draw callback, and between frames 0x580 and 0x597 it draws a burst at the anchor. */
 void func_L01_0052F128(void) {
     if (scripted_scene.frame < 0x5C8) {
-        callback_list_append(&draw_callbacks, func_L01_0052C1D8, 0);
+        callback_list_append(&draw_callbacks, scene_drifting_quad_draw, 0);
     }
     if ((u32)(scripted_scene.frame - 0x580) < 0x18) {
         vu0_q offset_xy = vu0_xy_const(0xBF000000, 0xBF8CCCCD);

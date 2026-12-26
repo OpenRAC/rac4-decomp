@@ -1,19 +1,20 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_14.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-typedef struct E12 {
+typedef struct ChallengeProgress {
     u8 pad0[8];
-    u8 x8;
+    u8 flags;
     u8 pad9[3];
-} E12;
+} ChallengeProgress;
 
-typedef struct Row {
-    E12 e[64];
-    u8 x300;
+typedef struct LevelProgress {
+    ChallengeProgress e[64];
+    u8 flags;
     u8 pad301[3];
-} Row;
+} LevelProgress;
 
 typedef struct Ent {
     u8 locked;
@@ -24,65 +25,65 @@ typedef struct Ent {
     s32 done;
 } Ent;
 
-typedef struct Item {
+typedef struct ListRow {
     s32 x0;
-    s32 x4;
+    s32 widget_id;
     u8 pad8[0x10];
-} Item;
+} ListRow;
 
 typedef struct List {
     u8 pad0[0x34];
-    Item *rows;
+    ListRow *rows;
     u8 pad38[0x18];
     s32 count;
     s32 selected;
     u32 flags;
 } List;
 
-typedef struct Obj {
+typedef struct ListMenu {
     u8 pad0[4];
-    s32 x4;
+    s32 flags;
     u8 pad8[0x1E4];
     List list;
     u8 pad248[0x10];
-} Obj;
+} ListMenu;
 
-typedef struct Inf {
+typedef struct ChallengeInfo {
     u8 pad0[0x14];
     s32 x14;
-} Inf;
+} ChallengeInfo;
 
-extern Obj D_0032FF98[];
-extern Ent D_003301F0[];
-extern Row level_progress[];
-extern s32 D_00222CA0;
-s32 D_0021F204 = 0;
+extern ListMenu D_0032FF98[];
+extern Ent arena_planet_list_entries[];
+extern LevelProgress level_progress[];
+extern s32 arena_menu_widgets;
+s32 arena_planet_list_saved_selection = 0;
 u8 D_0021F208 = 0;
 u8 D_0021F209 = 0;
 u8 D_0021F20A = 0;
 u8 D_0021F20B = 0;
 
-static inline Row *row(s32 lv)
+static inline LevelProgress *row(s32 lv)
 {
     return &level_progress[(lv - 1) % 20];
 }
 
-static inline void setfl(Obj *p)
+static inline void setfl(ListMenu *p)
 {
-    p->x4 = (p->x4 | 5) & ~2;
+    p->flags = (p->flags | 5) & ~2;
 }
 
 extern s32 gui_context_current(void);
-extern void func_004A1170(List *);
-extern s32 func_004BED98(void);
-extern s32 func_0054AB08(s32, s32);
-extern Inf *func_0054A998(s32);
-extern s32 func_004BEF80(s32);
-extern s32 func_004BF020(s32);
-extern s32 func_004BEFD0(s32);
-extern s32 func_0045CB50(void);
+extern void ui_list_clear_rows(List *);
+extern s32 star_map_init_destinations(void);
+extern s32 challenge_id_get(s32, s32);
+extern ChallengeInfo *challenge_def_get(s32);
+extern s32 cup_is_locked(s32);
+extern s32 cup_is_completed(s32);
+extern s32 cup_is_new(s32);
+extern s32 game_is_challenge_mode(void);
 extern void ui_list_insert_row(List *, Ent *, s32);
-extern s32 func_L00_00648E38(Ent *, s32);
+extern s32 menu_list_get_entry_icon_level(Ent *, s32);
 extern s32 func_L00_00648E78(Ent *, s32);
 extern s32 ui_id_offset(s32 *, s32);
 extern s32 gui_element_set_visible(s32, s32);
@@ -90,44 +91,44 @@ extern s32 gui_element_set_image_index_level(s32, s32);
 extern s32 gui_element_set_color_level(s32, s32);
 extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 gui_element_set_shadow(u32, s32);
-extern s32 func_00506408(u32, s32, s32, f32);
+extern s32 gui_text_box_set_scroll(u32, s32, s32, f32);
 extern void ui_list_set_selected(List *, s32);
-extern s32 func_004BF318(void);
+extern s32 star_map_default_selection(void);
 
 /* Rebuilds the locked, completed and new flags of each challenge entry, fills the menu list with
    the visible ones and their icons, and restores the list selection. */
 void arena_menu_fill_planet_list(void)
 {
-    Obj *o;
+    ListMenu *o;
     s32 n;
     s32 i;
     s32 f;
 
     i = 0;
     o = &D_0032FF98[gui_context_current()];
-    func_004A1170(&o->list);
-    n = func_004BED98();
+    ui_list_clear_rows(&o->list);
+    n = star_map_init_destinations();
     for (; i < n; i++) {
         s32 off = i * 12;
-        s32 done = D_003301F0[i].done;
+        s32 done = arena_planet_list_entries[i].done;
         s32 id;
-        s32 *pid = &D_003301F0[i].id;
+        s32 *pid = &arena_planet_list_entries[i].id;
 
         id = *pid;
 
         if (done == 0) {
-            Ent *e = &D_003301F0[i];
+            Ent *e = &arena_planet_list_entries[i];
             s32 a, b;
             s32 one;
 
             one = 0;
 
-            b = row(id)->x300;
+            b = row(id)->flags;
             b = ((b >> 1) & 1) ^ 1;
-            a = row(id)->x300;
+            a = row(id)->flags;
             a >>= 3;
             a &= 1;
-            f = row(id)->x300;
+            f = row(id)->flags;
             f >>= 2;
             f &= 1;
             f ^= 1;
@@ -138,10 +139,10 @@ void arena_menu_fill_planet_list(void)
             if (id == one || id == 0x15) {
                 s32 j;
                 for (j = 0; j < 8; j++) {
-                    Inf *p = func_0054A998(func_0054AB08(id, j));
-                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->x8;
+                    ChallengeInfo *p = challenge_def_get(challenge_id_get(id, j));
+                    s32 g = ((ChallengeProgress *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->flags;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
-                        D_003301F0[i].is_new = 1;
+                        arena_planet_list_entries[i].is_new = 1;
                         break;
                     }
                 }
@@ -149,21 +150,21 @@ void arena_menu_fill_planet_list(void)
         } else {
             Ent *e;
             s32 t;
-            off += (s32)D_003301F0;
+            off += (s32)arena_planet_list_entries;
             e = (Ent *)off;
-            e->locked = func_004BEF80(id);
-            e->completed = func_004BF020(id);
-            if (*pid == 0 && (t = row(14)->x300, (t >> 3) & 1)) {
+            e->locked = cup_is_locked(id);
+            e->completed = cup_is_completed(id);
+            if (*pid == 0 && (t = row(14)->flags, (t >> 3) & 1)) {
                 e->is_new = 1;
             } else {
-                D_003301F0[i].is_new = func_004BEFD0(id);
+                arena_planet_list_entries[i].is_new = cup_is_new(id);
             }
         }
-        if (((id != 0xE || (row(14)->x300 & 1)) && (id != 0x22 || (row(34)->x300 & 1)))
-            || func_0045CB50() != 0) {
+        if (((id != 0xE || (row(14)->flags & 1)) && (id != 0x22 || (row(34)->flags & 1)))
+            || game_is_challenge_mode() != 0) {
             List *l = &o->list;
-            Ent *e = &D_003301F0[i];
-            Item *it;
+            Ent *e = &arena_planet_list_entries[i];
+            ListRow *it;
             s32 k;
 
             ui_list_insert_row(l, e, -1);
@@ -178,41 +179,41 @@ void arena_menu_fill_planet_list(void)
             if (e->is_new) {
                 s32 h;
             on:
-                h = func_L00_00648E38(e, 0);
+                h = menu_list_get_entry_icon_level(e, 0);
                 if (h != 0) {
-                    s32 *q = &it->x4;
+                    s32 *q = &it->widget_id;
                     s32 t;
                     gui_element_set_visible(ui_id_offset(q, 2), 1);
                     gui_element_set_image_index_level(ui_id_offset(q, 2), h);
                     t = ui_id_offset(q, 2);
                     gui_element_set_color_level(t, func_L00_00648E78(e, 0));
                 } else {
-                    gui_element_set_visible(ui_id_offset(&it->x4, 2), 0);
+                    gui_element_set_visible(ui_id_offset(&it->widget_id, 2), 0);
                 }
             } else {
-                gui_element_set_visible(ui_id_offset(&it->x4, 2), 0);
+                gui_element_set_visible(ui_id_offset(&it->widget_id, 2), 0);
             }
         }
     }
-    gui_text_box_set_options(ui_id_offset(&D_00222CA0, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
-    gui_element_set_shadow(ui_id_offset(&D_00222CA0, 0x13), 1);
-    func_00506408(ui_id_offset(&D_00222CA0, 0x13), 0xB4, 10, 0.00031f);
+    gui_text_box_set_options(ui_id_offset(&arena_menu_widgets, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
+    gui_element_set_shadow(ui_id_offset(&arena_menu_widgets, 0x13), 1);
+    gui_text_box_set_scroll(ui_id_offset(&arena_menu_widgets, 0x13), 0xB4, 10, 0.00031f);
     if (D_0021F208 != 0) {
         if (D_0021F209 != 0) {
             D_0021F208 = 0;
             D_0021F209 = 0;
-            ui_list_set_selected(&o->list, D_0021F204);
+            ui_list_set_selected(&o->list, arena_planet_list_saved_selection);
         } else if (D_0021F20A != 0) {
-            ui_list_set_selected(&o->list, func_004BF318());
+            ui_list_set_selected(&o->list, star_map_default_selection());
             D_0021F20A = 0;
         }
     } else {
-        s32 v = func_004BF318();
+        s32 v = star_map_default_selection();
         ui_list_set_selected(&o->list, v);
     }
     if (D_0021F20B != 0) {
         D_0021F20B = 0;
-        ui_list_set_selected(&o->list, D_0021F204);
+        ui_list_set_selected(&o->list, arena_planet_list_saved_selection);
     }
     setfl(o);
 }

@@ -5,7 +5,7 @@
 
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
-void func_L00_00772C60(void *);
+void mp_cities_request(void *);
 /* Times out a pending city list request after 15001 ticks and sends it again; returns 0 when
    that happens. */
 s32 mp_cities_retry(u8 *cities) {
@@ -14,7 +14,7 @@ s32 mp_cities_retry(u8 *cities) {
         s32 now = func_0012FEB0(timer_get_ticks(), 0x24000);
         if (now - *(s32 *)(cities + 4) >= 0x3A99) {
             cities[0] = 0;
-            func_L00_00772C60(cities);
+            mp_cities_request(cities);
             ok = 0;
         }
     }

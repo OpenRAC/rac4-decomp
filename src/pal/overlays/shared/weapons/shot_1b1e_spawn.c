@@ -1,11 +1,12 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x24];
-    f32 f24;
+    f32 scale;
 } Class;
 
 typedef struct {
@@ -22,19 +23,19 @@ typedef struct {
     s32 f30;
     s32 f34;
     s32 f38;
-} Vars;
+} Shot1b1ePvars;
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[4];
-    Class *f24;
+    Class *class_data;
     u8 pad28[0xC];
     u16 mode_bits;
     u8 pad36[0x3A];
     f32 draw_scale;
     u8 pad74[0x38];
-    Vars *vars;
+    Shot1b1ePvars *vars;
     u8 padB0[0x10];
     vu0_q basis[3];
 } Moby;
@@ -46,9 +47,9 @@ typedef struct {
     u8 f38;
 } Body;
 
-extern Moby *func_0046C1F0(s32, s32);
-extern void func_0047C2F0(void *object, void *owner);
-extern Body *func_00476F70(void *);
+extern Moby *moby_spawn_pal(s32, s32);
+extern void moby_copy_placement(void *object, void *owner);
+extern Body *moby_get_damage_vars_pal(void *);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -78,12 +79,12 @@ static __inline__ void point_along(Moby *moby, const vu0_q *direction) {
 /* Creates shot moby 0x1B1E at a position, pointed along its velocity, and stores its owner,
    scale and kind. A target that accepts it is remembered for homing, probably. */
 Moby *shot_1b1e_spawn(void *owner, vu0_q *position, vu0_q *velocity, s32 f18, s32 f1C, f32 scale, f32 f28, void *target, s32 kind, s32 f34, f32 f2C) {
-    Moby *shot = func_0046C1F0(0x1B1E, 0x80);
+    Moby *shot = moby_spawn_pal(0x1B1E, 0x80);
 
     if (shot != 0) {
-        Vars *vars = shot->vars;
+        Shot1b1ePvars *vars = shot->vars;
 
-        func_0047C2F0(shot, owner);
+        moby_copy_placement(shot, owner);
         shot->position = *position;
         point_along(shot, velocity);
         vars->velocity = *velocity;
@@ -98,7 +99,7 @@ Moby *shot_1b1e_spawn(void *owner, vu0_q *position, vu0_q *velocity, s32 f18, s3
         vars->scale = scale;
         vars->f38 = 0;
         if (target != 0) {
-            Body *body = func_00476F70(target);
+            Body *body = moby_get_damage_vars_pal(target);
 
             shot->mode_bits |= 0x100;
             if (body != 0) {
@@ -110,7 +111,7 @@ Moby *shot_1b1e_spawn(void *owner, vu0_q *position, vu0_q *velocity, s32 f18, s3
                 }
             }
         }
-        shot->draw_scale = shot->f24->f24 * scale;
+        shot->draw_scale = shot->class_data->scale * scale;
     }
     return shot;
 }

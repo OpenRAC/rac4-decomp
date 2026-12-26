@@ -1,9 +1,10 @@
 #include "pal/moby_class.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 extern u8 *moby_array;
 extern u8 *moby_array_end;
-extern void func_L01_00517700(u8 *moby, s32 arg0);
+extern void mission_board_post_offers(u8 *moby, s32 arg0);
 
 void func_L01_00517950(s32 arg0) {
     u8 *moby;
@@ -12,7 +13,7 @@ void func_L01_00517950(s32 arg0) {
     if (moby < moby_array_end) {
         do {
             if (((PalMobyClassView *)moby)->classId == 0x26CA) {
-                func_L01_00517700(moby, arg0);
+                mission_board_post_offers(moby, arg0);
             }
             moby += sizeof(PalMobyClassView);
         } while (moby < moby_array_end);

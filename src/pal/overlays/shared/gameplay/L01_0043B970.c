@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct State {
     u8 pad0[0x1E0];
@@ -14,25 +16,25 @@ typedef struct Obj {
     State *fAC;
 } Obj;
 
-extern s32 func_00483D30(void *arg0);
-extern void func_L01_00595EF8(void *arg0, s32 arg1, s32 arg2);
+extern s32 moby_get_jump_state_pal(void *arg0);
+extern void moby_change_state_level(void *arg0, s32 arg1, s32 arg2);
 
 s32 func_L01_0043B970(Obj *arg0)
 {
     State *state = arg0->fAC;
 
-    if ((u32)(arg0->f20 - 11) < 3 || func_00483D30(arg0) != 0 || arg0->f20 == 8) {
+    if ((u32)(arg0->f20 - 11) < 3 || moby_get_jump_state_pal(arg0) != 0 || arg0->f20 == 8) {
         return 0;
     }
     switch (state->f410) {
     case 4:
         if (state->f1E0 != 0) {
-            func_L01_00595EF8(arg0, 4, -1);
+            moby_change_state_level(arg0, 4, -1);
         }
         return 1;
     case 1:
         if (state->f1E0 != 0) {
-            func_L01_00595EF8(arg0, 5, -1);
+            moby_change_state_level(arg0, 5, -1);
         }
         return 1;
     }

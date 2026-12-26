@@ -2,10 +2,12 @@
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-typedef struct Ctx {
+typedef struct LobbyState {
     u8 x0;
     u8 pad1[7];
     s32 x8;
@@ -16,49 +18,49 @@ typedef struct Ctx {
     u8 x1C;
     u8 pad1D[0x47];
     char *x64;
-} Ctx;
+} LobbyState;
 
-typedef struct Req {
+typedef struct AddBuddyRequest {
     u16 x0;
     u8 pad2[0x13];
     char x15[0x13];
     s32 x28;
-} Req;
+} AddBuddyRequest;
 
-extern u16 D_00221890[];
-extern u8 D_0015CC60[];
+extern u16 mp_buddies_message_header[];
+extern u8 mp_buddies_add_callback[];
 
 char *libc_strcpy(char *, char *);
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
 s32 net_send_request_1_3f(void *, void *, s32);
-void func_0015B558(s32);
+void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);
-void func_0015A080(void);
-s32 func_L00_00779A28(Ctx *c, s32 a);
-s32 func_L00_0076BDE0(u8 *st);
+void net_run_wait_update_callback_pal(void);
+s32 net_request_check_timeout_pal(LobbyState *c, s32 a);
+s32 mp_buddies_wait_request(u8 *st);
 s32 mp_buddies_request(u8 *st);
 
 /* Sends an add-buddy request for the account id and waits for the reply; on success fetches the
    list again. Returns 0 on timeout or rejection, setting error 0x12 for failures. */
 s32 mp_buddies_add(u8 *buddies, s32 account_id) {
-    Req request;
-    Ctx *lobby;
+    AddBuddyRequest request;
+    LobbyState *lobby;
     u8 *net;
     s32 success;
     s32 status;
     char *name;
 
-    lobby = D_002234A4;
+    lobby = mp_session_pal;
     name = lobby->x64;
-    request.x0 = D_00221890[0];
+    request.x0 = mp_buddies_message_header[0];
     libc_strcpy(request.x15, name);
     request.x28 = account_id;
     buddies[0x14] = 1;
     lobby->x0 = 1;
     lobby->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
-    func_0015B558(net_send_request_1_3f(&request, D_0015CC60, 0));
-    net = (u8 *)&D_001721E0;
+    net_set_last_result_pal(net_send_request_1_3f(&request, mp_buddies_add_callback, 0));
+    net = (u8 *)&online_session_state_pal;
     success = 1;
     while (buddies[0x14] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(net + 0x2C4) != 0) {
@@ -70,9 +72,9 @@ s32 mp_buddies_add(u8 *buddies, s32 account_id) {
             break;
         }
         lobby->x1C = 1;
-        func_0015A080();
+        net_run_wait_update_callback_pal();
         lobby->x1C = 0;
-        if (func_L00_00779A28(lobby, 1) == 0) {
+        if (net_request_check_timeout_pal(lobby, 1) == 0) {
             success = 0;
             break;
         }
@@ -91,7 +93,7 @@ s32 mp_buddies_add(u8 *buddies, s32 account_id) {
             success = 0;
         }
         if (success != 0) {
-            success = func_L00_0076BDE0(buddies);
+            success = mp_buddies_wait_request(buddies);
             if (success != 0) {
                 success = mp_buddies_request(buddies);
             }

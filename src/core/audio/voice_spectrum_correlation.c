@@ -5,7 +5,7 @@
 #include "names/resident_data.h"
 
 extern s32 voice_vu_mode[];
-extern void *func_001480F8(void *, s32, s32);
+extern void *voice_clear_memory(void *, s32, s32);
 extern void voice_vu_inverse_fft(f32 *, f32 *, s32);
 extern void voice_inverse_real_fft(f32 *, f32 *, s32);
 
@@ -30,7 +30,7 @@ void voice_spectrum_correlation(f32 *energy, s32 count, f32 *out, s32 order) {
         *r++ = energy[(i * step + 0x4000) >> 15];
     }
     *r = 0.0f;
-    func_001480F8(imag, 0, sizeof(imag));
+    voice_clear_memory(imag, 0, sizeof(imag));
     if (voice_vu_mode[0] > 0) {
         voice_vu_inverse_fft(real, imag, 128);
     } else {

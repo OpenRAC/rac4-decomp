@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
@@ -10,16 +11,16 @@ typedef struct {
     u8 pad160[0x2F0 - 0x160];
     s32 f2F0;
     u8 pad2F4[0x590 - 0x2F4];
-    vu0_q f590;
-    vu0_q f5A0;
+    vu0_q gun_basis;
+    vu0_q gun_side_axis;
 } Hero;
 
 typedef struct {
     u8 pad00[3];
-    u8 f3;
+    u8 blend_mode;
     u8 pad04[9 - 4];
     u8 f9;
-    s16 fA;
+    s16 life;
     u8 pad0C[0x20 - 0xC];
     u8 data[0x10];
     vu0_q f30;
@@ -31,7 +32,7 @@ typedef struct {
     u8 pad8[2];
     u8 fA;
     u8 fB;
-} SmokeData;
+} MuzzleSmokeData;
 
 typedef struct {
     Hero *hero;
@@ -39,17 +40,17 @@ typedef struct {
 
 extern HeroRef current_hero;
 extern u8 D_00223220[4];
-extern f32 func_00454328(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00472F70(void);
-extern s32 func_00476DF8(s32, s32);
-extern void func_00492AC8(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern Particle *func_00492E68(vu0_q *, f32, f32, f32, s32, vu0_q *, f32, s32, s32);
-extern u8 *func_00493A18(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern vu0_q func_L00_005EEBD0(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern s32 color_swap_channels_pal(s32, s32);
+extern void particle_spawn_falling_spark(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern Particle *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, s32, vu0_q *, f32, s32, s32);
+extern u8 *particle_spawn_fading_ember(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern vu0_q vector_random_components_in_range(f32, f32);
 
 static __inline__ void set_to(vu0_q *out, vu0_q v) {
     *out = v;
@@ -87,62 +88,62 @@ void shock_cannon_muzzle_effects_spawn(void *moby, vu0_q *muzzle_position) {
     vu0_q tilted, spawn, velocity, puff, raw;
     vu0_q spray, drift, center, muzzle;
     Particle *smoke;
-    SmokeData *data;
+    MuzzleSmokeData *data;
     f32 angle, x, y, z, size, pitch, yaw, scale;
     s32 i, j, spin, start, stop;
 
     set_to(&tilted, vu0_pack(vu0_pair_const(0x3E99999A, 0xBF800000), vu0_pair_const(0, 0x3F800000)));
     angle = 0.0f;
     muzzle = *muzzle_position;
-    turn_about(&tilted, current_hero.hero->f590, current_hero.hero->f5A0, 0.34906584f);
+    turn_about(&tilted, current_hero.hero->gun_basis, current_hero.hero->gun_side_axis, 0.34906584f);
     spray = tilted;
     drift = 0;
     if (current_hero.hero->f2F0 != 0) {
         drift = current_hero.hero->f150;
         drift = vu0_scale_xyz(drift, vu0_const_x(0x3FD9999A));
     }
-    center = vu0_add_xyz(muzzle, vu0_scale_xyz(current_hero.hero->f590, vu0_const_x(0x3ECCCCCD)));
+    center = vu0_add_xyz(muzzle, vu0_scale_xyz(current_hero.hero->gun_basis, vu0_const_x(0x3ECCCCCD)));
     for (i = 0; i < 20; i++) {
-        angle = func_00454328(angle, func_00472EB8(0.0f, 0.62831855f));
-        velocity = vu0_scale_xyz(spray, vu0_float_x(func_00472EB8(0.24000001f, 0.32000002f)));
+        angle = angle_add_pal(angle, rand_range_pal(0.0f, 0.62831855f));
+        velocity = vu0_scale_xyz(spray, vu0_float_x(rand_range_pal(0.24000001f, 0.32000002f)));
         velocity = vu0_add_xyz(velocity, drift);
-        x = func_00472F10(0.0f, 0.3f);
-        y = func_00472F10(0.0f, 0.3f);
-        z = func_00472F10(0.0f, 0.3f);
+        x = rand_range_signed_pal(0.0f, 0.3f);
+        y = rand_range_signed_pal(0.0f, 0.3f);
+        z = rand_range_signed_pal(0.0f, 0.3f);
         spawn = vu0_add_xyz(center, vu0_pack(vu0_xy_floats(x, y), vu0_z_float(z)));
-        spin = func_00472F10(1.0f, 2.0f);
-        size = func_00472EB8(0.2f, 0.75f);
-        smoke = func_00492E68(&spawn, 0.0f, 1.0f, 1.01f, spin, &current_hero.hero->f150, size * 210000.0f, 0x7FFFFFFF, 0);
+        spin = rand_range_signed_pal(1.0f, 2.0f);
+        size = rand_range_pal(0.2f, 0.75f);
+        smoke = particle_spawn_drifting_smoke(&spawn, 0.0f, 1.0f, 1.01f, spin, &current_hero.hero->f150, size * 210000.0f, 0x7FFFFFFF, 0);
         if (smoke != 0) {
-            smoke->f3 = 0x48;
-            smoke->fA = 50;
+            smoke->blend_mode = 0x48;
+            smoke->life = 50;
             smoke->f9 = 0x44;
-            data = (SmokeData *)smoke->data;
+            data = (MuzzleSmokeData *)smoke->data;
             smoke->f30 = vu0_set_w(smoke->f30, vu0_w_bits(0x40800000));
             data->f4 = 3;
             data->fA = 0x30;
-            data->fB = smoke->fA;
+            data->fB = smoke->life;
         }
-        spawn = vu0_add_xyz(center, func_L00_005EEBD0(0.0f, 0.6f));
-        size = func_00472EB8(0.3f, 2.0f);
+        spawn = vu0_add_xyz(center, vector_random_components_in_range(0.0f, 0.6f));
+        size = rand_range_pal(0.3f, 2.0f);
         spawn = vu0_sub_xyz(spawn, velocity);
-        func_00493A18(&spawn, &velocity, 5, 0x6F, 0xAFAFAF, spin, size * 210000.0f, 500.0f, 0.95f, 0.0f, 0.0f);
+        particle_spawn_fading_ember(&spawn, &velocity, 5, 0x6F, 0xAFAFAF, spin, size * 210000.0f, 500.0f, 0.95f, 0.0f, 0.0f);
         if (fabs_asm(angle) > 1e-5f) {
-            spray = vu0_spin(tilted, vu0_scale_root2(vu0_axis_quat(current_hero.hero->f590, angle * 0.5f)));
+            spray = vu0_spin(tilted, vu0_scale_root2(vu0_axis_quat(current_hero.hero->gun_basis, angle * 0.5f)));
         }
     }
-    size = func_00472EB8(8.0f, 12.0f) * 0.020000001f;
-    tilted = vu0_scale_xyz(current_hero.hero->f590, vu0_float_x(size));
+    size = rand_range_pal(8.0f, 12.0f) * 0.020000001f;
+    tilted = vu0_scale_xyz(current_hero.hero->gun_basis, vu0_float_x(size));
     scale = 0.5f;
     for (j = 0; j < 2; j++) {
-        pitch = func_00472EB8(0.2617994f, 1.3962634f);
-        yaw = func_00472F70();
-        raw = func_004FF8C0(D_00223220, scale * (func_00472EB8(7.0f, 10.5f) * 0.020000001f), yaw, pitch);
+        pitch = rand_range_pal(0.2617994f, 1.3962634f);
+        yaw = rand_angle_pal();
+        raw = vector_from_angles_pal(D_00223220, scale * (rand_range_pal(7.0f, 10.5f) * 0.020000001f), yaw, pitch);
         puff = raw;
         puff = vu0_add_xyz(puff, tilted);
         puff = vu0_add_z(puff, vu0_const_x(0x3D75C290));
-        start = func_00476DF8(0x4F007FFF, 0);
-        stop = func_00476DF8(0x1F00007F, 0);
-        func_00492AC8(muzzle_position, &puff, start, stop, func_00472E70(50, 100), 1, -1, -1, 0, scale * 40000.0f);
+        start = color_swap_channels_pal(0x4F007FFF, 0);
+        stop = color_swap_channels_pal(0x1F00007F, 0);
+        particle_spawn_falling_spark(muzzle_position, &puff, start, stop, rand_int_pal(50, 100), 1, -1, -1, 0, scale * 40000.0f);
     }
 }

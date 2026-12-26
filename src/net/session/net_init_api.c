@@ -2,10 +2,10 @@
 #include "common.h"
 #include "names/net.h"
 
-s32 func_01EBD7B8();
+s32 net_udp_api_init();
 
-/* Fills and publishes the network function table (func_01EBD7B8). Returns 0. */
+/* Fills and publishes the network function table (`net_udp_api_init`). Returns 0. */
 s32 net_init_api(void) {
-    func_01EBD7B8();
+    net_udp_api_init();
     return 0;
 }

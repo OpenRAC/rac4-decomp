@@ -2,14 +2,14 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u16 id; u16 f2; } IdEntry;
-typedef struct { s32 f0; u32 n; IdEntry *ids; } IdTable;
+typedef struct { u16 id; u16 f2; } NetIdEntry;
+typedef struct { s32 f0; u32 n; NetIdEntry *ids; } NetIdTable;
 extern s32 net_id_table_create(void **arg0);
 
 /* Translates a bit mask of indices, starting at index base_index, into a list of ids in out_ids with the
    count in *out_count. An index past the end gives 0xFFFF; an empty table or a start past the end
    gives a single 0xFFFF. */
-void net_id_table_mask_to_ids(u8 *mask_bytes, u32 mask_size, u32 base_index, u16 *out_ids, u32 *out_count, IdTable *table) {
+void net_id_table_mask_to_ids(u8 *mask_bytes, u32 mask_size, u32 base_index, u16 *out_ids, u32 *out_count, NetIdTable *table) {
     u16 count;
     u32 i;
     u32 bit;

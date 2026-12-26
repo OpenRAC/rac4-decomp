@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef union FloatWord {
     u32 bits;
@@ -33,9 +34,9 @@ typedef struct List {
     u8 flags, pad[3];
     Transform transform;
 } List;
-extern u8 D_003D3650[];
+extern u8 gui_group_vtable[];
 extern Resource *gui_element_init(Resource *resource);
-extern u32 func_00502638(Resource *resource);
+extern u32 gui_object_release_pal(Resource *resource);
 extern void gui_group_set_flag_bits(List *list, s32 mask, s32 enabled);
 static inline void initializeTransform(Transform *transform)
 {
@@ -63,7 +64,7 @@ List *gui_group_init(List *list)
     Resource *selected;
     s32 i;
     gui_element_init(&list->base);
-    list->base.methods = D_003D3650;
+    list->base.methods = gui_group_vtable;
     base = initializeItems(list->items);
     *(Resource **)((u32)base + 0x1A4) = 0;
     transform = (Transform *)((u32)base + 0x1B0);
@@ -81,7 +82,7 @@ List *gui_group_init(List *list)
     list->transform.x = 1.0f;
     list->transform.first = 0;
     if (selected != 0)
-        func_00502638(selected);
+        gui_object_release_pal(selected);
     list->selected = 0;
     list->count = 0;
     gui_group_set_flag_bits(list, 1, 0);

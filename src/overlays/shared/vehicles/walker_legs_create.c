@@ -8,23 +8,23 @@
 
 typedef struct {
     u8 pad00[0x10];
-    s32 f10;
+    s32 collision;
     u8 pad14[0x10];
-    f32 f24;
+    f32 scale;
 } Class;
 
 typedef struct Moby Moby;
 
 typedef struct {
     u8 pad00[0x40];
-    vu0_q *(*f40)(Moby *);
+    vu0_q *(*get_velocity)(Moby *);
 } Hook;
 
 typedef struct {
     u8 pad000[0x14];
     f32 ground_height;
     f32 ride_height;
-    s16 f1C;
+    s16 surface_kind;
     u8 f1E;
     u8 f1F;
     s32 f20;
@@ -44,32 +44,32 @@ typedef struct {
     Hook *vehicle_ops;
     u8 pad050[0x3A0];
     vu0_q f3F0;
-    vu0_q f400;
+    vu0_q ground_normal;
 } Vars;
 
 struct Moby {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[4];
-    Class *f24;
+    Class *class_data;
     u8 pad28[8];
     u8 f30;
     u8 f31;
     u16 f32;
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[2];
-    u64 f38;
+    u64 light_word;
     u8 pad40[0x30];
-    f32 f70;
+    f32 scale;
     u8 pad74[0x24];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x10];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[8];
-    Moby *fB8;
-    s16 fBC;
+    Moby *parent;
+    s16 class_id;
     u8 padBE[2];
-    vu0_q fC0[3];
+    vu0_q basis[3];
     vu0_q fF0;
 };
 
@@ -79,14 +79,14 @@ extern Moby *func_L01_00588BC0(s32);
 extern void fill_words(void *, s32, s32);
 extern Moby *moby_spawn(s32, s32);
 extern Hook *class_vtable_get(s32, s32, s32);
-extern void func_L01_005A8680(Moby *, Moby *);
+extern void moby_copy_team_bits(Moby *, Moby *);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern s32 func_00445488(void);
+extern s32 collision_hit_material(void);
 extern void moby_update_bounds(Moby *);
-extern s32 func_L01_004EEE78(Moby *, Vars *);
+extern s32 walker_legs_spawn(Moby *, Vars *);
 extern void walker_legs_update(Moby *, Vars *);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_L01_004EF8F8(Moby *, s32);
+extern void walker_remove_shield(Moby *, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -104,14 +104,14 @@ Moby *walker_legs_create(Moby *moby) {
     Vars *vars;
     Hook *vehicle_ops;
 
-    if (moby->fBC == 0x2722) {
+    if (moby->class_id == 0x2722) {
         legs = func_L01_00588BC0(0x2736);
     } else {
         legs = func_L01_00588BC0(0x2039);
     }
     if (legs != 0) {
-        fill_words(legs->fAC, 0, 0x440);
-    } else if (moby->fBC == 0x2722) {
+        fill_words(legs->pvars, 0, 0x440);
+    } else if (moby->class_id == 0x2722) {
         legs = moby_spawn(0x2736, 0x440);
         if (legs == 0) {
             return 0;
@@ -122,30 +122,30 @@ Moby *walker_legs_create(Moby *moby) {
             return 0;
         }
     }
-    vars = legs->fAC;
-    vehicle_ops = class_vtable_get(moby->fBC, 0, 0x48);
+    vars = legs->pvars;
+    vehicle_ops = class_vtable_get(moby->class_id, 0, 0x48);
     vars->vehicle_ops = vehicle_ops;
-    legs->fB8 = moby;
-    func_L01_005A8680(legs, moby);
-    legs->f70 = legs->f24->f24 * (moby->f70 / moby->f24->f24);
-    legs->f10 = moby->f10;
+    legs->parent = moby;
+    moby_copy_team_bits(legs, moby);
+    legs->scale = legs->class_data->scale * (moby->scale / moby->class_data->scale);
+    legs->position = moby->position;
     legs->fF0 = moby->fF0;
-    legs->fC0[0] = moby->fC0[0];
-    legs->fC0[1] = moby->fC0[1];
-    legs->fC0[2] = moby->fC0[2];
+    legs->basis[0] = moby->basis[0];
+    legs->basis[1] = moby->basis[1];
+    legs->basis[2] = moby->basis[2];
     legs->f30 = moby->f30;
     legs->f32 = moby->f32;
     legs->f31 = 1;
-    legs->f38 = moby->f38;
-    qzero_r(vehicle_ops->f40(moby));
+    legs->light_word = moby->light_word;
+    qzero_r(vehicle_ops->get_velocity(moby));
     vars->f3F0 = 0;
     vars->ride_height = 0.3f;
     vars->f3B = 0;
     vars->f40 = 0;
     vars->f48 = 0;
-    vars->ground_height = collision_ground_height(moby->f10, 0, 0, 1.0f, 64.0f);
-    vars->f1C = func_00445488();
-    vars->f400 = unit_of(coll_normal);
+    vars->ground_height = collision_ground_height(moby->position, 0, 0, 1.0f, 64.0f);
+    vars->surface_kind = collision_hit_material();
+    vars->ground_normal = unit_of(coll_normal);
     vars->f30 = 1.0f;
     vars->f1E = 0;
     vars->f41 = 0;
@@ -154,16 +154,16 @@ Moby *walker_legs_create(Moby *moby) {
     vars->f1F = 0;
     vars->f20 = 0;
     vars->f3A = 0;
-    legs->f10 = vu0_set_z(legs->f10, vu0_float_x(vars->ground_height + vars->ride_height));
-    vars->height = vec_z(legs->f10);
-    legs->f98 = legs->f24->f10;
+    legs->position = vu0_set_z(legs->position, vu0_float_x(vars->ground_height + vars->ride_height));
+    vars->height = vec_z(legs->position);
+    legs->collision = legs->class_data->collision;
     moby_update_bounds(legs);
-    if (!func_L01_004EEE78(legs, vars)) {
-        func_L01_004EF8F8(legs, 0);
+    if (!walker_legs_spawn(legs, vars)) {
+        walker_remove_shield(legs, 0);
         return 0;
     }
     walker_legs_update(legs, vars);
     moby_set_state(legs, 2, -1);
-    legs->f34 |= 2;
+    legs->mode_flags |= 2;
     return legs;
 }

@@ -1,13 +1,15 @@
 #include "pal/request_761c88.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 
 extern s32 libc_sprintf(s8 *dst, s8 *format, ...);
-extern const char *func_0045E850(s32 id);
-extern void func_L00_007144E0(void);
+extern const char *text_get(s32 id);
+extern void mp_lobby_host_time_stamp_pal(void);
 
-u8 D_L00_00220BD4 = 0;
-u8 D_L00_00220BD5 = 0;
+u8 mp_lobby_join_reply_pending = 0;
+u8 mp_lobby_join_accepted = 0;
 extern s32 mp_lobby_slots[];
 extern s8 mp_lobby_status_text[];
 
@@ -15,11 +17,11 @@ extern s8 mp_lobby_status_text[];
    in the status text and clears the waiting flags. Returns 2. */
 s32 func_L00_00713028(s32 status, PalRequest761C88 *request)
 {
-    func_L00_007144E0();
-    if (status == 0 && D_L00_00220BD4 != 0 && request->word_08 == mp_lobby_slots[0]) {
-        libc_sprintf(mp_lobby_status_text, (s8 *)func_0045E850(0x3632), request->text_1b);
-        D_L00_00220BD5 = 0;
-        D_L00_00220BD4 = 0;
+    mp_lobby_host_time_stamp_pal();
+    if (status == 0 && mp_lobby_join_reply_pending != 0 && request->word_08 == mp_lobby_slots[0]) {
+        libc_sprintf(mp_lobby_status_text, (s8 *)text_get(0x3632), request->text_1b);
+        mp_lobby_join_accepted = 0;
+        mp_lobby_join_reply_pending = 0;
     }
     return 2;
 }

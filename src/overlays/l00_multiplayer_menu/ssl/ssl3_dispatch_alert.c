@@ -6,9 +6,9 @@
 typedef void (*Type4)();
 typedef struct Ssl3State {
     char p0[0x10C];
-    s32 f10C;
-    s8 f110;
-    s8 f111;
+    s32 alert_dispatch;
+    s8 alert_level;
+    s8 alert_description;
 } Ssl3State;
 typedef struct SslContext {
     char p0[0x7C];
@@ -43,19 +43,19 @@ s32 ssl3_dispatch_alert(void *ssl_ptr) {
     Type4 callback;
     s32 callback_arg = 0;
 
-    ssl->f54->f10C = 0;
-    ret = ssl3_write_record(ssl_ptr, 0x15, (s32)&ssl->f54->f110, 2);
+    ssl->f54->alert_dispatch = 0;
+    ret = ssl3_write_record(ssl_ptr, 0x15, (s32)&ssl->f54->alert_level, 2);
     if (ret <= 0) {
-        ssl->f54->f10C = 1;
+        ssl->f54->alert_dispatch = 1;
     } else {
-        if (ssl->f54->f110 == 2) {
+        if (ssl->f54->alert_level == 2) {
             bio_ctrl(ssl->f10, 0xB, 0, 0);
         }
         if (ssl->fE0 != 0) {
             ssl->f18 = 2;
             if ((s32)bio_ctrl(ssl->f10, 0xB, 0, 0) < 0) {
                 if (func_004F7260(ssl->f10) != 0) {
-                    ssl->f54->f10C = 1;
+                    ssl->f54->alert_dispatch = 1;
                 }
                 return -1;
             }
@@ -67,7 +67,7 @@ s32 ssl3_dispatch_alert(void *ssl_ptr) {
             callback = ssl->fDC->f7C;
         }
         if (callback != 0) {
-            callback(ssl, 0x4008, (ssl->f54->f110 << 8) | ssl->f54->f111);
+            callback(ssl, 0x4008, (ssl->f54->alert_level << 8) | ssl->f54->alert_description);
         }
         callback = 0;
         if (ssl->fC4 != 0) {
@@ -78,7 +78,7 @@ s32 ssl3_dispatch_alert(void *ssl_ptr) {
             callback = ssl->fDC->f80;
         }
         if (callback != 0) {
-            callback(ssl, 0x4008, (ssl->f54->f110 << 8) | ssl->f54->f111, callback_arg);
+            callback(ssl, 0x4008, (ssl->f54->alert_level << 8) | ssl->f54->alert_description, callback_arg);
         }
     }
     return ret;

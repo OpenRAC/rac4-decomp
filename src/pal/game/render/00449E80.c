@@ -29,14 +29,14 @@ typedef struct {
 } Layout;
 
 extern Playback level_load_state;
-extern Settings D_00171DB8;
+extern Settings game_settings;
 extern s32 screen_info[];
-extern void func_00457EB8(void *, int, int, int, int, int, int, int, int);
-extern void func_00457F00(void *, u64, void *, s32);
+extern void text_window_init_pal(void *, int, int, int, int, int, int, int, int);
+extern void font_draw_wrapped_default_font(void *, u64, void *, s32);
 extern s32 font_draw_centered_default_font(s32, s32, u64, const u8 *, s32);
 extern void font_draw_left_default_font(s32, s32, s32, void *, s32);
 extern u32 libc_strlen(const char *);
-extern void func_0044B268(s32, s32, s32, s32, s32, s32);
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
 
 static inline s32 frame(s16 time)
 {
@@ -65,20 +65,20 @@ void func_00449E80(void)
     if (!level_load_state.subtitles)
         return;
     language = 5;
-    if (D_00171DB8.language >= 2 && D_00171DB8.language <= 5)
-        language = D_00171DB8.language - 1;
+    if (game_settings.language >= 2 && game_settings.language <= 5)
+        language = game_settings.language - 1;
     end = (Cue *)((u8 *)level_load_state.subtitles + level_load_state.subtitles->offset[0]);
     cue = level_load_state.subtitles;
     line = 208;
     for (; cue < end; cue++) {
         if (level_load_state.frame >= frame(cue->start) && level_load_state.frame <= frame(cue->end)) {
-            if (D_00171DB8.enabled || ((u8 *)level_load_state.subtitles + cue->offset[language])[0] == '*') {
+            if (game_settings.enabled || ((u8 *)level_load_state.subtitles + cue->offset[language])[0] == '*') {
                 if (((u8 *)level_load_state.subtitles + cue->offset[language])[0] == '*') {
                     s32 y = 64;
                     s32 alpha = 0xB0000000;
                     if (((u8 *)level_load_state.subtitles + cue->offset[language])[1] != '*')
                         y = screen_info[1] - 200;
-                    else if (D_00171DB8.widescreen)
+                    else if (game_settings.widescreen)
                         y = 24;
                     if (frame(cue->end) - level_load_state.frame < 18)
                         alpha = (u32)(distance(frame(cue->end), level_load_state.frame - 1)) << 27;
@@ -92,14 +92,14 @@ void func_00449E80(void)
                         font_draw_left_default_font(32, y, alpha | 0xE0E0E0, ((u8 *)level_load_state.subtitles + cue->offset[language]) + 2, -1);
                     }
                 } else {
-                    s32 y = screen_info[1] - (D_00171DB8.widescreen ? 54 : 100);
+                    s32 y = screen_info[1] - (game_settings.widescreen ? 54 : 100);
                     s32 alpha = 128;
                     if (frame(cue->end) - level_load_state.frame < 8)
                         alpha = (distance(frame(cue->end), level_load_state.frame - 1)) << 4;
                     else if (level_load_state.frame - frame(cue->start) < 8)
                         alpha = (distance(level_load_state.frame, frame(cue->start) - 1)) << 4;
                     {
-                    func_00457EB8(&layout, 200, 420, 40, 472, 256, y, 18, 7);
+                    text_window_init_pal(&layout, 200, 420, 40, 472, 256, y, 18, 7);
                     {
                     s32 h, w;
                     s32 packed;
@@ -108,7 +108,7 @@ void func_00449E80(void)
                     packed = alpha + (alpha >> 1);
                     packed = packed | (packed << 8) | (packed << 16) | (alpha << 24);
                     color = packed;
-                    func_00457F00(&layout, color, ((u8 *)level_load_state.subtitles + cue->offset[language]), -1);
+                    font_draw_wrapped_default_font(&layout, color, ((u8 *)level_load_state.subtitles + cue->offset[language]), -1);
                     layout.y -= 4;
                     h = (layout.height >> 1) + 5;
                     w = (layout.width >> 1) + 10;
@@ -116,8 +116,8 @@ void func_00449E80(void)
                         layout.y = screen_info[1] - 20 - h;
                     layout.flags &= ~4;
                     if (libc_strlen(((char *)level_load_state.subtitles + cue->offset[language])) < 150) {
-                        func_0044B268(layout.y - h, layout.y + h, 256 - w, 256 + w, (alpha >> 1) + (alpha >> 2), 0x40404);
-                        func_00457F00(&layout, color, ((u8 *)level_load_state.subtitles + cue->offset[language]), -1);
+                        draw_rounded_box(layout.y - h, layout.y + h, 256 - w, 256 + w, (alpha >> 1) + (alpha >> 2), 0x40404);
+                        font_draw_wrapped_default_font(&layout, color, ((u8 *)level_load_state.subtitles + cue->offset[language]), -1);
                     }
                     }
                     }

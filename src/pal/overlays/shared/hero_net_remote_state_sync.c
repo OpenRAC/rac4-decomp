@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/core.h"
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
@@ -99,15 +100,15 @@ typedef struct {
     f32 rate;
 } Rate;
 
-extern s32 D_001723F8[];
+extern s32 level_game_time_pal[];
 extern s32 game_frame_count;
 extern Rate seconds_per_frame;
-extern void func_00160FE8(Net *);
+extern void voice_queue_advance(Net *);
 extern void copy_aligned(void *, const void *, u32);
 extern f32 angle_distance(f32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_teleport(Hero *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
-extern vu0_q func_L00_005F0AF0(s32 *);
+extern vu0_q angles_unpack_bytes(s32 *);
 extern s32 hero_action_history_has(Hero *, s32, s32);
 
 /* Joins two pairs of lanes. */
@@ -239,7 +240,7 @@ void hero_net_remote_state_sync(Hero *hero) {
                     copy_aligned(spot, next->point, 0xC);
                     follow_state(hero, state);
                     copy_aligned(&packed, next->angle, 4);
-                    *(vu0_q *)angle = func_L00_005F0AF0(&packed);
+                    *(vu0_q *)angle = angles_unpack_bytes(&packed);
                     *(s32 *)&angle[3] = 0;
                     if (hero->state_type != 0xE && angle_distance(hero->angle[2], angle[2]) > 229.1831f) {
                         turn_towards(hero, angle);
@@ -291,12 +292,12 @@ void hero_net_remote_state_sync(Hero *hero) {
             }
             hero->change_state = 0;
             hero->change_frame = 0xFF;
-        } else if (hero->change_frame != 0xFF && D_001723F8[0] - hero->change.time > 4000) {
+        } else if (hero->change_frame != 0xFF && level_game_time_pal[0] - hero->change.time > 4000) {
             hero->change_frame = 0xFF;
         }
         hero->net->frame++;
         if (hero->net->frame == 4) {
-            func_00160FE8(hero->net);
+            voice_queue_advance(hero->net);
             if (++hero->packets > 10) {
                 hero->ready = 1;
             }

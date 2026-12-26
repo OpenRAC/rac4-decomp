@@ -3,7 +3,9 @@
 #include "pal/profile_001721E0.h"
 #include "names/pal/core.h"
 #include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Ctx {
     u8 x0;
@@ -32,7 +34,7 @@ typedef struct Req {
 } Req;
 
 extern u16 mp_account_message_id[];
-extern Bytes10 D_L00_00221880;
+extern Bytes10 str_anonymous;
 extern u8 D_0015CC10[];
 
 void *libc_memset(void *, s32, s32);
@@ -40,10 +42,10 @@ char *libc_strcpy(void *, void *);
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
 s32 net_send_request_1_19(void *, void *, s32);
-void func_0015B558(s32);
+void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);
-void func_0015A080(void);
-s32 func_L00_00779A28(Ctx *c, s32 a);
+void net_run_wait_update_callback_pal(void);
+s32 net_request_check_timeout_pal(Ctx *c, s32 a);
 
 s32 func_L00_0076AA78(u8 *st)
 {
@@ -53,16 +55,16 @@ s32 func_L00_0076AA78(u8 *st)
     s32 ok;
 
 
-    c = D_002234A4;
+    c = mp_session_pal;
     libc_memset(&r, 0, sizeof(r));
     r.x0 = mp_account_message_id[0];
     libc_strcpy(r.x15, c->x64);
-    r.x26 = D_L00_00221880;
+    r.x26 = str_anonymous;
     st[0x2C] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
-    func_0015B558(net_send_request_1_19(&r, D_0015CC10, 0));
-    g = (u8 *)&D_001721E0;
+    net_set_last_result_pal(net_send_request_1_19(&r, D_0015CC10, 0));
+    g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (st[0x2C] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
@@ -74,9 +76,9 @@ s32 func_L00_0076AA78(u8 *st)
             break;
         }
         c->x1C = 1;
-        func_0015A080();
+        net_run_wait_update_callback_pal();
         c->x1C = 0;
-        if (func_L00_00779A28(c, 1) == 0) {
+        if (net_request_check_timeout_pal(c, 1) == 0) {
             ok = 0;
             break;
         }

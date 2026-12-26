@@ -19,12 +19,12 @@ typedef struct {
     void *encodedValue;
     PalMenuReadout *value;
     u8 pad08[4];
-    s32 f0C;
-} PalMenuReadoutSlot;
+    s32 issuer;
+} X509CertInfo;
 
 typedef struct {
     u8 pad00[4];
-    PalMenuReadoutSlot *slot;
+    X509CertInfo *slot;
 } PalMenuReadoutOwner;
 
 PalMenuReadout *func_L00_0052D9B0(PalMenuReadoutOwner *object);
@@ -36,7 +36,7 @@ extern s64 func_L00_00535A38(void *encodedValue);
 /* Returns the issuer name of a certificate. */
 s32 x509_get_issuer_name(PalMenuReadoutOwner *cert)
 {
-    return cert->slot->f0C;
+    return cert->slot->issuer;
 }
 
 s64 func_L00_0052DBF8(PalMenuReadoutOwner *object);

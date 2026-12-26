@@ -65,7 +65,7 @@ void mp_widget_init(MenuTextItemPrefix *item, const MenuTextSourcePrefix *source
 
 /* Initializes the base widget, copies the frame element and settings, marks both sprites and the
    image as unset and sets the color to neutral gray. */
-void func_L00_00715F50(MenuTextItem *item, const MenuTextSource *source)
+void mp_image_widget_init(MenuTextItem *item, const MenuTextSource *source)
 {
     mp_widget_init(&item->base, &source->base);
     item->field_5c = source->field_40;
@@ -83,30 +83,30 @@ typedef struct MenuTableChild MenuTableChild;
 
 typedef struct {
     u8 pad00[0x20];
-    void (*f20)(MenuTableChild *, s32, s32);
+    void (*set_state)(MenuTableChild *, s32, s32);
 } MenuTableChildMethods;
 
 struct MenuTableChild {
     u8 pad00[4];
-    s32 f4;
+    s32 state;
     u8 pad08[0x50];
-    MenuTableChildMethods *f58;
+    MenuTableChildMethods *vtable;
 };
 
 typedef struct {
     MenuTextItemPrefix base;
     u8 pad54[8];
-    s32 f5C;
-    u32 f60[16];
+    s32 row_count;
+    u32 row_elements[16];
     u32 fA0[16];
     u32 fE0[16];
-    s32 f120;
-    MenuTableChild *f124[256];
-    s32 f524;
+    s32 item_count;
+    MenuTableChild *items[256];
+    s32 selected_index;
     u8 pad528[4];
-    s32 f52C;
-    u8 f530;
-    u8 f531;
+    s32 first_visible;
+    u8 is_active;
+    u8 is_always_active;
 } MenuTableItem;
 
 typedef struct {
@@ -123,20 +123,20 @@ typedef struct {
 
 /* Initializes the base widget, fills up to 16 row elements and two word arrays, and adopts up to
    256 child widgets from the descriptor, notifying those not in state 3. */
-void func_L00_00716450(MenuTableItem *item, const MenuTableSource *source)
+void mp_menu_init(MenuTableItem *item, const MenuTableSource *source)
 {
     s32 i;
 
     mp_widget_init(&item->base, &source->base);
-    item->f5C = source->f40;
-    if (item->f5C > 16) {
-        item->f5C = 16;
+    item->row_count = source->f40;
+    if (item->row_count > 16) {
+        item->row_count = 16;
     }
-    for (i = 0; i < item->f5C; i++) {
+    for (i = 0; i < item->row_count; i++) {
         if (source->f44 != NULL) {
-            item->f60[i] = source->f44[i];
+            item->row_elements[i] = source->f44[i];
         } else {
-            item->f60[i] = 0xFFFFFFFFU;
+            item->row_elements[i] = 0xFFFFFFFFU;
         }
         if (source->f48 != NULL) {
             item->fA0[i] = source->f48[i];
@@ -149,26 +149,26 @@ void func_L00_00716450(MenuTableItem *item, const MenuTableSource *source)
             item->fE0[i] = 0;
         }
     }
-    item->f120 = source->f50;
-    if (item->f120 > 256) {
-        item->f120 = 256;
+    item->item_count = source->f50;
+    if (item->item_count > 256) {
+        item->item_count = 256;
     }
-    for (i = 0; i < item->f120; i++) {
+    for (i = 0; i < item->item_count; i++) {
         MenuTableChild *child = source->f54[i];
 
         if (child != NULL) {
-            item->f124[i] = child;
-            if (child->f4 != 3) {
-                child->f58->f20(child, 0, 0);
+            item->items[i] = child;
+            if (child->state != 3) {
+                child->vtable->set_state(child, 0, 0);
             }
         } else {
-            item->f124[i] = NULL;
+            item->items[i] = NULL;
         }
     }
-    item->f524 = source->f58;
-    item->f52C = source->f5C;
-    item->f530 = 1;
-    item->f531 = 1;
+    item->selected_index = source->f58;
+    item->first_visible = source->f5C;
+    item->is_active = 1;
+    item->is_always_active = 1;
 }
 
 typedef struct Actor Actor;
@@ -188,7 +188,7 @@ extern void *image_loader_get(s32 index);
 s32 D_L00_00220CF0[2] = {0, 0};
 
 /* Release the active actor slot, or both slots when the text item owns the pair. */
-void func_L00_007160F0(MenuTextItem *item)
+void mp_image_widget_release(MenuTextItem *item)
 {
     s32 index;
     s32 cleared;

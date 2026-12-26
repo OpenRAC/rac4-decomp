@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/particle_table.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 // Kicks up sparks and dust where a vehicle's wheel touches the ground. kind is the kind of ground:
 // on 0, 1, 13 and 14 the wheel gets a decal and twice as many sparks, on 14 all of it sits 0.2 higher.
@@ -25,13 +27,13 @@ typedef struct {
 } DustTable; /* D_00298A58 as far as 0x5C, which the header only has as padding */
 
 extern s32 func_004F9738(void);
-extern void func_00414EC0(vu0_q *, s32, s32, f32, f32);
-extern s32 func_00454480(s32, s32, f32);
-extern s32 func_00472E40(s32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F70(void);
-extern u8 *func_004938D0(vu0_q *, vu0_q *, s32, s32);
+extern void water_ripple_spawn(vu0_q *, s32, s32, f32, f32);
+extern s32 color_mix_pal(s32, s32, f32);
+extern s32 rand_below_pal(s32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern u8 *particle_spawn_gray_speck(vu0_q *, vu0_q *, s32, s32);
 
 /* The cosine and the sine of an angle. */
 static __inline__ void cos_sin(f32 angle, f32 *x, f32 *y) {
@@ -110,7 +112,7 @@ static __inline__ s32 frames(s32 count) {
         } \
     }
 
-void func_L01_004F7AE8(void *unused, Vehicle *vehicle, s32 wheel, s32 kind) {
+void walker_foot_land_effects(void *unused, Vehicle *vehicle, s32 wheel, s32 kind) {
     vu0_q point = *(vehicle->contacts + wheel);
     vu0_q drift;
     s32 hard = 0;
@@ -134,7 +136,7 @@ void func_L01_004F7AE8(void *unused, Vehicle *vehicle, s32 wheel, s32 kind) {
         }
         at = point;
         set_z(&at, z);
-        func_00414EC0(&at, 4, 0, 1.5f, 1.05f);
+        water_ripple_spawn(&at, 4, 0, 1.5f, 1.05f);
     }
     if (hard || level == 3) {
         vu0_q flat, v, away;
@@ -161,13 +163,13 @@ void func_L01_004F7AE8(void *unused, Vehicle *vehicle, s32 wheel, s32 kind) {
             f32 out, up;
             s32 type;
 
-            cos_sin(func_00472F70(), &x, &y);
+            cos_sin(rand_angle_pal(), &x, &y);
             if (hard) {
-                out = func_00472EB8(0.0f, 0.060000002f);
-                up = func_00472EB8(0.060000002f, 0.16000001f);
+                out = rand_range_pal(0.0f, 0.060000002f);
+                up = rand_range_pal(0.060000002f, 0.16000001f);
             } else {
-                out = func_00472EB8(0.0f, 0.040000003f);
-                up = func_00472EB8(0.020000001f, 0.120000005f);
+                out = rand_range_pal(0.0f, 0.040000003f);
+                up = rand_range_pal(0.020000001f, 0.120000005f);
             }
             velocity = vu0_pack(vu0_xy_floats(y * out, x * out), vu0_z_float(up));
             v = point;
@@ -176,10 +178,10 @@ void func_L01_004F7AE8(void *unused, Vehicle *vehicle, s32 wheel, s32 kind) {
             add_x(&place, vec_x(velocity) * 8.0f);
             add_y(&place, vec_y(velocity) * 8.0f);
             if (hard) {
-                set_z(&place, height - func_00472EB8(0.0f, 0.2f));
+                set_z(&place, height - rand_range_pal(0.0f, 0.2f));
             }
-            type = func_00472E40(2);
-            func_004938D0(&place, &velocity, type, func_00472E70(0x5A, 0x78));
+            type = rand_below_pal(2);
+            particle_spawn_gray_speck(&place, &velocity, type, rand_int_pal(0x5A, 0x78));
         }
     }
     switch (level) {

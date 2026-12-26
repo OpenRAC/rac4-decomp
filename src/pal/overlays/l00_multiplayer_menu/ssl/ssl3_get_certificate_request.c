@@ -3,12 +3,12 @@
 #include "names/pal/levels.h"
 
 /* Reference: OpenRAC/rac3-decomp d66fd792, func_L39_004C7CD0. */
-extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
+extern void ERR_put_error_pal(s32, s32, s32, s32, s32);
 extern long ssl3_get_message(void *, s32, s32, s32, long, s32 *);
 extern void ssl3_send_alert(void *, s32, s32);
-extern void *func_L00_00508528__pal(s32);
-extern s32 func_L00_005086E0(void *, void *);
-extern void func_L00_00508810(void *, void (*)(void *));
+extern void *sk_new(s32);
+extern s32 sk_push(void *, void *);
+extern void sk_pop_free_pal(void *, void (*)(void *));
 
 /* OpenSSL ssl3_get_certificate_request (s3_clnt.c) */
 typedef struct {
@@ -46,14 +46,14 @@ typedef struct {
 } MenuCertificateRequestConnection;
 
 extern s32 ssl3_ca_name_compare(void **, void **);
-extern void *func_L00_004F81B8(void *, u8 **, long);
+extern void *ssl_dispatch_name_decode(void *, u8 **, long);
 extern void ssl_dispatch_name_free(void *);
-extern void func_L00_0051A3C8(void);
+extern void err_clear_error_pal(void);
 
 /* Reads an optional CertificateRequest, keeping the accepted certificate types and the list of
    CA names. Returns 1 on success, leaving the message for the next step if it is a
    ServerHelloDone. */
-s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
+s32 ssl3_get_certificate_request(MenuCertificateRequestConnection *ssl) {
     s32 got_message;
     s32 result;
     unsigned long n, names_read, l;
@@ -82,7 +82,7 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
 
     if (ssl->s3->message_type != 0xD) {
         ssl3_send_alert(ssl, 2, 10);
-        func_L00_004F89C8(20, 135, 262, 0, 0);
+        ERR_put_error_pal(20, 135, 262, 0, 0);
         goto err;
     }
 
@@ -90,15 +90,15 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
         l = ssl->s3->new_cipher->algorithms;
         if (l & 0x100) {
             ssl3_send_alert(ssl, 2, 10);
-            func_L00_004F89C8(20, 135, 232, 0, 0);
+            ERR_put_error_pal(20, 135, 232, 0, 0);
             goto err;
         }
     }
 
     cursor = ssl->init_buf->data;
 
-    if ((ca_names = func_L00_00508528__pal((s32)ssl3_ca_name_compare)) == 0) {
-        func_L00_004F89C8(20, 135, 33, 0, 0);
+    if ((ca_names = sk_new((s32)ssl3_ca_name_compare)) == 0) {
+        ERR_put_error_pal(20, 135, 33, 0, 0);
         goto err;
     }
 
@@ -116,7 +116,7 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
 
     if ((names_len + ctype_num + 2 + 1) != n) {
         ssl3_send_alert(ssl, 2, 50);
-        func_L00_004F89C8(20, 135, 159, 0, 0);
+        ERR_put_error_pal(20, 135, 159, 0, 0);
         goto err;
     }
 
@@ -128,29 +128,29 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
                 goto cont;
             }
             ssl3_send_alert(ssl, 2, 50);
-            func_L00_004F89C8(20, 135, 132, 0, 0);
+            ERR_put_error_pal(20, 135, 132, 0, 0);
             goto err;
         }
 
         name_end = cursor;
 
-        if ((name = func_L00_004F81B8(0, &name_end, l)) == 0) {
+        if ((name = ssl_dispatch_name_decode(0, &name_end, l)) == 0) {
             if (ssl->options & 0x20000000) {
                 goto cont;
             } else {
                 ssl3_send_alert(ssl, 2, 50);
-                func_L00_004F89C8(20, 135, 0x80D, 0, 0);
+                ERR_put_error_pal(20, 135, 0x80D, 0, 0);
                 goto err;
             }
         }
 
         if (name_end != (cursor + l)) {
             ssl3_send_alert(ssl, 2, 50);
-            func_L00_004F89C8(20, 135, 131, 0, 0);
+            ERR_put_error_pal(20, 135, 131, 0, 0);
             goto err;
         }
-        if (!func_L00_005086E0(ca_names, name)) {
-            func_L00_004F89C8(20, 135, 33, 0, 0);
+        if (!sk_push(ca_names, name)) {
+            ERR_put_error_pal(20, 135, 33, 0, 0);
             goto err;
         }
 
@@ -160,13 +160,13 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *ssl) {
 
     if (0) {
 cont:
-        func_L00_0051A3C8();
+        err_clear_error_pal();
     }
 
     ssl->s3->cert_req = 1;
     ssl->s3->ctype_num = ctype_num;
     if (ssl->s3->ca_names != 0) {
-        func_L00_00508810(ssl->s3->ca_names, ssl_dispatch_name_free);
+        sk_pop_free_pal(ssl->s3->ca_names, ssl_dispatch_name_free);
     }
     ssl->s3->ca_names = ca_names;
     ca_names = 0;
@@ -174,7 +174,7 @@ cont:
     result = 1;
 err:
     if (ca_names != 0) {
-        func_L00_00508810(ca_names, ssl_dispatch_name_free);
+        sk_pop_free_pal(ca_names, ssl_dispatch_name_free);
     }
     return result;
 }

@@ -6,12 +6,12 @@
 
 extern s32 voice_vu_mode[];
 extern void voice_warp_spectrum(f32 *, f32 *);
-extern f32 func_00147E00(f32);
-extern void *func_001480F8(void *, s32, s32);
+extern f32 voice_fast_pow2(f32);
+extern void *voice_clear_memory(void *, s32, s32);
 extern void voice_vu_inverse_fft(f32 *, f32 *, s32);
 extern void voice_inverse_real_fft(f32 *, f32 *, s32);
 extern void voice_levinson_durbin(f32 *, s32, f32 *, f32 *, f32 *);
-extern f32 func_00147DE0(f32);
+extern f32 voice_fast_log2(f32);
 
 /* Derives the gain, predictor and reflection coefficients of the given order from a spectrum
    through an inverse transform and autocorrelation. */
@@ -31,11 +31,11 @@ void voice_analyze_predictor(f32 *spectrum, s32 order, f32 *gain, f32 *coeff, f3
     src = spectrum;
     realBin = real;
     for (i = 0; i < 256; i += 4) {
-        *realBin++ = func_00147E00(*src);
+        *realBin++ = voice_fast_pow2(*src);
         src += 4;
     }
-    *realBin = func_00147E00(spectrum[255]);
-    func_001480F8(imag, 0, sizeof(imag));
+    *realBin = voice_fast_pow2(spectrum[255]);
+    voice_clear_memory(imag, 0, sizeof(imag));
     if (voice_vu_mode[0] > 0) {
         voice_vu_inverse_fft(real, imag, 128);
     } else {
@@ -55,5 +55,5 @@ void voice_analyze_predictor(f32 *spectrum, s32 order, f32 *gain, f32 *coeff, f3
         *out = *realBin * 0.0078125f * 0.999999f;
     }
     voice_levinson_durbin(corr, order, coeff, reflection, &residual);
-    *gain = func_00147DE0(residual) * 0.5f;
+    *gain = voice_fast_log2(residual) * 0.5f;
 }

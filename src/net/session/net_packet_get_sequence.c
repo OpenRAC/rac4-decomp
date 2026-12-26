@@ -40,7 +40,7 @@ typedef struct {
     u8 pad0[0x2C];
     s32 (*f2C)(s32, s32, void *);
     u8 pad30[0x34 - 0x30];
-    s32 (*f34)(s32, s32, void *);
+    s32 (*verify_key)(s32, s32, void *);
 } NetOps;
 
 typedef union {
@@ -52,9 +52,9 @@ extern NetOps *net_callbacks[];
 extern s32 net_allow_address_rebind;
 
 extern void *libc_memcpy(void *, void *, s32);
-extern void func_01EC1D40(NetCtx *, NetConn *);
-extern s32 func_01EC1DB8(NetCtx *, NetConn *, u8 *);
-extern s32 func_01EC0DB8(NetCtx *, NetConn *);
+extern void net_conn_send_reset(NetCtx *, NetConn *);
+extern s32 net_conn_send_ack(NetCtx *, NetConn *, u8 *);
+extern s32 net_conn_queue_handshake(NetCtx *, NetConn *);
 
 /* Handles a handshake packet for a connection: records the sender's id and sequence number,
    checks the version bytes, and on the full 0x4A-byte form asks the callbacks to verify the key
@@ -103,7 +103,7 @@ s32 net_connection_on_handshake(NetCtx *endpoint, NetConn *connection, u16 *pack
         }
         if (lnk == 0) {
             connection->state = 7;
-            func_01EC1D40(endpoint, connection);
+            net_conn_send_reset(endpoint, connection);
             return 0xD2F7;
         }
     }
@@ -123,7 +123,7 @@ s32 net_connection_on_handshake(NetCtx *endpoint, NetConn *connection, u16 *pack
     case 10:
         if (body[4] >= 3 || body[5] != 0) {
             connection->state = 1;
-            func_01EC1D40(endpoint, connection);
+            net_conn_send_reset(endpoint, connection);
             return 0xD307;
         }
     case 12:
@@ -138,28 +138,28 @@ s32 net_connection_on_handshake(NetCtx *endpoint, NetConn *connection, u16 *pack
         break;
     default:
         connection->state = 2;
-        func_01EC1D40(endpoint, connection);
+        net_conn_send_reset(endpoint, connection);
         return 0;
     }
     if (h.len.v == 0x4A) {
-        k = net_callbacks[0]->f34(-1, connection->key, body + 10);
+        k = net_callbacks[0]->verify_key(-1, connection->key, body + 10);
         if (k == 0) {
             connection->sum = net_packet_get_sequence(packet);
-            if ((result = func_01EC1DB8(endpoint, connection, packet)) == 0) {
+            if ((result = net_conn_send_ack(endpoint, connection, packet)) == 0) {
                 goto zero;
             }
             return result;
         } else if (k > 0) {
             net_callbacks[0]->f2C(-1, connection->key, body + 10);
             connection->sum = net_packet_get_sequence(packet);
-            if ((result = func_01EC0DB8(endpoint, connection)) == 0) {
+            if ((result = net_conn_queue_handshake(endpoint, connection)) == 0) {
                 goto zero;
             }
             return result;
         }
         return 0;
     }
-    if ((result = func_01EC1DB8(endpoint, connection, packet)) == 0) {
+    if ((result = net_conn_send_ack(endpoint, connection, packet)) == 0) {
         goto zero;
     }
     return result;
@@ -167,35 +167,35 @@ zero:
     return 0;
 }
 
-typedef struct Pend_EC1DF8 Pend_EC1DF8;
-struct Pend_EC1DF8 {
+typedef struct PendingPacket PendingPacket;
+struct PendingPacket {
     s32 used;
-    Pend_EC1DF8 *next;
+    PendingPacket *next;
     u8 pkt[0x10];
 };
 
 typedef struct {
     u8 pad0[0xC];
-    Pend_EC1DF8 *head;
-} List_EC1DF8;
+    PendingPacket *head;
+} PendingList;
 
 typedef struct {
     s32 open;
     u8 pad4[0x20];
-    List_EC1DF8 pend;
+    PendingList pend;
     u8 pad34[0x32];
     u16 rxSeq;
     u16 ackSeq;
-} Conn_EC1DF8;
+} SequencedConnection;
 
 /* Sets *out_duplicate when the packet's sequence number was already received or is queued, for both the
    reliable and the ordered sequence; returns 2 for a null connection. */
-s32 net_connection_check_duplicate(Conn_EC1DF8 *connection, u8 *packet, s32 *out_duplicate) {
+s32 net_connection_check_duplicate(SequencedConnection *connection, u8 *packet, s32 *out_duplicate) {
     u16 h;
     u16 h2;
     u16 sequence;
     u16 last;
-    Pend_EC1DF8 *p;
+    PendingPacket *p;
     s32 ret;
     u8 *q;
     struct { u16 v; } rx;

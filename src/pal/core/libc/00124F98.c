@@ -4,6 +4,7 @@
  * Matching reconstruction, not an unchanged vendor file. */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 typedef struct mc {
     u32 prev_size;
@@ -15,7 +16,7 @@ typedef struct mc {
 extern void libc_malloc_lock(s32);
 extern void libc_malloc_unlock(s32);
 extern void malloc_extend_top(s32, u32);
-extern mchunkptr D_00164220[];
+extern mchunkptr malloc_bins_ntsc[];
 
 #define bin_at(i) ((mchunkptr)((char *)&D_00164220[2 * (i) + 2] - 8))
 #define next_bin(b) ((mchunkptr)((char *)(b) + 8))

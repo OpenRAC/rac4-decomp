@@ -1,11 +1,12 @@
 /* cflags: -mno-split-addresses */
 #include "pal/effect_0041B550.h"
 #include "names/pal/game.h"
+#include "names/pal/level_02.h"
 
-extern PalEffectQuad D_L02_002226D0;
+extern PalEffectQuad zero_vector_l02;
 extern void func_00474368(u8 *moby, s32 state, s32 arg2);
-extern void func_004E2EF0(s32, s32, u8 *);
-extern void func_0046C6B0(u8 *);
+extern void sound_play_moby_pal(s32, s32, u8 *);
+extern void moby_delete_pal(u8 *);
 
 /* State 0 primes two fields; state 2 scales an effect by the moby float at +0x70. */
 void func_L02_004C1B00(u8 *moby) {
@@ -27,7 +28,7 @@ state0:
     return;
 state2:
     scale = *(f32 *)(moby + 0x70);
-    explosion_spawn(*(PalEffectQuad *)(moby + 0x10), PAL_COLORED_EFFECT_ARGS(scale * 5.0f), D_L02_002226D0);
-    func_004E2EF0(1, 0, moby);
-    func_0046C6B0(moby);
+    explosion_spawn(*(PalEffectQuad *)(moby + 0x10), PAL_COLORED_EFFECT_ARGS(scale * 5.0f), zero_vector_l02);
+    sound_play_moby_pal(1, 0, moby);
+    moby_delete_pal(moby);
 }

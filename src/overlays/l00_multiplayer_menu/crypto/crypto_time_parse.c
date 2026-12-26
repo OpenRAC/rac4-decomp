@@ -10,7 +10,7 @@ typedef struct {
     s32 val;
     s32 width;
     s8 sep;
-} Type2;
+} TimeField;
 
 typedef struct {
     u32 *d;
@@ -18,12 +18,12 @@ typedef struct {
     s32 dmax;
     s32 neg;
     s32 flags;
-} Type3;
+} BigNum;
 
 typedef struct {
     u8 pad[0x1C8];
     s32 days[2][13];
-} Type4;
+} TimeGlobals;
 
 typedef struct {
     s32 f0;
@@ -31,48 +31,48 @@ typedef struct {
     u32 hi;
     u32 lo;
     s32 ns;
-} Type5;
+} CryptoTime;
 
 typedef struct {
-    Type2 f[10];
-} Type6;
+    TimeField f[10];
+} TimeFieldList;
 
-extern Type6 time_string_fields;
+extern TimeFieldList time_string_fields;
 extern u8 libc_ctype_table[];
 
-extern void *func_L00_00517808(void);
-extern Type3 *bn_new(void);
-extern s32 func_L00_0052D030(u8 *, u32, Type2 *, s32);
-extern s32 func_L00_00538508(Type3 *, unsigned long);
-extern unsigned long bn_mod_word(Type3 *, unsigned long);
-extern Type3 *bn_dup(Type3 *);
-extern s32 bn_sub_word(Type3 *, unsigned long);
-extern s32 bn_mul_word(Type3 *, unsigned long);
-extern unsigned long bn_div_word(Type3 *, unsigned long);
-extern s32 BN_add(Type3 *, Type3 *, Type3 *);
-extern s32 bn_sub(Type3 *, Type3 *, Type3 *);
-extern s32 bn_add_word(Type3 *, unsigned long);
-extern void bn_init(Type3 *);
-extern Type3 *bn_copy(Type3 *, Type3 *);
-extern s32 bn_mask_bits(Type3 *, s32);
-extern s32 bn_num_bits(Type3 *);
-extern s32 func_L00_005386D0(Type3 *, u8 *);
-extern void bn_free(Type3 *);
-extern s32 crypto_time_add_ms(Type5 *, Type5 *, long);
+extern void *crypto_lib_state_get(void);
+extern BigNum *bn_new(void);
+extern s32 crypto_time_parse_fields(u8 *, u32, TimeField *, s32);
+extern s32 BN_set_word(BigNum *, unsigned long);
+extern unsigned long bn_mod_word(BigNum *, unsigned long);
+extern BigNum *bn_dup(BigNum *);
+extern s32 bn_sub_word(BigNum *, unsigned long);
+extern s32 bn_mul_word(BigNum *, unsigned long);
+extern unsigned long bn_div_word(BigNum *, unsigned long);
+extern s32 BN_add(BigNum *, BigNum *, BigNum *);
+extern s32 bn_sub(BigNum *, BigNum *, BigNum *);
+extern s32 bn_add_word(BigNum *, unsigned long);
+extern void bn_init(BigNum *);
+extern BigNum *bn_copy(BigNum *, BigNum *);
+extern s32 bn_mask_bits(BigNum *, s32);
+extern s32 bn_num_bits(BigNum *);
+extern s32 BN_bn2bin(BigNum *, u8 *);
+extern void bn_free(BigNum *);
+extern s32 crypto_time_add_ms(CryptoTime *, CryptoTime *, long);
 
 /* Reads a time value from a UTC time, generalized time or ISO-style string, or from a big-endian
    integer, according to type. Returns 0 or an error code. */
-s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
+s32 crypto_time_parse(CryptoTime *time, s32 type, u8 *data, u32 length) {
     s32 ret;
     s32 frac;
     s32 tzh;
     s32 tzm;
     s32 tzs;
-    Type4 *ctx;
+    TimeGlobals *ctx;
     u32 *t;
 
     frac = 0;
-    ctx = func_L00_00517808();
+    ctx = crypto_lib_state_get();
     ret = 0;
     tzh = 0;
     tzm = 0;
@@ -85,10 +85,10 @@ s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
     t = &time->hi;
     if (type == 1 || type == 2 || type == 6) {
         s32 notleap = 0;
-        Type6 fa = time_string_fields;
-        Type3 *bn;
-        Type3 *bn2;
-        Type3 tmp;
+        TimeFieldList fa = time_string_fields;
+        BigNum *bn;
+        BigNum *bn2;
+        BigNum tmp;
         u8 buf[8];
         s32 n;
         s32 year, month, day, hour, min, sec;
@@ -107,7 +107,7 @@ s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
             fa.f[0].width = 4;
             fa.f[1].sep = fa.f[2].sep = fa.f[3].sep = fa.f[4].sep = fa.f[5].sep = ':';
         }
-        n = func_L00_0052D030(data, length, fa.f, 10);
+        n = crypto_time_parse_fields(data, length, fa.f, 10);
         year = fa.f[0].val;
         month = fa.f[1].val;
         day = fa.f[2].val;
@@ -136,14 +136,14 @@ s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
                 tzs = c;
                 tzm = fa.f[7].val;
             }
-            func_L00_00538508(bn, year);
+            BN_set_word(bn, year);
         } else if (type == 6) {
             if (n != 6) {
                 ret = 0x2724;
                 goto end;
             }
             c = 'Z';
-            func_L00_00538508(bn, year);
+            BN_set_word(bn, year);
         } else {
             if (n < 7) {
                 ret = 0x2724;
@@ -156,7 +156,7 @@ s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
                 tzs = c;
                 tzm = fa.f[8].val;
             }
-            func_L00_00538508(bn, year);
+            BN_set_word(bn, year);
         }
         leap = 0;
         if (bn_mod_word(bn, 400) == 0 || (bn_mod_word(bn, 4) == 0 && bn_mod_word(bn, 100) != 0)) {
@@ -219,7 +219,7 @@ s32 crypto_time_parse(Type5 *time, s32 type, u8 *data, u32 length) {
         bn_mask_bits(&tmp, 0x40);
         buf[0] = buf[1] = buf[2] = buf[3] = 0;
         buf[4] = buf[5] = buf[6] = buf[7] = 0;
-        func_L00_005386D0(&tmp, &buf[8 - (bn_num_bits(&tmp) + 7) / 8]);
+        BN_bn2bin(&tmp, &buf[8 - (bn_num_bits(&tmp) + 7) / 8]);
         bn_free(&tmp);
         t[1] = (unsigned long)buf[7] | ((unsigned long)buf[6] << 8) | ((unsigned long)buf[5] << 16) | ((unsigned long)buf[4] << 24);
         t[0] = (unsigned long)buf[3] | ((unsigned long)buf[2] << 8) | ((unsigned long)buf[1] << 16) | ((unsigned long)buf[0] << 24);

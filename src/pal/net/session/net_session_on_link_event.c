@@ -4,9 +4,9 @@
 
 typedef void (*Handler)(void **, void *, s32);
 
-extern void func_01EBE4D8(void *, void *);
+extern void net_conn_disconnect(void *, void *);
 extern void net_session_on_link_incoming(void *, void *);
-extern void func_01EB94B0(void *, void *);
+extern void net_session_on_link_up(void *, void *);
 extern void net_session_on_link_error(void *, s32, s32);
 extern s32 net_session_on_link_lost_event_4(s32, s32, s32);
 extern s32 net_session_on_link_lost_event_3(s32, s32, s32);
@@ -18,7 +18,7 @@ void func_01EB8EF8__pal(void *transport, void *link, u32 event, s32 arg3, void *
     Handler handler = NULL;
 
     if (*session != transport) {
-        func_01EBE4D8(transport, link);
+        net_conn_disconnect(transport, link);
         if (*session != transport) {
             return;
         }
@@ -28,7 +28,7 @@ void func_01EB8EF8__pal(void *transport, void *link, u32 event, s32 arg3, void *
         handler = (Handler)net_session_on_link_incoming;
         break;
     case 1:
-        handler = (Handler)func_01EB94B0;
+        handler = (Handler)net_session_on_link_up;
         break;
     case 2:
         handler = (Handler)net_session_on_link_error;

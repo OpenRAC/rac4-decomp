@@ -2,35 +2,35 @@
 #include "names/pal/game.h"
 #include "names/pal/resident_data.h"
 
-typedef struct E_001F1480 {
+typedef struct MessageRecord {
     u16 count;
     u16 pad2;
-    u32 unk4;
+    u32 last_time;
     u32 unk8;
-} E_001F1480;
+} MessageRecord;
 
-extern E_001F1480 message_records[];
-extern u32 D_0021DAF0;
+extern MessageRecord message_records[];
+extern u32 play_time_frames;
 
-extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
+extern s32 message_request_pal(s16, s16, s16, s32, f32, f32, f32, f32);
 
 /* Queues a message once more than the given time has passed since its record's time. The first
    call only stamps the record. */
 s32 message_request_after_delay(s16 id, s16 record, u32 delay, s32 rank) {
     u32 last_time;
 
-    last_time = message_records[record].unk4;
+    last_time = message_records[record].last_time;
     if (last_time == 0) {
-        if (last_time < D_0021DAF0) {
-            message_records[record].unk4 = D_0021DAF0;
+        if (last_time < play_time_frames) {
+            message_records[record].last_time = play_time_frames;
         }
         return 0;
     }
-    if (delay < D_0021DAF0 - last_time) {
-        if (last_time < D_0021DAF0) {
-            message_records[record].unk4 = D_0021DAF0;
+    if (delay < play_time_frames - last_time) {
+        if (last_time < play_time_frames) {
+            message_records[record].last_time = play_time_frames;
         }
-        return func_0045DFC8(id, record, rank, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+        return message_request_pal(id, record, rank, 0, 0.0f, 1.0f, 0.0f, 64.0f);
     }
     return 0;
 }

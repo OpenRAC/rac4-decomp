@@ -14,7 +14,7 @@ typedef struct {
     u8 pad0[0x12];
     s16 f12;
     u8 pad14[0x20 - 0x14];
-    s32 *f20;
+    s32 *cuboid_indices;
     u8 pad24[0x30 - 0x24];
 } Path;
 
@@ -25,32 +25,32 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x54];
-    s32 f54;
+    s32 area_index;
     u8 pad58[0x64 - 0x58];
-    f32 f64;
+    f32 level;
 } Vars;
 
 typedef struct {
     u8 pad0[0xAC];
-    Vars *fAC;
+    Vars *pvars;
 } Moby;
 
-Moby *D_00220B70 = 0;
-s32 D_00220B78 = 0;
-u8 D_00220B7C = 0;
+Moby *weather_controller_moby = 0;
+s32 weather_visible_opening_count = 0;
+u8 weather_openings_front_visible = 0;
 extern vu0_q D_003A0C10[4];
-extern vu0_q D_003A0C50[4];
-vu0_q *D_00220BA8 = D_003A0C10;
-vu0_q *D_00220BAC = D_003A0C50;
+extern vu0_q str_fff_2[4];
+vu0_q *weather_opening_quad_corners = D_003A0C10;
+vu0_q *weather_opening_large_quad_corners = str_fff_2;
 extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     f32 (*uv)[2];
 } quad_colors;
-extern Paths *D_00222C18;
+extern Paths *level_areas;
 extern Cuboid *level_cuboids;
-extern s32 D_00390250[];
-extern u8 D_00390450[];
+extern s32 weather_opening_indices[];
+extern u8 weather_opening_sides[];
 extern u8 strip_texcoord_sets[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -71,9 +71,9 @@ void weather_openings_draw(s32 mode) {
     s32 i;
     s32 k;
 
-    if (D_00220B70 != 0) {
-        vars = D_00220B70->fAC;
-        if (D_00220B7C != 0) {
+    if (weather_controller_moby != 0) {
+        vars = weather_controller_moby->pvars;
+        if (weather_openings_front_visible != 0) {
             gs_set_blend_mode(&quad_corners, 0xC, 1, 1);
             gs_set_texture(&quad_corners, 0x16);
             quad_colors.colors[0] = 0x80808080;
@@ -81,15 +81,15 @@ void weather_openings_draw(s32 mode) {
             quad_colors.colors[2] = 0x80808080;
             quad_colors.colors[3] = 0x80808080;
             copy_aligned(quad_colors.uv, entry(strip_texcoord_sets, 3), 0x20);
-            path = &D_00222C18->paths[vars->f54];
-            if (mode != 1 || vars->f64 < 1.0f) {
-                corners = D_00220BA8;
+            path = &level_areas->paths[vars->area_index];
+            if (mode != 1 || vars->level < 1.0f) {
+                corners = weather_opening_quad_corners;
             } else {
-                corners = D_00220BAC;
+                corners = weather_opening_large_quad_corners;
             }
-            for (i = 0; i < D_00220B78; i++) {
-                if (D_00390450[i] != 0) {
-                    Cuboid *cuboid = &level_cuboids[path->f20[D_00390250[i]]];
+            for (i = 0; i < weather_visible_opening_count; i++) {
+                if (weather_opening_sides[i] != 0) {
+                    Cuboid *cuboid = &level_cuboids[path->cuboid_indices[weather_opening_indices[i]]];
                     for (k = 0; k < 4; k++) {
                         quad_corners[k] = vu0_turn_point(corners[k], cuboid->rows, cuboid->rows[3]);
                     }

@@ -3,12 +3,12 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00501850();
+extern void gui_draw_begin();
 extern void gui_page_draw(s32);
-extern void func_005018D0(void);
-typedef struct { s32 a[5]; s32 idx; } Type1;
-typedef struct { s32 pad; Type1 *q; } Type2;
+extern void gui_draw_end(void);
+typedef struct { s32 a[5]; s32 idx; } GuiPageStack;
+typedef struct { s32 pad; GuiPageStack *data; } GuiManager;
 /* Draws the manager's current page, if any, between the GUI draw setup and teardown. */
-void gui_manager_draw(Type2 *manager) {
-    s32 page; func_00501850(manager); page = manager->q->a[manager->q->idx]; if (page) gui_page_draw(page); func_005018D0();
+void gui_manager_draw(GuiManager *manager) {
+    s32 page; gui_draw_begin(manager); page = manager->data->a[manager->data->idx]; if (page) gui_page_draw(page); gui_draw_end();
 }

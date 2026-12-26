@@ -40,7 +40,7 @@ extern s32 color_fade_alpha(u32 *, s32);
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
 extern u8 *particle_spawn_trail_piece(Target *, vu0_q *, s32, f32, f32, s32, s32, vu0_q *);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 
 /* The low halves of two quadwords as one vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -152,7 +152,7 @@ void particle_update_orbiting_trail(Particle *p) {
         offset = vu0_add_xyz(offset, *(vu0_q *)scratch);
         offset = vu0_turn(offset, vars->target->matrix);
         p->position = vu0_add_xyz(position, offset);
-        vars->angle = func_00454328(vars->angle, 0.019198623f);
-        vars->wobble_angle = func_00454328(vars->wobble_angle, 0.08726647f);
+        vars->angle = angle_add_pal(vars->angle, 0.019198623f);
+        vars->wobble_angle = angle_add_pal(vars->wobble_angle, 0.08726647f);
     }
 }

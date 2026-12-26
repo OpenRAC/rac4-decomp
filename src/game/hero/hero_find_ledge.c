@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/game_data.h"
 #include "names/resident_data.h"
 
 typedef struct Moby Moby;
@@ -21,35 +22,35 @@ typedef struct {
 typedef struct {
     u8 pad0[0x54];
     s32 (*f54)(Hero *);
-} Calls;
+} HeroMethods;
 
 struct Hero {
     u8 pad0[0x14];
-    Calls *calls;
+    HeroMethods *calls;
     u8 pad18[0x20 - 0x18];
     vu0_q basis[4];
     u8 pad60[0x130 - 0x60];
-    vu0_q f130;
+    vu0_q velocity;
     u8 pad140[0x204 - 0x140];
     f32 radius;
     u8 pad208[0x270 - 0x208];
     vu0_q down;
     u8 pad280[0x2CC - 0x280];
-    f32 f2CC;
+    f32 height_above_ground;
     u8 pad2D0[0x388 - 0x2D0];
-    s16 f388;
+    s16 ledge_grab_cooldown;
     u8 pad38A[0x658 - 0x38A];
-    f32 f658;
+    f32 anim_frame;
     u8 pad65C[0x1D0E - 0x65C];
-    u8 f1D0E;
+    u8 jump_falling;
     u8 pad1D0F[0x1DA0 - 0x1D0F];
     Ledge ledge;
     u8 pad1DE0[0x25C4 - 0x1DE0];
-    f32 f25C4;
+    f32 time_scale;
     u8 pad25C8[4];
     s32 state;
     u8 pad25D0[4];
-    s32 f25D4;
+    s32 state_type;
     u8 pad25D8[0x266D - 0x25D8];
     u8 remote;
     u8 pad266E[0x2EF0 - 0x266E];
@@ -72,18 +73,18 @@ typedef struct {
 } Hit;
 
 extern f32 seconds_per_frame;
-extern Hit D_00239740;
-extern vu0_q D_00239760[];
-extern vu0_q D_00239780[];
+extern Hit coll_hit;
+extern vu0_q coll_hit_point[];
+extern vu0_q coll_hit_normal[];
 
-extern f32 func_00524B88(Hero *, vu0_q *);
-extern void func_00524BF0(Hero *, vu0_q *, vu0_q *, f32);
+extern f32 hero_get_point_height(Hero *, vu0_q *);
+extern void hero_set_point_height(Hero *, vu0_q *, vu0_q *, f32);
 extern f32 hero_get_slope_angle(Hero *, vu0_q *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
-extern s32 func_00445488(void);
-extern s32 func_004420A0(vu0_q *, s32, Moby *, f32);
-extern Health *func_00476690(Moby *);
-extern Collision *func_00477FE0(Moby *);
+extern s32 collision_hit_material(void);
+extern s32 coll_sphere_push(vu0_q *, s32, Moby *, f32);
+extern Health *moby_get_damage_vars(Moby *);
+extern Collision *moby_pvar_header_word08(Moby *);
 extern f32 math_cos(f32);
 extern f32 math_atan2(f32, f32);
 
@@ -161,22 +162,22 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
     if (out != 0 && hero->state != 0x17) {
         out->found = 0;
     }
-    if (hero->f388 != 0) {
+    if (hero->ledge_grab_cooldown != 0) {
         return 0;
     }
     can_grab = 0;
-    if ((hero->f25D4 == 4 && (hero->f1D0E != 0 || func_00524B88(hero, &hero->f130) < seconds_per_frame * 0.5f * hero->f25C4)) ||
-        hero->f25D4 == 2 || hero->state == 8 || hero->state == 0x19 || hero->state == 0x1A) {
+    if ((hero->state_type == 4 && (hero->jump_falling != 0 || hero_get_point_height(hero, &hero->velocity) < seconds_per_frame * 0.5f * hero->time_scale)) ||
+        hero->state_type == 2 || hero->state == 8 || hero->state == 0x19 || hero->state == 0x1A) {
         can_grab = 1;
     }
-    if (hero->state == 0xE && hero->f658 < 24.0f) {
+    if (hero->state == 0xE && hero->anim_frame < 24.0f) {
         can_grab = 0;
     }
     if (out != &hero->ledge) {
         can_grab = 1;
     }
     if (can_grab) {
-        if (hero->remote != 0 || hero->f25D4 == 4) {
+        if (hero->remote != 0 || hero->state_type == 4) {
             drop = -0.7f;
             forward = 0.3f;
             reach_up = 1.5f;
@@ -204,9 +205,9 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
             top = vu0_add_xyz(top, step);
             bottom = vu0_add_xyz(bottom, step);
             if (coll_test_line(&top, &bottom, 4, hero->moby, 0) != 0) {
-                s32 material = func_00445488();
+                s32 material = collision_hit_material();
 
-                if (material != 9 && material != 12 && material != 0 && hero_get_slope_angle(hero, D_00239780) < 0.34906584f) {
+                if (material != 9 && material != 12 && material != 0 && hero_get_slope_angle(hero, coll_hit_normal) < 0.34906584f) {
                     hit = 1;
                 }
             }
@@ -215,10 +216,10 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
             }
         }
         if (hit) {
-            if (D_00239740.moby != 0) {
+            if (coll_hit.moby != 0) {
                 s32 ok = 0;
-                Health *health = func_00476690(D_00239740.moby);
-                Collision *collision = func_00477FE0(D_00239740.moby);
+                Health *health = moby_get_damage_vars(coll_hit.moby);
+                Collision *collision = moby_pvar_header_word08(coll_hit.moby);
 
                 if (health != 0 && (health->flags & 1)) {
                     ok = 1;
@@ -230,19 +231,19 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
                 }
             }
             if (out != 0) {
-                out->moby = D_00239740.moby;
+                out->moby = coll_hit.moby;
             }
-            ledge = D_00239760[0];
+            ledge = coll_hit_point[0];
             to_ledge = vu0_sub_xyz(ledge, *pos);
-            spot = D_00239760[0];
-            if (reach_up < func_00524B88(hero, &to_ledge)) {
+            spot = coll_hit_point[0];
+            if (reach_up < hero_get_point_height(hero, &to_ledge)) {
                 return 0;
             }
             up = up_of(hero->basis);
             part = vu0_lane_z_plain(ledge);
             if (out != 0) {
                 above = vu0_add_xyz(ledge, vu0_scale_xyz(up, vu0_const_x(0x3F19999A)));
-                if (func_004420A0(&above, 4, hero->moby, 0.45f) != 0) {
+                if (coll_sphere_push(&above, 4, hero->moby, 0.45f) != 0) {
                     out->flags |= 1;
                 } else {
                     out->flags &= ~1;
@@ -250,8 +251,8 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
             }
             set_vec(&ledge, &spot);
             set_z(&ledge, part);
-            height = func_00524B88(hero, &to_ledge);
-            if (height + hero->f2CC < least) {
+            height = hero_get_point_height(hero, &to_ledge);
+            if (height + hero->height_above_ground < least) {
                 return 0;
             }
             if (height < 0.5f) {
@@ -262,16 +263,16 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
             to = vu0_join(flat, vu0_pair_mixed(drop, 0));
             to = placed(ledge, to, hero->basis);
             from = vu0_sub_xyz(*pos, to);
-            func_00524BF0(hero, &from, &from, 0.0f);
+            hero_set_point_height(hero, &from, &from, 0.0f);
             from = vu0_add_xyz(from, to);
             found = 0;
             rise = up_of(hero->basis);
             rise = scaled(rise, -drop / 5.0f);
             for (j = 0; j < 5; j++) {
                 if (coll_test_line(&from, &to, 2, 0, 0) != 0) {
-                    normal = D_00239780[0];
+                    normal = coll_hit_normal[0];
                     vu0_normalize(&normal);
-                    func_00524BF0(hero, &normal, &normal, 0.0f);
+                    hero_set_point_height(hero, &normal, &normal, 0.0f);
                     found = 1;
                     break;
                 }
@@ -310,7 +311,7 @@ s32 hero_find_ledge(Hero *hero, vu0_q *pos, void *arg2, Ledge *out) {
                     return 1;
                 }
                 j++;
-                ledge = D_00239760[0];
+                ledge = coll_hit_point[0];
                 line_from = vu0_add_xyz(ledge, lift);
                 line_to = vu0_add_xyz(ledge, across);
             } while ((f32)j < 2.4f / 0.03f);

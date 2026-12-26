@@ -3,8 +3,8 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { s32 f0; char _p4[0x20]; s32 f24[3]; s32 f30; } Ent_34;
-extern Ent_34 *dme_assemblies;
+typedef struct { s32 in_use; char _p4[0x20]; s32 last_fragment_time[3]; s32 data; } DmeAssembly;
+extern DmeAssembly *dme_assemblies;
 extern s32 net_clock_elapsed_ms(s32 *, u32 *);
 extern s32 dme_heap_free(s32 *);
 /* Frees the data of reassembly slots that have had no fragment for 30 seconds. Returns 0. */
@@ -15,11 +15,11 @@ s32 dme_expire_assemblies(void) {
         return 0;
     }
     for (i = 0; i < 256; i++) {
-        if (dme_assemblies[i].f0 != 0) {
-            net_clock_elapsed_ms(dme_assemblies[i].f24, &elapsed_ms);
+        if (dme_assemblies[i].in_use != 0) {
+            net_clock_elapsed_ms(dme_assemblies[i].last_fragment_time, &elapsed_ms);
             if (elapsed_ms > 30000) {
-                dme_heap_free(&dme_assemblies[i].f30);
-                dme_assemblies[i].f0 = 0;
+                dme_heap_free(&dme_assemblies[i].data);
+                dme_assemblies[i].in_use = 0;
             }
         }
     }

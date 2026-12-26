@@ -15,25 +15,25 @@ typedef struct {
     u8 pad24[0x31 - 0x24];
     u8 f31;
     u8 pad32[0xAC - 0x32];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
     u8 padBF[0xE0 - 0xBF];
-    vu0_q fE0;
+    vu0_q up_direction;
 } Moby;
 
 typedef struct {
     u8 pad00[4];
-    Moby *f4;
+    Moby *moby;
     u8 pad08[0x50 - 8];
-} Part;
+} RocketPart;
 
 typedef struct {
     vu0_q f0[4];
-    Part f40[5];
-    s32 f1D0;
+    RocketPart parts[5];
+    s32 part_count;
     u8 pad1D4[0x1E0 - 0x1D4];
-} Group;
+} RocketPartGroup;
 
 struct Vars {
     u8 pad000[0xC];
@@ -41,29 +41,29 @@ struct Vars {
     f32 f10;
     f32 f14;
     u8 pad018[0x20 - 0x18];
-    Group f20[3];
+    RocketPartGroup groups[3];
     Moby *f5C0[8];
 };
 
-extern void func_0046C6B0(Moby *);
+extern void moby_delete_pal(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void sound_stop_by_index(s32, Moby *);
-extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_L00_005F11F8(Moby *, f32 *, f32 *, f32, f32, f32);
-extern s32 func_L01_0062B6C0(s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
+extern void moby_position_sine_bob(Moby *, f32 *, f32 *, f32, f32, f32);
+extern s32 sound_voice_is_active(s32, Moby *);
 extern s32 func_L08_004D2068(Moby *);
-extern void func_L08_004D2168(Moby *);
-extern void func_L08_004D2240(Moby *);
-extern void func_L08_004D2C50(Moby *);
+extern void launching_rocket_place_parts_l08(Moby *);
+extern void launching_rocket_drop_spark_l08(Moby *);
+extern void rocket_chain_pieces_update(Moby *);
 
 /* Takes 1.2 steps off the alpha of every part. */
 static __inline__ void fade_parts(Vars *vars) {
     s32 group, i;
 
     for (group = 0; group < 3; group++) {
-        for (i = 0; i < vars->f20[group].f1D0; i++) {
-            if (vars->f20[group].f40[i].f4 != 0) {
-                vars->f20[group].f40[i].f4->alpha -= 1.2f;
+        for (i = 0; i < vars->groups[group].part_count; i++) {
+            if (vars->groups[group].parts[i].moby != 0) {
+                vars->groups[group].parts[i].moby->alpha -= 1.2f;
             }
         }
     }
@@ -79,15 +79,15 @@ static __inline__ void remove_parts(Vars *vars) {
     s32 group, i;
 
     for (group = 0; group < 3; group++) {
-        for (i = 0; i < vars->f20[group].f1D0; i++) {
-            if (vars->f20[group].f40[i].f4 != 0) {
-                func_0046C6B0(vars->f20[group].f40[i].f4);
+        for (i = 0; i < vars->groups[group].part_count; i++) {
+            if (vars->groups[group].parts[i].moby != 0) {
+                moby_delete_pal(vars->groups[group].parts[i].moby);
             }
         }
     }
     for (i = 0; i < 8; i++) {
         if (vars->f5C0[i] != 0) {
-            func_0046C6B0(vars->f5C0[i]);
+            moby_delete_pal(vars->f5C0[i]);
         }
     }
 }
@@ -110,7 +110,7 @@ static __inline__ f32 smaller(f32 a, f32 b) {
 /* Flies a rocket by its state: waiting, climbing faster and faster, fading out with all its parts, gone.
  * The do { } while (0) round the last call gives the disc's saved registers (s2 and s3). */
 void launching_rocket_update(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     vu0_q step;
 
     if (func_L08_004D2068(moby)) {
@@ -118,18 +118,18 @@ void launching_rocket_update(Moby *moby) {
     }
     switch (moby->state) {
     case 1:
-        if (!func_L01_0062B6C0(0, moby)) {
-            func_004E2EF0(0, 4, moby);
+        if (!sound_voice_is_active(0, moby)) {
+            sound_play_moby_pal(0, 4, moby);
         }
-        if (!func_L01_0062B6C0(1, moby)) {
-            func_004E2EF0(1, 4, moby);
+        if (!sound_voice_is_active(1, moby)) {
+            sound_play_moby_pal(1, 4, moby);
         }
         if (moby->f31 != 0) {
-            func_L00_005F11F8(moby, &vars->f10, &vars->f14, 0.25f, 0.052359879f, -1.0f);
+            moby_position_sine_bob(moby, &vars->f10, &vars->f14, 0.25f, 0.052359879f, -1.0f);
         }
-        func_L08_004D2C50(moby);
+        rocket_chain_pieces_update(moby);
         if (moby->f31 != 0) {
-            func_L08_004D2168(moby);
+            launching_rocket_place_parts_l08(moby);
         }
         break;
     case 2:
@@ -138,15 +138,15 @@ void launching_rocket_update(Moby *moby) {
             sound_stop_by_index(1, moby);
             vars->speed = 0.0f;
         }
-        if (!func_L01_0062B6C0(2, moby)) {
-            func_004E2EF0(2, 4, moby);
+        if (!sound_voice_is_active(2, moby)) {
+            sound_play_moby_pal(2, 4, moby);
         }
-        func_L00_005F11F8(moby, &vars->f10, &vars->f14, 0.25f, 0.052359879f, -1.0f);
+        moby_position_sine_bob(moby, &vars->f10, &vars->f14, 0.25f, 0.052359879f, -1.0f);
         vars->speed = smaller(0.060000002f, vars->speed + 0.0048f);
-        step = vu0_resize_copy(moby->fE0, vars->speed);
+        step = vu0_resize_copy(moby->up_direction, vars->speed);
         moby->position.q = vu0_add_xyz(moby->position.q, step);
-        func_L08_004D2C50(moby);
-        func_L08_004D2168(moby);
+        rocket_chain_pieces_update(moby);
+        launching_rocket_place_parts_l08(moby);
         if (vu0_load_f(&moby->position.f[2]) > 475.0f) {
             moby->alpha -= 1.2f;
             fade_parts(vars);
@@ -158,10 +158,10 @@ void launching_rocket_update(Moby *moby) {
     case 3:
         sound_stop_by_index(2, moby);
         remove_parts(vars);
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
         return;
     }
     do {
-        func_L08_004D2240(moby);
+        launching_rocket_drop_spark_l08(moby);
     } while (0);
 }

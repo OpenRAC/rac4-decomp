@@ -4,10 +4,10 @@
 
 typedef struct {
     u8 pad0[0x20];
-    u8 f20;
+    u8 state;
     u8 pad21[0x9B];
-    s16 fBC;
-} Owner;
+    s16 class_id;
+} Moby;
 
 typedef void (*Callback)(u8 *);
 
@@ -20,26 +20,26 @@ typedef struct {
     u8 tail[12];
 } Entry;
 
-extern Owner *D_0021F284;
-extern s32 D_002211C8;
+extern Moby *dying_moby_manager;
+extern s32 dying_moby_count_pal;
 extern Entry dying_moby_list[];
-extern u8 *func_0046C1F0(s32 classId, s32 flags);
+extern u8 *moby_spawn_pal(s32 classId, s32 flags);
 extern void moby_delete(void *);
-extern void func_004709A8(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
+extern void moby_get_rgb(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
 
 /* Adds an object to the dying list (64 entries) to be faded out; when the list's manager object
    cannot be created or the list is full, hands it to the callback or deletes it at once. */
 void dying_moby_list_add(u8 *moby, s32 kind, Callback callback, f32 fade)
 {
-    Owner *owner = D_0021F284;
+    Moby *owner = dying_moby_manager;
     u8 *manager_moby;
     s32 r, g, b;
     s32 n;
 
-    if (owner == 0 || owner->fBC != 0xC41 || owner->f20 == 0xFE || owner->f20 == 0xFD) {
-        manager_moby = func_0046C1F0(0xC41, 0x80);
-        D_002211C8 = 0;
-        D_0021F284 = (Owner *)manager_moby;
+    if (owner == 0 || owner->class_id != 0xC41 || owner->state == 0xFE || owner->state == 0xFD) {
+        manager_moby = moby_spawn_pal(0xC41, 0x80);
+        dying_moby_count_pal = 0;
+        dying_moby_manager = (Moby *)manager_moby;
         if (manager_moby != 0) {
             manager_moby[0x30] = 0xFF;
         } else if (callback != 0) {
@@ -51,15 +51,15 @@ void dying_moby_list_add(u8 *moby, s32 kind, Callback callback, f32 fade)
     *(s32 *)(moby + 0x98) = 0;
     *(s32 *)(moby + 0x48) = 0;
     *(u16 *)(moby + 0x34) |= 2;
-    if (D_002211C8 < 0x40) {
-        func_004709A8(moby, &r, &g, &b);
-        n = D_002211C8;
+    if (dying_moby_count_pal < 0x40) {
+        moby_get_rgb(moby, &r, &g, &b);
+        n = dying_moby_count_pal;
         dying_moby_list[n].object = moby;
         dying_moby_list[n].color = (b << 16) | (g << 8) | r;
         dying_moby_list[n].f8 = kind;
         dying_moby_list[n].fraction = fade;
         dying_moby_list[n].callback = callback;
-        D_002211C8 = n + 1;
+        dying_moby_count_pal = n + 1;
     } else if (callback != 0) {
         callback(moby);
     } else {

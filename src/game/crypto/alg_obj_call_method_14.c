@@ -14,7 +14,7 @@ typedef struct {
     s32 (*f8)(AlgMethod *, s32, s32, s32);
     s32 (*fC)(AlgMethod *, s32, s32, s32);
     s32 (*f10)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
-    s32 (*f14)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
+    s32 (*decrypt_update)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(AlgMethod *, s32, s32, s32, s32, s32);
     s32 (*f1C)(AlgMethod *, s32, s32, s32, s32, s32);
 } Operations;
@@ -22,7 +22,7 @@ typedef struct {
 struct AlgMethod {
     char _p0[8];
     AlgMethod *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -44,7 +44,7 @@ s32 alg_obj_call_method_14(AlgContext *context, s32 arg1, s32 arg2, s32 arg3, s3
 {
     s32 result = crypto_ctx_check_ready(context, alg_obj_type_tag);
     if (result == 0) {
-        result = context->method->fC->f14(context->method, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+        result = context->method->operations->decrypt_update(context->method, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
     }
     return result;
 }

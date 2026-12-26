@@ -20,13 +20,13 @@ extern void *libc_memcpy(void *, const void *, u32);
 extern void *libc_memset(void *, s32, u32);
 
 /* Runs the operation's cipher over the input, writes the output and its length, and returns 0. */
-s32 func_L00_00518258(MenuBlockOperation *operation, u8 *input, s32 length, s32 output, s32 *written)
+s32 crypto_encrypt_update(MenuBlockOperation *operation, u8 *input, s32 length, s32 output, s32 *written)
 {
     func_L00_0051A4D0(operation->state, output, written, input, length);
     return 0;
 }
 
-s32 func_L00_00518290(MenuBlockOperation *operation, const s32 *options, const s32 *input)
+s32 crypto_decrypt_begin(MenuBlockOperation *operation, const s32 *options, const s32 *input)
 {
     s32 parameter = 0;
 
@@ -42,13 +42,13 @@ s32 func_L00_00518290(MenuBlockOperation *operation, const s32 *options, const s
     return 0x2711;
 }
 
-s32 func_L00_005182F0(MenuBlockOperation *operation, u8 *input, s32 length, s32 output, s32 *written)
+s32 crypto_decrypt_update(MenuBlockOperation *operation, u8 *input, s32 length, s32 output, s32 *written)
 {
     func_L00_0051A4D0(operation->state, output, written, input, length);
     return 0;
 }
 
-s32 func_L00_00518328(void)
+s32 crypto_null_encrypt_begin(void)
 {
     return 0;
 }
@@ -69,7 +69,7 @@ s32 func_L00_00518378(void)
     return 0;
 }
 
-s32 func_L00_00518380(MenuBlockOperation *operation, const void *input, u32 length, void *output, u32 *written)
+s32 crypto_null_decrypt_update(MenuBlockOperation *operation, const void *input, u32 length, void *output, u32 *written)
 {
     if (libc_memcpy(output, input, length) != NULL) {
         *written = length;

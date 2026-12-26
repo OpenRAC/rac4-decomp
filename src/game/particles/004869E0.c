@@ -2,10 +2,11 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
 } Moby;
 
 typedef struct {
@@ -23,16 +24,16 @@ typedef struct {
     s32 f8;
 } Times;
 
-Times D_0021F320 = { 2, 10, 2 };
-Times D_0021F330 = { 8, 10, 30 };
-s32 D_0021F33C = 0x17;
+Times moby_landing_dust_min_times = { 2, 10, 2 };
+Times moby_landing_dust_max_times = { 8, 10, 30 };
+s32 moby_landing_dust_texture = 0x17;
 
 extern s32 lerp_int(s32, s32, f32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_angle(void);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern void func_00491AC0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void particle_spawn_blended(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 static __inline__ void flat_direction(vu0_q *direction, f32 angle, f32 length) {
     f32 pair[2];
@@ -70,14 +71,14 @@ void func_004869E0(Moby *moby, Data *motion) {
     speed = impact * motion->f78;
     count = lerp_int(0, 6, speed);
     for (i = 0; i < count; i++) {
-        s32 a = rand_int(D_0021F320.f0, D_0021F330.f0);
-        s32 b = rand_int(D_0021F320.f4, D_0021F330.f4);
-        s32 c = rand_int(D_0021F320.f8, D_0021F330.f8);
+        s32 a = rand_int(moby_landing_dust_min_times.f0, moby_landing_dust_max_times.f0);
+        s32 b = rand_int(moby_landing_dust_min_times.f4, moby_landing_dust_max_times.f4);
+        s32 c = rand_int(moby_landing_dust_min_times.f8, moby_landing_dust_max_times.f8);
         f32 angle = rand_angle();
         f32 rate;
 
         flat_direction(&position, angle, rand_range(0.0f, motion->f78 * 0.5f));
-        position = vu0_add_xyz(position, moby->f10);
+        position = vu0_add_xyz(position, moby->position);
         position = vu0_set_z(position, vu0_load_x(motion->ground_z));
         rate = (rand_range_signed(-0.15f, 0.15f) + 0.5f) * 0.016666668f;
         flat_direction(&velocity, angle, rate * speed);
@@ -86,6 +87,6 @@ void func_004869E0(Moby *moby, Data *motion) {
         change = vu0_scale_xyz(velocity, vu0_lit_x(0.1f));
         set_z(&change, vu0_lit_x(0.0f));
         set_w(&change, rand_range(-0.05f, 0.05f) + 0.35f);
-        func_00491AC0(&position, &velocity, &change, 0x80505860, 0x20708080, a, b, c, D_0021F33C);
+        particle_spawn_blended(&position, &velocity, &change, 0x80505860, 0x20708080, a, b, c, moby_landing_dust_texture);
     }
 }

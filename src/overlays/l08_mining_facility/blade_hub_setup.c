@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_08.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -33,13 +34,13 @@ typedef struct {
     u8 padB0[0x100 - 0xB0];
 } Moby;
 
-extern s32 D_0021E694, D_0021EA58, current_level;
-extern int D_L08_00222694; /* Moby array base owned by L08_004CE5F0. */
+extern s32 is_multiplayer, D_0021EA58, current_level;
+extern int moby_list_l08; /* Moby array base owned by L08_004CE5F0. */
 
 /* Returns the moby table. */
 static inline Moby *partTable(void)
 {
-    return (Moby *)D_L08_00222694;
+    return (Moby *)moby_list_l08;
 }
 extern u8 level_progress[];
 extern void moby_set_state(Moby *, s32, s32);
@@ -54,7 +55,7 @@ s32 blade_hub_setup(Moby *obj)
     u16 distance;
     f32 height;
 
-    if (D_0021E694 == 1) {
+    if (is_multiplayer == 1) {
         obj->flags |= 1;
         return 1;
     }

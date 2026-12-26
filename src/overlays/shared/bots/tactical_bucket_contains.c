@@ -3,7 +3,7 @@
 #include "names/levels.h"
 typedef struct { u8 pad0[0x20]; s32 key; u8 pad1[2]; u16 next; u8 pad2[0x8]; } Ent;
 extern u16 tactical_buckets[];
-extern Ent D_0024F120[];
+extern Ent tactical_cells[];
 /* Returns 1 when a cell is in a bucket's chain, writing its place key if asked; also 1 for a
    bucket out of range. */
 s32 tactical_bucket_contains(u16 bucket, u16 cell, s32 *key)
@@ -19,11 +19,11 @@ s32 tactical_bucket_contains(u16 bucket, u16 cell, s32 *key)
     while (i != 0x801) {
         if (i == cell) {
             if (key != 0) {
-                *key = D_0024F120[cell].key;
+                *key = tactical_cells[cell].key;
             }
             return 1;
         }
-        i = D_0024F120[i].next;
+        i = tactical_cells[i].next;
     }
     return 0;
 }

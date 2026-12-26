@@ -11,9 +11,9 @@ typedef struct {
     u8 pad1B4[0x10];
     s32 f1C4;
     s32 f1C8;
-    s32 f1CC;
+    s32 pending_request;
     s32 f1D0;
-    s32 f1D4;
+    s32 last_result;
     u8 pad1D8[0x1E4 - 0x1D8];
     s32 f1E4;
 } PalCardState;
@@ -31,8 +31,8 @@ s32 func_L00_005DA580(s32 *unused)
 {
     const PalCardState *state = &memcard_state[0];
 
-    if (state->f1C4 < 3 && state->f1CC < 0) {
-        if (state->f1D4 == 0) {
+    if (state->f1C4 < 3 && state->pending_request < 0) {
+        if (state->last_result == 0) {
             const StateRecord *records = (const StateRecord *)state;
             return records[state->selectedRecord].f24;
         }

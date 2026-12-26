@@ -232,7 +232,7 @@ Stop at MMI instructions without a helper, such as `pcpyud` and `pexew`.
   and SN GCC 2.95.3 v1.36 does emit it: when the last statement is a call to
   a `void` function whose arguments already sit where the callee wants them,
   it drops the epilogue and jumps. At least one matched function here ends
-  that way (`src/overlays/l00_multiplayer_menu/crypto/L00_00547F20.c`). Write it as
+  that way (`src/overlays/l00_multiplayer_menu/crypto/dsa_default_free.c`). Write it as
   an ordinary body first; the wall is not the jump. It becomes one when
   retail reloads `$ra` *before* the argument moves, or the callee takes a
   different argument set: the compiler must then `jal` and return, the C

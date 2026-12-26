@@ -6,11 +6,11 @@
 typedef int u128 __attribute__((mode(TI)));
 
 extern s32 is_multiplayer;
-extern s32 D_0021E6B8;
+extern s32 is_offline_arena_level;
 extern s32 current_level;
-extern s32 D_0021EA58;
+extern s32 current_challenge_id;
 extern u8 *moby_spawn(s32, s32);
-extern void func_004700B0(u8 *, s32, s32, s32);
+extern void moby_set_rgb(u8 *, s32, s32, s32);
 extern f32 rand_range(f32, f32);
 extern void moby_update_bounds(u8 *);
 
@@ -22,10 +22,10 @@ u8 *func_L00_00568C00(u128 *pos, u128 *dir, s32 time, s32 mode, s32 bit, s32 arg
     u8 *moby;
     u8 *vars;
 
-    if (is_multiplayer == 0 && D_0021E6B8 == 1) {
+    if (is_multiplayer == 0 && is_offline_arena_level == 1) {
         return NULL;
     }
-    if ((current_level == 1 || current_level == 0x15) && (D_0021EA58 == 0x10 || D_0021EA58 == 0x19)) {
+    if ((current_level == 1 || current_level == 0x15) && (current_challenge_id == 0x10 || current_challenge_id == 0x19)) {
         return NULL;
     }
     moby = moby_spawn(0x7A, 0x80);
@@ -38,7 +38,7 @@ u8 *func_L00_00568C00(u128 *pos, u128 *dir, s32 time, s32 mode, s32 bit, s32 arg
     moby[0x31] = 1;
     moby[0x23] = 0x80;
     *(s32 *)(vars + 0x24) = arg5;
-    func_004700B0(moby, 0x7F, 0x7F, 0x7F);
+    moby_set_rgb(moby, 0x7F, 0x7F, 0x7F);
     *(u128 *)(moby + 0x10) = *pos;
     *(u128 *)(vars + 0) = *dir;
     *(s16 *)(vars + 0x28) = 0;

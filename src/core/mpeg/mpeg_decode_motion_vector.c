@@ -5,16 +5,16 @@
 
 typedef struct {
     u8 pad0[0x12C];
-    s32 x12C;
+    s32 error;
     u8 pad1[0x828 - 0x130];
-    s32 x828;
-    u32 x82C;
+    s32 refill_needed;
+    u32 last_command;
     u8 pad2[0x848 - 0x830];
-    s32 x848;
-    s32 x84C;
+    s32 next_bits;
+    s32 bits_valid;
 } MpegDecoder;
 
-extern void func_0013EFD8(MpegDecoder *);
+extern void mpeg_bits_wait_ipu(MpegDecoder *);
 extern u64 mpeg_ipu_wait_result(MpegDecoder *);
 extern s32 mpeg_get_bits(MpegDecoder *, s32);
 
@@ -24,11 +24,11 @@ extern s32 mpeg_get_bits(MpegDecoder *, s32);
 
 static __inline__ void var1(MpegDecoder *p, u32 cmd) {
     *M1 = cmd;
-    p->x82C = cmd & 0xF0000000;
-    if (p->x82C == 0x20000000 || p->x82C == 0x30000000 || p->x82C == 0x40000000) {
-        p->x828 = 0;
+    p->last_command = cmd & 0xF0000000;
+    if (p->last_command == 0x20000000 || p->last_command == 0x30000000 || p->last_command == 0x40000000) {
+        p->refill_needed = 0;
     } else {
-        p->x828 = 1;
+        p->refill_needed = 1;
     }
 }
 
@@ -40,13 +40,13 @@ static __inline__ s16 var2(MpegDecoder *p, u32 cmd) {
     r = mpeg_ipu_wait_result(p);
     bp = *M2;
     top = *M3;
-    p->x848 = top;
+    p->next_bits = top;
     if (top < 0) {
-        p->x84C = -(bp & 0x1F) & 0x1F;
+        p->bits_valid = -(bp & 0x1F) & 0x1F;
     } else {
-        p->x84C = 32;
+        p->bits_valid = 32;
     }
-    p->x12C = (s32)r == 0;
+    p->error = (s32)r == 0;
     return r;
 }
 
@@ -73,22 +73,22 @@ static __inline__ void var4(s32 *var5, s32 var6, s32 var7, s32 var8, s32 arg5) {
 void mpeg_decode_motion_vector(MpegDecoder *decoder, s32 *predictor, s32 *dmvector, s32 x_r_size, s32 y_r_size, s32 dmv, s32 halve_vertical, s32 full_pel) {
     s32 motion_code, residual;
 
-    func_0013EFD8(decoder);
+    mpeg_bits_wait_ipu(decoder);
     motion_code = var3(decoder, 2);
     residual = (x_r_size != 0 && motion_code != 0) ? mpeg_get_bits(decoder, x_r_size) : 0;
     var4(&predictor[0], x_r_size, motion_code, residual, full_pel);
     if (dmv) {
-        func_0013EFD8(decoder);
+        mpeg_bits_wait_ipu(decoder);
         dmvector[0] = var3(decoder, 3);
     }
-    func_0013EFD8(decoder);
+    mpeg_bits_wait_ipu(decoder);
     motion_code = var3(decoder, 2);
     residual = (y_r_size != 0 && motion_code != 0) ? mpeg_get_bits(decoder, y_r_size) : 0;
     if (halve_vertical) predictor[1] >>= 1;
     var4(&predictor[1], y_r_size, motion_code, residual, full_pel);
     if (halve_vertical) predictor[1] <<= 1;
     if (dmv) {
-        func_0013EFD8(decoder);
+        mpeg_bits_wait_ipu(decoder);
         dmvector[1] = var3(decoder, 3);
     }
 }

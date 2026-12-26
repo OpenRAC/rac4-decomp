@@ -10,14 +10,14 @@ extern s32 rt_socket_api[];
 typedef struct {
     s32 f0;
     s32 f4;
-} Type2;
+} RtSendToAddress;
 
 /* Sends a datagram to an address and port on a datagram socket and writes the number of bytes
    sent. Returns 0, 2 for bad input or 0xC355 for the wrong mode. */
-s32 rt_socket_send_to(u8 *socket, Type2 address, s32 port, s32 data, s32 length, s32 *sent) {
+s32 rt_socket_send_to(u8 *socket, RtSendToAddress address, s32 port, s32 data, s32 length, s32 *sent) {
     s32 status;
 
-    if (((s32 (*)(Type2))(*(s32 *)((u8 *)rt_socket_api[0] + 0x54)))(address) != 0) {
+    if (((s32 (*)(RtSendToAddress))(*(s32 *)((u8 *)rt_socket_api[0] + 0x54)))(address) != 0) {
         return 2;
     }
     *sent = 0;
@@ -30,7 +30,7 @@ s32 rt_socket_send_to(u8 *socket, Type2 address, s32 port, s32 data, s32 length,
     if (*(s32 *)(socket + 0xC) != 1) {
         return 0xC355;
     }
-    status = ((s32 (*)(s32, Type2, s32, s32, s32, s32 *))(*(s32 *)((u8 *)rt_socket_api[0] + 0x14)))(*(s32 *)(socket + 8), address, port, data, length, sent);
+    status = ((s32 (*)(s32, RtSendToAddress, s32, s32, s32, s32 *))(*(s32 *)((u8 *)rt_socket_api[0] + 0x14)))(*(s32 *)(socket + 8), address, port, data, length, sent);
     if (status != 0) {
         return status;
     }

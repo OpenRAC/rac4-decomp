@@ -3,8 +3,8 @@
 #include "names/pal/levels.h"
 
 extern s32 ssl3_num_ciphers(void);
-extern PalMenuDispatchRecord *func_L00_004FE0C8(u8 *bytes);
-extern PalMenuDispatchRecord *func_L00_004FEF10(u8 *bytes);
+extern PalMenuDispatchRecord *ssl2_get_cipher_by_char(u8 *bytes);
+extern PalMenuDispatchRecord *ssl3_get_cipher_by_char(u8 *bytes);
 
 /* Finds a cipher by its three-byte id, trying the SSLv3 list and then the SSLv2 list. Returns it
    or 0. */
@@ -24,14 +24,14 @@ PalMenuDispatchRecord *ssl23_get_cipher_by_char(u8 *bytes)
         middle |= 0x03000000;
         query.f08 = first | middle;
     }
-    found = func_L00_004FEF10(bytes);
+    found = ssl3_get_cipher_by_char(bytes);
     if (found == NULL) {
-        found = func_L00_004FE0C8(bytes);
+        found = ssl2_get_cipher_by_char(bytes);
     }
     return found;
 }
 
-s32 func_L00_004FF018(PalMenuDispatchRecord *record, u8 *destination)
+s32 ssl3_put_cipher_by_char(PalMenuDispatchRecord *record, u8 *destination)
 {
     if (destination != NULL) {
         s64 key = record->f08;

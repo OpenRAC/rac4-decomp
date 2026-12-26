@@ -3,6 +3,8 @@
 #include "vu0.h"
 #include "vu0_axis.h"
 #include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 /* A joint of the body that this object steers itself. */
@@ -27,14 +29,14 @@ typedef struct {
     u8 f30;
     u8 pad31;
     s16 f32_;
-    u16 f34;
+    u16 mode_flags;
     u16 f36;
     u8 pad38[0x70 - 0x38];
     f32 scale;
     u8 pad74[0xBE - 0x74];
     u8 fBE;
     u8 padBF[0xF8 - 0xBF];
-    f32 fF8;
+    f32 yaw;
 } Moby;
 
 /* The status record of the object. */
@@ -115,33 +117,33 @@ static __inline__ void axis_turn(vu0_q *out, s32 axis, f32 angle) {
     *out = vu0_turn_axis(axis, angle, vf15);
 }
 
-extern s32 D_0021E824[2];
+extern s32 multiplayer_match_mode[2];
 extern s32 D_003AB9A4[];
-s32 D_00222420[2] = {0, 2};
-s32 D_00222428[2] = {1, 3};
+s32 ridden_vehicle_first_modifier_joints[2] = {0, 2};
+s32 ridden_vehicle_second_modifier_joints[2] = {1, 3};
 extern s8 *match_rules;
-extern void func_0046C718(Moby *, s32, Joint *);
+extern void moby_add_joint_modifier(Moby *, s32, Joint *);
 extern void func_0047BC38(Moby *, s32);
 extern void func_0047EB60(Moby *, s32);
-extern void func_L00_006A96C0(Moby *, s32);
-extern Status *func_L01_006ACC90(s32, Moby *);
-extern void func_L01_006ACE20(Status *, f32, f32, f32);
+extern void autoaim_table_add_moby(Moby *, s32);
+extern Status *vehicle_state_create(s32, Moby *);
+extern void vehicle_stats_init(Status *, f32, f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
 extern void func_L01_004EB3B8(Moby *);
 
 /* Reads the size of an object. */
 static __inline__ void size_of(const Moby *moby, f32 *size) {
-    *size = moby->fF8;
+    *size = moby->yaw;
 }
 
 /* Gives a new object its status record, its joints and its first animation. */
-s32 func_L01_004E7320(Moby *moby, Vars *vars) {
+s32 ridden_vehicle_init(Moby *moby, Vars *vars) {
     Status *status;
     s32 i, n;
     f32 size, still;
 
     moby->f30 = 0xFF;
-    if (D_0021E824[0] == 1) {
+    if (multiplayer_match_mode[0] == 1) {
         moby->f32_ = 0x1FF;
     } else {
         moby->f32_ = 0x7E;
@@ -150,10 +152,10 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     vars->fF4 = 36.0f;
     moby->f36 |= 0x10;
     moby->scale = moby->model->scale;
-    moby->f34 |= 0x100;
+    moby->mode_flags |= 0x100;
     vars->f00 = vars->f50;
-    moby->f34 |= 0x5020;
-    if (D_0021E824[0] != 1) {
+    moby->mode_flags |= 0x5020;
+    if (multiplayer_match_mode[0] != 1) {
         vars->f10 = 0;
     }
     vars->f2C = 0;
@@ -162,16 +164,16 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     func_0047BC38(moby, 2);
     moby->fBE &= 0xE7;
     func_0047EB60(moby, 0);
-    func_L00_006A96C0(moby, -1);
-    if (D_0021E824[0] == 0 && D_0021E824[1] == 0) {
+    autoaim_table_add_moby(moby, -1);
+    if (multiplayer_match_mode[0] == 0 && multiplayer_match_mode[1] == 0) {
         D_003AB9A4[0] = 0;
     }
-    status = func_L01_006ACC90(0x2038, moby);
+    status = vehicle_state_create(0x2038, moby);
     vars->status = status;
-    if (D_0021E824[0] == 1) {
-        func_L01_006ACE20(status, 300.0f, 5.0f, 15.0f);
+    if (multiplayer_match_mode[0] == 1) {
+        vehicle_stats_init(status, 300.0f, 5.0f, 15.0f);
     } else {
-        func_L01_006ACE20(status, 400.0f, 4.0f, 20.0f);
+        vehicle_stats_init(status, 400.0f, 4.0f, 20.0f);
     }
     vars->f300 = 0.0f;
     size_of(moby, &size);
@@ -184,16 +186,16 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     vars->f308 = 0.0f;
     vars->f30C = 0.0f;
     for (i = 0; i < 2; i++) {
-        func_0046C718(moby, D_00222420[i], &vars->first[i]);
+        moby_add_joint_modifier(moby, ridden_vehicle_first_modifier_joints[i], &vars->first[i]);
         axis_turn(&vars->first[i].turn, 1, 0.0f);
-        func_0046C718(moby, D_00222428[i], &vars->second[i]);
+        moby_add_joint_modifier(moby, ridden_vehicle_second_modifier_joints[i], &vars->second[i]);
     }
     vars->f2F1 = 0;
     vars->f310 = 0;
     vars->f314 = 0;
     vars->f318 = 0;
     vars->f31C = 0;
-    vars->f324 = moby->fF8;
+    vars->f324 = moby->yaw;
     vars->f328 = 0;
     vars->f32C = 0;
     vars->f330 = 0;
@@ -206,11 +208,11 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     vars->f377 = 0;
     vars->f340 = 0xFF;
     vars->f338 = 1.0f;
-    func_0046C718(moby, 10, &vars->f4D0);
-    func_0046C718(moby, 0x19, &vars->f510);
+    moby_add_joint_modifier(moby, 10, &vars->f4D0);
+    moby_add_joint_modifier(moby, 0x19, &vars->f510);
     vars->lean = still = 0.0f;
     axis_turn(&vars->f510.turn, 1, still);
-    func_0046C718(moby, 0x1B, &vars->f550);
+    moby_add_joint_modifier(moby, 0x1B, &vars->f550);
     vars->bend = still;
     axis_turn(&vars->f550.turn, 1, still);
     vars->f2F3 = 0x40;
@@ -218,7 +220,7 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     status->f2DE = 0;
     vars->f2F4 = 0;
     vars->f358 = 0;
-    if (D_0021E824[0] == 1 && vars->f35F && match_rules[3] == 0) {
+    if (multiplayer_match_mode[0] == 1 && vars->f35F && match_rules[3] == 0) {
         vars->f35F = 0;
     }
     if (vars->f35F) {

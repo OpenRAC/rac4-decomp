@@ -1,41 +1,43 @@
 #include "common.h"
 #include "pal/card_state_001719C8.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
-typedef struct VObj VObj;
+typedef struct MenuWidget MenuWidget;
 typedef struct {
     u8 _p0[0x24];
-    void (*f24)(VObj *, s32, s32);
-    void (*f28)(VObj *, const char *);
+    void (*set_state4)(MenuWidget *, s32, s32);
+    void (*set_label)(MenuWidget *, const char *);
     u8 _p2C[0x44 - 0x2C];
-    u32 (*f44)(VObj *);
+    u32 (*get_hint)(MenuWidget *);
     u8 _p48[0xE8 - 0x48];
-    void (*fE8)(VObj *, const char *);
+    void (*set_text)(MenuWidget *, const char *);
     u8 _pEC[0x10C - 0xEC];
-    void (*f10C)(VObj *, char *);
+    void (*f10C)(MenuWidget *, char *);
     u8 _p110[0x11C - 0x110];
-    s32 (*f11C)(VObj *, s32);
-    f32 (*f120)(VObj *);
-} VT;
-struct VObj {
+    s32 (*get_width)(MenuWidget *, s32);
+    f32 (*get_text_scale)(MenuWidget *);
+} MenuWidgetVtable;
+struct MenuWidget {
     u8 _p0[0x58];
-    VT *vt;
+    MenuWidgetVtable *vt;
 };
 
-typedef struct Type1 {
+typedef struct NetCtlStatus {
     u8 _p0[0x28];
     s32 f28;
     s32 f2C;
     s32 f30;
     s32 f34;
-} Type1;
+} NetCtlStatus;
 
-typedef struct Obj {
+typedef struct NetSetupMenu {
     u8 _p0[0xB0];
-    VObj *items[10];
+    MenuWidget *items[10];
     u8 _pD8[0x230 - 0xD8];
     s32 focused_item;
     u8 _p234[0x240 - 0x234];
@@ -47,75 +49,75 @@ typedef struct Obj {
     s32 cancel_state;
     u8 f270;
     u8 _p271[0x1210 - 0x271];
-    char f1210[0x33];
+    char config_name[0x33];
     u8 _p1243[0x1260 - 0x1243];
     s32 config_index;
-    Type1 f1264;
+    NetCtlStatus net_status;
     char message[0x100];
     s32 retry_time;
     s32 down_time;
     s32 start_time;
     u8 f13A8;
     s32 f13AC;
-} Obj;
+} NetSetupMenu;
 
 typedef struct Type0 Type0;
 typedef struct Type2 Type2;
-typedef struct Ctx {
+typedef struct MpMenuManagerView {
     u8 _p0[0x118];
-    s32 f118;
-} Ctx;
-typedef struct E_c8 {
+    s32 next_screen;
+} MpMenuManagerView;
+typedef struct NetConfigEntry {
     s32 f0;
     s32 f4;
     char f8[0x40];
     char f48[0x40];
     char f88[0x40];
-} E_c8;
+} NetConfigEntry;
 typedef struct L_c8 L_c8;
 
-extern Ctx *mp_menu_manager;
-extern char D_L00_002210C8[];
-extern char D_L00_002210D0[];
-extern char D_L00_002210D8[];
-extern char D_L00_002210E0[];
-extern char D_L00_003F4400[];
-extern char D_L00_003F4C00[];
-extern const s32 D_L00_004BC590[];
-extern const s32 D_L00_004BC594[];
-extern const s32 D_L00_004BC598[];
-extern const s32 D_L00_004BC59C[];
-extern const s32 D_L00_004BC5A0[];
-extern const s32 D_L00_004BC5A4[];
-extern const s32 D_L00_004BC5A8[];
-extern const s32 D_L00_004BC5B0[];
-extern const s32 D_L00_004BC5B4[];
+extern MpMenuManagerView *mp_menu_manager;
+extern char net_setup_memory_card_device_path[];
+extern char net_setup_ellipsis_reserve[];
+extern char net_setup_ellipsis[];
+extern char net_setup_line_break_text[];
+extern char net_setup_config_list[];
+extern char net_setup_config_properties[];
+extern const s32 net_setup_no_config_text_id[];
+extern const s32 net_setup_no_adapter_text_id[];
+extern const s32 net_setup_load_error_15_text_id[];
+extern const s32 net_setup_load_failed_text_id[];
+extern const s32 net_setup_config_read_failed_text_id[];
+extern const s32 net_setup_apply_failed_text_id[];
+extern const s32 net_setup_timeout_text_id[];
+extern const s32 net_setup_adapter_lost_text_id[];
+extern const s32 net_setup_error_title_text_id[];
 
 extern void *libc_memset(void *, s32, s32);
-extern void func_0011A5D0(u8 *, u8 *);
+extern void libc_strcat(u8 *, u8 *);
 extern char *libc_strcpy(char *, char *);
 extern s32 libc_strlen(u8 *);
 extern char *libc_strncpy(char *, char *, s32);
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
-extern void func_00126E20(s32);
-extern s32 func_L00_005D96A0(void);
-extern E_c8 *ez_net_cnf_get_combination(L_c8 *list, s32 idx);
-extern s32 func_01E9A360(char *name0, char *name1, s32 buf);
+extern void flush_cache(s32);
+extern s32 memcard_screen_get_state_level(void);
+extern NetConfigEntry *ez_net_cnf_get_combination(L_c8 *list, s32 idx);
+extern s32 net_config_get_properties(char *name0, char *name1, s32 buf);
 extern s32 ez_net_ctl_set_properties(s32 arg0);
-extern s32 func_01E9A738(void);
-extern s32 ez_net_ctl_get_status(Type1 *arg0, s32 arg1, s32 arg2);
-extern s32 func_01E9A178(char *, s32, char *);
+extern s32 net_ctl_up_interface(void);
+extern s32 ez_net_ctl_get_status(NetCtlStatus *arg0, s32 arg1, s32 arg2);
+extern s32 net_config_get_combination_list(char *, s32, char *);
 extern void func_L00_005C29E0(u8 *, s8 *, s32);
-extern const char *func_0045E850(s32);
-extern s32 func_00506000(s32, s32);
-extern s32 func_L00_0071F750(Type0 *arg0, s32 arg1, s32 arg2);
-extern void func_L00_0071F8B0(Type0 *arg0, u32 arg1);
-extern s32 func_L00_00738128(Obj *arg0);
-extern s32 func_L00_00738168(Obj *arg0);
+extern const char *text_get(s32);
+extern s32 gui_element_set_visible(s32, s32);
+extern s32 mp_screen_set_selection(Type0 *arg0, s32 arg1, s32 arg2);
+extern void mp_screen_set_hint(Type0 *arg0, u32 arg1);
+extern s32 mp_net_timer_start(NetSetupMenu *arg0);
+extern s32 mp_net_timer_elapsed(NetSetupMenu *arg0);
 extern void mp_entry_alt();
 extern s32 mp_milliseconds();
-extern s32 func_L00_00769700(s32 arg0, s32 arg1, s32 arg2, f32 fparg0);
-extern void func_L00_007697C0(s32);
+extern s32 text_fit_length_pal(s32 arg0, s32 arg1, s32 arg2, f32 fparg0);
+extern void mp_menu_play_sound(s32);
 
 s32 net_setup_update_count[1] = {0};
 u8 D_L00_002210BC = 0;
@@ -123,15 +125,15 @@ u8 D_L00_002210BC = 0;
 /* Per-frame update of the network setup screen: a state machine in the field at 0x260 that waits
    for the network, lets the player pick a saved configuration, brings the interface up, shows
    errors and then leaves or goes on. Returns 1. */
-s32 net_setup_menu_update(Obj *menu, s32 input) {
-    Ctx *menu_state;
+s32 net_setup_menu_update(NetSetupMenu *menu, s32 input) {
+    MpMenuManagerView *menu_state;
     char *config_name;
     u8 buf[0x100];
     s8 reply[0x100];
 
     net_setup_update_count[0]++;
     menu_state = mp_menu_manager;
-    config_name = D_L00_002210C8;
+    config_name = net_setup_memory_card_device_path;
 
     switch (menu->state) {
     case 1:
@@ -140,40 +142,40 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
     case 2: {
         s32 now = mp_milliseconds(menu);
 
-        if (D_001719C8[0].f08 != 2) {
+        if (memcard_state_pal[0].f08 != 2) {
             menu->retry_time = 0;
-            libc_sprintf((s8 *)menu->message, (s8 *)func_0045E850(D_L00_004BC594[0]), 1);
+            libc_sprintf((s8 *)menu->message, (s8 *)text_get(net_setup_no_adapter_text_id[0]), 1);
             menu->state = 0xB;
             menu->confirm_state = 2;
             menu->alternate_confirm_state = 0;
             menu->cancel_state = 0xD;
-        } else if (D_001719C8[0].f1C4 != 0 && func_L00_005D96A0() != 6) {
+        } else if (memcard_state_pal[0].f1C4 != 0 && memcard_screen_get_state_level() != 6) {
             s32 r;
 
             if (menu->retry_time != 0 && now - menu->retry_time <= 1000) {
                 break;
             }
             menu->retry_time = now;
-            r = func_01E9A178(config_name, 6, D_L00_003F4400);
+            r = net_config_get_combination_list(config_name, 6, net_setup_config_list);
             menu->f13AC = r;
             if (r > 0) {
                 menu->state = 3;
                 break;
             }
             if (r == -0xF) {
-                libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC598[0]));
+                libc_strcpy(menu->message, (char *)text_get(net_setup_load_error_15_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 2;
                 menu->alternate_confirm_state = 0;
                 menu->cancel_state = 0xD;
             } else if (r == 0) {
-                libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC590[0]));
+                libc_strcpy(menu->message, (char *)text_get(net_setup_no_config_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 2;
                 menu->alternate_confirm_state = 0;
                 menu->cancel_state = 0xD;
             } else {
-                libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC59C[0]));
+                libc_strcpy(menu->message, (char *)text_get(net_setup_load_failed_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 2;
                 menu->alternate_confirm_state = 0;
@@ -183,12 +185,12 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
         break;
     }
     case 3:
-        if (D_001719C8[0].f08 == 2) {
+        if (memcard_state_pal[0].f08 == 2) {
             s32 i;
 
             menu->config_index = -1;
             for (i = 1; i < 5; i++) {
-                if (ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, i)->f0 >= 0) {
+                if (ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, i)->f0 >= 0) {
                     menu->config_index = i;
                     break;
                 }
@@ -196,14 +198,14 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
             if (menu->config_index > 0) {
                 menu->state = 4;
             } else {
-                libc_sprintf((s8 *)menu->message, (s8 *)func_0045E850(D_L00_004BC590[0]));
+                libc_sprintf((s8 *)menu->message, (s8 *)text_get(net_setup_no_config_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 0;
                 menu->alternate_confirm_state = 3;
                 menu->cancel_state = 0xD;
             }
         } else {
-            libc_sprintf((s8 *)menu->message, (s8 *)func_0045E850(D_L00_004BC5B0[0]));
+            libc_sprintf((s8 *)menu->message, (s8 *)text_get(net_setup_adapter_lost_text_id[0]));
             menu->state = 0xB;
             menu->confirm_state = 2;
             menu->alternate_confirm_state = 0;
@@ -211,7 +213,7 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
         }
         break;
     case 4:
-        if (D_001719C8[0].f08 != 2) {
+        if (memcard_state_pal[0].f08 != 2) {
             menu->state = 2;
             break;
         }
@@ -219,21 +221,21 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
             s32 found = 0;
             s32 i;
 
-            func_L00_007697C0(0);
+            mp_menu_play_sound(0);
             for (i = 1; i < 5; i++) {
                 s32 k = menu->config_index + i;
 
                 if (k >= 5) {
                     k -= 4;
                 }
-                if (ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, k)->f0 >= 0) {
+                if (ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, k)->f0 >= 0) {
                     menu->config_index = k;
                     found = 1;
                     break;
                 }
             }
             if (!found) {
-                libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC590[0]));
+                libc_strcpy(menu->message, (char *)text_get(net_setup_no_config_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 0;
                 menu->alternate_confirm_state = 3;
@@ -243,21 +245,21 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
             s32 found = 0;
             s32 i;
 
-            func_L00_007697C0(0);
+            mp_menu_play_sound(0);
             for (i = 1; i < 5; i++) {
                 s32 k = menu->config_index - i;
 
                 if (k <= 0) {
                     k += 4;
                 }
-                if (ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, k)->f0 >= 0) {
+                if (ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, k)->f0 >= 0) {
                     menu->config_index = k;
                     found = 1;
                     break;
                 }
             }
             if (!found) {
-                libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC590[0]));
+                libc_strcpy(menu->message, (char *)text_get(net_setup_no_config_text_id[0]));
                 menu->state = 0xB;
                 menu->confirm_state = 0;
                 menu->alternate_confirm_state = 3;
@@ -266,32 +268,32 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
         } else if (D_L00_002210BC != 0 || input == 7) {
             menu->message[0] = 0;
             menu->f270 = 0;
-            func_L00_007697C0(0x64);
+            mp_menu_play_sound(0x64);
             menu->state = 5;
         } else if (input == 5) {
-            func_L00_007697C0(0x16);
+            mp_menu_play_sound(0x16);
             menu->state = 0xD;
-            menu_state->f118 = 0x2A;
+            menu_state->next_screen = 0x2A;
         } else if (input == 8) {
-            func_L00_007697C0(0x65);
+            mp_menu_play_sound(0x65);
             mp_entry_alt(menu);
         }
         break;
     case 5: {
-        E_c8 *e = ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, menu->config_index);
+        NetConfigEntry *e = ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, menu->config_index);
 
         if (e != 0) {
-            libc_strncpy(menu->f1210, e->f88, 0x31);
-            menu->f1210[0x32] = 0;
+            libc_strncpy(menu->config_name, e->f88, 0x31);
+            menu->config_name[0x32] = 0;
         }
-        if (func_01E9A360(config_name, e->f8, (s32)D_L00_003F4C00) < 0) {
-            libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC5A0[0]));
+        if (net_config_get_properties(config_name, e->f8, (s32)net_setup_config_properties) < 0) {
+            libc_strcpy(menu->message, (char *)text_get(net_setup_config_read_failed_text_id[0]));
             menu->state = 0xB;
             menu->confirm_state = 0;
             menu->alternate_confirm_state = 5;
             menu->cancel_state = 0xD;
         } else {
-            libc_strcpy(menu->message, (char *)func_0045E850(0x1193));
+            libc_strcpy(menu->message, (char *)text_get(0x1193));
             menu->state = 6;
         }
         break;
@@ -305,15 +307,15 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
 
         if (elapsed >= 0xBB8) {
             menu->start_time = now;
-            func_00126E20(0);
-            if (ez_net_ctl_set_properties((s32)D_L00_003F4C00) == -1) {
-                libc_sprintf((s8 *)menu->message, (s8 *)func_0045E850(D_L00_004BC5A4[0]), menu->f1210);
+            flush_cache(0);
+            if (ez_net_ctl_set_properties((s32)net_setup_config_properties) == -1) {
+                libc_sprintf((s8 *)menu->message, (s8 *)text_get(net_setup_apply_failed_text_id[0]), menu->config_name);
                 menu->state = 0xB;
                 menu->confirm_state = 1;
                 menu->alternate_confirm_state = 0;
                 menu->cancel_state = 0xD;
             } else {
-                func_01E9A738();
+                net_ctl_up_interface();
                 menu->state = 8;
             }
         }
@@ -322,29 +324,29 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
     case 8: {
         s32 elapsed;
 
-        menu->items[9]->vt->fE8(menu->items[9], func_0045E850(0x2EB1));
+        menu->items[9]->vt->set_text(menu->items[9], text_get(0x2EB1));
         elapsed = mp_milliseconds(menu) - menu->start_time;
-        ez_net_ctl_get_status(&menu->f1264, (s32)buf, 0x100);
+        ez_net_ctl_get_status(&menu->net_status, (s32)buf, 0x100);
         func_L00_005C29E0((u8 *)menu->message, (s8 *)buf, 0x100);
-        if (menu->f1264.f28 == 4) {
-            if (menu->f1264.f2C == 0) {
-                libc_strcpy(menu->message, (char *)func_0045E850(0x1285));
-            } else if (menu->f1264.f2C == -0x12E) {
-                libc_strcpy(menu->message, (char *)func_0045E850(0x1281));
+        if (menu->net_status.f28 == 4) {
+            if (menu->net_status.f2C == 0) {
+                libc_strcpy(menu->message, (char *)text_get(0x1285));
+            } else if (menu->net_status.f2C == -0x12E) {
+                libc_strcpy(menu->message, (char *)text_get(0x1281));
             } else {
-                libc_strcpy(menu->message, (char *)func_0045E850(0x1281));
+                libc_strcpy(menu->message, (char *)text_get(0x1281));
             }
         }
-        if (menu->f1264.f30 == 3) {
+        if (menu->net_status.f30 == 3) {
             menu->state = 0xC;
-        } else if (menu->f1264.f30 == 5) {
+        } else if (menu->net_status.f30 == 5) {
             menu->state = 9;
             menu->confirm_state = 0;
             menu->alternate_confirm_state = 7;
             menu->cancel_state = 0xD;
             menu->f13A8 = 0;
         } else if (elapsed > 0xEA60) {
-            libc_strcpy(menu->message, (char *)func_0045E850(D_L00_004BC5A8[0]));
+            libc_strcpy(menu->message, (char *)text_get(net_setup_timeout_text_id[0]));
             menu->state = 9;
             menu->confirm_state = 0;
             menu->alternate_confirm_state = 7;
@@ -352,22 +354,22 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
             menu->f13A8 = 1;
         }
         if (input == 5) {
-            func_L00_007697C0(0x66);
+            mp_menu_play_sound(0x66);
             menu->state = 9;
             menu->confirm_state = 0xD;
         }
         break;
     }
     case 9:
-        func_L00_00738128(menu);
+        mp_net_timer_start(menu);
         menu->state = 0xA;
         break;
     case 10: {
-        ez_net_ctl_get_status(&menu->f1264, (s32)reply, 0x100);
+        ez_net_ctl_get_status(&menu->net_status, (s32)reply, 0x100);
         func_L00_005C29E0(buf, reply, 0x100);
         if (menu->confirm_state == 0xD) {
             menu->state = 0xD;
-        } else if (menu->f1264.f30 == 5 || func_L00_00738168(menu) > 0xEA60) {
+        } else if (menu->net_status.f30 == 5 || mp_net_timer_elapsed(menu) > 0xEA60) {
             menu->state = 0xB;
         }
         break;
@@ -388,7 +390,7 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
                 menu->message[0] = 0;
             }
         } else if (menu->cancel_state != 0 && input == 5) {
-            func_L00_007697C0(0x67);
+            mp_menu_play_sound(0x67);
             menu->state = menu->cancel_state;
             menu->confirm_state = 0;
             menu->alternate_confirm_state = 0;
@@ -403,35 +405,35 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
         break;
     }
 
-    func_00506000(menu->gui_id_base | 0x2D, 1);
-    func_00506000(menu->gui_id_base | 0x2C, 0);
-    menu->items[9]->vt->fE8(menu->items[9], func_0045E850(0x23C1));
-    menu->items[9]->vt->f24(menu->items[9], 1, 0);
-    menu->items[8]->vt->fE8(menu->items[8], func_0045E850(0x23C6));
-    menu->items[8]->vt->f24(menu->items[8], 1, 0);
-    menu->items[7]->vt->fE8(menu->items[7], func_0045E850(0x12C1));
-    menu->items[7]->vt->f24(menu->items[7], 1, 0);
+    gui_element_set_visible(menu->gui_id_base | 0x2D, 1);
+    gui_element_set_visible(menu->gui_id_base | 0x2C, 0);
+    menu->items[9]->vt->set_text(menu->items[9], text_get(0x23C1));
+    menu->items[9]->vt->set_state4(menu->items[9], 1, 0);
+    menu->items[8]->vt->set_text(menu->items[8], text_get(0x23C6));
+    menu->items[8]->vt->set_state4(menu->items[8], 1, 0);
+    menu->items[7]->vt->set_text(menu->items[7], text_get(0x12C1));
+    menu->items[7]->vt->set_state4(menu->items[7], 1, 0);
 
     switch (menu->state) {
     case 1:
-        menu->items[0]->vt->fE8(menu->items[0], func_0045E850(0x12C0));
+        menu->items[0]->vt->set_text(menu->items[0], text_get(0x12C0));
         break;
     case 2:
     case 3:
-        menu->items[0]->vt->fE8(menu->items[0], func_0045E850(0x1193));
+        menu->items[0]->vt->set_text(menu->items[0], text_get(0x1193));
         break;
     case 4: {
         s32 i;
 
-        menu->items[0]->vt->fE8(menu->items[0], func_0045E850(0x1194));
-        menu->items[9]->vt->f24(menu->items[9], 2, 0);
-        menu->items[8]->vt->f24(menu->items[8], 2, 0);
-        menu->items[7]->vt->f24(menu->items[7], 2, 0);
+        menu->items[0]->vt->set_text(menu->items[0], text_get(0x1194));
+        menu->items[9]->vt->set_state4(menu->items[9], 2, 0);
+        menu->items[8]->vt->set_state4(menu->items[8], 2, 0);
+        menu->items[7]->vt->set_state4(menu->items[7], 2, 0);
         for (i = 0; i < 4; i++) {
             s32 k = i + 1;
-            E_c8 *e;
+            NetConfigEntry *e;
 
-            e = ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, k);
+            e = ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, k);
             if (e->f0 >= 0) {
                 s32 len;
                 s32 cut;
@@ -439,17 +441,17 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
 
                 libc_memset(buf, 0, 0x50);
                 len = libc_strlen((u8 *)e->f48);
-                width = menu->items[k]->vt->f120(menu->items[k]);
-                cut = func_L00_00769700((s32)e->f48, menu->items[k]->vt->f11C(menu->items[k], menu->gui_id_base), (s32)D_L00_002210D0, width);
+                width = menu->items[k]->vt->get_text_scale(menu->items[k]);
+                cut = text_fit_length_pal((s32)e->f48, menu->items[k]->vt->get_width(menu->items[k], menu->gui_id_base), (s32)net_setup_ellipsis_reserve, width);
                 libc_strncpy((char *)buf, e->f48, cut);
                 if (cut < len) {
-                    func_0011A5D0(buf, (u8 *)D_L00_002210D8);
+                    libc_strcat(buf, (u8 *)net_setup_ellipsis);
                 }
-                menu->items[k]->vt->f28(menu->items[k], (char *)buf);
-                menu->items[k]->vt->f24(menu->items[k], 4, 0);
+                menu->items[k]->vt->set_label(menu->items[k], (char *)buf);
+                menu->items[k]->vt->set_state4(menu->items[k], 4, 0);
             } else {
-                menu->items[k]->vt->f28(menu->items[k], func_0045E850(0x2EB0));
-                menu->items[k]->vt->f24(menu->items[k], 3, 0);
+                menu->items[k]->vt->set_label(menu->items[k], text_get(0x2EB0));
+                menu->items[k]->vt->set_state4(menu->items[k], 3, 0);
             }
         }
         break;
@@ -460,30 +462,30 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
     case 8:
     case 9:
     case 10:
-        menu->items[0]->vt->fE8(menu->items[0], menu->message);
+        menu->items[0]->vt->set_text(menu->items[0], menu->message);
         if (menu->state == 8) {
-            menu->items[9]->vt->fE8(menu->items[9], func_0045E850(0xCD5));
-            menu->items[9]->vt->f24(menu->items[9], 2, 0);
+            menu->items[9]->vt->set_text(menu->items[9], text_get(0xCD5));
+            menu->items[9]->vt->set_state4(menu->items[9], 2, 0);
         }
         break;
     case 11:
-        func_00506000(menu->gui_id_base | 0x2C, 1);
-        menu->items[0]->vt->fE8(menu->items[0], func_0045E850(D_L00_004BC5B4[0]));
-        menu->items[0]->vt->f10C(menu->items[0], D_L00_002210E0);
+        gui_element_set_visible(menu->gui_id_base | 0x2C, 1);
+        menu->items[0]->vt->set_text(menu->items[0], text_get(net_setup_error_title_text_id[0]));
+        menu->items[0]->vt->f10C(menu->items[0], net_setup_line_break_text);
         menu->items[0]->vt->f10C(menu->items[0], menu->message);
-        menu->items[9]->vt->fE8(menu->items[9], func_0045E850(0x2EB1));
-        menu->items[9]->vt->f24(menu->items[9], 2, 0);
-        menu->items[8]->vt->fE8(menu->items[8], func_0045E850(0x125D));
-        menu->items[8]->vt->f24(menu->items[8], 2, 0);
-        menu->items[7]->vt->f24(menu->items[7], 2, 0);
-        menu->items[1]->vt->f28(menu->items[1], func_0045E850(0x2EB0));
-        menu->items[1]->vt->f24(menu->items[1], 3, 0);
-        menu->items[2]->vt->f28(menu->items[2], func_0045E850(0x2EB0));
-        menu->items[2]->vt->f24(menu->items[2], 3, 0);
-        menu->items[3]->vt->f28(menu->items[3], func_0045E850(0x2EB0));
-        menu->items[3]->vt->f24(menu->items[3], 3, 0);
-        menu->items[4]->vt->f28(menu->items[4], func_0045E850(0x2EB0));
-        menu->items[4]->vt->f24(menu->items[4], 3, 0);
+        menu->items[9]->vt->set_text(menu->items[9], text_get(0x2EB1));
+        menu->items[9]->vt->set_state4(menu->items[9], 2, 0);
+        menu->items[8]->vt->set_text(menu->items[8], text_get(0x125D));
+        menu->items[8]->vt->set_state4(menu->items[8], 2, 0);
+        menu->items[7]->vt->set_state4(menu->items[7], 2, 0);
+        menu->items[1]->vt->set_label(menu->items[1], text_get(0x2EB0));
+        menu->items[1]->vt->set_state4(menu->items[1], 3, 0);
+        menu->items[2]->vt->set_label(menu->items[2], text_get(0x2EB0));
+        menu->items[2]->vt->set_state4(menu->items[2], 3, 0);
+        menu->items[3]->vt->set_label(menu->items[3], text_get(0x2EB0));
+        menu->items[3]->vt->set_state4(menu->items[3], 3, 0);
+        menu->items[4]->vt->set_label(menu->items[4], text_get(0x2EB0));
+        menu->items[4]->vt->set_state4(menu->items[4], 3, 0);
         break;
     case 12:
     case 13:
@@ -492,26 +494,26 @@ s32 net_setup_menu_update(Obj *menu, s32 input) {
 
     if (menu->state == 0xD) {
         menu->state = 1;
-        menu_state->f118 = 0x2A;
+        menu_state->next_screen = 0x2A;
     } else if (menu->state == 0xC) {
-        func_L00_007697C0(0x17);
-        menu_state->f118 = 0xD;
+        mp_menu_play_sound(0x17);
+        menu_state->next_screen = 0xD;
     }
     if (menu->config_index > 0) {
-        E_c8 *e;
+        NetConfigEntry *e;
 
-        func_L00_0071F750((Type0 *)menu, menu->config_index, 0);
-        e = ez_net_cnf_get_combination((L_c8 *)D_L00_003F4400, menu->config_index);
+        mp_screen_set_selection((Type0 *)menu, menu->config_index, 0);
+        e = ez_net_cnf_get_combination((L_c8 *)net_setup_config_list, menu->config_index);
         if (e != 0) {
-            menu->items[5]->vt->fE8(menu->items[5], e->f88);
+            menu->items[5]->vt->set_text(menu->items[5], e->f88);
         }
     } else {
-        func_L00_0071F750((Type0 *)menu, -1, 0);
+        mp_screen_set_selection((Type0 *)menu, -1, 0);
     }
     if (menu->focused_item != -1) {
-        func_L00_0071F8B0((Type0 *)menu, menu->items[menu->focused_item]->vt->f44(menu->items[menu->focused_item]));
+        mp_screen_set_hint((Type0 *)menu, menu->items[menu->focused_item]->vt->get_hint(menu->items[menu->focused_item]));
     } else {
-        func_L00_0071F8B0((Type0 *)menu, -1);
+        mp_screen_set_hint((Type0 *)menu, -1);
     }
     return 1;
 }

@@ -4,8 +4,8 @@
 #include "names/resident_data.h"
 
 extern s32 usb_input_state[];
-extern void func_00126BC0(s32);
-extern void func_00126BE0(s32);
+extern void signal_sema(s32);
+extern void wait_sema(s32);
 
 /* Opens keyboard number 'unit' and stores its handle in *handle. Returns 0, or an error code for
    a bad argument, an already open keyboard, or no usable keyboard with that number. */
@@ -49,12 +49,12 @@ s32 usb_keyboard_open(s32 unit, s32 *handle)
         if (state == two)
         {
           base = p - 0x22;
-          func_00126BE0(base[11]);
+          wait_sema(base[11]);
           state = i + 1;
           keyboard[5] = state;
           keyboard[7] = 4;
           base[22] = base[22] + 1;
-          func_00126BC0(base[11]);
+          signal_sema(base[11]);
           *handle = keyboard[5];
           return 0;
         }

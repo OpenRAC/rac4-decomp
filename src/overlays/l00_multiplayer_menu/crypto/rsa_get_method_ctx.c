@@ -1,12 +1,13 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 extern s32 crypto_lock(s32 a, s32 b, void *c, s32 d);
 extern void *crypto_method_ctx_new(void);
 extern void crypto_method_ctx_free(void *object);
 extern s32 crypto_method_init(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s32 D_004AE518[];
+extern s32 str_rsa_pk_c_2[];
 
 /* Returns the RSA object's method context, creating and initializing it under a lock on first
    use. Returns null on failure. */
@@ -17,7 +18,7 @@ void *rsa_get_method_ctx(s32 *rsa) {
 
     cached = (void *)rsa[3];
     if (cached == 0) {
-        crypto_lock(9, 9, D_004AE518, 0x352);
+        crypto_lock(9, 9, str_rsa_pk_c_2, 0x352);
         rechecked = (void *)rsa[3];
         if (rechecked == 0) {
             method_ctx = crypto_method_ctx_new();
@@ -32,7 +33,7 @@ void *rsa_get_method_ctx(s32 *rsa) {
         } else {
             method_ctx = rechecked;
         }
-        crypto_lock(10, 9, D_004AE518, 0x367);
+        crypto_lock(10, 9, str_rsa_pk_c_2, 0x367);
     } else {
         method_ctx = cached;
     }

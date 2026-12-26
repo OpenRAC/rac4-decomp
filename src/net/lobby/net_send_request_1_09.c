@@ -5,8 +5,8 @@
 
 extern s32 net_lobby_state;
 extern s32 net_lobby_connection;
-extern s32 D_001BCA48;
-extern s32 D_001BC850;
+extern s32 net_reply_1_09_callback;
+extern s32 net_reply_1_09_user_data;
 extern s32 net_send_message(s32, s32, s32, s32);
 
 /* Sends the 108-byte request of class 1, type 0x09 to the server and keeps callback and
@@ -25,7 +25,7 @@ s32 net_send_request_1_09(u8 *request, s32 callback, s32 user_data)
     if (net_lobby_connection == 0) {
         return -16;
     }
-    D_001BCA48 = callback;
-    D_001BC850 = user_data;
+    net_reply_1_09_callback = callback;
+    net_reply_1_09_user_data = user_data;
     return net_send_message(1, 0x9, 0x6C, (s32)request) == 0 ? 0 : -5;
 }

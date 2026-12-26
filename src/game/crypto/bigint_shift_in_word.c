@@ -4,7 +4,7 @@
 
 typedef struct { s32 capacity; s32 count; s64 *words; } BigInt;
 extern s32 bigint_grow_keep(s32, BigInt *);
-extern s32 func_00403358(void *, void *, s32);
+extern s32 mem_move_checked(void *, void *, s32);
 /* Shifts a big number up by one 64-bit word and puts x in the lowest word. Returns 0 or the
    allocation error. */
 s32 bigint_shift_in_word(s64 word, BigInt *number) {
@@ -19,7 +19,7 @@ s32 bigint_shift_in_word(s64 word, BigInt *number) {
                 return error;
             }
         }
-        func_00403358(number->words + 1, number->words, bytes);
+        mem_move_checked(number->words + 1, number->words, bytes);
         number->words[0] = word;
         number->count++;
         return 0;

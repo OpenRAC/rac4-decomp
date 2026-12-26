@@ -12,12 +12,12 @@ typedef struct {
     u32 stride;
     u8 pad18[0x30];
     s32 (*notify)(void *);
-    void *f4C;
+    void *talker_callback_data;
     u8 pad50[0x28];
     u8 id;
     u8 f79;
     u8 pad7A[2];
-    u32 f7C;
+    u32 talk_pending;
     u8 pad80[8];
     u16 *keys;
     u16 *lookup;
@@ -28,28 +28,28 @@ extern NetRoom *net_media_get_session(void *);
 
 typedef struct {
     u32 f0;
-    void *f4;
-    u16 f8;
+    void *ring;
+    u16 member_id;
     u16 fA;
 } Slot;
 
 typedef struct {
     u8 pad0[0x474];
-    s32 f474;
+    s32 transport_handle;
 } Sess;
 
 typedef struct {
-    u16 f0;
-    u8 f2;
+    u16 member_id;
+    u8 channel;
     u8 f3;
-    u32 f4;
+    u32 client_index;
 } Packet;
 typedef struct {
     u8 pad0[0x14];
-    s32 (*f14)(s32, u16 *);
-    s32 (*f18)(s32, u16 *);
+    s32 (*get_local_id)(s32, u16 *);
+    s32 (*get_server_id)(s32, u16 *);
     u8 pad1C[0x54];
-    s32 (*f70)(s32, u8, u32 *);
+    s32 (*get_member_count)(s32, u8, u32 *);
 } Api;
 typedef struct {
     void *p;
@@ -62,8 +62,8 @@ typedef struct {
 } Iov;
 typedef struct {
     u32 bits[8];
-    s32 f20;
-    s32 f24;
+    s32 first_client;
+    s32 client_limit;
 } Bitmap;
 typedef struct {
     s32 status;
@@ -75,7 +75,7 @@ extern Api *net_transport_api;
 extern void media_packet_ring_reset(void *);
 extern void *libc_memset(void *, s32, u32);
 extern s32 dme_include_recipient(Bitmap *, s32);
-extern s32 func_01EA0EB8(s8, u8 *, u8 *, void *);
+extern s32 dme_send_server_message(s8, u8 *, u8 *, void *);
 
 /* Returns a channel's row of player ids. */
 u16 *net_media_get_channel_talkers(void *conn, u32 channel)
@@ -94,7 +94,7 @@ u16 *net_media_get_channel_talkers(void *conn, u32 channel)
 /* On the channel server, gives the requesting member a talker slot (a free one, its own, or the
    one it held), resets that slot's buffer and tells the channel's members. Returns 8, or -1 for
    bad arguments. */
-s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
+s32 net_media_handle_talk_request(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
     u8 flag[2];
     Request request;
     Iov iov;
@@ -119,12 +119,12 @@ s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
     if (media == NULL) {
         return -1;
     }
-    if (media->lookupCount <= message->f4)
+    if (media->lookupCount <= message->client_index)
         return -1;
-    net_transport_api->f14(conn->f474, &local_id);
-    net_transport_api->f18(conn->f474, &server_id);
+    net_transport_api->get_local_id(conn->transport_handle, &local_id);
+    net_transport_api->get_server_id(conn->transport_handle, &server_id);
     if (local_id != 0xFFFE && local_id == server_id) {
-        talkers = net_media_get_channel_talkers(conn, message->f2);
+        talkers = net_media_get_channel_talkers(conn, message->channel);
         if (talkers == NULL) {
             return 8;
         }
@@ -132,9 +132,9 @@ s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
         i = media->stride;
         while (i-- > 0) {
             if (talkers[i] == 0xFFFE) {
-                if (slot == media->stride && media->f7C != 0) {
+                if (slot == media->stride && media->talk_pending != 0) {
                     member_count = 0;
-                    net_transport_api->f70(conn->f474, media->id, &member_count);
+                    net_transport_api->get_member_count(conn->transport_handle, media->id, &member_count);
                     if (member_count > media->stride + 1) {
                         slot = i;
                         continue;
@@ -142,11 +142,11 @@ s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
                 }
                 slot = i;
                 changed = 1;
-            } else if (message->f0 == talkers[i]) {
+            } else if (message->member_id == talkers[i]) {
                 slot = i;
                 changed = 0;
                 break;
-            } else if (message->f0 == ((Slot *)media->slots)[i].f8) {
+            } else if (message->member_id == ((Slot *)media->slots)[i].member_id) {
                 slot = i;
                 changed = 1;
                 break;
@@ -155,9 +155,9 @@ s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
         if (changed == 0) {
             goto done;
         }
-        talkers[slot] = message->f0;
-        ((Slot *)media->slots)[slot].f8 = 0xFFFE;
-        media_packet_ring_reset(((Slot *)media->slots)[slot].f4);
+        talkers[slot] = message->member_id;
+        ((Slot *)media->slots)[slot].member_id = 0xFFFE;
+        media_packet_ring_reset(((Slot *)media->slots)[slot].ring);
 
         flag[1] = 0x1F;
         entries = iov.entries;
@@ -177,13 +177,13 @@ s32 func_01ED1818(Sess *conn, s32 unused1, s32 unused2, Packet *message) {
         }
         libc_memset(&request, 0, sizeof(request));
         request.type = 0x100;
-        request.map.f24 = media->lookupCount;
+        request.map.client_limit = media->lookupCount;
         for (i = 0; i < media->lookupCount; i++) {
             if (media->lookup[i] != 0xFFFE) {
                 dme_include_recipient(&request.map, media->lookup[i]);
             }
         }
-        func_01EA0EB8(0x50, (u8 *)conn, (u8 *)&request, entries);
+        dme_send_server_message(0x50, (u8 *)conn, (u8 *)&request, entries);
     }
 done:
     return 8;

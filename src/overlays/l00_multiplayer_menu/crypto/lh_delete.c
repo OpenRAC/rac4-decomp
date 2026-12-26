@@ -14,7 +14,7 @@ typedef struct LHash {
 } LHash;
 extern s32 *lh_find_slot(LHash *, s32, void *);
 extern void crypto_free(void *);
-extern void func_L00_004F8E50(LHash *);
+extern void lh_contract(LHash *);
 extern long func_0012FEB0(long, long);
 
 /* Removes the entry matching `key` from the hash table and returns its data, or 0 when absent;
@@ -33,6 +33,6 @@ s32 lh_delete(LHash *table, s32 key)
     data = node[0];
     crypto_free(node);
     table->taken++; table->count--;
-    if (table->div > 16) { if (table->limit >= func_0012FEB0(table->count << 8, table->div)) { func_L00_004F8E50(table); } }
+    if (table->div > 16) { if (table->limit >= func_0012FEB0(table->count << 8, table->div)) { lh_contract(table); } }
     return data;
 }

@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/level_00.h"
 
 typedef struct Type1 Type1;
 
-extern Type1 D_004A3080;
+extern Type1 x509_hash_dir_lookup_method;
 
-/* Returns the address of this level's D_004A3080 block. */
+/* Returns the address of this level's `x509_hash_dir_lookup_method` block. */
 Type1 *func_L00_0053C890(void)
 {
-    return &D_004A3080;
+    return &x509_hash_dir_lookup_method;
 }

@@ -41,17 +41,17 @@ typedef struct {
 extern RibbonStyle D_003D03C8;
 extern RibbonStyle D_003D0428;
 extern vu0_q *D_00221370;
-extern s32 *D_00221374;
-extern Pair *D_00221378;
+extern s32 *ribbon_strip_colors;
+extern Pair *ribbon_strip_uvs;
 extern vu0_q *D_0022137C;
 extern vu0_q camera_position[];
 extern s32 game_frame_count;
-RibbonStyle *D_0021ECD8[3] = {0, &D_003D03C8, &D_003D0428};
+RibbonStyle *ribbon_style_table[3] = {0, &D_003D03C8, &D_003D0428};
 extern s32 ribbon_build_path(vu0_q *, RibbonPoint *, s32, RibbonStyle *);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00454480(s32, s32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 color_mix_pal(s32, s32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 extern void draw_arrays_submit(void *, s32, const void *, const void *, const void *, s32, s32);
 
@@ -160,7 +160,7 @@ static __inline__ vu0_q resized(vu0_q v, f32 length) {
 
 /* A colour between its masked part and itself. */
 static __inline__ s32 faded(s32 color, s32 mask, f32 amount) {
-    return func_00454480(color & mask, color, amount);
+    return color_mix_pal(color & mask, color, amount);
 }
 
 /* Draws a ribbon through a row of points, in one or two layers. */
@@ -196,13 +196,13 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
         return;
     }
     if (points->style != 0) {
-        style = D_0021ECD8[points->style];
+        style = ribbon_style_table[points->style];
     }
     out = D_00221370;
-    colors = D_00221374;
+    colors = ribbon_strip_colors;
     out2 = out + 0x80;
     colors2 = colors + 0x80;
-    uv = D_00221378;
+    uv = ribbon_strip_uvs;
     uv2 = uv + 0x40;
     mode = fades_colour(style->layers[0].blend);
     mode2 = fades_colour(style->layers[1].blend);
@@ -214,9 +214,9 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
     u2 += style->layers[1].offset;
     point = points;
     current = style;
-    fade = func_00472EB8(style->fade[0], style->fade[1]) * fade_scale;
-    width = func_00472EB8(style->width[0], style->width[1]);
-    ratio = func_00472EB8(style->ratio[0], style->ratio[1]);
+    fade = rand_range_pal(style->fade[0], style->fade[1]) * fade_scale;
+    width = rand_range_pal(style->width[0], style->width[1]);
+    ratio = rand_range_pal(style->ratio[0], style->ratio[1]);
     if (mode != 0) {
         if (point->end != 0) {
             colors[0] = point->color[0] & 0xFF000000;
@@ -283,29 +283,29 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
         vu0_q cross, v;
 
         if (point->style != 0) {
-            RibbonStyle *next = D_0021ECD8[point->style];
+            RibbonStyle *next = ribbon_style_table[point->style];
 
             if (current != next) {
                 current = next;
-                fade = func_00472EB8(current->fade[0], current->fade[1]) * fade_scale;
-                width = func_00472EB8(current->width[0], current->width[1]);
-                ratio = func_00472EB8(current->ratio[0], current->ratio[1]);
+                fade = rand_range_pal(current->fade[0], current->fade[1]) * fade_scale;
+                width = rand_range_pal(current->width[0], current->width[1]);
+                ratio = rand_range_pal(current->ratio[0], current->ratio[1]);
             }
         }
         if (mode != 0) {
-            ends[0] = func_00454480(point[0].color[0] & 0xFF000000, point[0].color[0], fade);
-            ends[1] = func_00454480(point[1].color[0] & 0xFF000000, point[1].color[0], fade);
+            ends[0] = color_mix_pal(point[0].color[0] & 0xFF000000, point[0].color[0], fade);
+            ends[1] = color_mix_pal(point[1].color[0] & 0xFF000000, point[1].color[0], fade);
         } else {
-            ends[0] = func_00454480(point[0].color[0] & 0xFFFFFF, point[0].color[0], fade);
-            ends[1] = func_00454480(point[1].color[0] & 0xFFFFFF, point[1].color[0], fade);
+            ends[0] = color_mix_pal(point[0].color[0] & 0xFFFFFF, point[0].color[0], fade);
+            ends[1] = color_mix_pal(point[1].color[0] & 0xFFFFFF, point[1].color[0], fade);
         }
         if (style->layers[1].texture != 0x7C) {
             if (mode2 != 0) {
-                ends2[0] = func_00454480(point[0].color[1] & 0xFF000000, point[0].color[1], fade);
-                ends2[1] = func_00454480(point[1].color[1] & 0xFF000000, point[1].color[1], fade);
+                ends2[0] = color_mix_pal(point[0].color[1] & 0xFF000000, point[0].color[1], fade);
+                ends2[1] = color_mix_pal(point[1].color[1] & 0xFF000000, point[1].color[1], fade);
             } else {
-                ends2[0] = func_00454480(point[0].color[1] & 0xFFFFFF, point[0].color[1], fade);
-                ends2[1] = func_00454480(point[1].color[1] & 0xFFFFFF, point[1].color[1], fade);
+                ends2[0] = color_mix_pal(point[0].color[1] & 0xFFFFFF, point[0].color[1], fade);
+                ends2[1] = color_mix_pal(point[1].color[1] & 0xFFFFFF, point[1].color[1], fade);
             }
         }
         if (current->steps < 0) {
@@ -325,7 +325,7 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
         stop = point[1].gap ? steps - point[1].gap : steps;
         part = 1.0f / (f32)(stop - first);
         for (j = first; j < stop; j++) {
-            s32 color = func_00454480(ends[0], ends[1], (f32)(j - first + 1) * part);
+            s32 color = color_mix_pal(ends[0], ends[1], (f32)(j - first + 1) * part);
 
             colors[0] = color;
             colors[1] = color;
@@ -347,7 +347,7 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
             out[1] = v;
             out += 2;
             if (style->layers[1].texture != 0x7C) {
-                color = func_00454480(ends2[0], ends2[1], (f32)(j - first + 1) * part);
+                color = color_mix_pal(ends2[0], ends2[1], (f32)(j - first + 1) * part);
                 colors2[0] = color;
                 colors2[1] = color;
                 NEXT_PAIR(uv2, u2, step2);
@@ -382,11 +382,11 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
     }
     }
     gs_set_blend_mode(&D_00221370, style->layers[0].blend, 1, 1);
-    func_0044DBE0(&D_00221370, style->layers[0].texture);
+    gs_set_texture_pal(&D_00221370, style->layers[0].texture);
     draw_buffers_submit(&D_00221370, total * 2, 1, 1);
     if (style->layers[1].texture != 0x7C) {
         gs_set_blend_mode(&D_00221370, style->layers[1].blend, 1, 1);
-        func_0044DBE0(&D_00221370, style->layers[1].texture);
-        draw_arrays_submit(&D_00221370, total * 2, D_00221370 + 0x80, D_00221374 + 0x80, D_00221378 + 0x40, 1, 1);
+        gs_set_texture_pal(&D_00221370, style->layers[1].texture);
+        draw_arrays_submit(&D_00221370, total * 2, D_00221370 + 0x80, ribbon_strip_colors + 0x80, ribbon_strip_uvs + 0x40, 1, 1);
     }
 }

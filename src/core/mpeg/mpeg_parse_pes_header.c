@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/boot_elf/core/137450.c (func_00137CC8). */
@@ -29,8 +30,8 @@ typedef struct {
 } MpegPacket;
 
 typedef struct { u8 b[16]; } T16_137CC8;
-extern const T16_137CC8 D_00195710;
-extern char D_00195720[];
+extern const T16_137CC8 mpeg_pack_field_bit_counts;
+extern char str_pack_header_field_flag_needs_to[];
 
 /* Refill the 64-bit `bit` buffer a byte at a time from the ring buffer. */
 static __inline__ void fill_137CC8(MpegBitReader *bs) {
@@ -70,7 +71,7 @@ static __inline__ void seek_137CC8(MpegBitReader *bs, s32 n) {
 /* Parses one PES packet from the stream: id, time stamps and payload position and length, then
    moves past the payload. Returns 0 for the unsupported pack header field. */
 s32 mpeg_parse_pes_header(void *decoder, MpegBitReader *stream, MpegPacket *packet) {
-    T16_137CC8 tbl = D_00195710;
+    T16_137CC8 tbl = mpeg_pack_field_bit_counts;
     u32 v;
     u32 ptsdts, escr, flags, ext, hlen;
     s32 start;
@@ -141,7 +142,7 @@ s32 mpeg_parse_pes_header(void *decoder, MpegBitReader *stream, MpegPacket *pack
                 skipbits_137CC8(stream, 32);
             }
             if (pack == 1) {
-                mpeg_error(decoder, D_00195720);
+                mpeg_error(decoder, str_pack_header_field_flag_needs_to);
                 return 0;
             }
             if (seq == 1) {

@@ -1,13 +1,14 @@
 
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-extern const f32 D_001A1950[];
+extern const f32 voice_nearest_pair_start_distance[];
 
 /* Returns the index of the pair in pairs nearest to the pair at target, over count pairs. */
 s32 voice_nearest_pair(f32 *target, f32 *pairs, s32 count) {
     s32 i = 0;
-    f32 best_distance = D_001A1950[0];
+    f32 best_distance = voice_nearest_pair_start_distance[0];
     s32 best_index = 0;
 
     if (count > 0) {

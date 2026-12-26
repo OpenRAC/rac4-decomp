@@ -5,9 +5,9 @@
 #include "names/resident_data.h"
 
 extern s32 weapon_overrides_checksum_value;
-s32 func_L00_006FEDE8();
+s32 weapon_overrides_checksum();
 
 /* Stores the weapon override checksum in a global. */
 void weapon_overrides_checksum_store(void) {
-    weapon_overrides_checksum_value = func_L00_006FEDE8();
+    weapon_overrides_checksum_value = weapon_overrides_checksum();
 }

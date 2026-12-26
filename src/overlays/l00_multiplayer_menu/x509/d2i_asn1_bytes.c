@@ -18,13 +18,13 @@ typedef struct {
     u8 *q;
     u8 **pp;
     s32 line;
-} Type2;
+} Asn1ParseContext;
 
 typedef struct {
     u32 length;
     s32 type;
     u8 *data;
-} Type3;
+} Asn1String;
 
 extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
 extern void *ASN1_OCTET_STRING_new(void);
@@ -33,15 +33,15 @@ extern void *libc_memcpy(void *, const void *, unsigned int);
 extern void crypto_free(void *);
 extern void ASN1_STRING_free(void *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_005461D8(void *, void *);
+extern s32 asn1_collate_primitive(void *, void *);
 
 /* Decodes a string with an expected tag and class, joining the pieces of a constructed encoding,
    into a new or given object. Returns null after recording an error. */
 s32 d2i_ASN1_bytes(s32 out, s32 cursor, s32 available, s32 expected_tag, s32 expected_class) {
-    Type3 **a = (Type3 **)out;
+    Asn1String **a = (Asn1String **)out;
     u8 **pp = (u8 **)cursor;
     long length = available;
-    Type3 *ret = 0;
+    Asn1String *ret = 0;
     u8 *p, *s;
     long len;
     s32 inf, tag, xclass;
@@ -68,7 +68,7 @@ s32 d2i_ASN1_bytes(s32 out, s32 cursor, s32 available, s32 expected_tag, s32 exp
     }
 
     if (inf & 0x20) {
-        Type2 c;
+        Asn1ParseContext c;
 
         c.pp = pp;
         c.p = p;
@@ -77,7 +77,7 @@ s32 d2i_ASN1_bytes(s32 out, s32 cursor, s32 available, s32 expected_tag, s32 exp
         c.tag = expected_tag;
         c.xclass = expected_class;
         c.max = (length == 0) ? 0 : (p + length);
-        if (!func_L00_005461D8(ret, &c)) {
+        if (!asn1_collate_primitive(ret, &c)) {
             goto err;
         } else {
             p = c.p;

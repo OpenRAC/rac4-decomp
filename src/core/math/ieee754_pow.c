@@ -59,16 +59,17 @@
 
 #include "fdlibm.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* PAL newlib e_pow.c, following the single-precision variant in 00133960.c. */
-extern const double D_001938D8;
+extern const double pow_overflow_value;
 
 #ifndef _DOUBLE_IS_32BITS
 
 /* The three adjacent two-entry log reduction tables, followed by scalar constants. */
-extern const double D_001937D0[2];
-extern const double D_001937E0[2];
-extern const double D_001937F0[2];
+extern const double pow_interval_bases[2];
+extern const double pow_log_offsets_high[2];
+extern const double pow_log_offsets_low[2];
 
 static const double
 zero    =  0.0,
@@ -186,12 +187,12 @@ double ieee754_pow(double x, double y)
     /* |y| is huge */
         if(iy>0x41e00000) { /* if |y| > 2**31 */
             if(iy>0x43f00000){  /* if |y| > 2**64, must o/uflow */
-                if(ix<=0x3fefffff) return (hy<0)? D_001938D8:tiny*tiny;
-                if(ix>=0x3ff00000) return (hy>0)? D_001938D8:tiny*tiny;
+                if(ix<=0x3fefffff) return (hy<0)? pow_overflow_value:tiny*tiny;
+                if(ix>=0x3ff00000) return (hy>0)? pow_overflow_value:tiny*tiny;
             }
         /* over/underflow if x is not close to one */
-            if(ix<0x3fefffff) return (hy<0)? D_001938D8:tiny*tiny;
-            if(ix>0x3ff00000) return (hy>0)? D_001938D8:tiny*tiny;
+            if(ix<0x3fefffff) return (hy<0)? pow_overflow_value:tiny*tiny;
+            if(ix>0x3ff00000) return (hy>0)? pow_overflow_value:tiny*tiny;
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
             t = x-1;            /* t has 20 trailing zeros */
@@ -217,15 +218,15 @@ double ieee754_pow(double x, double y)
             SET_HIGH_WORD(ax,ix);
 
         /* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
-            u = ax-D_001937D0[k];               /* D_001937D0[0]=1.0, D_001937D0[1]=1.5 */
-            v = one/(ax+D_001937D0[k]);
+            u = ax-pow_interval_bases[k];               /* `pow_interval_bases`[0]=1.0, `pow_interval_bases`[1]=1.5 */
+            v = one/(ax+pow_interval_bases[k]);
             s = u*v;
             s_h = s;
             SET_LOW_WORD(s_h,0);
-        /* t_h=ax+D_001937D0[k] High */
+        /* t_h=ax+`pow_interval_bases`[k] High */
             t_h = zero;
             SET_HIGH_WORD(t_h,((ix>>1)|0x20000000)+0x00080000+(k<<18));
-            t_l = ax - (t_h-D_001937D0[k]);
+            t_l = ax - (t_h-pow_interval_bases[k]);
             s_l = v*((u-s_h*t_h)-s_h*t_l);
         /* compute log(ax) */
             s2 = s*s;
@@ -243,12 +244,12 @@ double ieee754_pow(double x, double y)
             SET_LOW_WORD(p_h,0);
             p_l = v-(p_h-u);
             z_h = cp_h*p_h;             /* cp_h+cp_l = 2/(3*log2) */
-            z_l = cp_l*p_h+p_l*cp+D_001937F0[k];
+            z_l = cp_l*p_h+p_l*cp+pow_log_offsets_low[k];
         /* log2(ax) = (s+..)*2/(3*log2) = n + dp_h + z_h + z_l */
             t = (double)n;
-            t1 = (((z_h+z_l)+D_001937E0[k])+t);
+            t1 = (((z_h+z_l)+pow_log_offsets_high[k])+t);
             SET_LOW_WORD(t1,0);
-            t2 = z_l-(((t1-t)-D_001937E0[k])-z_h);
+            t2 = z_l-(((t1-t)-pow_log_offsets_high[k])-z_h);
         }
 
         s = one; /* s (sign of result -ve**odd) = -1 else = 1 */

@@ -33,7 +33,7 @@ extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 extern s32 color_mix(s32, s32, f32);
-extern void func_004FE1B8(vu0_q *, f32);
+extern void matrix_make_rotation_x(vu0_q *, f32);
 
 /* A point turned and moved by a matrix. */
 static __inline__ vu0_q placed(vu0_q v, const vu0_q *m) {
@@ -123,7 +123,7 @@ void draw_glow_tube(void *unused, const vu0_q *m, Ring *rings, s32 count, s32 te
     total = (sides + 1) * 2;
     points = quad_corners.work;
     ways = points + 128;
-    func_004FE1B8(turn, part * -6.2831855f);
+    matrix_make_rotation_x(turn, part * -6.2831855f);
     across = join(vu0_pair_const_q(0, 0x3F800000), vu0_pair_const_q(0x3F800000, 0));
     gs_set_texture(&quad_corners, texture);
     gs_set_blend_mode(&quad_corners, kind, 1, 1);

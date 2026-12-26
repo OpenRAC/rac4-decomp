@@ -32,24 +32,24 @@ extern s32 game_frame_count;
 extern vu0_q D_L00_0022CAC0;
 extern vu0_q camera_basis[];
 s32 D_L01_00221BF0 = 6;
-extern vu0_q D_003CFFF0[];
-extern u8 D_004B1210[];
+extern vu0_q unit_square_corners_pal[];
+extern u8 strip_texcoord_sets_pal[];
 extern s32 D_00223220[2];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
-extern void func_0044E158(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern f32 math_sin(f32);
-extern f32 func_00454328(f32, f32);
-extern u32 func_00454480(u32, u32, f32);
-extern void func_0046D258(Moby *, s32, vu0_q *);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F70(void);
-extern f32 func_00475FB0(f32, f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern u32 color_mix_pal(u32, u32, f32);
+extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern f32 lerp_float_pal(f32, f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Texture coordinates at an offset in the table. */
@@ -85,7 +85,7 @@ static __inline__ void face(const vu0_q *position, vu0_q *out, f32 angle, f32 si
 
 /* A corner of the unit square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003CFFF0[i];
+    return unit_square_corners_pal[i];
 }
 
 /* A point turned and moved by a matrix, whose first row is given apart. */
@@ -108,7 +108,7 @@ static __inline__ void draw_glow(const vu0_q *place, f32 angle, f32 size) {
 
         place_point(&D_L00_00222350[i], corner(i), rows[0], rows);
     }
-    func_0044E158(&D_L00_00222350, 1);
+    draw_buffers_submit_quad_pal(&D_L00_00222350, 1);
 }
 
 static __inline__ void set_colors(u32 color) {
@@ -145,7 +145,7 @@ static __inline__ void draw_line(const vu0_q *from, const vu0_q *to, f32 width, 
     D_L00_00222350[2] = vu0_add_xyz(*to, near_side);
     D_L00_00222350[3] = vu0_add_xyz(*to, far_side);
     set_colors(0xCF4080FF);
-    func_0044E158(&D_L00_00222350, 1);
+    draw_buffers_submit_quad_pal(&D_L00_00222350, 1);
 }
 
 /* Draws a pulsing beam from an object to the point it aims at, with a glow at the end and sparks along the way. */
@@ -157,7 +157,7 @@ void sparking_beam_draw(Moby *moby) {
     u32 color;
     s32 i;
 
-    func_0046D258(moby, 3, &point);
+    moby_joint_world_position_pal(moby, 3, &point);
     {
         vu0_q saved[2];
 
@@ -177,21 +177,21 @@ void sparking_beam_draw(Moby *moby) {
     angle = phase * 3.1415927f - 3.1415927f;
     at = point;
     pulse = math_sin(angle) * 0.5f + 0.5f;
-    color = func_00454480(0xCF4080FF, 0xCF4080FF, pulse);
+    color = color_mix_pal(0xCF4080FF, 0xCF4080FF, pulse);
     gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
-    func_0044DBE0(&D_L00_00222350, 0x47);
-    set_colors(func_00454480(color, 0xAF204080, 0.66f));
-    copy_aligned(D_L00_00222354.texcoords, entry(D_004B1210, 0x60), 0x20);
-    size = func_00475FB0(0.6f, 0.9f, pulse) * fade;
+    gs_set_texture_pal(&D_L00_00222350, 0x47);
+    set_colors(color_mix_pal(color, 0xAF204080, 0.66f));
+    copy_aligned(D_L00_00222354.texcoords, entry(strip_texcoord_sets_pal, 0x60), 0x20);
+    size = lerp_float_pal(0.6f, 0.9f, pulse) * fade;
     if (vars->alpha == 0) {
         draw_glow(&vars->target_point, angle * 0.5f, size);
     }
     if (vars->alpha == 0) {
         const TexCoord *uv;
 
-        func_0044DBE0(&D_L00_00222350, 0xD);
+        gs_set_texture_pal(&D_L00_00222350, 0xD);
         gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
-        uv = entry(D_004B1210, 0x60);
+        uv = entry(strip_texcoord_sets_pal, 0x60);
         for (i = 0; i < 4; i++) {
             D_L00_00222354.texcoords[i].x = uv[i].x + pulse;
             D_L00_00222354.texcoords[i].y = uv[i].y + 0.0f;
@@ -199,18 +199,18 @@ void sparking_beam_draw(Moby *moby) {
         while (left > 0.0f) {
             from = at;
             at = vu0_add_xyz(at, vu0_scale_xyz(way, vu0_float_x(0.5f <= left ? 1.0f : left * 2.0f)));
-            angle = func_00454328(angle, 0.5f <= left ? -0.3f : left * 2.0f * -0.3f);
+            angle = angle_add_pal(angle, 0.5f <= left ? -0.3f : left * 2.0f * -0.3f);
             math_sin(angle);
             draw_line(&from, &at, 0.15f, 0xCF4080FF);
             left -= 0.5f;
-            if (func_00472EB8(0.0f, 1.0f) > 0.85f) {
-                s32 life = (func_00472E70(8, 16) * 5 + 2) / 6;
-                u32 color = func_00454480(0x7F4080FF, 0x7F4080FF, func_00472EB8(0.0f, 1.0f));
-                f32 yaw = func_00472F70();
-                f32 pitch = func_00472F70();
-                vu0_q offset = func_004FF8C0(D_00223220, 0.1f, yaw, pitch);
+            if (rand_range_pal(0.0f, 1.0f) > 0.85f) {
+                s32 life = (rand_int_pal(8, 16) * 5 + 2) / 6;
+                u32 color = color_mix_pal(0x7F4080FF, 0x7F4080FF, rand_range_pal(0.0f, 1.0f));
+                f32 yaw = rand_angle_pal();
+                f32 pitch = rand_angle_pal();
+                vu0_q offset = vector_from_angles_pal(D_00223220, 0.1f, yaw, pitch);
 
-                start = vu0_add_xyz(vector_lerp(from, at, func_00472EB8(0.0f, 1.0f)), offset);
+                start = vu0_add_xyz(vector_lerp(from, at, rand_range_pal(0.0f, 1.0f)), offset);
                 speed = vu0_scale_xyz(way, vu0_lit_x(0.50000006f));
                 func_L00_0061AB40(&start, &speed, life, color, 0, 0x20, 0x60, 21000.0f, 42000.0f, 0.0f, D_L01_00221BF0);
             }

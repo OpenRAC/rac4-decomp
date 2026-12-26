@@ -1,41 +1,42 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef s32 (*Allocate)(u32);
 typedef s32 (*Release)(s32);
 typedef u32 (*NextWord)(void);
 
-extern s32 func_01EDF418(u32);
-extern s32 func_01EDF448(s32);
+extern s32 ssl_default_alloc(u32);
+extern s32 ssl_default_free(s32);
 extern u32 dme_random_word(void);
 
-extern Allocate D_0016A9B4__pal;
-extern Release D_0016A9B8__pal;
-extern NextWord D_0016A9BC__pal;
-extern s32 D_0016A9C0__pal;
-extern s32 D_0016A9C4__pal;
+extern Allocate ssl_allocate_callback;
+extern Release ssl_free_callback;
+extern NextWord ssl_random_word_callback;
+extern s32 ssl_input_buffer_size;
+extern s32 ssl_output_buffer_size;
 
 /* Register local callbacks and replace only positive buffer sizes. */
 s32 ssl_set_config(Allocate allocate, Release release, NextWord nextWord, s32 firstSize, s32 secondSize)
 {
-    D_0016A9B4__pal = allocate;
-    D_0016A9B8__pal = release;
-    D_0016A9BC__pal = nextWord;
+    ssl_allocate_callback = allocate;
+    ssl_free_callback = release;
+    ssl_random_word_callback = nextWord;
     if (allocate == NULL) {
-        D_0016A9B4__pal = func_01EDF418;
+        ssl_allocate_callback = ssl_default_alloc;
     }
     if (release == NULL) {
-        D_0016A9B8__pal = func_01EDF448;
+        ssl_free_callback = ssl_default_free;
     }
     if (nextWord == NULL) {
-        D_0016A9BC__pal = dme_random_word;
+        ssl_random_word_callback = dme_random_word;
     }
     if (firstSize > 0) {
-        D_0016A9C0__pal = firstSize;
+        ssl_input_buffer_size = firstSize;
     }
     if (secondSize > 0) {
-        D_0016A9C4__pal = secondSize;
+        ssl_output_buffer_size = secondSize;
     }
     return 0;
 }

@@ -7,10 +7,10 @@ extern void weapon_set_ammo(s32, s32, s32);
 extern s32 weapon_get_ammo(s32, s32);
 extern s16 weapon_get_max_ammo(s32 arg0, s32 arg1);
 extern void *weapon_def_get(s32 arg0, s32 arg1);
-extern s32 func_00548DA0();
-extern u32 func_00549BB8(s32 p, s32 idx);
+extern s32 weapon_is_owned();
+extern u32 alpha_mod_spare_count(s32 p, s32 idx);
 extern void alpha_mod_add(s32, s32, s32, s32);
-extern s32 func_0054A268(s32 arg0, s32 arg1);
+extern s32 weapon_get_level_mod(s32 arg0, s32 arg1);
 extern s32 alpha_mod_install(s32, s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 is_online_game;
@@ -22,14 +22,14 @@ void weapon_give(s32 inventory, s32 weapon, s32 level, s32 refill, s32 grant_new
     s32 mod;
     void *weapon_def;
 
-    if (func_00548DA0() != 0) {
+    if (weapon_is_owned() != 0) {
         return;
     }
     weapon_set_level(inventory, weapon, level);
     weapon_def = weapon_def_get(weapon, 0);
-    mod = func_0054A268(weapon, 0);
+    mod = weapon_get_level_mod(weapon, 0);
     if (is_online_game != 1 && level == 0 && alpha_mod_installed_count(inventory, weapon, mod) == 0) {
-        if (grant_new_mod == 0 && func_00549BB8(inventory, mod) != 0) {
+        if (grant_new_mod == 0 && alpha_mod_spare_count(inventory, mod) != 0) {
             alpha_mod_install(inventory, weapon, mod);
         } else {
             alpha_mod_add(inventory, mod, -1, weapon);

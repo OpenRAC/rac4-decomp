@@ -10,7 +10,7 @@ typedef struct {
     u32 capacity;
 } RsaObject;
 
-extern void func_00403330(void *, void *, u32);
+extern void mem_copy_checked(void *, void *, u32);
 
 /* Appends length bytes to the RSA block buffer, or returns 0x20D if they do not fit; the written
    count is always 0. */
@@ -20,7 +20,7 @@ s32 rsa_buffer_append(RsaObject *rsa, s32 arg1, s32 *written, s32 arg3, void *da
     if (rsa->used + length > rsa->capacity) {
         return 0x20D;
     }
-    func_00403330(rsa->buffer + rsa->used, data, length);
+    mem_copy_checked(rsa->buffer + rsa->used, data, length);
     rsa->used += length;
     return 0;
 }

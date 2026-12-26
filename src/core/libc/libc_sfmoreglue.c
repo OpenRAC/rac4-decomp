@@ -55,7 +55,7 @@ typedef struct {
     Glue glue;
 } Reent;
 
-extern void *func_00124F98(Reent *, u32);
+extern void *libc_malloc_r(Reent *, u32);
 extern void *libc_memset(void *, s32, s32);
 
 Glue *libc_sfmoreglue(Reent *d, s32 n) {
@@ -64,7 +64,7 @@ Glue *libc_sfmoreglue(Reent *d, s32 n) {
     FILE_ *data;
 
     size = n * 0x58;
-    g = func_00124F98(d, size + 0xC);
+    g = libc_malloc_r(d, size + 0xC);
     if (g == 0) {
         return 0;
     }

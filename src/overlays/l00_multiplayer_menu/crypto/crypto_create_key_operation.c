@@ -3,8 +3,8 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct KeyOperation KeyOperation;
+struct KeyOperation {
     char _p0[0x1C];
     s32 context;
 };
@@ -13,7 +13,7 @@ s32 crypto_method_ctx_new();
 
 /* Allocates the public key method context of the operation. Returns 0, or 0x2715 if allocation
    fails. */
-s32 crypto_create_key_operation(Type1 *operation) {
+s32 crypto_create_key_operation(KeyOperation *operation) {
     s32 context;
 
     context = crypto_method_ctx_new();

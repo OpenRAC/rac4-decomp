@@ -1,7 +1,8 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-char D_00222123 = 0;
+char gui_handlers_void_deleted_key = 0;
 
 /* Looks up the handler registered for a type id in a 8-slot hashed table of no-argument
    operations. Returns 0 at an empty slot or when none matches; slots holding the deleted marker
@@ -14,7 +15,7 @@ void *gui_handlers_find_void(void *table, u32 type_id)
     void *deleted;
     table = (u8 *)table + 12;
     i = 0;
-    deleted = &D_00222123;
+    deleted = &gui_handlers_void_deleted_key;
     slot = type_id & 7;
     for (; i < 8; i++) {
         u32 offset = (slot & 7) << 3;

@@ -3,17 +3,17 @@
 #include "common.h"
 #include "names/core.h"
 
-extern void func_00126C50(s32 *);
-extern void func_00126C40(s32 *);
+extern void get_osd_config_param(s32 *);
+extern void set_osd_config_param(s32 *);
 /* Tests whether bits 13 to 15 of a coprocessor 0 status value can be changed; returns 1 when
    they read back as zero after writing, meaning the kernel patch is needed. */
 s32 PatchIsNeeded(void) {
     s32 saved;
     u32 probe;
-    func_00126C50(&saved);
+    get_osd_config_param(&saved);
     probe = (saved & 0xFFFF1FFF) | 0x2000;
-    func_00126C40(&probe);
-    func_00126C50(&probe);
-    func_00126C40(&saved);
+    set_osd_config_param(&probe);
+    get_osd_config_param(&probe);
+    set_osd_config_param(&saved);
     return ((probe >> 13) & 7) == 0;
 }

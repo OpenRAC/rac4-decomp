@@ -2,10 +2,11 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 /* The frames until the effect starts again. */
-s32 D_002223C4 = 0;
+s32 cannon_boss_joint_glow_timer = 0;
 
 extern s32 D_00222B20[2];
 extern s32 D_002239D0[2];
@@ -121,10 +122,10 @@ void func_L01_004E39E0(vu0_q place, f32 scale) {
     s32 i, j;
 
     step = vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0));
-    if (timer_tick(&D_002223C4)) {
-        D_002223C4 = 0x168;
+    if (timer_tick(&cannon_boss_joint_glow_timer)) {
+        cannon_boss_joint_glow_timer = 0x168;
     }
-    if (D_002223C4 == D_002223C4 / 4 * 4) {
+    if (cannon_boss_joint_glow_timer == cannon_boss_joint_glow_timer / 4 * 4) {
         for (i = 0; i < 20; i++) {
             f32 yaw = rand_int(0, 0x168) * 0.017453292f;
             f32 pitch = rand_int(0, 0x168) * 0.017453292f;

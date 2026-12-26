@@ -5,7 +5,7 @@
 #include "names/pal/resident_data.h"
 
 extern s32 voice_vu_mode[];
-extern void *func_001480F8(void *, s32, s32);
+extern void *voice_clear_memory(void *, s32, s32);
 extern void voice_vu_forward_fft(f32 *, f32 *, s32);
 extern void voice_real_fft(f32 *, f32 *, s32);
 
@@ -33,8 +33,8 @@ void voice_prediction_power(f32 *coeff, s32 order, f32 *out, s32 count) {
         *p++ = 0.0f;
         i++;
     }
-    func_001480F8(r, 0, (65 - i) * sizeof(f32));
-    func_001480F8(p, 0, (65 - i) * sizeof(f32));
+    voice_clear_memory(r, 0, (65 - i) * sizeof(f32));
+    voice_clear_memory(p, 0, (65 - i) * sizeof(f32));
     if (voice_vu_mode[0] > 0) {
         voice_vu_forward_fft(real, imag, 128);
     } else {

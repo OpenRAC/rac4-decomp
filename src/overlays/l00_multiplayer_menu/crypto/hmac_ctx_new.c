@@ -7,7 +7,7 @@ extern s32 libc_memset(void *, s32, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *crypto_malloc(s32);
 extern s32 evp_md_ctx_new(void);
-extern void func_L00_0051A7B8(s32);
+extern void evp_md_ctx_free(s32);
 
 /* Allocates an HMAC context with its three digest contexts. Returns null on failure. */
 void *hmac_ctx_new(void) {
@@ -26,9 +26,9 @@ void *hmac_ctx_new(void) {
     if (md_ctx == 0) goto failure;
     return ctx;
 failure:
-    if (ctx[1] != 0) func_L00_0051A7B8(ctx[1]);
-    if (ctx[2] != 0) func_L00_0051A7B8(ctx[2]);
-    if (ctx[3] != 0) func_L00_0051A7B8(ctx[3]);
+    if (ctx[1] != 0) evp_md_ctx_free(ctx[1]);
+    if (ctx[2] != 0) evp_md_ctx_free(ctx[2]);
+    if (ctx[3] != 0) evp_md_ctx_free(ctx[3]);
     ERR_put_error(0x18, 0x64, 0x21, 0, 0);
     return 0;
 }

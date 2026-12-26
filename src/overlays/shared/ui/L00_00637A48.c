@@ -3,10 +3,10 @@
 
 extern s32 D_00222798;
 
-void func_00501498(s32);                               /* extern */
+void gui_id_base_reset(s32);                               /* extern */
 void gui_context_select(s32);                               /* extern */
 s32 gui_context_current();                                /* extern */
-void func_00505C90(s32);                               /* extern */
+void gui_queue_screen(s32);                               /* extern */
 s32 func_L00_006378B8(s32);                         /* extern */
 extern s32 D_00222798;
 
@@ -18,7 +18,7 @@ void func_L00_00637A48(s32 context) {
     D_00222798 = D_00222798 | (1 << context);
     previous_context = gui_context_current();
     gui_context_select(context);
-    func_00501498(func_L00_006378B8(context));
-    func_00505C90(func_L00_006378B8(context));
+    gui_id_base_reset(func_L00_006378B8(context));
+    gui_queue_screen(func_L00_006378B8(context));
     gui_context_select(previous_context);
 }

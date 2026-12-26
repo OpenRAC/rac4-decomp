@@ -23,15 +23,15 @@ typedef struct {
 
 extern vu0_q coll_normal;
 
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern vu0_q func_L01_005A3878(void *, vu0_q, f32);
-extern s32 func_00472E40(s32);
-extern vu0_q func_004784B8(f32);
+extern s32 rand_below_pal(s32);
+extern vu0_q vector_random_in_box(f32);
 extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
-extern s32 func_L00_00698B90(vu0_q, f32);
-extern void func_0046C6B0(void *);
+extern s32 vector_any_component_below(vu0_q, f32);
+extern void moby_delete_pal(void *);
 extern s32 timer_tick_short(s16 *);
 
 static __inline__ void add_to(vu0_q *point, vu0_q step) {
@@ -58,15 +58,15 @@ void colliding_debris_update(u8 *moby)
     s32 fade_frames;
     s32 i;
 
-    *(f32 *)(moby + 0xF0) = func_00454328(*(f32 *)(moby + 0xF0), debris->pitch);
-    *(f32 *)(moby + 0xF4) = func_00454328(*(f32 *)(moby + 0xF4), debris->yaw);
+    *(f32 *)(moby + 0xF0) = angle_add_pal(*(f32 *)(moby + 0xF0), debris->pitch);
+    *(f32 *)(moby + 0xF4) = angle_add_pal(*(f32 *)(moby + 0xF4), debris->yaw);
     if (debris->collide) {
         previous_position = *(vu0_q *)(moby + 0x10);
         add_step((vu0_q *)(moby + 0x10), &debris->velocity);
         if (coll_test_line(&previous_position, (vu0_q *)(moby + 0x10), 0x1000, moby, 0)) {
             f32 speed;
 
-            debris->velocity = func_004FF150__pal(debris->velocity, coll_normal);
+            debris->velocity = vector_reflect_off_plane(debris->velocity, coll_normal);
             speed = length_at(&debris->velocity);
             debris->velocity = vu0_resize_at(&debris->velocity, speed * 0.76f);
         }
@@ -76,25 +76,25 @@ void colliding_debris_update(u8 *moby)
     debris->velocity = func_L01_005A3878(moby, debris->velocity,
                                          (f32)debris->weight * 0.0078125f * 0.00040000002f);
     if (debris->kind == 1) {
-        if (func_00472E40(2)) {
+        if (rand_below_pal(2)) {
             range = 1.0f;
-            puff = func_004784B8(range);
+            puff = vector_random_in_box(range);
             puff = vu0_resize_at(&puff, 0.020000001f);
-            particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &puff, debris->colors[func_00472E40(4)], 0, 0x25, debris->a,
+            particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &puff, debris->colors[rand_below_pal(4)], 0, 0x25, debris->a,
                           debris->b, debris->texture);
         }
     }
     if (debris->kind == 4 || debris->kind == 2) {
         for (i = 0; i < 3; i++) {
             range = 1.0f;
-            spark = func_004784B8(range);
+            spark = vector_random_in_box(range);
             spark = vu0_resize_at(&spark, 0.020000001f);
-            particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &spark, debris->colors[func_00472E40(4)], 0, 0x25, debris->a,
+            particle_spawn_smoke_puff((vu0_q *)(moby + 0x10), &spark, debris->colors[rand_below_pal(4)], 0, 0x25, debris->a,
                           debris->b, debris->texture);
         }
     }
-    if (func_L00_00698B90(*(vu0_q *)(moby + 0x10), 0.0f)) {
-        func_0046C6B0(moby);
+    if (vector_any_component_below(*(vu0_q *)(moby + 0x10), 0.0f)) {
+        moby_delete_pal(moby);
         return;
     }
     fade_frames = debris->duration / 4;
@@ -102,6 +102,6 @@ void colliding_debris_update(u8 *moby)
         *(f32 *)(moby + 0x70) = (f32)debris->scale * 0.0078125f * (f32)debris->frames_left / (f32)fade_frames;
     }
     if (timer_tick_short(&debris->frames_left)) {
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
     }
 }

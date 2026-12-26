@@ -6,14 +6,14 @@
  
 
 extern u32 ssl3_num_ciphers(void);
-extern u32 func_L00_004FE270(u32);
-extern u32 func_L00_004FDA18(u32);
+extern u32 ssl3_get_cipher(u32);
+extern u32 ssl2_get_cipher(u32);
 
 /* Returns cipher `index` of the SSLv3 list followed by the SSLv2 list. */
 s32 ssl23_cipher_at(u32 index) {
     u32 ssl3_count = ssl3_num_ciphers();
     if (index < ssl3_count) {
-        return func_L00_004FE270(index);
+        return ssl3_get_cipher(index);
     }
-    return func_L00_004FDA18(index - ssl3_count);
+    return ssl2_get_cipher(index - ssl3_count);
 }

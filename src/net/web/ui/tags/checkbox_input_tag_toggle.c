@@ -1,8 +1,9 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern u8 D_0019D990[];
+extern u8 checkbox_empty_argument[];
 
 typedef struct {
     u8 pad0[0xC];
@@ -23,10 +24,10 @@ void checkbox_input_tag_toggle(s32 *tag) {
     if (tag[4] != 0) {
         if (tag[0x2E] == 0) {
             player = func_01EEE39C();
-            player->vt->fC(player, 2, D_0019D990);
+            player->vt->fC(player, 2, checkbox_empty_argument);
         } else {
             player = func_01EEE39C();
-            player->vt->fC(player, 3, D_0019D990);
+            player->vt->fC(player, 3, checkbox_empty_argument);
         }
         tag[0x2E] = (tag[0x2E] == 0);
     }

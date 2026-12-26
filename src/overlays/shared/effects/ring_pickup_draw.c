@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -22,10 +23,10 @@ typedef struct {
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void draw_sphere(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
-extern f32 func_00453BA0(f32);
+extern f32 angle_wrap_floor(f32);
 extern s32 game_frame_count;
-extern s32 D_00222590;
-extern s32 D_002225A8;
+extern s32 quad_corners;
+extern s32 draw_camera;
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -69,7 +70,7 @@ void ring_pickup_draw(Moby *moby) {
     if (moby != 0 && moby->owner != 0) {
         vars = moby->vars;
         color = 0x80204080;
-        gs_set_blend_mode(&D_00222590, 1, 1, 1);
+        gs_set_blend_mode(&quad_corners, 1, 1, 1);
         if (moby->state == 1 && game_frame_count % 60 > 40) {
             color = 0xFF4080FF;
         }
@@ -84,7 +85,7 @@ void ring_pickup_draw(Moby *moby) {
             m[1] = vu0_scale_xyz(m[1], size);
             m[2] = vu0_scale_xyz(m[2], size);
             m[3] = position;
-            draw_sphere(&D_002225A8, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
+            draw_sphere(&draw_camera, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
         }
         {
             vu0_q m[4];
@@ -95,13 +96,13 @@ void ring_pickup_draw(Moby *moby) {
             m[1] = vu0_scale_xyz(m[1], size);
             m[2] = vu0_scale_xyz(m[2], size);
             m[3] = position;
-            draw_sphere(&D_002225A8, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
+            draw_sphere(&draw_camera, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
         }
-        vars->spin[0] = func_00453BA0(vars->spin[0] + 0.03f);
-        vars->spin[1] = func_00453BA0(vars->spin[1] + 0.03f);
-        vars->spin[2] = func_00453BA0(vars->spin[2] + 0.03f);
-        vars->turn[0] = func_00453BA0(vars->turn[0] - 0.021f);
-        vars->turn[1] = func_00453BA0(vars->turn[1] - 0.021f);
-        vars->turn[2] = func_00453BA0(vars->turn[2] - 0.021f);
+        vars->spin[0] = angle_wrap_floor(vars->spin[0] + 0.03f);
+        vars->spin[1] = angle_wrap_floor(vars->spin[1] + 0.03f);
+        vars->spin[2] = angle_wrap_floor(vars->spin[2] + 0.03f);
+        vars->turn[0] = angle_wrap_floor(vars->turn[0] - 0.021f);
+        vars->turn[1] = angle_wrap_floor(vars->turn[1] - 0.021f);
+        vars->turn[2] = angle_wrap_floor(vars->turn[2] - 0.021f);
     }
 }

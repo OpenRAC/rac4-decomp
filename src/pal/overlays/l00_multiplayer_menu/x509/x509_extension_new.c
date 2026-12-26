@@ -16,8 +16,8 @@ struct Type1 {
     void (*f1C)(Type1 *);
 };
 
-extern void *func_L00_004FB1D8(s32);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern void *crypto_malloc(s32);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 extern void *obj_nid2obj(s32);
 extern void *ASN1_STRING_type_new(s32);
 
@@ -25,11 +25,11 @@ extern void *ASN1_STRING_type_new(s32);
 Type1 *X509_EXTENSION_new(void)
 {
     PalParserContext context;
-    Type1 *record = func_L00_004FB1D8(sizeof(*record));
+    Type1 *record = crypto_malloc(sizeof(*record));
 
     if (record == NULL) {
         context.line = 0x56;
-        func_L00_004F89C8(0xD, 0xD0, 0x21, NULL, 0);
+        ERR_put_error_pal(0xD, 0xD0, 0x21, NULL, 0);
         return NULL;
     }
     record->f0 = obj_nid2obj(0);

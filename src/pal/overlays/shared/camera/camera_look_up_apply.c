@@ -9,6 +9,6 @@ void camera_look_up_apply(s32 player) {
     v = ((PalPlayerEffectSlot *)cameras)[player].effect.fC;
     if (v != 0.0f) {
         camera_set_look_height(player, 1, v * 0.35f + 0.0f, 0.005f);
-        func_L01_00537B20(player, camera_look_up_decay);
+        camera_view_callback_add(player, camera_look_up_decay);
     }
 }

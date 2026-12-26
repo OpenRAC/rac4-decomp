@@ -1,19 +1,20 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
-extern s32 func_L00_00532AA8(void *, void *, void *, void *);
-extern s32 func_L00_00532B38(void *, void *, void *, void *, void *, void *, void *, void *);
-extern s32 func_L00_00532C18(void *, void *, void *, void *, void *, void *);
+extern s32 alg_load_decrypt_key_checked_mp_menu(void *, void *, void *, void *);
+extern s32 alg_decrypt_update_checked_mp_menu(void *, void *, void *, void *, void *, void *, void *, void *);
+extern s32 alg_decrypt_finish_checked_mp_menu(void *, void *, void *, void *, void *, void *);
 extern s32 crypto_obj_new(void *);
 extern void crypto_obj_free(s32 *);
 extern s32 crypto_obj_apply_getter(void *, s32 (*)(void *), s32);
-typedef struct A_00564F60 {
+typedef struct CryptoParam {
     s32 a;
     s32 b;
-} A_00564F60;
-extern A_00564F60 D_004B0FF0;
+} CryptoParam;
+extern CryptoParam dnas_rsa_block_cipher_algorithm_mp;
 extern s32 crypto_handle_new(void **);
 extern s32 crypto_handle_generate_and_set(void *, s32 (*)(void **), s32);
 extern void crypto_handle_free(void **);
@@ -24,15 +25,15 @@ extern s32 D_00544940(void **);
  * Returns 0, or -1 on any failure. The handle and object are always freed. */
 s32 func_L00_00564F60(void *out, s32 key_bits, s32 key_lo, s32 key_hi, void *data, u32 data_len, u32 *outlen)
 {
-    A_00564F60 algorithm;
-    A_00564F60 key;
+    CryptoParam algorithm;
+    CryptoParam key;
     u32 update_len;
     u32 final_len;
     void *handle;
     void *key_obj;
     s32 err;
 
-    algorithm = D_004B0FF0;
+    algorithm = dnas_rsa_block_cipher_algorithm_mp;
     handle = 0;
     key_obj = 0;
     do {
@@ -61,15 +62,15 @@ s32 func_L00_00564F60(void *out, s32 key_bits, s32 key_lo, s32 key_hi, void *dat
         if (err != 0) {
             break;
         }
-        err = func_L00_00532AA8(handle, key_obj, &algorithm, 0);
+        err = alg_load_decrypt_key_checked_mp_menu(handle, key_obj, &algorithm, 0);
         if (err != 0) {
             break;
         }
-        err = func_L00_00532B38(handle, data, &update_len, (void *)data_len, out, (void *)0x80, 0, 0);
+        err = alg_decrypt_update_checked_mp_menu(handle, data, &update_len, (void *)data_len, out, (void *)0x80, 0, 0);
         if (err != 0) {
             break;
         }
-        err = func_L00_00532C18(handle, (u8 *)data + update_len, &final_len, (void *)(data_len - update_len), 0, 0);
+        err = alg_decrypt_finish_checked_mp_menu(handle, (u8 *)data + update_len, &final_len, (void *)(data_len - update_len), 0, 0);
         if (err != 0) {
             break;
         }

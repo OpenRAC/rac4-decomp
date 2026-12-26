@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 
 typedef struct Object Object;
@@ -17,8 +18,8 @@ typedef struct {
     void *context;
 } Manager;
 extern Manager gui_manager_level[];
-extern Manager *func_005010E0(void);
-extern Object *func_005005E8(void *, s32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, s32);
 extern u32 gui_element_type_level;
 static inline Object *resolve(s32 handle)
 {
@@ -28,11 +29,11 @@ static inline Object *resolve(s32 handle)
     if (gui_manager_level[0].context)
         m = gui_manager_level;
     else
-        m = func_005010E0();
+        m = gui_manager_init();
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
-    obj = func_005005E8(world, handle);
+    obj = gui_page_find_element(world, handle);
     if (obj && obj->vtable->supports(obj, gui_element_type_level))
         return obj;
     return 0;

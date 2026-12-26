@@ -1,22 +1,22 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/levels.h"
-typedef struct { s32 f0; union { s32 i; void *p; } f4; } Asn1String;
+typedef struct { s32 f0; union { s32 i; void *p; } type; } Asn1String;
 typedef struct { s32 type; union { void *ptr; Asn1String *seq; } value; } Asn1Type;
 extern void ERR_put_error(int, int, int, int, int);
 extern void *d2i_ASN1_BIT_STRING(void *, u8 **, s64);
 extern void *d2i_ASN1_INTEGER(void *, u8 **, s64);
-extern void *func_L00_00535680(void *, u8 **, s64);
+extern void *d2i_asn1_object(void *, u8 **, s64);
 extern void *d2i_ASN1_UTCTIME(void *, u8 **, s64);
 extern s32 ASN1_get_object(u8 **pp, s64 *len, s32 *tagOut, s32 *classOut, s64 remain);
 extern s32 ASN1_STRING_set(void *, u8 *, s32);
 extern Asn1String *ASN1_OCTET_STRING_new(void);
 extern void *d2i_ASN1_OCTET_STRING(void *, u8 **, s64);
-extern Asn1Type *func_L00_005373D8(void);
+extern Asn1Type *ASN1_TYPE_new(void);
 extern void ASN1_TYPE_free(Asn1Type *);
 extern void asn1_type_clear(Asn1Type *p);
 extern void *d2i_ASN1_type_bytes(void *, u8 **, s64, s32);
-extern void *func_L00_00546390(void *, u8 **, s64);
+extern void *d2i_ASN1_printable_string(void *, u8 **, s64);
 
 /* Decodes any DER value into an ASN1_TYPE, dispatching on the tag; SET and SEQUENCE are kept as
    raw bytes. Returns it, or null on error. */
@@ -30,7 +30,7 @@ Asn1Type *d2i_ASN1_TYPE(Asn1Type **out, u8 **pp, s64 length) {
     Asn1Type *value = NULL;
 
     if (out == NULL || *out == NULL) {
-        if ((value = func_L00_005373D8()) == NULL) goto err;
+        if ((value = ASN1_TYPE_new()) == NULL) goto err;
     } else {
         value = *out;
     }
@@ -58,10 +58,10 @@ Asn1Type *d2i_ASN1_TYPE(Asn1Type **out, u8 **pp, s64 length) {
         if ((value->value.ptr = d2i_ASN1_OCTET_STRING(NULL, &p, end - p)) == NULL) goto err;
         break;
     case 6:
-        if ((value->value.ptr = func_L00_00535680(NULL, &p, end - p)) == NULL) goto err;
+        if ((value->value.ptr = d2i_asn1_object(NULL, &p, end - p)) == NULL) goto err;
         break;
     case 19:
-        if ((value->value.ptr = func_L00_00546390(NULL, &p, end - p)) == NULL) goto err;
+        if ((value->value.ptr = d2i_ASN1_printable_string(NULL, &p, end - p)) == NULL) goto err;
         break;
     case 20:
         if ((value->value.ptr = d2i_ASN1_type_bytes(NULL, &p, end - p, 4)) == NULL) goto err;
@@ -88,7 +88,7 @@ Asn1Type *d2i_ASN1_TYPE(Asn1Type **out, u8 **pp, s64 length) {
             goto err;
         }
         if ((value->value.seq = ASN1_OCTET_STRING_new()) == NULL) goto err;
-        value->value.seq->f4.i = tag;
+        value->value.seq->type.i = tag;
         content_length += header_end - p;
         if (ASN1_STRING_set(value->value.seq, p, content_length) == 0) goto err;
         p += (s32)content_length;

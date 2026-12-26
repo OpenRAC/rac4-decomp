@@ -1,40 +1,41 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
-typedef struct Type2 {
+typedef struct ThrownChargeVars {
     u8 pad0[0x40];
-    vu0_q f40;
-    vu0_q f50;
+    vu0_q velocity;
+    vu0_q previous_position;
     u8 pad60[0x1C];
     s16 f7C;
-} Type2;
+} ThrownChargeVars;
 
-typedef struct Type1 {
+typedef struct Moby {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x8C];
-    Type2 *fAC;
-} Type1;
+    ThrownChargeVars *pvars;
+} Moby;
 
-extern void func_004EB800(s32 id, vu0_q *dir, s32 a, s32 b);
+extern void projectile_path_follow_ground(s32 id, vu0_q *dir, s32 a, s32 b);
 extern void func_004EB098(vu0_q *pos, vu0_q *dir, f32 scale);
-extern s16 func_004EDE40(void *arg0);
-extern void func_004EEDC8__pal(vu0_q *dst, vu0_q *src, s32 flags);
+extern s16 hero_held_class_id(void *arg0);
+extern void platform_carry_point(vu0_q *dst, vu0_q *src, s32 flags);
 
 // Saves obj's position into its child at +0x50, offsets the position by the child's vector at +0x40 (xyz only),
-// passes that vector on to func_004EB800 and func_004EB098, then fixes the position when func_004EDE40(0) is set.
-void func_00422BB8(Type1 *obj) {
-    vu0_q *where = &obj->f10;
-    Type2 *p = obj->fAC;
+// passes that vector on to `projectile_path_follow_ground` and func_004EB098, then fixes the position when `hero_held_class_id`(0) is set.
+void func_00422BB8(Moby *obj) {
+    vu0_q *where = &obj->position;
+    ThrownChargeVars *p = obj->pvars;
     vu0_q pos;
 
-    p->f50 = obj->f10;
-    __asm__("vadd.xyz %0, %1, %2" : "=j"(pos) : "0"(obj->f10), "j"(p->f40));
-    obj->f10 = pos;
-    func_004EB800(p->f7C, &p->f40, 0, 0);
-    func_004EB098(where, &p->f40, 0.0048f);
-    if (func_004EDE40(0)) {
-        func_004EEDC8__pal(where, where, 0);
+    p->previous_position = obj->position;
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(pos) : "0"(obj->position), "j"(p->velocity));
+    obj->position = pos;
+    projectile_path_follow_ground(p->f7C, &p->velocity, 0, 0);
+    func_004EB098(where, &p->velocity, 0.0048f);
+    if (hero_held_class_id(0)) {
+        platform_carry_point(where, where, 0);
     }
 }

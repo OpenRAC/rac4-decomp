@@ -4,7 +4,7 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-extern vu0_q func_004FE4E8(void *, vu0_q, vu0_q, s32, f32, f32, s32);
+extern vu0_q vector_turn_toward(void *, vu0_q, vu0_q, s32, f32, f32, s32);
 extern f32 lerp_float(f32, f32, f32);
 
 /* A vector times a number. */
@@ -43,7 +43,7 @@ vu0_q vector_turn_around_axis(void *state, vu0_q from, vu0_q to, vu0_q axis, s32
     }
     a = dot(unit, from);
     b = dot(unit, to);
-    turned = func_004FE4E8(state, vu0_sub_xyz(from, scaled(unit, a)), vu0_sub_xyz(to, scaled(unit, b)), is_unit, part, limit, flag);
+    turned = vector_turn_toward(state, vu0_sub_xyz(from, scaled(unit, a)), vu0_sub_xyz(to, scaled(unit, b)), is_unit, part, limit, flag);
 
     return vu0_add_xyz(turned, scaled(unit, lerp_float(a, b, part)));
 }

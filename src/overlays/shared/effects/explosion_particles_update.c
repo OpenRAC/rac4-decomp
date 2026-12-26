@@ -36,7 +36,7 @@ typedef struct {
     s32 f4;
     u8 pad08[0x2];
     u8 fA;
-    u8 fB;
+    u8 life_frames;
     u8 pad0C[0x4];
     vu0_q f10;
 } SmokeData;
@@ -67,22 +67,22 @@ extern f32 burst_offsets[44];
 extern s32 D_002239D0[2];
 extern s32 draw_callbacks[2];
 
-extern void func_00478018(Moby *, s32, vu0_q, vu0_q *, vu0_q *, vu0_q *);
+extern void platform_move_pose(Moby *, s32, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2(f32, f32);
-extern void func_00478568(Moby *, s32, vu0_q *, vu0_q *);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void platform_get_point_delta(Moby *, s32, vu0_q *, vu0_q *);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern void *func_L01_005CE538(vu0_q *, vu0_q *, s32, f32);
+extern void *particle_spawn_white_streak(vu0_q *, vu0_q *, s32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s32);
+extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s32);
 extern f32 rand_angle(void);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
-extern void func_L01_003F02F0(Moby *);
+extern void explosion_flash_draw(Moby *);
 extern void moby_delete(Moby *);
 
 static __inline__ f32 yaw_to(vu0_q from, vu0_q to) {
@@ -103,19 +103,19 @@ void explosion_particles_update(Moby *moby) {
     f32 yaw;
 
     if (burst->parent != 0) {
-        func_00478018(moby, burst->parent, moby->position, &moby->fF0, &moby->position, &moby->fF0);
+        platform_move_pose(moby, burst->parent, moby->position, &moby->fF0, &moby->position, &moby->fF0);
     }
     if (timer_tick_short(&burst->frames_left) == 0) {
         yaw = yaw_to(moby->position, cameras[current_view].position);
         offset.q = 0;
-        if (burst->parent != 0) func_00478568(moby, burst->parent, &moby->position, &offset.q);
+        if (burst->parent != 0) platform_get_point_delta(moby, burst->parent, &moby->position, &offset.q);
         if (burst->frames_left == 58) {
             s32 i;
 
             for (i = 0; i < burst->streaks; i++) {
-                func_00472798(&streak.q, burst->size * 0.25f, burst->size * 0.33333334f);
+                vector_random_speed(&streak.q, burst->size * 0.25f, burst->size * 0.33333334f);
                 streak.q = vu0_add_xyz(streak.q, offset.q);
-                func_L01_005CE538(&moby->position, &streak.q, rand_int(25, 40), 0.0040555559f);
+                particle_spawn_white_streak(&moby->position, &streak.q, rand_int(25, 40), 0.0040555559f);
             }
         } else if (burst->frames_left == 57) {
             s32 turn = 1;
@@ -134,7 +134,7 @@ void explosion_particles_update(Moby *moby) {
                 pitch = rand_range_signed(0.0f, 1.3962634f);
                 drift.q = vector_from_angles(D_002239D0, speed, angle_add(yaw, rand_range_signed(0.0f, 1.5707964f)), pitch);
                 drift.q = vu0_add_xyz(drift.q, offset.q);
-                puff = func_00492368(&place.q, 0.0f, 1.0f, 1.01f, burst->size * 1.5f * 210000.0f, turn, &drift.q, burst->color, 0);
+                puff = particle_spawn_drifting_smoke(&place.q, 0.0f, 1.0f, 1.01f, burst->size * 1.5f * 210000.0f, turn, &drift.q, burst->color, 0);
                 if (puff != 0) {
                     SmokeData *data;
 
@@ -144,7 +144,7 @@ void explosion_particles_update(Moby *moby) {
                     data->f4 = 3;
                     fade = rand_int(1, 10); puff->data.f10 = vu0_set_w(puff->data.f10, vu0_w_float(fade));
                     data->fA = 0x40;
-                    data->fB = puff->life;
+                    data->life_frames = puff->life;
                 }
             }
         } else if (burst->frames_left == 56) {
@@ -160,7 +160,7 @@ void explosion_particles_update(Moby *moby) {
             }
         }
         timer_tick_short(&burst->timer);
-        callback_list_append(draw_callbacks, func_L01_003F02F0, moby);
+        callback_list_append(draw_callbacks, explosion_flash_draw, moby);
     } else {
         moby_delete(moby);
     }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_05.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -22,33 +23,33 @@ typedef struct {
 } Corners;
 
 extern s32 game_frame_count;
-extern vu0_q *D_00222A10;
-extern u32 *D_00222A14;
-extern f32 (*D_00222A18)[2];
-extern Corners D_003A7750;
+extern vu0_q *quad_corners;
+extern u32 *quad_colors;
+extern f32 (*quad_uvs)[2];
+extern Corners quad_uv_table_ntsc;
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
-extern void func_0044E158(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
 }
 
 static __inline__ void set_corners(vu0_q a, vu0_q b, vu0_q c, vu0_q d) {
-    D_00222A10[0] = a;
-    D_00222A10[1] = b;
-    D_00222A10[2] = c;
-    D_00222A10[3] = d;
+    quad_corners[0] = a;
+    quad_corners[1] = b;
+    quad_corners[2] = c;
+    quad_corners[3] = d;
 }
 
 static __inline__ void draw(f32 (*uv)[2], f32 u, f32 v) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_00222A18[i][0] = uv[i][0] + u;
-        D_00222A18[i][1] = uv[i][1] + v;
+        quad_uvs[i][0] = uv[i][0] + u;
+        quad_uvs[i][1] = uv[i][1] + v;
     }
-    func_0044E158(&D_00222A10, 1);
+    draw_buffers_submit_quad_pal(&quad_corners, 1);
 }
 
 /* Draws four crossed quads along a beam, each in two halves with a scrolling texture. */
@@ -64,14 +65,14 @@ void beam_draw_crossed_quads(Moby *moby, vu0_q from, vu0_q to, f32 width) {
     side = up = join(vu0_pair_const_q(0, 0), vu0_pair_mixed(width, 1.0f));
     side = vu0_cross_xyz(side, ahead, side);
     scroll = (game_frame_count % 150) / 150.0f;
-    func_0044DBE0(&D_00222A10, 0xD);
-    gs_set_blend_mode(&D_00222A10, 1, 1, 1);
-    D_00222A14[0] = 0x80101010;
-    D_00222A14[1] = 0x40101010;
-    D_00222A14[2] = 0x40101010;
-    D_00222A14[3] = 0x00101010;
+    gs_set_texture_pal(&quad_corners, 0xD);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    quad_colors[0] = 0x80101010;
+    quad_colors[1] = 0x40101010;
+    quad_colors[2] = 0x40101010;
+    quad_colors[3] = 0x00101010;
     end = to;
-    uv = &D_003A7750;
+    uv = &quad_uv_table_ntsc;
     for (i = 0; i < 4; i = next) {
         vu0_q b, c, d;
 

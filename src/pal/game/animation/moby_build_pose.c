@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     s16 base;
@@ -54,19 +55,19 @@ typedef struct {
     void *extra;
 } Moby;
 
-extern Block D_0026B0C0[];
-extern u8 D_002670C0[];
-extern void func_0046A080(const void *, s32, s32);
-extern void func_0046A0C0(void);
-extern void func_0046E3D8(s32);
+extern Block anim_cache_blocks[];
+extern u8 anim_pose_cache[];
+extern void dma_to_spr(const void *, s32, s32);
+extern void dma_to_spr_sync(void);
+extern void anim_build_scale_matrices(s32);
 extern void func_0046F180(void *, s32);
 extern void anim_pose_key_frames(const void *, f32);
-extern void func_0046E460(s32, s32, s32, s32);
-extern void func_0046F188(void *, s32, f32);
-extern void func_0046F3A8(u8 *, f32, f32);
+extern void anim_select_joints(s32, s32, s32, s32);
+extern void anim_blend_packed_rotations(void *, s32, f32);
+extern void anim_pose_layer(u8 *, f32, f32);
 extern void anim_apply_joint_modifiers(void *);
-extern void func_0046A100(s32, s32, s32);
-extern void func_0046A140(void);
+extern void dma_from_spr(s32, s32, s32);
+extern void dma_from_spr_sync(void);
 
 /* Computes a moby's joint pose from its animation, blend layers and joint modifiers, and
    transfers it to target unless target is scratchpad. */
@@ -79,37 +80,37 @@ void moby_build_pose(Moby *moby, s32 target)
 
     if (resource->count == 0)
         return;
-    func_0046A080(resource->data, resource->count, 0x2000);
-    func_0046A0C0();
-    func_0046E3D8(resource->count);
+    dma_to_spr(resource->data, resource->count, 0x2000);
+    dma_to_spr_sync();
+    anim_build_scale_matrices(resource->count);
     if (moby->flags & 4) {
-        Block *head = &D_0026B0C0[moby->block];
+        Block *head = &anim_cache_blocks[moby->block];
 
-        func_0046F180(D_002670C0 + head->base * 32, head->length);
+        func_0046F180(anim_pose_cache + head->base * 32, head->length);
     } else {
         anim_pose_key_frames(moby->descriptor, moby->frame);
     }
     for (part = moby->parts; part != 0; part = part->next) {
         range = part->model->range;
         if (part->slot0 == 0xFF) {
-            func_0046E460(range->first, range->count, 0, 0);
+            anim_select_joints(range->first, range->count, 0, 0);
         } else if (part->slot1 == 0xFF) {
-            func_0046E460(range->first, range->count, resource->table[part->slot0 + 1], 0);
+            anim_select_joints(range->first, range->count, resource->table[part->slot0 + 1], 0);
         } else {
-            func_0046E460(range->first, range->count, resource->table[part->slot0 + 1],
+            anim_select_joints(range->first, range->count, resource->table[part->slot0 + 1],
                           resource->table[part->slot1 + 1]);
         }
         if (part->flags & 4) {
-            block = &D_0026B0C0[part->block];
-            func_0046F188(D_002670C0 + block->base * 32, block->length, part->blend);
+            block = &anim_cache_blocks[part->block];
+            anim_blend_packed_rotations(anim_pose_cache + block->base * 32, block->length, part->blend);
         } else {
-            func_0046F3A8((u8 *)part->model, part->frame, part->blend);
+            anim_pose_layer((u8 *)part->model, part->frame, part->blend);
         }
     }
     if (moby->extra != 0)
         anim_apply_joint_modifiers(moby->extra);
     if (target != 0x70000000) {
-        func_0046A100(target, resource->count * 4, 0);
-        func_0046A140();
+        dma_from_spr(target, resource->count * 4, 0);
+        dma_from_spr_sync();
     }
 }

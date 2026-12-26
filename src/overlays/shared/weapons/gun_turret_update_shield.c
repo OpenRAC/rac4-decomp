@@ -2,7 +2,7 @@
 #include "names/levels.h"
 
 extern void func_L00_005B0038(void *, void *, s32);
-extern s32 func_L01_004FDCE0();
+extern s32 gun_turret_is_shielded();
 extern void gun_turret_draw_shield(void);
 extern s32 D_222A98;
 
@@ -12,7 +12,7 @@ void gun_turret_update_shield(s32 moby, u8 *vars) {
     u8 time_left;
     u8 *hit_time;
 
-    if (func_L01_004FDCE0(moby) != 0) {
+    if (gun_turret_is_shielded(moby) != 0) {
         if (vars[0x26E] != 0) {
             vars[0x26E]--;
             hit_time = vars + 0x282;

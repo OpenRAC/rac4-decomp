@@ -2,7 +2,7 @@
 #include "names/levels.h"
 
 void moby_jump_sync_anim(void *object, f32 x, f32 y, f32 z);
-void func_L01_00591BD8(void *object, s32 state, s32 arg);
+void moby_set_state_level(void *object, s32 state, s32 arg);
 
 /* Callback for a moby's events: event 1 calls `moby_jump_sync_anim` with 0, 15 and 30, event 4
    returns the moby to state 1. Always returns 1. */
@@ -14,7 +14,7 @@ s32 func_L01_004E36C8(void *moby, s32 event)
             break;
 
         case 4:
-            func_L01_00591BD8(moby, 1, 0);
+            moby_set_state_level(moby, 1, 0);
             break;
     }
 

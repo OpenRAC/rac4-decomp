@@ -2,8 +2,8 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct EvpPkey EvpPkey;
+struct EvpPkey {
     s32 type;
     char _p4[0x8];
     s32 key;
@@ -13,7 +13,7 @@ s32 dsa_method_size(s32);
 s32 rsa_size(s32);
 
 /* Returns the signature or modulus size of an RSA or DSA key, or 0 for other types and null. */
-s32 evp_pkey_size(Type1 *pkey) {
+s32 evp_pkey_size(EvpPkey *pkey) {
     s32 type;
 
     if (pkey != NULL) {

@@ -3,19 +3,20 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void libc_strcpy(void *, void *);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015A050(void);
+extern void net_run_wait_update_callback(void);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_1_35(u8 *obj, s32 arg1, s32 arg2);
 extern s32 net_request_check_timeout(void *, s32);
-extern void func_0015D380(void);
+extern void net_forward_channel_get_info_reply(void);
 extern u16 default_message_header[];
 extern u8 *mp_session;
-extern u8 D_172160[];
+extern u8 online_session_state_short[];
 
 /* Requests the details of one channel and waits for the reply. Returns the cached channel
    record, or null on failure. */
@@ -36,8 +37,8 @@ void *mp_channel_get_info(u8 *channels, s32 world_id) {
     channels[0xF4] = 1;
     lobby[0] = 1;
     *(s32 *)(lobby + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_35(request, (s32)func_0015D380, 0));
-    net = D_172160;
+    net_set_last_result(net_send_request_1_35(request, (s32)net_forward_channel_get_info_reply, 0));
+    net = online_session_state_short;
     while (channels[0xF4] != 0) {
         if (net_get_last_result() != 0 || *(s32 *)(net + 0x2C4) != 0) {
             *(s32 *)(lobby + 0x10) = 0x54;
@@ -48,7 +49,7 @@ void *mp_channel_get_info(u8 *channels, s32 world_id) {
             break;
         }
         lobby[0x1C] = 1;
-        func_0015A050();
+        net_run_wait_update_callback();
         lobby[0x1C] = 0;
         if (net_request_check_timeout(lobby, 1) == 0) {
             success = 0;

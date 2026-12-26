@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/level_01.h"
 
 extern void func_L00_006CB868(void *, s32);
-extern s32 D_3660F8[];
+extern s32 hero_pointers_short[];
 extern s32 D_00220810;
 extern u8 D_171B67[];
 
-// Walks the ten slots at D_3660F8 and updates each record whose mode bits are set.
+// Walks the ten slots at `hero_pointers_short` and updates each record whose mode bits are set.
 void func_L01_00690CF8(void) {
     s32 used_mask;
     s32 i;
@@ -16,7 +17,7 @@ void func_L01_00690CF8(void) {
 
     used_mask = 0;
     i = 0;
-    q = D_3660F8;
+    q = hero_pointers_short;
     hero = (u8 *)*q;
     r = &D_00220810;
     do {

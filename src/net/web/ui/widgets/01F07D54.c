@@ -1,9 +1,10 @@
 /* cflags: -G0 */
 #include "common.h"
+#include "names/resident_data.h"
 
-extern u8 D_00170EB0;
+extern u8 web_response_handler_vtable;
 
-/* Sets the object's virtual table to D_00170EB0. */
+/* Sets the object's virtual table to `web_response_handler_vtable`. */
 void func_01F07D54(void **self) {
-    *self = &D_00170EB0;
+    *self = &web_response_handler_vtable;
 }

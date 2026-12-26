@@ -9,10 +9,10 @@
 typedef struct AlgMethod AlgMethod;
 
 typedef struct {
-    void (*f0)(AlgMethod *);
+    void (*release)(AlgMethod *);
     char _p4[4];
-    s32 (*f8)(AlgMethod *, s32, s32, s32);
-    s32 (*fC)(AlgMethod *, s32, s32, s32);
+    s32 (*load_encrypt_key)(AlgMethod *, s32, s32, s32);
+    s32 (*load_decrypt_key)(AlgMethod *, s32, s32, s32);
     s32 (*f10)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f14)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(AlgMethod *, s32, s32, s32, s32, s32);
@@ -21,8 +21,8 @@ typedef struct {
 
 struct AlgMethod {
     char _p0[8];
-    AlgMethod *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    AlgMethod *reply; /* reply of the last operation: two words, read as s32 */
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -50,12 +50,12 @@ s32 alg_load_decrypt_key(AlgContext *context, s32 key, s32 list, s32 argument)
     if (result != 0) {
         return result;
     }
-    context->method->f8 = NULL;
-    result = context->method->fC->fC(context->method, key, list, argument);
+    context->method->reply = NULL;
+    result = context->method->operations->load_decrypt_key(context->method, key, list, argument);
     if (result != 0) {
         return result;
     }
-    record = (s32 *)context->method->f8;
+    record = (s32 *)context->method->reply;
     if (record != NULL) {
         result = alg_register_matching_item(context, record[1], 0, record[0], list);
         if (result != 0) {

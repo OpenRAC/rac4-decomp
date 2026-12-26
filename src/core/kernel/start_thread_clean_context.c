@@ -12,11 +12,11 @@ typedef struct {
     s32 pad[8];
 } ThreadInfo_11FD40;
 
-extern s32 func_001275F0(void);
+extern s32 interrupts_are_disabled(void);
 extern s32 disable_interrupts(void);
 extern s32 enable_interrupts(void);
-extern s32 func_00126AA0(s32, ThreadInfo_11FD40 *);
-extern s32 func_001269C0(s32, s32);
+extern s32 refer_thread_status(s32, ThreadInfo_11FD40 *);
+extern s32 start_thread(s32, s32);
 
 /* Starts a dormant thread with a freshly cleared saved register context and the given argument.
    Returns -1 if called from an interrupt, with interrupts already disabled, or if the thread is
@@ -26,13 +26,13 @@ s32 start_thread_clean_context(s32 tid, s32 arg) {
     s32 result;
     u8 *context;
 
-    if (func_001275F0() != 0) {
+    if (interrupts_are_disabled() != 0) {
         return -1;
     }
     if (disable_interrupts() == 0) {
         return -1;
     }
-    result = func_00126AA0(tid, &info);
+    result = refer_thread_status(tid, &info);
     if (result < 0) {
         enable_interrupts();
         return result;
@@ -95,5 +95,5 @@ s32 start_thread_clean_context(s32 tid, s32 arg) {
         "sd $0, 0x1F8(%0)\n"
         : : "r"(context), "r"(arg) : "$8", "memory");
     enable_interrupts();
-    return func_001269C0(tid, arg);
+    return start_thread(tid, arg);
 }

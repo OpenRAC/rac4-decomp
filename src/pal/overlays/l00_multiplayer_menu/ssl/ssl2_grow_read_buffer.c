@@ -17,7 +17,7 @@ typedef struct {
     s32 capacity;
 } MenuReadConnection;
 
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 
 /* Grows the read buffer to `n` bytes (0x8001 when not positive), keeping the read position.
    Returns 1, or 0 with an error. */
@@ -33,9 +33,9 @@ s32 ssl2_grow_read_buffer(MenuReadConnection *connection, s32 size)
         buffer = connection->readBuffer->data;
         offset = (u32)connection->cursor - (u32)buffer;
         if (buffer != NULL) {
-            buffer = func_L00_004FB200(buffer, size, connection->capacity);
+            buffer = crypto_realloc(buffer, size, connection->capacity);
         } else {
-            buffer = func_L00_004FB1D8(size);
+            buffer = crypto_malloc(size);
         }
         if (buffer == NULL) {
             goto failure;
@@ -47,6 +47,6 @@ s32 ssl2_grow_read_buffer(MenuReadConnection *connection, s32 size)
     return 1;
 
 failure:
-    func_L00_004F89C8(0x14, 0xDA, 0x21, NULL, 0);
+    ERR_put_error_pal(0x14, 0xDA, 0x21, NULL, 0);
     return 0;
 }

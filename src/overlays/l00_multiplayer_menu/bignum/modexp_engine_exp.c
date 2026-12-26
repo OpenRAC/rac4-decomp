@@ -20,15 +20,15 @@ typedef struct {
     char _p[0x48 - 0x34];
     UL_004FF5A0 n0;
 } Mont_004FF5A0;
-typedef struct Cb_004FF5A0 { s32 (*fn)(struct Cb_004FF5A0 *, s32, s32); } Cb_004FF5A0;
-typedef struct { s32 tos; BN_004FF5A0 bn[13]; s32 f108; Cb_004FF5A0 *cb; } Ctx_004FF5A0;
-typedef struct { char _p[0x10]; Mont_004FF5A0 *mont; unsigned char *rec; } P_004FF5A0;
+typedef struct Cb_004FF5A0 { s32 (*callback)(struct Cb_004FF5A0 *, s32, s32); } Cb_004FF5A0;
+typedef struct { s32 tos; BN_004FF5A0 bn[13]; s32 f108; Cb_004FF5A0 *progress; } Ctx_004FF5A0;
+typedef struct { char _p[0x10]; Mont_004FF5A0 *mont_context; unsigned char *recipe; } P_004FF5A0;
 
 extern void *bn_copy(BN_004FF5A0 *, BN_004FF5A0 *);
-extern s32 func_L00_00538098(BN_004FF5A0 *, s32);
+extern s32 bn_zero_extend(BN_004FF5A0 *, s32);
 extern s32 bn_mod(void *, void *, s32, void *);
 extern void *bn_expand(BN_004FF5A0 *, s32);
-extern void func_L00_00538F08(UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0 *, s32);
+extern void bn_mul_normal(UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0 *, s32);
 extern void bn_mont_reduce_words(UL_004FF5A0 *, UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0);
 extern void bn_sqr_normal(UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0 *);
 extern void bn_fix_top(BN_004FF5A0 *);
@@ -53,9 +53,9 @@ s32 modexp_engine_exp(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *a, B
     UL_004FF5A0 n0;
 
     ret = 0;
-    mont = engine->mont;
+    mont = engine->mont_context;
     N = &mont->N;
-    cb = ctx->cb;
+    cb = ctx->progress;
     n = mont->N.top;
     tos = ctx->tos;
     ticks = 0;
@@ -71,7 +71,7 @@ s32 modexp_engine_exp(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *a, B
         reduced_base = &ctx->bn[ctx->tos++];
         bn_copy(reduced_base, a);
     }
-    func_L00_00538098(reduced_base, n);
+    bn_zero_extend(reduced_base, n);
 
     if (exponent != 0) {
         if (bn_exp_recipe_select((s32 *)exponent, (s32 *)&recipe, 0, ctx) < 2) {
@@ -79,10 +79,10 @@ s32 modexp_engine_exp(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *a, B
         }
         ctx->tos++;
     } else {
-        if (engine->rec == 0) {
+        if (engine->recipe == 0) {
             return 1;
         }
-        recipe = engine->rec;
+        recipe = engine->recipe;
     }
 
     table_size = recipe[3];
@@ -101,14 +101,14 @@ s32 modexp_engine_exp(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *a, B
     np = mont->N.d;
     n0 = mont->n0;
 
-    func_L00_00538F08(d, reduced_base->d, n, mont->RR.d, n);
+    bn_mul_normal(d, reduced_base->d, n, mont->RR.d, n);
     bn_mont_reduce_words(table[0], d, np, n, n0);
     if (table_size > 1) {
         bn_sqr_normal(d, table[0], n, tmp);
         bn_mont_reduce_words(tmp, d, np, n, n0);
         for (i = 1; i < table_size; i++) {
             table[i] = table[i - 1] + n;
-            func_L00_00538F08(d, table[i - 1], n, tmp, n);
+            bn_mul_normal(d, table[i - 1], n, tmp, n);
             bn_mont_reduce_words(table[i], d, np, n, n0);
         }
     }
@@ -127,16 +127,16 @@ s32 modexp_engine_exp(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *a, B
             break;
         }
         if (z != 0 || c != 1) {
-            func_L00_00538F08(d, acc, n, table[c >> 1], n);
+            bn_mul_normal(d, acc, n, table[c >> 1], n);
             bn_mont_reduce_words(acc, d, np, n, n0);
             if (cb != 0) {
-                ret = cb->fn(cb, 0xff, ticks++);
+                ret = cb->callback(cb, 0xff, ticks++);
                 if (ret != 0) {
                     goto err;
                 }
             }
         } else {
-            func_L00_00538F08(d, acc, n, reduced_base->d, n);
+            bn_mul_normal(d, acc, n, reduced_base->d, n);
             bn_mont_reduce_words(result->d, d, np, n, n0);
             goto done;
         }
@@ -151,7 +151,7 @@ done:
     bn_fix_top(result);
 err:
     if (cb != 0) {
-        ret = cb->fn(cb, 0xff, -1);
+        ret = cb->callback(cb, 0xff, -1);
         if (ret != 0) {
             goto err;
         }

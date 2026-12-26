@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_07.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -21,7 +22,7 @@ typedef struct {
     f32 angle[4];
 } Moby;
 
-extern u8 *D_00222614;
+extern u8 *moby_array;
 extern f32 angle_add(f32, f32);
 
 /* Builds the three basis rows of the object from three Euler angles in radians. */
@@ -48,7 +49,7 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
 
 /* Turns an object by its parent's rates, in degrees a second, about all three axes. */
 void moby_spin_by_parent_rates(Moby *moby) {
-    ParentVars *parent_vars = ((Moby *)(D_00222614 + (((Vars *)moby->vars)->parent << 8)))->vars;
+    ParentVars *parent_vars = ((Moby *)(moby_array + (((Vars *)moby->vars)->parent << 8)))->vars;
 
     moby->angle[0] = angle_add(moby->angle[0], parent_vars->spin[0] * 0.017453292f * 0.016666668f);
     moby->angle[1] = angle_add(moby->angle[1], parent_vars->spin[1] * 0.017453292f * 0.016666668f);

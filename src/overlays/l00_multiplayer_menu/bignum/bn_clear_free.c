@@ -7,9 +7,9 @@ extern void libc_memset(void *, s32, s32);
 extern void func_004FAD28(s32);
 
 typedef struct {
-    s32 words;
+    s32 d;
     s32 f4;
-    s32 capacity;
+    s32 dmax;
     s32 fC;
     s32 flags;
 } Bignum;
@@ -23,13 +23,13 @@ void bn_clear_free(Bignum *bn)
   {
     return;
   }
-  if (bn->words != 0)
+  if (bn->d != 0)
   {
-    libc_memset((void *) bn->words, 0, bn->capacity << 3);
+    libc_memset((void *) bn->d, 0, bn->dmax << 3);
     was_allocated = bn->flags & 1;
     if (!(bn->flags & 2))
     {
-      func_004FAD28(bn->words);
+      func_004FAD28(bn->d);
       was_allocated = bn->flags & 1;
     }
   }

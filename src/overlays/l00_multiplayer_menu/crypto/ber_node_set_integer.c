@@ -4,25 +4,25 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct BerNode BerNode;
+struct BerNode {
     u64 f0;
     s32 f8;
     s16 f10;
     char _pE[0x6];
     u8 f14;
     char _p15[1];
-    u8 f16;
+    u8 extra_flags;
 };
 
 extern void libc_memset(void *, s32, s32);
 extern void *crypto_malloc(unsigned int);
-extern void ber_node_set(Type1 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+extern void ber_node_set(BerNode *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u8 ber_integer_zero[];
 
 /* Sets a node to an INTEGER with the given value in sign and magnitude bytes, allocating a
    buffer when none is given. Returns 0 or 2. */
-s32 ber_node_set_integer(Type1 *node, s64 value, u8 *buffer) {
+s32 ber_node_set_integer(BerNode *node, s64 value, u8 *buffer) {
     s32 negative;
     u32 v;
     s32 owned;
@@ -30,7 +30,7 @@ s32 ber_node_set_integer(Type1 *node, s64 value, u8 *buffer) {
     s32 i;
     u8 *p;
 
-    node->f16 &= ~4;
+    node->extra_flags &= ~4;
     if (value == 0) {
         ber_node_set(node, 0, 2, (s32)ber_integer_zero, 1, 0, 0);
         return 0;

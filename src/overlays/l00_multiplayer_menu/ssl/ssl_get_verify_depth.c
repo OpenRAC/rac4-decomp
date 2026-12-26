@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct HashNode {
@@ -42,11 +43,11 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 #include "menu_entry_array.h"
 
@@ -79,7 +80,7 @@ struct PalMenuSessionOwner {
     void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
 };
 
-void func_L00_00507CE0(PalMenuSessionOwner *owner, PalMenuSession *session);
+void ssl_session_list_add(PalMenuSessionOwner *owner, PalMenuSession *session);
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
@@ -227,8 +228,8 @@ struct PalMenuConnection {
     u8 pad12C[4];
 };
 
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
+s32 ssl3_do_write(PalMenuConnection *connection, s32 type);
+void ssl3_cleanup_key_block(PalMenuConnection *connection);
 s32 ssl_undefined_function(PalMenuConnection *connection);
 s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
 
@@ -290,13 +291,13 @@ typedef struct {
     MenuEntryArray *f8;
 } PalMenuPacketRegistry;
 
-void func_L00_00507AF0(PalMenuPacketContext *packet, s32 mode);
+void ssl_ctx_flush_sessions(PalMenuPacketContext *packet, s32 mode);
 void SSL_CTX_free(PalMenuPacketContext *packet);
 void crypto_new_ex_data(MenuEntryArray *registry, void *owner, MenuEntryArray **entries);
 
 typedef s32 (*MenuRecordCallback)(s32, s32, s32, s32, s32, s32);
 
-extern void *(*D_004A19AC)(void);
+extern void *(*rsa_default_method_getter)(void);
 extern void *rsa_new_from_method(void *handle);
 
 /* Returns the certificate chain depth limit, probably: the first word of the block at +0xB8. */

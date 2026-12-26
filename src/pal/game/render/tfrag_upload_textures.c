@@ -7,10 +7,10 @@
  * OpenRAC/games/rac3/ntsc/src/frontbin/3C9888.c func_003C99D0.
  * Independently reconstructed from RAC4 PAL retail. */
 
-extern u32 *display_list_cursor, *D_00221E2C;
-extern s32 vram_alloc_ptr, D_00221E34;
-extern void func_004E4B68(void), func_004E8AB0(void);
-extern s32 func_004E4CD0(s32);
+extern u32 *display_list_cursor, *tfrag_texture_upload_tag;
+extern s32 vram_alloc_ptr, tfrag_texture_peak_address;
+extern void tfrag_mark_visible_textures(void), func_004E8AB0(void);
+extern s32 tfrag_add_texture_uploads(s32);
 /* Uploads the terrain textures: links a side chain into the DMA list, fills it, and keeps the
    largest amount of texture memory used. */
 void tfrag_upload_textures(void)
@@ -18,17 +18,17 @@ void tfrag_upload_textures(void)
     u32 *saved = display_list_cursor;
     s32 size;
     display_list_cursor += 4;
-    D_00221E2C[0] = 0x20000000;
-    D_00221E2C[1] = (u32)display_list_cursor;
-    D_00221E2C[2] = 0;
-    D_00221E2C[3] = 0;
-    func_004E4B68();
-    size = func_004E4CD0(vram_alloc_ptr);
+    tfrag_texture_upload_tag[0] = 0x20000000;
+    tfrag_texture_upload_tag[1] = (u32)display_list_cursor;
+    tfrag_texture_upload_tag[2] = 0;
+    tfrag_texture_upload_tag[3] = 0;
+    tfrag_mark_visible_textures();
+    size = tfrag_add_texture_uploads(vram_alloc_ptr);
     func_004E8AB0();
-    if (D_00221E34 < size)
-        D_00221E34 = size;
+    if (tfrag_texture_peak_address < size)
+        tfrag_texture_peak_address = size;
     display_list_cursor[0] = 0x20000000;
-    display_list_cursor[1] = (u32)(D_00221E2C + 4);
+    display_list_cursor[1] = (u32)(tfrag_texture_upload_tag + 4);
     display_list_cursor[2] = 0;
     display_list_cursor[3] = 0;
     display_list_cursor += 4;

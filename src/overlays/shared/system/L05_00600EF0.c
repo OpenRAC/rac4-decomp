@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern s32 D_00223568;
 extern u8 D_223558;
-extern s32 func_L00_00670610(s16 a0);
+extern s32 tie_class_find_index_level(s16 a0);
 
-/* Converts up to 16 ids with func_L00_00670610, stores the ones that are not 0xFF into D_223558
+/* Converts up to 16 ids with `tie_class_find_index_level`, stores the ones that are not 0xFF into D_223558
    and the requested count into D_00223568. */
 void func_L05_00600EF0(s16 *ids, s32 count) {
     s32 total;
@@ -21,7 +22,7 @@ void func_L05_00600EF0(s16 *ids, s32 count) {
     if (total > 0) {
         remaining = total;
         do {
-            code = func_L00_00670610(*id++);
+            code = tie_class_find_index_level(*id++);
             if (code != 0xFF) {
                 *dst++ = code;
             }

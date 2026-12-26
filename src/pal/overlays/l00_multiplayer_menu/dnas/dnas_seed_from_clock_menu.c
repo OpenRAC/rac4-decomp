@@ -1,5 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef union {
@@ -12,9 +13,9 @@ typedef union {
     u32 word;
 } Type1;
 
-extern s32 func_L00_0050C230(u8 *output);
+extern s32 dnas_get_clock(u8 *output);
 extern void dnas_set_random_seed(u32 seed);
-extern s32 func_003F5440(u8 *output);
+extern s32 dnas_get_driver_clock(u8 *output);
 extern void func_L00_00559850(u32 seed);
 
 /* Pack the four seed bytes returned by the record routines. */
@@ -34,18 +35,18 @@ s32 dnas_seed_from_clock_menu(void)
 {
     u8 clock[8];
 
-    func_L00_0050C230(clock);
+    dnas_get_clock(clock);
     dnas_set_random_seed(record_seed(clock));
     return 0;
 }
 
-/* Seeds the random generator from four bytes of the record func_003F5440 fills (probably the
+/* Seeds the random generator from four bytes of the record `dnas_get_driver_clock` fills (probably the
    clock). Returns 0. */
 s32 dnas_seed_from_clock_mp(void)
 {
     u8 output[8];
 
-    func_003F5440(output);
+    dnas_get_driver_clock(output);
     func_L00_00559850(record_seed(output));
     return 0;
 }

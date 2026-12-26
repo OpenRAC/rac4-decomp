@@ -2,25 +2,24 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
-#include "names/pal/levels.h"
 
 typedef struct {
     u8 p0[0x123];
     u8 f123;
     u8 p124[0x490 - 0x124];
-    f32 f490;
+    f32 roam_radius;
     f32 f494;
-    f32 f498;
+    f32 walk_speed;
     f32 f49C;
-    s32 f4A0;
+    s32 walk_frames;
     u8 p4A4[0x4B0 - 0x4A4];
-    vu0_q f4B0;
-    vu0_q f4C0;
+    vu0_q home;
+    vu0_q goal;
 } Vars;
 
 typedef struct {
     u8 p0[0x20];
-    u8 f20;
+    u8 state;
     u8 p21[0xAC - 0x21];
     Vars *vars;
     u8 pB0[0xBE - 0xB0];
@@ -37,16 +36,16 @@ typedef struct {
 
 extern s32 func_L01_004C6008(Moby *);
 extern s32 func_L01_004C64A0(Moby *);
-extern s32 func_00483D30(Moby *);
-extern s32 func_00472E70(s32, s32);
-extern void func_00473078(vu0_q *, f32, f32);
+extern s32 moby_get_jump_state_pal(Moby *);
+extern s32 rand_int_pal(s32, s32);
+extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
-extern void func_00481810(Moby *, vu0_q, f32);
-extern Motion *func_00476ED0(Moby *);
+extern void moby_walk_to_pal(Moby *, vu0_q, f32);
+extern Motion *moby_get_motion_vars_pal(Moby *);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_00453CE8(s32 *);
+extern s32 timer_tick_pal(s32 *);
 extern s32 func_L01_004C62C0(Moby *);
-extern void des_method_set_decrypt_key(Moby *);
+extern void func_L00_00531980(Moby *);
 extern void func_L01_004C6608(Moby *, s32);
 extern void func_L01_004C6518(Moby *);
 
@@ -74,27 +73,27 @@ void func_L01_004C5DD8(Moby *moby) {
         return;
     }
     shown = 1;
-    switch (moby->f20) {
+    switch (moby->state) {
     case 1:
-        if (func_00483D30(moby) == 0) {
+        if (moby_get_jump_state_pal(moby) == 0) {
             if (is_first(moby)) {
                 f32 ground;
 
-                vars->f4A0 = (func_00472E70(0x64, 0x12C) * 5 + 2) / 6;
-                func_00473078(&vars->f4C0, -vars->f490, vars->f490);
-                vars->f4C0 = vu0_add_xyz(vars->f4C0, vars->f4B0);
-                ground = collision_ground_height(vars->f4C0, 0, moby, 0.5f, 32.0f);
-                vars->f4C0 = vu0_set_z(vars->f4C0, vu0_float_x(ground));
+                vars->walk_frames = (rand_int_pal(0x64, 0x12C) * 5 + 2) / 6;
+                vector_random_speed_pal(&vars->goal, -vars->roam_radius, vars->roam_radius);
+                vars->goal = vu0_add_xyz(vars->goal, vars->home);
+                ground = collision_ground_height(vars->goal, 0, moby, 0.5f, 32.0f);
+                vars->goal = vu0_set_z(vars->goal, vu0_float_x(ground));
             }
             if (vars->f123 == 0) {
-                func_00481810(moby, vars->f4C0, vars->f498 * 0.020000001f);
-                if (((func_00476ED0(moby)->f4 & 4) && func_00476ED0(moby)->fDC == 0.0f &&
-                     func_00476ED0(moby)->fD8 == 0.0f) ||
-                    vars->f4A0 == 0) {
-                    func_00474368(moby, moby->f20, -1);
+                moby_walk_to_pal(moby, vars->goal, vars->walk_speed * 0.020000001f);
+                if (((moby_get_motion_vars_pal(moby)->f4 & 4) && moby_get_motion_vars_pal(moby)->fDC == 0.0f &&
+                     moby_get_motion_vars_pal(moby)->fD8 == 0.0f) ||
+                    vars->walk_frames == 0) {
+                    func_00474368(moby, moby->state, -1);
                 }
             }
-            func_00453CE8(&vars->f4A0);
+            timer_tick_pal(&vars->walk_frames);
         }
         break;
     case 2:
@@ -105,7 +104,7 @@ void func_L01_004C5DD8(Moby *moby) {
     case 3:
         break;
     }
-    des_method_set_decrypt_key(moby);
+    func_L00_00531980(moby);
     func_L01_004C6608(moby, shown);
     func_L01_004C6518(moby);
 }

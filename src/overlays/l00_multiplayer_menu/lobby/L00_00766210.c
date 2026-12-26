@@ -56,8 +56,8 @@ typedef struct {
 
 typedef struct {
     u8 f0[0x10];
-    s32 f10;
-    s32 f14;
+    s32 error_code;
+    s32 first_error;
     u8 pad18[5];
     u8 f1D;
     u8 pad1E[0x16];
@@ -69,7 +69,7 @@ typedef struct {
     u8 pad4[0x29];
     u8 f2D;
     u8 pad2E[0xE6];
-    Record f114;
+    Record last_record;
 } Target;
 
 /* Post the record status, clear the selected slots, and copy the record into the menu target. */
@@ -105,15 +105,15 @@ void func_L00_00766210(Record *record) {
             }
             code = 1;
         }
-        context->f10 = code;
-        if (context->f14 == 0) {
-            context->f14 = code;
+        context->error_code = code;
+        if (context->first_error == 0) {
+            context->first_error = code;
         }
     }
 done:
     result = -1;
     target->f0 = result;
     online_session_state.region20.words.f34 = result;
-    target->f114 = *record;
+    target->last_record = *record;
     target->f2D = 0;
 }

@@ -1,5 +1,6 @@
 /* cflags: -ffast-math */
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 typedef struct {
     u8 flags;
@@ -9,17 +10,17 @@ typedef struct {
     u8 pad[8];
     u16 tmp;
 } Msg;
-extern f32 func_00453BA0(f32);
-extern void func_L00_00703430(Msg *);
+extern f32 angle_wrap_floor(f32);
+extern void vehicle_state_dme_send(Msg *);
 /* Sends a vehicle state message. The aim-only form packs the angles at +0x230; the other packs
    the position at +0x1F0 in 1/64 units, clamped to 0..1024, and the angles at +0x200. Angles are
    16-bit fractions of a turn. */
 void vehicle_state_send(u8 *vehicle, int time, int snap, int blend, int aim_only) {
     Msg msg __attribute__((aligned(16)));
     if (aim_only) {
-        msg.angle[0] = ((int)(func_00453BA0(*(f32 *)(vehicle + 0x230)) * 5215.18896f) << 16) >> 16;
-        msg.angle[1] = ((int)(func_00453BA0(*(f32 *)(vehicle + 0x234)) * 5215.18896f) << 16) >> 16;
-        msg.angle[2] = (int)(func_00453BA0(*(f32 *)(vehicle + 0x238)) * 5215.18896f);
+        msg.angle[0] = ((int)(angle_wrap_floor(*(f32 *)(vehicle + 0x230)) * 5215.18896f) << 16) >> 16;
+        msg.angle[1] = ((int)(angle_wrap_floor(*(f32 *)(vehicle + 0x234)) * 5215.18896f) << 16) >> 16;
+        msg.angle[2] = (int)(angle_wrap_floor(*(f32 *)(vehicle + 0x238)) * 5215.18896f);
     } else {
         vu0_q v = *(vu0_q *)(vehicle + 0x1f0);
         f32 x, y, z;
@@ -38,9 +39,9 @@ void vehicle_state_send(u8 *vehicle, int time, int snap, int blend, int aim_only
         z = z < 0.0f ? 0.0f : z;
         msg.tmp = ((u32)(int)(z * 64.0f) << 16) >> 16;
         msg.pos[2] = msg.tmp;
-        msg.angle[0] = ((int)(func_00453BA0(*(f32 *)(vehicle + 0x200)) * 5215.18896f) << 16) >> 16;
-        msg.angle[1] = ((int)(func_00453BA0(*(f32 *)(vehicle + 0x204)) * 5215.18896f) << 16) >> 16;
-        msg.angle[2] = (int)(func_00453BA0(*(f32 *)(vehicle + 0x208)) * 5215.18896f);
+        msg.angle[0] = ((int)(angle_wrap_floor(*(f32 *)(vehicle + 0x200)) * 5215.18896f) << 16) >> 16;
+        msg.angle[1] = ((int)(angle_wrap_floor(*(f32 *)(vehicle + 0x204)) * 5215.18896f) << 16) >> 16;
+        msg.angle[2] = (int)(angle_wrap_floor(*(f32 *)(vehicle + 0x208)) * 5215.18896f);
     }
     msg.uid = *(int *)vehicle;
     msg.time = time;
@@ -54,5 +55,5 @@ void vehicle_state_send(u8 *vehicle, int time, int snap, int blend, int aim_only
         msg.flags |= 8;
     if (blend)
         msg.flags |= 2;
-    func_L00_00703430(&msg);
+    vehicle_state_dme_send(&msg);
 }

@@ -10,26 +10,26 @@ typedef struct {
     u32 hi;
     u32 lo;
     s32 ns;
-} Type2;
+} CryptoTime;
 
 typedef struct {
     s32 hi;
     u32 lo;
     u32 ns;
-} Type3;
+} TimeValue;
 
-extern void *func_L00_00517808(void);
+extern void *crypto_lib_state_get(void);
 extern long func_0012F7E0(long, long);
 extern long func_0012EF00(long, long);
 
 /* Adds a number of milliseconds to a time value and stores the result. A null source means the
    base time of the globals. Returns 0 or an error code. */
-s32 crypto_time_add_ms(Type2 *out, Type2 *time, long ms) {
+s32 crypto_time_add_ms(CryptoTime *out, CryptoTime *time, long ms) {
     s32 result = 0;
     s32 carry = 0;
-    void *ctx = func_L00_00517808();
-    Type3 *s;
-    Type3 *d;
+    void *ctx = crypto_lib_state_get();
+    TimeValue *s;
+    TimeValue *d;
     s32 ns, sec;
     u32 n;
     u32 os;
@@ -38,8 +38,8 @@ s32 crypto_time_add_ms(Type2 *out, Type2 *time, long ms) {
     if (out == 0) {
         result = 0x2721;
     } else {
-        s = (time == 0) ? (Type3 *)((u8 *)ctx + 0x230) : (Type3 *)&time->hi;
-        d = (Type3 *)&out->hi;
+        s = (time == 0) ? (TimeValue *)((u8 *)ctx + 0x230) : (TimeValue *)&time->hi;
+        d = (TimeValue *)&out->hi;
         ns = func_0012F7E0(ms, 1000) * 1000000;
         sec = func_0012EF00(ms, 1000);
         if (s->hi < 0) {

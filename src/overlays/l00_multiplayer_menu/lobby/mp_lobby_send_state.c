@@ -17,21 +17,21 @@ typedef struct {
     s32 fC;
     u8 pad10[0x10];
     s32 f20;
-    s32 f24;
-    s32 f28;
-} PlayerSlot;
+    s32 sent_time;
+    s32 tries_left;
+} LobbySlot;
 
 extern s32 libc_sprintf(char *, const char *, ...);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern s32 func_L00_00709AC8(Request *request);
+extern s32 mp_message_send(Request *request);
 
-extern char D_00220B30[];
-extern char D_00220B60[];
-extern char D_00220B68[];
-extern char D_00220B70[];
-extern char D_00220B78[];
-extern PlayerSlot mp_lobby_slots[];
+extern char mp_lobby_id_format[];
+extern char mp_lobby_id_prefix_format[];
+extern char mp_lobby_state_channel_prefix[];
+extern char mp_lobby_state_game_prefix[];
+extern char mp_lobby_state_no_destination_prefix[];
+extern LobbySlot mp_lobby_slots[];
 extern s32 mp_lobby_message_types[];
 s32 mp_lobby_id = 0xffffffff;
 s32 mp_lobby_destination_kind = 0;
@@ -67,16 +67,16 @@ s32 mp_lobby_send_state(s32 player_id) {
         request.word_04 = 1;
         request.word_08 = player_id;
         if (mp_lobby_destination_kind == 1) {
-            __builtin_memcpy(base, D_00220B68, 3);
+            __builtin_memcpy(base, mp_lobby_state_channel_prefix, 3);
             text = base + 2;
         } else if (mp_lobby_destination_kind == 2) {
-            __builtin_memcpy(base, D_00220B70, 3);
+            __builtin_memcpy(base, mp_lobby_state_game_prefix, 3);
             text = base + 2;
         } else {
-            __builtin_memcpy(base, D_00220B78, 3);
+            __builtin_memcpy(base, mp_lobby_state_no_destination_prefix, 3);
             text = base + 2;
         }
-        libc_sprintf(text, D_00220B60, mp_lobby_id);
+        libc_sprintf(text, mp_lobby_id_prefix_format, mp_lobby_id);
         text += 9;
         for (i = 0; i < 5; i++) {
             if (mp_lobby_slots[i].f4) { *text = '+'; } else { *text = '-'; }
@@ -87,27 +87,27 @@ s32 mp_lobby_send_state(s32 player_id) {
                 *text = '2';
             }
             text++;
-            libc_sprintf(text, D_00220B30, mp_lobby_slots[i].f0);
+            libc_sprintf(text, mp_lobby_id_format, mp_lobby_slots[i].f0);
             text += 8;
         }
-        result = func_L00_00709AC8(&request);
+        result = mp_message_send(&request);
         if (result) {
             s32 time = func_0012FEB0(timer_get_ticks(), 0x24000);
             mp_lobby_slots[slot].f20 = 1;
-            mp_lobby_slots[slot].f24 = time;
+            mp_lobby_slots[slot].sent_time = time;
         } else {
             s32 time = func_0012FEB0(timer_get_ticks(), 0x24000);
             mp_lobby_slots[slot].f20 = 0;
-            mp_lobby_slots[slot].f24 = time;
-            mp_lobby_slots[slot].f28--;
+            mp_lobby_slots[slot].sent_time = time;
+            mp_lobby_slots[slot].tries_left--;
         }
         request.word_00 = mp_lobby_message_types[14];
         text = base;
         for (i = 0; i < 5; i++) {
-            libc_sprintf(text, D_00220B60, mp_lobby_slots[i].fC);
+            libc_sprintf(text, mp_lobby_id_prefix_format, mp_lobby_slots[i].fC);
             text += 9;
         }
-        func_L00_00709AC8(&request);
+        mp_message_send(&request);
     }
     return result;
 }

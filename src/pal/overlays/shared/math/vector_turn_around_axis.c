@@ -1,10 +1,11 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern vu0_q func_004FF558(void *, vu0_q, vu0_q, s32, f32, f32, s32);
-extern f32 func_00475FB0(f32, f32, f32);
+extern vu0_q vector_turn_toward(void *, vu0_q, vu0_q, s32, f32, f32, s32);
+extern f32 lerp_float_pal(f32, f32, f32);
 
 /* A vector times a number. */
 static __inline__ vu0_q scaled(vu0_q v, f32 k) {
@@ -44,7 +45,7 @@ vu0_q vector_turn_around_axis(void *state, vu0_q from, vu0_q to, vu0_q axis, s32
     }
     a = dot(unit, from, ones);
     b = dot(unit, to, ones);
-    turned = func_004FF558(state, vu0_sub_xyz(from, scaled(unit, a)), vu0_sub_xyz(to, scaled(unit, b)), is_unit, part, limit, flag);
+    turned = vector_turn_toward(state, vu0_sub_xyz(from, scaled(unit, a)), vu0_sub_xyz(to, scaled(unit, b)), is_unit, part, limit, flag);
 
-    return vu0_add_xyz(turned, scaled(unit, func_00475FB0(a, b, part)));
+    return vu0_add_xyz(turned, scaled(unit, lerp_float_pal(a, b, part)));
 }

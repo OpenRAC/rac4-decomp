@@ -12,7 +12,7 @@ typedef struct {
 } Phases;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -26,7 +26,7 @@ typedef struct {
 } Particle;
 
 extern s32 game_frame_count;
-extern vu0_q func_00478F50(const u32 *);
+extern vu0_q vector_unpack_scaled_bytes(const u32 *);
 extern u32 color_mix(u32, u32, f32);
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
@@ -50,7 +50,7 @@ void particle_update_three_phase(Particle *p) {
     }
     if (phases->duration0 != 0) {
         *(volatile u32 *)0x10000000 = 0;
-        step = func_00478F50(&phases->velocity0);
+        step = vector_unpack_scaled_bytes(&phases->velocity0);
         p->position = vu0_add_xyz(p->position, step);
         t = (f32)p->life / (f32)phases->duration0;
         p->color = color_mix(phases->color0 & 0xFFFFFF, phases->color0, 1.0f - t);
@@ -62,8 +62,8 @@ void particle_update_three_phase(Particle *p) {
     } else if (phases->duration1 != 0) {
         vu0_q start;
         f32 remaining;
-        start = func_00478F50(&phases->velocity0);
-        step = func_00478F50(&phases->velocity1);
+        start = vector_unpack_scaled_bytes(&phases->velocity0);
+        step = vector_unpack_scaled_bytes(&phases->velocity1);
         remaining = (f32)p->life / (f32)phases->duration1;
         step = vec_blend(step, start, vu0_float_x(remaining));
         p->position = vu0_add_xyz(p->position, step);
@@ -74,7 +74,7 @@ void particle_update_three_phase(Particle *p) {
             p->life = phases->duration2;
         }
     } else {
-        step = func_00478F50(&phases->velocity1);
+        step = vector_unpack_scaled_bytes(&phases->velocity1);
         p->position = vu0_add_xyz(p->position, step);
         p->color = color_mix(phases->color1 & 0xFFFFFF, phases->color1, (f32)p->life / (f32)phases->duration2);
         p->size = phases->size1 * 1000;

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "ee_color.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 typedef struct FlashHero FlashHero;
@@ -15,9 +16,9 @@ struct FlashHero {
     u8 padB0[0x25BD];
     u8 active;
 };
-extern FlashHero *D_L01_003660F8[];
+extern FlashHero *hero_pointers_l01[];
 extern void *current_view;
-extern u8 D_L01_00222B10;
+extern u8 quad_corners_l01;
 extern struct { u8 pad[0x150]; s16 width, height; } display_settings;
 extern void gs_set_register_cached(u8 *, int, int, int);
 extern void draw_screen_rect(int, int, int, int, u64);
@@ -30,14 +31,14 @@ void blast_screen_flash_draw(vu0_q *moby_vectors)
     FlashHero *hero;
     int i;
     ones = vu0_ones();
-    hero = D_L01_003660F8[0];
-    for (i = 0; i < 10; hero = D_L01_003660F8[++i]) {
+    hero = hero_pointers_l01[0];
+    for (i = 0; i < 10; hero = hero_pointers_l01[++i]) {
         if (hero && hero->active && hero->methods->get(hero) == current_view) {
             vu0_q offset = vu0_sub_xyz(hero->pos, moby_vectors[1]);
             offset = vu0_mul(offset, offset);
             scratch[1] = vu0_sqrt_x(&scratch[0], vu0_reduce_xyz(offset, ones));
             if (vu0_read_x(scratch[1]) < 15.0f) {
-                gs_set_register_cached(&D_L01_00222B10, 0x42, 0x48, 0);
+                gs_set_register_cached(&quad_corners_l01, 0x42, 0x48, 0);
                 draw_screen_rect(0, display_settings.height, 0, display_settings.width, (s32)(ee_rgb(128, 128, 128) | ee_alpha(128)));
             }
         }

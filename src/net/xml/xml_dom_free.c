@@ -2,8 +2,8 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct XmlDomBuilder XmlDomBuilder;
+struct XmlDomBuilder {
     char _p0[0x4];
     s32 f4;
 };
@@ -11,7 +11,7 @@ struct Type1 {
 void xml_node_free(void **);
 
 /* Frees the builder's current tree and clears the pointer. */
-void xml_dom_free(Type1 *builder) {
+void xml_dom_free(XmlDomBuilder *builder) {
     s32 temp_v0;
 
     temp_v0 = builder->f4;

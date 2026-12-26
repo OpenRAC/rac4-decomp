@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -fno-schedule-insns */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     s32 f0;
@@ -8,18 +9,18 @@ typedef struct {
 } Pair;
 
 typedef struct {
-    char *f0;
-    Pair *f4;
+    char *operations;
+    Pair *output;
 } Holder;
 
-extern char D_003CD3E8[];
+extern char codec_output_sink_callbacks[];
 
 /* Attaches the two-word output to the holder, empties it and sets the holder's callbacks to
-   D_003CD3E8. */
+   `codec_output_sink_callbacks`. */
 void codec_output_sink_init(Holder *holder, Pair *output)
 {
-    holder->f4 = output;
+    holder->output = output;
     output->f4 = 0;
     output->f0 = 0;
-    holder->f0 = D_003CD3E8;
+    holder->operations = codec_output_sink_callbacks;
 }

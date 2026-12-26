@@ -1,20 +1,21 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     char _p0[0x40];
-    char *f40;
-} Object;
+    char *methods;
+} RsaPadder;
 
-extern char D_003CD3B0[];
+extern char rsa_padding_vtable[];
 extern char D_003CD3B8[];
 extern void *lib_malloc(s32);
-extern void rsa_object_init(Object *, s32, char *);
+extern void rsa_object_init(RsaPadder *, s32, char *);
 
-/* Creates a padding object with the D_003CD3B0 method table, allocating it when object is null.
+/* Creates a padding object with the `rsa_padding_vtable` method table, allocating it when object is null.
    Returns it, or null. */
-Object *rsa_pad_object_new(Object *object, s32 pool)
+RsaPadder *rsa_pad_object_new(RsaPadder *object, s32 pool)
 {
     if (object == NULL) {
         object = lib_malloc(0x44);
@@ -23,6 +24,6 @@ Object *rsa_pad_object_new(Object *object, s32 pool)
         }
     }
     rsa_object_init(object, pool, D_003CD3B8);
-    object->f40 = D_003CD3B0;
+    object->methods = rsa_padding_vtable;
     return object;
 }

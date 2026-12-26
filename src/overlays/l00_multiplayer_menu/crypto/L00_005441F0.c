@@ -5,7 +5,7 @@
 
 extern s32 rsa_public_update(const char *);
 
-/* Returns the length of the string s (wrapper for `rsa_public_update`). */
+/* Passes its argument on to rsa_public_update and returns the result. */
 s32 func_L00_005441F0(const char *s) {
     return rsa_public_update(s);
 }

@@ -2,14 +2,14 @@
 #include "names/pal/game.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
-extern char *func_0046C1F0(s32 classId, s32 privateSize);
+extern char *moby_spawn_pal(s32 classId, s32 privateSize);
 extern void moby_update_bounds(void *object);
 extern void func_00477558(void *object);
 
 /* Creates a class027F object and copies its descriptor into private state. */
 char *func_004149F0__pal(const char *descriptor, const Quadword *position, u32 value, const Quadword *optional)
 {
-    char *moby = func_0046C1F0(0x27F, 0x80);
+    char *moby = moby_spawn_pal(0x27F, 0x80);
     if (moby != 0) {
         char *pvars;
         u8 mode;

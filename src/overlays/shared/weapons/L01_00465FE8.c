@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 -fno-schedule-insns2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -16,7 +17,7 @@ typedef struct {
     vu0_q direction;
 } Object;
 
-extern void *func_00476690(ObjectData *);
+extern void *moby_get_damage_vars(ObjectData *);
 
 /* Return the position offset along the object's direction when data is present. */
 vu0_q func_L01_00465FE8(Object *object)
@@ -24,7 +25,7 @@ vu0_q func_L01_00465FE8(Object *object)
     vu0_q result;
 
     if (object != NULL) {
-        u8 *data = func_00476690((ObjectData *)object);
+        u8 *data = moby_get_damage_vars((ObjectData *)object);
         if (data != NULL) {
             vu0_q position;
 

@@ -9,10 +9,10 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    void (*f0)(Connection *);
+    void (*release)(Connection *);
     char _p4[4];
-    s32 (*f8)(Connection *, s32, s32, s32);
-    s32 (*fC)(Connection *, s32, s32, s32);
+    s32 (*load_encrypt_key)(Connection *, s32, s32, s32);
+    s32 (*load_decrypt_key)(Connection *, s32, s32, s32);
     s32 (*f10)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f14)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(Connection *, s32, s32, s32, s32, s32);
@@ -21,8 +21,8 @@ typedef struct {
 
 struct Connection {
     char _p0[8];
-    Connection *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Connection *reply; /* reply of the last operation: two words, read as s32 */
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -30,13 +30,13 @@ struct Connection {
 
 typedef struct {
     char _p0[0x14];
-    char f14[0x14];
-    Connection *f28;
-    s32 f2C;
+    char pool[0x14];
+    Connection *method;
+    s32 flags;
 } Channel;
 
 extern char D_003CBBB0[];
-extern s32 func_003FE788__pal(void *, void *, s32);
+extern s32 entry_list_find(void *, void *, s32);
 extern s32 cipher_session_new(s32, void *, s32, s32, char *, s32, s32, s32);
 
 /* Creates a cipher session from the entry listed under method, using chaining mode 3 and padding
@@ -45,8 +45,8 @@ s32 alg_make_cipher_session(s32 method, Channel *context)
 {
     s32 provider;
 
-    if (func_003FE788__pal(context, &provider, method) != 0) {
+    if (entry_list_find(context, &provider, method) != 0) {
         return 0;
     }
-    return cipher_session_new(0, context->f14, method, 0, D_003CBBB0, provider, 0, 3);
+    return cipher_session_new(0, context->pool, method, 0, D_003CBBB0, provider, 0, 3);
 }

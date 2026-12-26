@@ -3,17 +3,17 @@
 #include "names/core.h"
 #include "names/net.h"
 
-typedef struct { char _p0[0x404]; s32 f404; char _p408[0x58]; s32 f460; } Obj_464;
-typedef struct { s32 f0; u8 f4; s32 f8; s32 fC; s32 _p10[9]; s32 f34; s32 f38; void *f3C; } Req_40;
+typedef struct { char _p0[0x404]; s32 f404; char _p408[0x58]; s32 max_clients; } Obj_464;
+typedef struct { s32 connection; u8 f4; s32 f8; s32 fC; s32 _p10[9]; s32 f34; s32 payload_length; void *payload; } Req_40;
 typedef struct { s32 _p[12]; } Res_30;
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; u32 f1C; } Ent;
 extern void *libc_memset(void *, s32, s32);
 extern s32 dme_route_message(Req_40 *, Res_30 *, s32);
-extern Ent *func_01EA47E8(Obj_464 *table, u32 index);
-extern s32 func_01EC8EA8(Obj_464 *, u32);
-extern Ent *func_01EC8F68(Obj_464 *, u32);
-extern s32 func_01EC9B08(s32 *out, Obj_464 *ctx);
-extern s32 func_01ECE588(s32);
+extern Ent *dme_get_client(Obj_464 *table, u32 index);
+extern s32 net_client_record_get(Obj_464 *, u32);
+extern Ent *net_client_record_alloc(Obj_464 *, u32);
+extern s32 net_get_host_index(s32 *out, Obj_464 *ctx);
+extern s32 net_find_free_stream_range(s32);
 extern s32 net_find_free_object_ids(s32);
 
 /* Host only: reserves `object_count` object ids and `record_count` transfer records for client `client`, sends
@@ -36,23 +36,23 @@ void net_assign_peer_ranges(Obj_464 *conn, u32 client, s32 object_count, s32 rec
     if (client >= 0x100) {
         return;
     }
-    func_01EC9B08(&host_index, conn);
+    net_get_host_index(&host_index, conn);
     if (host_index == 0x100) {
         return;
     }
     if ((u32)host_index >= 0x100) {
         return;
     }
-    if (func_01EA47E8(conn, client) == 0) {
+    if (dme_get_client(conn, client) == 0) {
         return;
     }
     if (conn->f404 != host_index) {
         return;
     }
-    if (func_01EC8EA8(conn, client) != 0) {
+    if (net_client_record_get(conn, client) != 0) {
         return;
     }
-    peer = func_01EC8F68(conn, client);
+    peer = net_client_record_alloc(conn, client);
     if (peer == 0) {
         return;
     }
@@ -64,7 +64,7 @@ void net_assign_peer_ranges(Obj_464 *conn, u32 client, s32 object_count, s32 rec
         }
     }
     if (record_count != 0) {
-        t = func_01ECE588(record_count) & 0xFFFF;
+        t = net_find_free_stream_range(record_count) & 0xFFFF;
         peer->f10 = t;
         if (t != -1) {
             peer->f14 = record_count;
@@ -74,17 +74,17 @@ void net_assign_peer_ranges(Obj_464 *conn, u32 client, s32 object_count, s32 rec
     range_starts[1] = peer->f10;
     libc_memset(&request, 0, sizeof(request));
     request.f4 = 0x50;
-    request.f34 = conn->f460;
+    request.f34 = conn->max_clients;
     request.f8 = 9;
-    request.f38 = 4;
-    request.f3C = range_starts;
-    request.f0 = (s32)conn;
+    request.payload_length = 4;
+    request.payload = range_starts;
+    request.connection = (s32)conn;
     request.fC = client;
     dme_route_message(&request, &response, 0);
     highest_order = 0;
     i = 0;
     do {
-        p = func_01EA47E8(conn, i++);
+        p = dme_get_client(conn, i++);
         if (p != 0) {
             if (highest_order < p->f1C) {
                 highest_order = p->f1C;
@@ -96,17 +96,17 @@ void net_assign_peer_ranges(Obj_464 *conn, u32 client, s32 object_count, s32 rec
         highest_order = 1;
     }
     join_order = highest_order;
-    p = func_01EA47E8(conn, client);
+    p = dme_get_client(conn, client);
     if (p != 0) {
         p->f1C = join_order;
     }
     libc_memset(&request, 0, sizeof(request));
     request.f4 = 0x50;
     request.fC = client;
-    request.f34 = conn->f460;
+    request.f34 = conn->max_clients;
     request.f8 = 0x17;
-    request.f38 = 4;
-    request.f3C = &join_order;
-    request.f0 = (s32)conn;
+    request.payload_length = 4;
+    request.payload = &join_order;
+    request.connection = (s32)conn;
     dme_route_message(&request, &response, 0);
 }

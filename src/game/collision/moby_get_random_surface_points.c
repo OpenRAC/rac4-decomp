@@ -15,8 +15,8 @@ typedef struct {
     Vec position;
 } Moby;
 
-extern s32 func_0046C590(void *, void *);
-extern void func_00472798(vu0_q *, f32, f32);
+extern s32 moby_collect_volumes(void *, void *);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -91,13 +91,13 @@ s32 moby_get_random_surface_points(Moby *moby, vu0_q *points_out, s32 point_coun
     if (moby == 0 || points_out == 0) {
         return 0;
     }
-    count = func_0046C590(moby, (void *)0x70000000);
+    count = moby_collect_volumes(moby, (void *)0x70000000);
     points = (vu0_q *)0x70000000;
     if ((u32)(count - 1) >= 64 || mask == 0 || !(mask & (0xFFFFFFFFu << (32 - count) >> (32 - count)))) {
         for (n = 0; n < point_count; n++) {
             f32 size = moby->position.w * 0.0009765625f;
 
-            func_00472798(&points_out[n], size, size);
+            vector_random_speed(&points_out[n], size, size);
             points_out[n] = vu0_add_xyz(points_out[n], vu0_scale_xyz(*(vu0_q *)&moby->position, vu0_lit_x(0.0009765625f)));
         }
         return 0;
@@ -139,20 +139,20 @@ s32 moby_get_random_surface_points(Moby *moby, vu0_q *points_out, s32 point_coun
         b = &points[k * 2 + 1];
         last = vu0_lane_w(*b);
         if (last == 0.0f) {
-            func_00472798(&points_out[j], first, first);
+            vector_random_speed(&points_out[j], first, first);
             points_out[j] = vu0_add_xyz(points_out[j], *a);
         } else {
             near = weights[k].near;
             far = weights[k].far;
             part = rand_range(0.0f, weights[k].total);
             if (part < near) {
-                func_00472798(&points_out[j], first, first);
+                vector_random_speed(&points_out[j], first, first);
                 if (dot(vu0_sub_xyz(*b, *a), points_out[j]) > 0.0f) {
                     points_out[j] = vu0_scale_xyz(points_out[j], vu0_lit_x(-1.0f));
                 }
                 points_out[j] = vu0_add_xyz(points_out[j], *a);
             } else if (part - near < far) {
-                func_00472798(&points_out[j], last, last);
+                vector_random_speed(&points_out[j], last, last);
                 if (dot(vu0_sub_xyz(*b, *a), points_out[j]) < 0.0f) {
                     points_out[j] = vu0_scale_xyz(points_out[j], vu0_lit_x(-1.0f));
                 }

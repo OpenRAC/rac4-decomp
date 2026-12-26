@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -13,23 +14,23 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x24];
-    u16 f24;
+    u16 frame_stamp;
     u8 pad26[0x30 - 0x26];
 } TacticalCell;
 
 typedef void (*Type1Func)(u8 *, TacticalHit *);
 
 u16 D_0021E94C = 0;
-extern TacticalCell D_24F120[];
+extern TacticalCell tactical_cells_short[];
 
 extern unsigned int tactical_brush_get_handler(unsigned char *p);
 extern s32 tactical_cell_find(u16 bucket, s32 key, u16 *found);
-extern s32 func_L01_00571CE0(u16 *found, s32 key, f32 arg);
-extern s32 func_L01_00571B40(u16 idx, u16 val);
-extern int func_L01_00572020(u16 index, long flag);
+extern s32 tactical_cell_alloc(u16 *found, s32 key, f32 arg);
+extern s32 tactical_bucket_add_cell(u16 idx, u16 val);
+extern int tactical_cell_clear(u16 index, long flag);
 
 static inline TacticalCell *func_L01_005757E0_entry(u16 index) {
-    return &D_24F120[index];
+    return &tactical_cells_short[index];
 }
 
 /* For each 2-unit square inside the circle, finds or creates its tactical map cell, clears it
@@ -83,21 +84,21 @@ s32 tactical_map_paint_circle(u8 *brush, s32 keep, f32 x, f32 y, f32 radius, f32
                 continue;
             }
             if (tactical_cell_find(cell.bucket, cell.key, &cell.found) == 0) {
-                if (func_L01_00571CE0(&cell.found, cell.key, height) == 0) {
+                if (tactical_cell_alloc(&cell.found, cell.key, height) == 0) {
                     continue;
                 }
-                if (func_L01_00571B40(cell.bucket, cell.found) == 0) {
+                if (tactical_bucket_add_cell(cell.bucket, cell.found) == 0) {
                     continue;
                 }
                 if (tactical_cell_find(cell.bucket, cell.key, &cell.found) == 0) {
                     continue;
                 }
             }
-            if (keep == 0 && D_0021E94C != func_L01_005757E0_entry(cell.found)->f24) {
-                if (func_L01_00572020(cell.found, 1) == 0) {
+            if (keep == 0 && D_0021E94C != func_L01_005757E0_entry(cell.found)->frame_stamp) {
+                if (tactical_cell_clear(cell.found, 1) == 0) {
                     return 1;
                 }
-                func_L01_005757E0_entry(cell.found)->f24 = D_0021E94C;
+                func_L01_005757E0_entry(cell.found)->frame_stamp = D_0021E94C;
             }
             if (brush[0x10] != 0) {
                 cell.weight = 1.0f - cell.dist2 / radius2;

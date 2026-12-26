@@ -15,13 +15,13 @@ typedef struct Rect {
 } Rect;
 
 extern Manager gui_manager[];
-extern void *func_005010E0(void);
-extern s32 func_00448A68(s32);
-extern void *func_00448A20(s32);
+extern void *gui_manager_init(void);
+extern s32 viewport_layout_for_view(s32);
+extern void *viewport_get_record(s32);
 extern void gs_add_scissor(s32, s32, s32, s32);
-extern f32 ui_screen_width, ui_screen_height, D_00220AEC, D_00220AF0;
-extern Rect D_00335EE0[];
-/* Keep the retail gp-relative load. The strong definition is in src/pal/game/ui/gui/00502BB8.c. */
+extern f32 ui_screen_width, ui_screen_height, gui_clip_scale_x, gui_clip_scale_y;
+extern Rect gui_clip_rects[];
+/* Keep the retail gp-relative load. The strong definition is in src/pal/game/ui/gui/gui_clip_get_screen_bounds.c. */
 s32 gui_clip_depth __attribute__((weak)) = 0;
 
 /* Scales the current clip rectangle to screen units for the current view and sets it as the GS
@@ -34,12 +34,12 @@ void gui_clip_apply(void)
     Rect *t;
 
     if (!m->context)
-        m = func_005010E0();
+        m = gui_manager_init();
     state = m->context;
-    v = func_00448A20(func_00448A68(state ? state->index : -1));
-    t = &D_00335EE0[gui_clip_depth];
-    gs_add_scissor((s32)(t->x * ui_screen_width + v[0] * D_00220AEC),
-                  (s32)(t->z * ui_screen_width + v[0] * D_00220AEC),
-                  (s32)(t->y * ui_screen_height + v[2] * D_00220AF0),
-                  (s32)(t->w * ui_screen_height + v[2] * D_00220AF0));
+    v = viewport_get_record(viewport_layout_for_view(state ? state->index : -1));
+    t = &gui_clip_rects[gui_clip_depth];
+    gs_add_scissor((s32)(t->x * ui_screen_width + v[0] * gui_clip_scale_x),
+                  (s32)(t->z * ui_screen_width + v[0] * gui_clip_scale_x),
+                  (s32)(t->y * ui_screen_height + v[2] * gui_clip_scale_y),
+                  (s32)(t->w * ui_screen_height + v[2] * gui_clip_scale_y));
 }

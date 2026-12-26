@@ -7,13 +7,13 @@
  
 typedef struct {
     u64 ks[0x180 / 8];
-} KS_004DDC00;
+} DesKeySchedule;
 
 typedef struct {
-    KS_004DDC00 ks1;
-    KS_004DDC00 ks2;
-    KS_004DDC00 ks3;
-} EDE_004DDC00;
+    DesKeySchedule ks1;
+    DesKeySchedule ks2;
+    DesKeySchedule ks3;
+} TripleDesKeys;
 
 typedef struct {
     void *cipher;
@@ -25,13 +25,13 @@ typedef struct {
     s32 num;
     void *app_data;
     s32 key_len;
-    EDE_004DDC00 *cipher_data;
-} CTX_004DDC00;
+    TripleDesKeys *cipher_data;
+} CipherContext;
 
 extern void *libc_memcpy(void *, const void *, unsigned int);
 
 /* Copies inl bytes from in to out unless they are the same buffer. */
-void null_cipher_copy(CTX_004DDC00 *ctx, u8 *out, u8 *in, u32 inl) {
+void null_cipher_copy(CipherContext *ctx, u8 *out, u8 *in, u32 inl) {
     if (in != out) {
         libc_memcpy(out, in, inl);
     }

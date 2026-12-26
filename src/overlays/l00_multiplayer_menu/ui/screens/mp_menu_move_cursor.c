@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void func_L00_007647B0(s32);
+extern void mp_menu_play_sound(s32);
 
 typedef struct Part Part;
 typedef struct {
@@ -40,7 +40,7 @@ s32 mp_menu_move_cursor(Menu *menu, s32 dir, s32 lo, s32 hi) {
         state = menu->parts[next]->state;
         if (state != 0) {
             if (state != 1) {
-                func_L00_007647B0(3);
+                mp_menu_play_sound(3);
                 menu->parts[menu->cur]->vt->setMode(menu->parts[menu->cur], 2, 0);
                 menu->cur = next;
                 goto out;
@@ -48,7 +48,7 @@ s32 mp_menu_move_cursor(Menu *menu, s32 dir, s32 lo, s32 hi) {
         }
     }
     if (next < lo || next > hi) {
-        func_L00_007647B0(4);
+        mp_menu_play_sound(4);
     } else {
         state = menu->parts[next]->state;
         if (state != 0) {
@@ -56,7 +56,7 @@ s32 mp_menu_move_cursor(Menu *menu, s32 dir, s32 lo, s32 hi) {
                 goto out;
             }
         }
-        func_L00_007647B0(4);
+        mp_menu_play_sound(4);
     }
 out:
     return 1;

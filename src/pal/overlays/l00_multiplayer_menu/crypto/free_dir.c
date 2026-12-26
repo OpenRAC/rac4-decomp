@@ -15,10 +15,10 @@ typedef struct {
 } Obj;
 
 extern void crypto_free(void *);
-extern void func_L00_00517468(void *);
+extern void buf_mem_free_pal(void *);
 
 // Frees the object's table: each of its entries, the entry array, the extra buffer,
-// the owned object (through func_L00_00517468) and finally the table itself.
+// the owned object (through `buf_mem_free_pal`) and finally the table itself.
 void free_dir(Obj *obj)
 {
     Inner *p = obj->xC;
@@ -36,7 +36,7 @@ void free_dir(Obj *obj)
         crypto_free(p->xC);
     }
     if (p->x0 != NULL) {
-        func_L00_00517468(p->x0);
+        buf_mem_free_pal(p->x0);
     }
     crypto_free(p);
 }

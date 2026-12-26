@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
@@ -107,12 +108,12 @@ extern Rate seconds_per_frame;
 extern s32 game_frame_count;
 extern s32 level_game_time[];
 
-extern void func_00160FD8(void *);
+extern void voice_queue_advance(void *);
 extern void copy_aligned(void *, const void *, u32);
 extern f32 angle_distance(f32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
-extern vu0_q func_L00_005EE0F0(s32 *);
+extern vu0_q angles_unpack_bytes(s32 *);
 extern s32 hero_action_history_has(Hero *, s32, s32);
 
 /* Returns a vector made of two halves. */
@@ -254,7 +255,7 @@ void hero_net_remote_state_sync(Hero *hero) {
                     copy_aligned(to, packet->point, 0xC);
                     follow_state(hero, state);
                     copy_aligned(&packed, packet->angle, 4);
-                    *(vu0_q *)&angle = func_L00_005EE0F0(&packed);
+                    *(vu0_q *)&angle = angles_unpack_bytes(&packed);
                     angle.w = 0;
                     if (hero->state_type != 0xE && angle_distance(((f32 *)&hero->angle)[2], angle.z) > 229.18311f) {
                         look_along(hero, &angle);
@@ -314,7 +315,7 @@ void hero_net_remote_state_sync(Hero *hero) {
         }
         hero->net->frame++;
         if (hero->net->frame == 4) {
-            func_00160FD8(hero->net);
+            voice_queue_advance(hero->net);
             hero->packets++;
             if (hero->packets > 10) {
                 hero->ready = 1;

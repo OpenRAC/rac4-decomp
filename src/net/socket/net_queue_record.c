@@ -10,11 +10,11 @@ extern s32 func_01E9B460(s32, s32, s32);
 extern s32 net_send_ring;
 
 typedef struct { u8 *p; s32 len; } Pair;
-typedef struct { Pair data[8]; s32 f40; s32 f44; } Desc;
+typedef struct { Pair data[8]; s32 total_size; s32 segment_count; } SegmentList;
 
 /* Reserves room in the send ring for a header of the given size plus the segments in the list,
    copies them across any wrap and commits. Returns 0, or -0x222 when the ring is full. */
-s32 net_queue_record(u8 *header, s32 header_size, Desc *segments) {
+s32 net_queue_record(u8 *header, s32 header_size, SegmentList *segments) {
     s32 first, first_size, second, second_size;
     s32 rem;
     u8 *src;
@@ -23,7 +23,7 @@ s32 net_queue_record(u8 *header, s32 header_size, Desc *segments) {
     s32 n;
     s32 i;
 
-    if (net_ring_reserve(net_send_ring, header_size + segments->f40, &first, &first_size, &second, &second_size) != 0)
+    if (net_ring_reserve(net_send_ring, header_size + segments->total_size, &first, &first_size, &second, &second_size) != 0)
         return -0x222;
 
     src = header;
@@ -51,7 +51,7 @@ s32 net_queue_record(u8 *header, s32 header_size, Desc *segments) {
     }
 
     i = 0;
-    while (i < segments->f44) {
+    while (i < segments->segment_count) {
         src = segments->data[i].p;
         rem = segments->data[i].len;
         if (src != 0) {

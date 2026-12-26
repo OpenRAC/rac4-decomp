@@ -2,26 +2,26 @@
 
 // Call method +0xE8 of the object at +0xB0.
 
-typedef struct Type3 Type3;
+typedef struct Widget Widget;
 
-typedef struct Type2 {
+typedef struct WidgetMethods {
     char _p0[0xE8];
-    void (*fE8)(Type3 *arg0);
-} Type2;
+    void (*set_text)(Widget *arg0);
+} WidgetMethods;
 
-struct Type3 {
+struct Widget {
     char _p0[0x58];
-    Type2 *f58;
+    WidgetMethods *vtable;
 };
 
-typedef struct Type1 {
+typedef struct ButtonPromptScreen {
     char _p0[0xB4];
-    Type3 *fB0;
-} Type1;
+    Widget *fB0;
+} ButtonPromptScreen;
 
 /* Calls the +0xE8 method of the widget in slot 1 (+0xB4). */
-void func_L00_0072A150(Type1 *arg0) {
-    Type3 *o = arg0->fB0;
+void func_L00_0072A150(ButtonPromptScreen *arg0) {
+    Widget *o = arg0->fB0;
 
-    o->f58->fE8(o);
+    o->vtable->set_text(o);
 }

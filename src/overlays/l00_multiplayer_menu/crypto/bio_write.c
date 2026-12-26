@@ -12,13 +12,13 @@ struct Bio {
     BioMethod *vt;
     s64 (*cb)();
     s32 pad8;
-    s32 unkC;
+    s32 is_initialized;
     s32 pad10;
-    s32 unk14;
+    s32 flags;
     s32 pad18[5];
     s32 unk2C;
     s32 pad30[2];
-    s64 unk38;
+    s64 bytes_written;
 };
 
 void ERR_put_error(s32, s32, s32, s32, s32);
@@ -44,15 +44,15 @@ s32 bio_write(Bio *bio, s32 data, s32 len) {
             return ret;
         }
     }
-    if (bio->unkC == 0) {
+    if (bio->is_initialized == 0) {
         ERR_put_error(0x20, 0x6A, 0x6E, 0, 0);
         return -2;
     }
     ret = bio->vt->fn(bio, data, len);
     if (ret > 0) {
-        bio->unk38 += ret;
+        bio->bytes_written += ret;
     }
-    if (bio->unk14 & 0x10) {
+    if (bio->flags & 0x10) {
         ret = bio_ctrl(bio, 0xB, 0, 0);
         if (ret <= 0) {
             return ret;

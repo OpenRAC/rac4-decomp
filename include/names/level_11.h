@@ -2,6 +2,38 @@
 #ifndef NAMES_LEVEL_11_H
 #define NAMES_LEVEL_11_H
 
+#define is_multiplayer D_0021E694
+#define local_play_mode D_0021E698
+#define cup_list_saved_selection D_0021F204
+#define scroll_glow_pool_color D_00220E54
 #define meteor_list_head D_00220EA0
+#define meteor_queue_last_frame D_00220EA4
+#define draw_callbacks D_0022249C
+#define quad_corners D_00222510
+#define quad_colors D_00222514
+#define zero_vector D_00222550
+#define quad_colors_l11 D_L11_00222594__pal
+#define moby_array D_00222714
+#define moby_array_l11 D_L11_00222714
+#define cup_list_widgets D_00222BA0
+#define camera_view_axes D_0022CCA0
+#define video_setup_clip D_L11_0023C900
+#define video_setup_image D_L11_002402C0
+#define message_playback_state D_002477E0
+#define message_event_queue D_00247808
+#define texture_bank_gs_registers D_L11_00266460
+#define cup_list_menus D_0032FE58
+#define cup_list_entries D_003300B0
+#define hero_list D_00362BB8
+#define hero_list_l11 D_L11_00362BB8
+#define score_state_block D_L11_0038B580
+#define score_ready_row_points D_L11_0038BBCC
+#define meteor_trail_style_l11 D_L11_0039C8A8__pal
+#define meteor_trail_style D_L11_0039C928
+#define lightning_rod_arc_style D_0039CA10
+#define sweeping_arc_style D_0039CA70
+#define meteor_impact_trail_template D_003A0ED0
+#define billboard_corner_offsets D_003A4D30
+#define quad_texcoord_sets D_003A4D70
 
 #endif

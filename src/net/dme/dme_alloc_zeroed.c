@@ -90,9 +90,9 @@ struct DmeConnection {
     u8 pad474[0x38];
 };
 
-extern DmeTiming *D_001AF928[256];
+extern DmeTiming *dme_client_slots[256];
 extern DmeConnection *dme_connections[4];
-extern char D_00195DF0[];
+extern char str_rt_memory_allocate_failed[];
 extern s32 dme_heap_calloc(void **block, u64 size);
 extern void libc_printf(const char *message);
 
@@ -101,7 +101,7 @@ void *dme_alloc_zeroed(u32 size) {
     void *block = 0;
 
     if (dme_heap_calloc(&block, size)) {
-        libc_printf(D_00195DF0);
+        libc_printf(str_rt_memory_allocate_failed);
     }
     return block;
 }
@@ -110,10 +110,10 @@ void *dme_alloc_zeroed(u32 size) {
    failed allocation. */
 DmeTiming *dme_client_timing(s32 client) {
     if ((u32)client < 256) {
-        if (!D_001AF928[client]) {
-            D_001AF928[client] = dme_alloc_zeroed(sizeof(DmeTiming));
+        if (!dme_client_slots[client]) {
+            dme_client_slots[client] = dme_alloc_zeroed(sizeof(DmeTiming));
         }
-        return D_001AF928[client];
+        return dme_client_slots[client];
     }
     return 0;
 }

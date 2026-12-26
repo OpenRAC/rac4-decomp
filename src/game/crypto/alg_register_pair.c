@@ -1,16 +1,17 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/game.h"
-typedef struct { s32 a; s32 b; } S;
-s32 crypto_pool_alloc(s32, S **, s32);
-void entry_list_append(s32, s32, S *);
-extern char D_003CCEE0[];
-/* Allocates a two-word record holding first and second from the context and lists it under D_003CCEE0. */
+#include "names/game_data.h"
+typedef struct { s32 a; s32 b; } EntryPair;
+s32 crypto_pool_alloc(s32, EntryPair **, s32);
+void entry_list_append(s32, s32, EntryPair *);
+extern char alg_buffer_entry_type[];
+/* Allocates a two-word record holding first and second from the context and lists it under `alg_buffer_entry_type`. */
 void alg_register_pair(s32 context, s32 first, s32 second) {
-    S *record;
+    EntryPair *record;
     if (crypto_pool_alloc(context, &record, 8) == 0) {
         record->a = first;
         record->b = second;
-        entry_list_append(context, (s32)D_003CCEE0, record);
+        entry_list_append(context, (s32)alg_buffer_entry_type, record);
     }
 }

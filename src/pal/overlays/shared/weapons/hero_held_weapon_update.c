@@ -13,27 +13,27 @@ typedef struct {
 } Shape;
 
 typedef struct Moby {
-    vu0_q f0;
-    vu0_q f10;
-    u8 f20;
+    vu0_q bounding_sphere;
+    vu0_q position;
+    u8 state;
     u8 pad21[3];
-    Shape *f24;
+    Shape *class_data;
     u8 pad28[9];
     u8 f31;
     u8 pad32[2];
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0x48 - 0x36];
     s32 f48;
     u8 pad4C[8];
-    u8 f54;
-    u8 f55;
+    u8 anim_id;
+    u8 anim_flags;
     u8 pad56[0xA8 - 0x56];
-    void (*fA8)(struct Moby *);
+    void (*update_function)(struct Moby *);
     u8 padAC[0xBC - 0xAC];
-    s16 fBC;
+    s16 class_id;
     u8 padBE[2];
-    vu0_q fC0[3];
-    f32 fF0[4];
+    vu0_q basis[3];
+    f32 rotation[4];
 } Moby;
 
 typedef struct {
@@ -57,29 +57,29 @@ typedef struct {
     u8 pad01A0[0x1B4 - 0x1A0];
     f32 f1B4;
     u8 pad01B8[0x38C - 0x1B8];
-    s32 f38C;
+    s32 anim_layer_frames;
     u8 pad0390[0x590 - 0x390];
     vu0_q f590[3];
-    vu0_q f5C0;
+    vu0_q gun_forward;
     vu0_q f5D0;
     u8 pad05E0[0x660 - 0x5E0];
-    vu0_q f660[4];
+    vu0_q hand_matrix[4];
     u8 pad06A0[0x1930 - 0x6A0];
-    vu0_q f1930;
+    vu0_q held_item_quat;
     u8 pad1940[0x10];
-    vu0_q f1950;
+    vu0_q view_position;
     u8 pad1960[0x10];
     vu0_q f1970[3];
-    vu0_q f19A0;
+    vu0_q eye_position;
     u8 pad19B0[0x1A80 - 0x19B0];
-    vu0_q f1A80;
+    vu0_q aim_point;
     u8 pad1A90[0x1AE0 - 0x1A90];
-    s32 f1AE0;
+    s32 view_mode;
     f32 f1AE4;
-    f32 f1AE8;
+    f32 weapon_pullback;
     f32 f1AEC;
-    f32 f1AF0;
-    f32 f1AF4;
+    f32 weapon_bob_phase;
+    f32 weapon_bob_rate;
     u8 pad1AF8[0x1B10 - 0x1AF8];
     vu0_q f1B10[4];
     vu0_q f1B50[4];
@@ -93,9 +93,9 @@ typedef struct {
     u8 pad25C8[4];
     s32 state;
     u8 pad25D0[0x2663 - 0x25D0];
-    u8 f2663;
+    u8 weapons_disabled;
     u8 pad2664[0x266D - 0x2664];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x2EE8 - 0x266E];
     Moby *carried_moby;
     u8 pad2EEC[4];
@@ -103,7 +103,7 @@ typedef struct {
     u8 pad2EF4[8];
     View *view;
     u8 pad2F00[0x10];
-    s32 f2F10;
+    s32 player_index;
 } Player;
 
 extern s32 D_001721F4[];
@@ -117,40 +117,40 @@ extern Rate seconds_per_frame;
 extern Rate seconds_per_frame_squared;
 extern s32 is_multiplayer;
 extern u8 D_L00_00220574[8];
-extern f32 D_L00_002206D8[2];
+extern f32 hero_held_weapon_sway_rates[2];
 extern Moby *D_00239858[];
 extern vu0_q coll_hit_point[];
 extern Pose carried_hand_pose;
 
 extern f32 math_sin(f32);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern void moby_update_bounds(Moby *);
-extern void func_00474260(Moby *, s32, s32, s32, f32);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_00477680__pal(vu0_q *, void *);
-extern void func_005179B0(Player *);
+extern void matrix_get_euler_angles_pal(vu0_q *, void *);
+extern void hero_cancel_weapon_action(Player *);
 extern s32 func_00523B98(Player *, s32, s32, s32);
 extern s32 func_00526388(Player *);
 extern Item *func_0054A290__pal(s32, s32);
-extern s32 func_L00_005EACE0(View *, vu0_q *, s32, Moby *, s32);
-extern s32 func_L00_006CF328(Player *, s32);
+extern s32 coll_line_if_near(View *, vu0_q *, s32, Moby *, s32);
+extern s32 hero_weapon_is_usable(Player *, s32);
 extern void hero_held_moby_set_drawn(Player *, Moby *);
 
 /* Runs the update of an object in the player's hand, or only notes that it was left out. */
 static __inline__ void run(Player *p, Moby *moby) {
     D_L00_00220574[7] = 0;
-    if (D_L00_00220574[2] == 0 || (p->f2F10 & 7) == (game_frame_count & 7) || p->f266D != 0 || func_00523B98(p, 0, 1, 0) != 0 ||
-        func_L00_006CF328(p, 0) != 0 || moby->fBC == 0x18DF)
-        moby->fA8(moby);
+    if (D_L00_00220574[2] == 0 || (p->player_index & 7) == (game_frame_count & 7) || p->is_local != 0 || func_00523B98(p, 0, 1, 0) != 0 ||
+        hero_weapon_is_usable(p, 0) != 0 || moby->class_id == 0x18DF)
+        moby->update_function(moby);
     else
         D_L00_00220574[7] = 1;
     if (D_L00_00220574[7] != 0) {
-        if (p->f38C >= 18)
-            func_005179B0(p);
-        if (moby->f55 & 2) {
-            if (moby->f54 != 1 && moby->f24->fC >= 2)
-                func_00474260(moby, 1, 2, 0, 0.0f);
+        if (p->anim_layer_frames >= 18)
+            hero_cancel_weapon_action(p);
+        if (moby->anim_flags & 2) {
+            if (moby->anim_id != 1 && moby->class_data->fC >= 2)
+                moby_set_anim_flags(moby, 1, 2, 0, 0.0f);
             else if (is_multiplayer == 1)
                 moby->f48 = 0;
         }
@@ -259,9 +259,9 @@ static __inline__ void copy_rows(vu0_q *out, const vu0_q *in) {
 }
 
 static __inline__ void copy_axes(Moby *to, const Moby *from) {
-    to->fC0[0] = from->fC0[0];
-    to->fC0[1] = from->fC0[1];
-    to->fC0[2] = from->fC0[2];
+    to->basis[0] = from->basis[0];
+    to->basis[1] = from->basis[1];
+    to->basis[2] = from->basis[2];
 }
 
 static __inline__ void turn_point(vu0_q *out, vu0_q v, const vu0_q *m) {
@@ -320,30 +320,30 @@ static __inline__ void copy_matrix(vu0_q *out, const vu0_q *in) {
 void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
     if (moby == 0)
         return;
-    moby->f34 |= 0x41;
-    if (moby->fBC == 0x23FA) {
+    moby->mode_flags |= 0x41;
+    if (moby->class_id == 0x23FA) {
         hero_held_moby_set_drawn(p, moby);
-        if (p->f1AE0 != 2 && p->carried_moby == 0)
-            moby->f34 &= ~0x41;
+        if (p->view_mode != 2 && p->carried_moby == 0)
+            moby->mode_flags &= ~0x41;
         if (p->carried_moby == 0)
             return;
     } else if (p->weapon_id == 15) {
         if (p->state == 0x91 || p->state == 0x13 || p->state == 0x14) {
             moby->f31 = 0;
-            moby->f34 |= 1;
-            if (moby->fA8 != 0)
+            moby->mode_flags |= 1;
+            if (moby->update_function != 0)
                 run(p, moby);
             moby_update_bounds(moby);
             return;
         }
-        moby->f34 &= ~1;
+        moby->mode_flags &= ~1;
         moby->f31 = 1;
     }
-    if (p->f1AE0 != 2) {
-        if (moby->fA8 != 0)
+    if (p->view_mode != 2) {
+        if (moby->update_function != 0)
             run(p, moby);
         if (p->carried_moby == 0)
-            moby->f34 &= ~0x41;
+            moby->mode_flags &= ~0x41;
         moby_update_bounds(moby);
         return;
     }
@@ -360,10 +360,10 @@ void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
             pose = &carried_hand_pose;
         drop = D_001721F4[0] == 2 ? 0.1f : 0.15f;
         copy_rows(m, p->f1970);
-        m[3] = p->f19A0;
+        m[3] = p->eye_position;
         ((f32 *)&m[3])[3] = 1.0f;
         point = pose->place;
-        move_by(&point, vu0_join(vu0_load_xy(p->f1AE8, 0.05f), vu0_z_float(-drop)));
+        move_by(&point, vu0_join(vu0_load_xy(p->weapon_pullback, 0.05f), vu0_z_float(-drop)));
         if (p->state == 2) {
             f32 step = p->time_scale;
 
@@ -372,71 +372,71 @@ void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
              * needs no unit). The empty asm lands behind the compare and ends reorg's search there; it emits nothing. */
             __asm__("" : "=f"(step) : "0"(step));
             if (p->f1B4 > 0.02f)
-                step = sway(D_L00_002206D8[1], step);
+                step = sway(hero_held_weapon_sway_rates[1], step);
             else
-                step = sway(D_L00_002206D8[0], step);
-            func_00476080(&p->f1AF4, step, accel(25.132742f, p->time_scale));
-            p->f1AF0 = func_00454328(p->f1AF0, p->f1AF4);
+                step = sway(hero_held_weapon_sway_rates[0], step);
+            func_00476080(&p->weapon_bob_rate, step, accel(25.132742f, p->time_scale));
+            p->weapon_bob_phase = angle_add_pal(p->weapon_bob_phase, p->weapon_bob_rate);
         }
-        at = vu0_add_z(point, vu0_float_x(math_sin(p->f1AF0) * 0.02f));
-        turn_point(&moby->f10, at, m);
+        at = vu0_add_z(point, vu0_float_x(math_sin(p->weapon_bob_phase) * 0.02f));
+        turn_point(&moby->position, at, m);
         if (!func_00526388(p))
-            move_by(&moby->f10, p->f190);
+            move_by(&moby->position, p->f190);
         euler_basis(rows, pose->angle);
         vu0_store_unit(&rows[3]);
-        turn_rows(moby->fC0, rows, m);
-        func_00477680__pal(moby->fC0, moby->fF0);
-        p->f1930 = euler_quat(moby->fF0);
-        ((s32 *)moby->fC0)[3] = 0;
-        ((s32 *)moby->fC0)[7] = 0;
-        ((s32 *)moby->fC0)[11] = 0;
-        if (p->f2663 != 0) {
+        turn_rows(moby->basis, rows, m);
+        matrix_get_euler_angles_pal(moby->basis, moby->rotation);
+        p->held_item_quat = euler_quat(moby->rotation);
+        ((s32 *)moby->basis)[3] = 0;
+        ((s32 *)moby->basis)[7] = 0;
+        ((s32 *)moby->basis)[11] = 0;
+        if (p->weapons_disabled != 0) {
             moby->f31 = 0;
-            moby->f34 |= 1;
+            moby->mode_flags |= 1;
         } else {
-            moby->f34 &= ~0x41;
+            moby->mode_flags &= ~0x41;
         }
         moby_update_bounds(moby);
         if (p->carried_moby != 0) {
-            if (moby->f54 == 3 || moby->f54 == 4 || moby->f54 == 5 || moby->f54 == 10) {
-                vu0_q *hand = p->f660;
+            if (moby->anim_id == 3 || moby->anim_id == 4 || moby->anim_id == 5 || moby->anim_id == 10) {
+                vu0_q *hand = p->hand_matrix;
 
-                p->carried_moby->f10 = hand[3];
-                copy_rows(p->carried_moby->fC0, hand);
+                p->carried_moby->position = hand[3];
+                copy_rows(p->carried_moby->basis, hand);
             } else {
-                p->carried_moby->f10 = moby->f10;
+                p->carried_moby->position = moby->position;
                 copy_axes(p->carried_moby, moby);
             }
             if (p->state != 0x2B) {
-                p->carried_moby->f34 &= ~1;
+                p->carried_moby->mode_flags &= ~1;
                 p->carried_moby->f31 = 1;
                 moby->f31 = 0;
-                moby->f34 |= 1;
+                moby->mode_flags |= 1;
             }
             moby_update_bounds(p->carried_moby);
             moby_update_bounds(moby);
         }
         if (((u8)game_frame_count ^ 1) & 1) {
-            f32 size = ((f32 *)&moby->f0)[3] * 0.0009765625f;
+            f32 size = ((f32 *)&moby->bounding_sphere)[3] * 0.0009765625f;
             f32 near, far;
             vu0_q *axes;
             vu0_q to;
 
-            at = vu0_scale_xyz(moby->f0, vu0_float_x(0.0009765625f));
-            axes = moby->fC0;
+            at = vu0_scale_xyz(moby->bounding_sphere, vu0_float_x(0.0009765625f));
+            axes = moby->basis;
             to = vu0_resize_copy(axes[1], size * -1.2f);
             far = near = 0.0f;
             to = vu0_add_xyz(to, at);
-            if (func_L00_005EACE0(p->view, &to, 0, p->own_moby, 0) != 0) {
+            if (coll_line_if_near(p->view, &to, 0, p->own_moby, 0) != 0) {
                 Moby *hit = D_00239858[0];
 
-                if (hit == 0 || hit->f20 == 0xFE || hit->f20 == 0xFD ||
-                    (hit->f20 != 0xFE && (hit->f20 != 0xFD && hit->fBC != 0x1099)))
+                if (hit == 0 || hit->state == 0xFE || hit->state == 0xFD ||
+                    (hit->state != 0xFE && (hit->state != 0xFD && hit->class_id != 0x1099)))
                     near = distance(coll_hit_point[0], at);
             }
             if (near > 0.0f || far > 0.0f) {
                 f32 width = 1.2f;
-                f32 back = p->f1AE8 - size / width + (far > near ? far : near);
+                f32 back = p->weapon_pullback - size / width + (far > near ? far : near);
 
                 back = back < 0.0f ? back : 0.0f;
                 p->f1AEC = back > -1.5f ? back : -1.5f;
@@ -444,11 +444,11 @@ void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
                 p->f1AEC = 0.0f;
             }
         }
-        math_approach_accel(&p->f1AE8, &p->f1AE4, p->f1AEC, accel(15.0f, p->time_scale), accel(15.0f, p->time_scale),
+        math_approach_accel(&p->weapon_pullback, &p->f1AE4, p->f1AEC, accel(15.0f, p->time_scale), accel(15.0f, p->time_scale),
                       speed(5.0f, p->time_scale));
-        if (p->f1AE0 == 2) {
+        if (p->view_mode == 2) {
             copy_rows(p->f590, m);
-            p->f5C0 = m[0];
+            p->gun_forward = m[0];
             p->f5D0 = p->view->f10;
         } else {
             vu0_q *axes;
@@ -456,32 +456,32 @@ void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
 
             at = upward();
             axes = p->f590;
-            front = unit_of(vu0_sub_xyz(p->f1A80, p->f1950));
+            front = unit_of(vu0_sub_xyz(p->aim_point, p->view_position));
             side = unit_of(cross(at, front));
             set_axes(axes, front, side, cross(front, side));
-            func_00477680__pal(p->f590, &p->f5D0);
-            p->f5C0 = p->f590[0];
+            matrix_get_euler_angles_pal(p->f590, &p->f5D0);
+            p->gun_forward = p->f590[0];
         }
-        if (moby->fA8 != 0)
+        if (moby->update_function != 0)
             run(p, moby);
         if (p->weapon_id == 2 && p->second_weapon_moby != 0)
             run(p, p->second_weapon_moby);
         {
             vu0_q *place = p->f1B10;
 
-            copy_matrix(place, moby->fC0);
-            place[3] = moby->f10;
+            copy_matrix(place, moby->basis);
+            place[3] = moby->position;
             if (p->carried_moby != 0) {
-                copy_matrix(place, p->carried_moby->fC0);
-                place[3] = p->carried_moby->f10;
+                copy_matrix(place, p->carried_moby->basis);
+                place[3] = p->carried_moby->position;
             }
             if (p->weapon_id == 2) {
                 vu0_q *second = p->f1B50;
 
-                copy_matrix(place, p->weapon_moby->fC0);
-                place[3] = p->weapon_moby->f10;
-                copy_matrix(second, p->second_weapon_moby->fC0);
-                second[3] = p->second_weapon_moby->f10;
+                copy_matrix(place, p->weapon_moby->basis);
+                place[3] = p->weapon_moby->position;
+                copy_matrix(second, p->second_weapon_moby->basis);
+                second[3] = p->second_weapon_moby->position;
             }
         }
     }

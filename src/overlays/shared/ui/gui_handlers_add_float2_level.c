@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 typedef s32 (*Callback)(f32, f32, void *);
 typedef struct {
@@ -10,16 +11,16 @@ typedef struct {
     s32 count;
     GuiHandlerEntry entries[8];
 } GuiHandlerTable;
-u8 D_0022338A = 0;
-extern Callback func_L00_0069FE90(GuiHandlerTable *, u32);
+u8 gui_handlers_float2_removed_marker = 0;
+extern Callback gui_handlers_find_float2_level(GuiHandlerTable *, u32);
 /* Registers a handler for a type id in an 8-slot hashed table, reusing empty or removed slots.
    Returns 1 when added, or 0 when the table is full or already has the id. */
 s32 gui_handlers_add_float2_level(GuiHandlerTable *table, u32 type_id, Callback handler)
 {
-    if (table->count < 8 && !func_L00_0069FE90(table, type_id)) {
+    if (table->count < 8 && !gui_handlers_find_float2_level(table, type_id)) {
         s32 i = 0;
         char *values = (char *)table + 12;
-        Callback sentinel = (Callback)&D_0022338A;
+        Callback sentinel = (Callback)&gui_handlers_float2_removed_marker;
         char *keys = (char *)table + 8;
         u32 probe = type_id & 7;
         for (; i < 8; i++, probe += 0x13D573) {

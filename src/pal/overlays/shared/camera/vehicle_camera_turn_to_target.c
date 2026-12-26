@@ -45,7 +45,7 @@ typedef struct {
     vu0_q axes[3];
     vu0_q position;
     u8 pad40[0x30];
-    u8 *f70;
+    u8 *follow_data;
     u8 pad74[0x10];
     s16 row;
     u8 pad86[0xE];
@@ -77,16 +77,16 @@ typedef struct {
 } Hook;
 
 extern CameraRow *D_L01_00222A90;
-extern Settings D_00171DB8;
+extern Settings game_settings;
 extern s32 camera_invert_yaw[][10];
 extern f32 D_L04_003A55B0[];
-extern Player *func_00511CC0(s32);
+extern Player *local_hero_get_pal(s32);
 extern Vehicle *func_L01_006B3F70(Moby *);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_00454328(f32, f32);
-extern Hook *func_0046DD08(s32, s32, s32);
+extern f32 angle_add_pal(f32, f32);
+extern Hook *class_vtable_get_pal(s32, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
-extern void func_0043A710(s32, s32, s32, f32, f32, f32, f32);
+extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -141,10 +141,10 @@ void vehicle_camera_turn_to_target(Camera *camera) {
     view = 80.0f;
     vars = D_L01_00222A90[camera->row].vars;
     offset = 0;
-    hero = func_00511CC0(player);
+    hero = local_hero_get_pal(player);
     xy = vu0_pair_const_q(0, 0);
     up = vu0_join(xy, vu0_pair_const_q(0x3F800000, 0));
-    height = (f32 *)(camera->f70 + 0x90);
+    height = (f32 *)(camera->follow_data + 0x90);
     target = vars->target[player];
     if (target != 0) {
         Vehicle *vehicle;
@@ -156,7 +156,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
         kind = *vehicle->kind;
         if (kind == steered) {
             s32 index = hero->index;
-            s32 set = D_00171DB8.invert[index];
+            s32 set = game_settings.invert[index];
             f32 gain = 0.012f;
             f32 sign = 1.0f;
             f32 stick, goal;
@@ -178,9 +178,9 @@ void vehicle_camera_turn_to_target(Camera *camera) {
             }
             offset = 0;
             game_spring(&vars->side[player], &vars->side_speed[player], goal, gain * 1.44f, 0.57600003f, 0.120000005f);
-            offset = level_offset(offset, sc, func_00454328(target->heading, 1.5707964f), vars->side[player]);
+            offset = level_offset(offset, sc, angle_add_pal(target->heading, 1.5707964f), vars->side[player]);
         } else if (kind == 0) {
-            f32 speed = func_0046DD08(moby->kind, 0, 8)->speed(moby) * 0.020000001f;
+            f32 speed = class_vtable_get_pal(moby->kind, 0, 8)->speed(moby) * 0.020000001f;
 
             if (speed < vehicle->speed && vars->last_speed[player] <= vehicle->speed) {
                 func_00476080(&vars->view[player], 97.0f, 0.34906587f);
@@ -193,7 +193,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
     } else {
         moby = hero->moby;
     }
-    func_0043A710(camera->player, 0, 0, view * 0.017453292f, 0.005f, 0.2f, 0.0f);
+    camera_set_fov(camera->player, 0, 0, view * 0.017453292f, 0.005f, 0.2f, 0.0f);
     aim = vu0_set_z(moby->position, vu0_load_x(*(f32 *)((u8 *)vars + (camera->player << 2) + 0xE0)));
     aim = vu0_add_z(aim, vu0_load_x(*height));
     look(camera->axes, camera->position, vu0_add_xyz(aim, offset), up);

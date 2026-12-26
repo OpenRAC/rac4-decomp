@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_41.h"
 typedef struct L41DescriptorState {
     u8 unknown00[0x64];
     f32 value64;
@@ -19,9 +20,9 @@ typedef struct L41DescriptorObject {
     L41DescriptorState *state;
 } L41DescriptorObject;
 
-extern L41DescriptorObject *D_L41_00221960;
+extern L41DescriptorObject *hill_moby_l41;
 
-L41DescriptorObject *D_L41_00221960 = NULL;
+L41DescriptorObject *hill_moby_l41 = NULL;
 
 s64 func_L41_004469F8(void);
 
@@ -44,7 +45,7 @@ extern s32 lerp_int(s32 first, s32 last, f32 fraction);
 /* Fade the descriptor output over the eight units beyond its inner radius. */
 s32 func_L41_00445820(void)
 {
-    L41DescriptorObject *object = D_L41_00221960;
+    L41DescriptorObject *object = hill_moby_l41;
     L41DescriptorState *state;
     vu0_q scratch[2], ones, delta, sum;
     f32 distance, fraction;

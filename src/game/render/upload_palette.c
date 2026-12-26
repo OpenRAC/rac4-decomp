@@ -14,8 +14,8 @@ void copy_aligned(unsigned int arg0, unsigned int arg1, int arg2);
 void func_004E7B88(void);
 extern int vram_alloc_ptr;
 extern int display_list_cursor;
-extern u8 D_003DA570[];
-extern u8 D_003DA5E0[];
+extern u8 gs_small_palette_upload_packet[];
+extern u8 gs_palette_upload_packet[];
 /* Queues the upload of a palette to video memory and returns its block address. Format 20 takes
    256 bytes, any other 1024. */
 int upload_palette(int source, int pixel_format)
@@ -27,12 +27,12 @@ int upload_palette(int source, int pixel_format)
   block = vram_alloc_ptr >> 8;
   if ( pixel_format == 20 )
   {
-    copy_aligned(display_list_cursor, (unsigned int)&D_003DA570, 112);
+    copy_aligned(display_list_cursor, (unsigned int)&gs_small_palette_upload_packet, 112);
     vram_alloc_ptr += 256;
   }
   else
   {
-    copy_aligned(display_list_cursor, (unsigned int)&D_003DA5E0, 112);
+    copy_aligned(display_list_cursor, (unsigned int)&gs_palette_upload_packet, 112);
     vram_alloc_ptr += 1024;
   }
 

@@ -7,17 +7,17 @@ typedef struct {
     u8 pad616;
     u8 f617;
     u8 f618;
-} State;
+} TurretVars;
 
 typedef struct {
     u8 pad00[0xAC];
-    State *state;
+    TurretVars *state;
 } Object;
 
 /* Answers one yes/no question, chosen by kind, about the object's state. */
 s32 func_L01_0045B578(Object *object, s32 kind)
 {
-    State *state = object->state;
+    TurretVars *state = object->state;
 
     switch (kind) {
     case 0:

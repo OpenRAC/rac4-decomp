@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/core.h"
 
-extern s32 func_00126FD0(s32, void *);
+extern s32 deci2_call(s32, void *);
 
 typedef struct { s32 a; s32 b; u32 c; } Args;
 
@@ -13,5 +13,5 @@ s32 isceDeci2ExSend(s32 socket, s32 buffer, u16 length) {
     t.a = socket;
     t.b = buffer;
     t.c = length;
-    return func_00126FD0(-6, &t);
+    return deci2_call(-6, &t);
 }

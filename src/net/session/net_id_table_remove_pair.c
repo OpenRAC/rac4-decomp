@@ -2,13 +2,13 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u16 id; u16 f2; } IdEntry;
-typedef struct { s32 f0; u32 n; IdEntry *ids; } IdTable;
+typedef struct { u16 id; u16 f2; } NetIdEntry;
+typedef struct { s32 f0; u32 n; NetIdEntry *ids; } NetIdTable;
 extern s32 net_id_table_create(void **arg0);
 extern void net_id_table_erase(s32 idx, void *p);
 
 /* Erases the entry at index arg0 when it holds id `id`. Returns 0, or 0xDAC2 when it does not. */
-s32 net_id_table_remove_pair(u32 index, u32 id, IdTable *table) {
+s32 net_id_table_remove_pair(u32 index, u32 id, NetIdTable *table) {
     if (table == 0) {
         net_id_table_create((void **)&table);
     }

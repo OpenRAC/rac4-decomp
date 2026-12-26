@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 #include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q velocity;
@@ -13,17 +14,17 @@ typedef struct {
 typedef struct Moby {
     u8 pad00[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xAC - 0x21];
     Vars *vars;
     u8 padB0[0xB8 - 0xB0];
     struct Moby *owner;
-    s16 fBC;
+    s16 class_id;
 } Moby;
 
 typedef struct {
     u8 pad00[0x18];
-    Moby *f18;
+    Moby *moby;
 } Hit;
 
 typedef struct {
@@ -46,29 +47,29 @@ typedef struct {
 } Sprites;
 
 extern Hit trace_result;
-extern vu0_q D_00239860[];
+extern vu0_q collision_hit_point[];
 extern vu0_q coll_normal[];
-extern Sprites D_00298A58;
+extern Sprites particle_texture_table;
 extern s32 D_00223220[2];
 extern s32 D_L01_00222B98;
 s32 D_L01_00221F80[3] = { 4, 20, 2 };
 s32 D_L01_00221F90[3] = { 14, 40, 8 };
 
-extern void func_L01_00596FA8(void *, Moby *, s32, f32);
+extern void damage_record_init_level(void *, Moby *, s32, f32);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F70(void);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00472E40(s32);
-extern void func_00473078(vu0_q *, f32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_angle_pal(void);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 rand_below_pal(s32);
+extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern Particle *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_0046C6B0(Moby *);
-extern void func_00449A28(void *, void (*)(Moby *), Moby *);
-extern void func_L01_004BC518(Moby *);
+extern void moby_delete_pal(Moby *);
+extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
+extern void moby_draw_turning_glow(Moby *);
 
 /* Sets how a spark is drawn. */
 static __inline__ void set_blend(Particle *spark, u8 blend) {
@@ -87,7 +88,7 @@ static __inline__ s32 pal_frames(s32 n) {
 static __inline__ s32 is_pod(Moby *m) {
     s32 r = 0;
 
-    if (m != 0 && m->f20 != 0xFE && m->f20 != 0xFD && (m->fBC == 0x186D || m->fBC == 0x10A9)) {
+    if (m != 0 && m->state != 0xFE && m->state != 0xFD && (m->class_id == 0x186D || m->class_id == 0x10A9)) {
         r = 1;
     }
     return (u8)r;
@@ -95,7 +96,7 @@ static __inline__ s32 is_pod(Moby *m) {
 
 /* Whether m is in the given state. */
 static __inline__ s32 in_state(Moby *m, s32 state) {
-    return m->f20 == state;
+    return m->state == state;
 }
 
 /* Tests the line between two points for a team and wakes a pod that it hits. */
@@ -105,8 +106,8 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     func_004EF038(team);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(trace_result.f18) && in_state(trace_result.f18, 3)) {
-            func_00474368(trace_result.f18, 4, -1);
+        if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
+            func_00474368(trace_result.moby, 4, -1);
         }
     }
     func_004EF188();
@@ -124,7 +125,7 @@ void func_L01_004BB768(Moby *moby) {
 
     previous = moby->position;
     moby->position = vu0_add_xyz(moby->position, moby->vars->velocity);
-    func_L01_00596FA8(&record, moby->owner, 1, moby->vars->damage);
+    damage_record_init_level(&record, moby->owner, 1, moby->vars->damage);
     if (trace(&previous, &moby->position, 0, moby->owner, &record, -1)) {
         vu0_q drift, start;
 
@@ -133,99 +134,99 @@ void func_L01_004BB768(Moby *moby) {
         for (n = 0; n < 48; n++) {
             f32 turn, x;
 
-            func_00472EB8(0.0f, 0.5f);
-            turn = func_00472EB8(2.0f, 8.0f) * 0.020000001f;
-            x = func_00472F70();
-            func_004FF8C0(D_00223220, turn, x, func_00472F70());
-            func_00472EB8(-0.2f, 0.2f);
-            func_00472EB8(0.1f, 0.2f);
-            pal_frames(func_00472E70(D_L01_00221F80[0], D_L01_00221F90[0]));
-            pal_frames(func_00472E70(D_L01_00221F80[1], D_L01_00221F90[1]));
-            pal_frames(func_00472E70(D_L01_00221F80[2], D_L01_00221F90[2]));
-            func_00473078(&drift, 0.035f, 0.05f);
+            rand_range_pal(0.0f, 0.5f);
+            turn = rand_range_pal(2.0f, 8.0f) * 0.020000001f;
+            x = rand_angle_pal();
+            vector_from_angles_pal(D_00223220, turn, x, rand_angle_pal());
+            rand_range_pal(-0.2f, 0.2f);
+            rand_range_pal(0.1f, 0.2f);
+            pal_frames(rand_int_pal(D_L01_00221F80[0], D_L01_00221F90[0]));
+            pal_frames(rand_int_pal(D_L01_00221F80[1], D_L01_00221F90[1]));
+            pal_frames(rand_int_pal(D_L01_00221F80[2], D_L01_00221F90[2]));
+            vector_random_speed_pal(&drift, 0.035f, 0.05f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
-                start = vu0_add_xyz(way, D_00239860[0]);
+                start = vu0_add_xyz(way, collision_hit_point[0]);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f5C;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f5C;
             }
-            func_00473078(&drift, 0.01f, 0.04f);
+            vector_random_speed_pal(&drift, 0.01f, 0.04f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
-                start = vu0_add_xyz(way, D_00239860[0]);
+                start = vu0_add_xyz(way, collision_hit_point[0]);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f1A4;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f1A4;
             }
-            func_00473078(&drift, 0.01f, 0.03f);
+            vector_random_speed_pal(&drift, 0.01f, 0.03f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
-                start = vu0_add_xyz(way, D_00239860[0]);
+                start = vu0_add_xyz(way, collision_hit_point[0]);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f88;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f88;
             }
         }
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
     } else {
         vu0_q drift, start;
 
         reach = vu0_const_x(0x41200000);
         for (i = 0; i < 2; i++) {
-            func_00473078(&drift, 0.035f, 0.05f);
+            vector_random_speed_pal(&drift, 0.035f, 0.05f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
                 start = vu0_add_xyz(way, moby->position);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f5C;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f5C;
             }
         }
         for (j = 0; j < 2; j++) {
-            func_00473078(&drift, 0.01f, 0.04f);
+            vector_random_speed_pal(&drift, 0.01f, 0.04f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
                 start = vu0_add_xyz(way, moby->position);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f1A4;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f1A4;
             }
         }
         for (k = 0; k < 2; k++) {
-            func_00473078(&drift, 0.01f, 0.03f);
+            vector_random_speed_pal(&drift, 0.01f, 0.03f);
             {
                 vu0_q way = drift;
 
                 way = vu0_scale_xyz(way, reach);
                 start = vu0_add_xyz(way, moby->position);
             }
-            spark = func_L00_0061AB40(&start, &drift, pal_frames(func_00472E70(10, 30)), 0x308020, func_00472E70(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.0096f);
+            spark = func_L00_0061AB40(&start, &drift, pal_frames(rand_int_pal(10, 30)), 0x308020, rand_int_pal(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.0096f);
             if (spark != 0) {
-                set_blend(spark, func_00472E40(2) ? 0x48 : 0x44);
-                spark->sprite = *D_00298A58.f88;
+                set_blend(spark, rand_below_pal(2) ? 0x48 : 0x44);
+                spark->sprite = *particle_texture_table.f88;
             }
         }
-        func_00449A28(&D_L01_00222B98, func_L01_004BC518, moby);
+        callback_list_append_pal(&D_L01_00222B98, moby_draw_turning_glow, moby);
     }
 }

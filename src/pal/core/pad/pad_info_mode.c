@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -24,7 +25,7 @@ typedef struct {
     u8 pad73[0x80 - 0x73];
 } PadSnapshot;
 
-extern PadSlot D_001AF090[2][4];
+extern PadSlot pad_port_states[2][4];
 extern PadSnapshot *pad_get_dma_data(s32 port, s32 slot, PadSnapshot *out);
 
 /* Returns controller mode information selected by `field`: 1 the current mode id, 2 the current
@@ -34,7 +35,7 @@ s32 pad_info_mode(s32 port, s32 slot, s32 field, s32 index)
 {
     PadSnapshot pad;
 
-    if (!D_001AF090[port][slot].open) {
+    if (!pad_port_states[port][slot].open) {
         return 0;
     }
     pad_get_dma_data(port, slot, &pad);

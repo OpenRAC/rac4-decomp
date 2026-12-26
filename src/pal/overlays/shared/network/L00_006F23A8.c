@@ -2,7 +2,7 @@
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-void func_0051B910(void *);
+void hero_release_attachment(void *);
 void hero_teleport(void *, void *, void *, s32, s32, s32, s32, s32);
 void hero_find_swingshot_target(void *, s32);
 
@@ -24,7 +24,7 @@ void func_L00_006F23A8(u8 *arg0, s32 arg1) {
         (id == 0x8E && *(s32 *)(arg0 + 0x370) >= 0xB) ||
         id == 0x76) {
         if (*(s32 *)(arg0 + 0x25CC) == 0x7E) {
-            func_0051B910(arg0);
+            hero_release_attachment(arg0);
         }
         if (arg1 == 0x2B && *(u8 *)(arg0 + 0x2ED6) == 0) {
             hero_find_swingshot_target(arg0, 1);

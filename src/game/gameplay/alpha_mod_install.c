@@ -3,7 +3,7 @@
 #include "names/game_data.h"
 
 extern s32 weapon_get_level(s32 arg0, s32 arg1);
-extern u32 func_00549BB8(void *p, s32 idx);
+extern u32 alpha_mod_spare_count(void *p, s32 idx);
 extern s32 alpha_mod_take_spare(s32 arg0, s32 arg1);
 extern s32 is_online_game;
 
@@ -19,7 +19,7 @@ s32 alpha_mod_install(s32 inventory, s32 weapon, s32 mod) {
     u8 *q;
 
     if ((u32)(mod - 1) < 8U) {
-        if (func_00549BB8((void *)inventory, mod) == 0) {
+        if (alpha_mod_spare_count((void *)inventory, mod) == 0) {
             return 0;
         }
         level = weapon_get_level(inventory, weapon);

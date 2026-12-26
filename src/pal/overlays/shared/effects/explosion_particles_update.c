@@ -36,7 +36,7 @@ typedef struct {
     s32 f4;
     u8 pad08[0x2];
     u8 fA;
-    u8 fB;
+    u8 life_frames;
     u8 pad0C[0x4];
     vu0_q f10;
 } SmokeData;
@@ -67,24 +67,24 @@ extern f32 D_003A4CA0[44];
 extern s32 D_00223AD0[2];
 extern s32 draw_callbacks[2];
 
-extern void func_00478940(Moby *, s32, vu0_q, vu0_q *, vu0_q *, vu0_q *);
+extern void platform_move_pose(Moby *, s32, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern s32 timer_tick_short(s16 *);
-extern f32 func_00454208(f32, f32);
-extern void func_00478E90(Moby *, s32, vu0_q *, vu0_q *);
-extern void func_00473078(vu0_q *, f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern void *func_L01_005D2EA0(vu0_q *, vu0_q *, s32, f32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F10(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern Smoke *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s32);
-extern void func_00449A28(void *, void (*)(Moby *), Moby *);
-extern void func_L01_003F0B88(Moby *);
-extern void func_0046C6B0(Moby *);
+extern f32 math_atan2_pal(f32, f32);
+extern void platform_get_point_delta(Moby *, s32, vu0_q *, vu0_q *);
+extern void vector_random_speed_pal(vu0_q *, f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern void *particle_spawn_white_streak(vu0_q *, vu0_q *, s32, f32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s32);
+extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
+extern void explosion_flash_draw(Moby *);
+extern void moby_delete_pal(Moby *);
 
 static __inline__ f32 yaw_to(vu0_q from, vu0_q to) {
-    return func_00454208(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2_pal(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* The next of 44 stored offsets, which are used in turn. */
@@ -102,19 +102,19 @@ void explosion_particles_update(Moby *moby) {
 
     /* velocity is what the sparks of the US version use. Nothing sets it here, but it still has its 16 bytes of the frame. */
     if (burst->parent != 0) {
-        func_00478940(moby, burst->parent, moby->position, &moby->fF0, &moby->position, &moby->fF0);
+        platform_move_pose(moby, burst->parent, moby->position, &moby->fF0, &moby->position, &moby->fF0);
     }
     if (timer_tick_short(&burst->frames_left) == 0) {
         yaw = yaw_to(moby->position, cameras[current_view].position);
         offset.q = 0;
-        if (burst->parent != 0) func_00478E90(moby, burst->parent, &moby->position, &offset.q);
+        if (burst->parent != 0) platform_get_point_delta(moby, burst->parent, &moby->position, &offset.q);
         if (burst->frames_left == 48) {
             s32 i;
 
             for (i = 0; i < burst->streaks; i++) {
-                func_00473078(&streak.q, burst->size * 0.3f, burst->size * 0.40000004f);
+                vector_random_speed_pal(&streak.q, burst->size * 0.3f, burst->size * 0.40000004f);
                 streak.q = vu0_add_xyz(streak.q, offset.q);
-                func_L01_005D2EA0(&moby->position, &streak.q, (func_00472E70(25, 40) * 5 + 2) / 6, 0.00584000023f);
+                particle_spawn_white_streak(&moby->position, &streak.q, (rand_int_pal(25, 40) * 5 + 2) / 6, 0.00584000023f);
             }
         } else if (burst->frames_left == 47) {
             s32 turn = 1;
@@ -129,29 +129,29 @@ void explosion_particles_update(Moby *moby) {
                 jitter = vu0_set_y(jitter, vu0_float_x(next_offset() * burst->size));
                 jitter = vu0_set_z(jitter, vu0_float_x(next_offset() * burst->size));
                 place.q = vu0_add_xyz(moby->position, jitter);
-                speed = func_00472EB8(0.0200000014f, 0.0400000028f) * burst->size;
-                pitch = func_00472F10(0.0f, 1.3962634f);
-                drift.q = func_004FF8C0(D_00223AD0, speed, func_00454328(yaw, func_00472F10(0.0f, 1.5707964f)), pitch);
+                speed = rand_range_pal(0.0200000014f, 0.0400000028f) * burst->size;
+                pitch = rand_range_signed_pal(0.0f, 1.3962634f);
+                drift.q = vector_from_angles_pal(D_00223AD0, speed, angle_add_pal(yaw, rand_range_signed_pal(0.0f, 1.5707964f)), pitch);
                 drift.q = vu0_add_xyz(drift.q, offset.q);
-                puff = func_00492E68(&place.q, 0.0f, 1.0f, 1.01f, burst->size * 1.5f * 210000.0f, turn, &drift.q, burst->color, 0);
+                puff = particle_spawn_drifting_smoke(&place.q, 0.0f, 1.0f, 1.01f, burst->size * 1.5f * 210000.0f, turn, &drift.q, burst->color, 0);
                 if (puff != 0) {
                     SmokeData *data;
 
-                    puff->life = (func_00472E70(40, 70) * 5 + 2) / 6;
+                    puff->life = (rand_int_pal(40, 70) * 5 + 2) / 6;
                     data = &puff->data;
                     puff->kind = 0x44;
                     data->f4 = 3;
-                    fade = (func_00472E70(1, 10) * 5 + 2) / 6; puff->data.f10 = vu0_set_w(puff->data.f10, vu0_w_float(fade));
+                    fade = (rand_int_pal(1, 10) * 5 + 2) / 6; puff->data.f10 = vu0_set_w(puff->data.f10, vu0_w_float(fade));
                     data->fA = 0x40;
-                    data->fB = puff->life;
+                    data->life_frames = puff->life;
                 }
             }
         } else if (burst->frames_left == 46) {
             /* Empty on the PAL disc, where the US version throws its sparks: the address of vars->timer is still made on the way past this test. */
         }
         timer_tick_short(&burst->timer);
-        func_00449A28(draw_callbacks, func_L01_003F0B88, moby);
+        callback_list_append_pal(draw_callbacks, explosion_flash_draw, moby);
     } else {
-        func_0046C6B0(moby);
+        moby_delete_pal(moby);
     }
 }

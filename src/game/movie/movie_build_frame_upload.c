@@ -1,9 +1,11 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
-extern u32 D_00221EE0[2];
-extern s32 D_001DFCF4[];
-extern void func_00488A98(u32, s32);
+extern u32 movie_frame_upload_packets[2];
+extern s32 vram_frame_buffer_address[];
+extern void dma_build_setup_chain(u32, s32);
 
 /* Builds the DMA chain that uploads a decoded frame to video memory as 16 by 16 pixel blocks,
    ending with a link to the next chain. From rac3-decomp's func_L39_00608C08. */
@@ -20,7 +22,7 @@ void movie_build_frame_upload(void *packet, int pixels, int buffer_index, int wi
     *(unsigned long *)(p + 0x08) = 0;
     *(unsigned long *)(p + 0x10) = 0x1000000000000002UL;
     *(unsigned long *)(p + 0x18) = 0xE;
-    *(unsigned long *)(p + 0x20) = ((unsigned long)((long)D_001DFCF4[0] >> 8) << 32) | 0x8000000000000UL;
+    *(unsigned long *)(p + 0x20) = ((unsigned long)((long)vram_frame_buffer_address[0] >> 8) << 32) | 0x8000000000000UL;
     *(unsigned long *)(p + 0x28) = 0x50;
     *(unsigned long *)(p + 0x30) = 0x1000000010UL;
     *(unsigned long *)(p + 0x38) = 0x52;
@@ -52,9 +54,9 @@ void movie_build_frame_upload(void *packet, int pixels, int buffer_index, int wi
     }
     off = buffer_index << 2;
     *(u32 *)(p + 0x00) = 0x20000000;
-    q = (u32 *)((u8 *)D_00221EE0 + off);
+    q = (u32 *)((u8 *)movie_frame_upload_packets + off);
     *(u32 *)(p + 0x04) = *q;
     *(u32 *)(p + 0x08) = 0;
     *(u32 *)(p + 0x0C) = 0;
-    func_00488A98((*q & 0x0FFFFFFF) | 0x20000000, 1);
+    dma_build_setup_chain((*q & 0x0FFFFFFF) | 0x20000000, 1);
 }

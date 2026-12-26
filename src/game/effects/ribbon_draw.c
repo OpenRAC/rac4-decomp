@@ -41,12 +41,12 @@ typedef struct {
 extern RibbonStyle D_003D03C8;
 extern RibbonStyle D_003D0428;
 extern vu0_q *D_00221270;
-extern s32 *D_00221274;
-extern Pair *D_00221278;
+extern s32 *ribbon_strip_colors;
+extern Pair *ribbon_strip_uvs;
 extern vu0_q *D_0022127C;
 extern vu0_q camera_position[];
 s32 game_frame_count = 0;
-RibbonStyle *D_0021EC58[3] = {0, &D_003D03C8, &D_003D0428};
+RibbonStyle *ribbon_style_table[3] = {0, &D_003D03C8, &D_003D0428};
 extern s32 ribbon_build_path(vu0_q *, RibbonPoint *, s32, RibbonStyle *);
 extern f32 rand_range(f32, f32);
 extern s32 color_mix(s32, s32, f32);
@@ -195,13 +195,13 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
         return;
     }
     if (points->style != 0) {
-        style = D_0021EC58[points->style];
+        style = ribbon_style_table[points->style];
     }
     out = D_00221270;
-    colors = D_00221274;
+    colors = ribbon_strip_colors;
     out2 = out + 0x80;
     colors2 = colors + 0x80;
-    uv = D_00221278;
+    uv = ribbon_strip_uvs;
     uv2 = uv + 0x40;
     mode = fades_colour(style->layers[0].blend);
     mode2 = fades_colour(style->layers[1].blend);
@@ -283,7 +283,7 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
         vu0_q cross, v;
 
         if (point->style != 0) {
-            RibbonStyle *next = D_0021EC58[point->style];
+            RibbonStyle *next = ribbon_style_table[point->style];
 
             if (current != next) {
                 current = next;
@@ -386,6 +386,6 @@ void ribbon_draw(void *unused, RibbonPoint *points, s32 count, RibbonStyle *styl
     if (style->layers[1].texture != 0x7C) {
         gs_set_blend_mode(&D_00221270, style->layers[1].blend, 1, 1);
         gs_set_texture(&D_00221270, style->layers[1].texture);
-        draw_arrays_submit(&D_00221270, total * 2, D_00221270 + 0x80, D_00221274 + 0x80, D_00221278 + 0x40, 1, 1);
+        draw_arrays_submit(&D_00221270, total * 2, D_00221270 + 0x80, ribbon_strip_colors + 0x80, ribbon_strip_uvs + 0x40, 1, 1);
     }
 }

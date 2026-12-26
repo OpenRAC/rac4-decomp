@@ -48,24 +48,24 @@ extern s32 libc_strlen(char *);
 extern void *crypto_malloc(s32);
 extern void crypto_free(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern char *func_0011A5D0(char *, char *);
+extern char *libc_strcat(char *, char *);
 extern s32 libc_strcmp(char *, char *);
 extern void libc_memset(void *, s32, s32);
-extern void func_L00_00506128(void);
+extern void ssl_load_cipher_methods(void);
 extern s32 ssl_test_algorithms(s32);
 extern CipherStack *sk_new(void *);
-extern s32 func_L00_005081E0(CipherStack *, void *);
+extern s32 sk_push(CipherStack *, void *);
 extern s32 sk_find(CipherStack *, void *);
 extern void sk_free(CipherStack *);
 extern CipherStack *sk_dup(CipherStack *);
-extern void func_L00_00507F78(CipherStack *, void *);
+extern void sk_compare_func_install(CipherStack *, void *);
 extern void ssl_move_cipher_to_tail(CipherNode **, CipherNode *, CipherNode **);
-extern s32 D_005060C0();
-extern s32 func_L00_005060E8();
-extern s32 D_004FFF30[];
-extern char D_004ACD40[];
+extern s32 ssl_cipher_list_compare();
+extern s32 ssl_cipher_sort_key_compare();
+extern s32 ssl_cipher_id_compare[];
+extern char str_default_5[];
 extern char ssl_default_cipher_list[];
-extern char D_004ACD78[];
+extern char ssl_cipher_list_separator[];
 extern s32 ssl_cipher_methods_need_load __attribute__((section(".data")));
 extern s32 ssl_cipher_methods[];
 extern s32 ssl_digest_methods[];
@@ -95,18 +95,18 @@ CipherStack *ssl_create_cipher_list(SslMethod *ssl_method, CipherStack **cipher_
 
     if (rule_str == 0) return 0;
 
-    if (libc_strncmp(rule_str, D_004ACD40, 7) == 0) {
+    if (libc_strncmp(rule_str, str_default_5, 7) == 0) {
         i = libc_strlen(rule_str) + 2 + 47;
         if ((expanded_str = crypto_malloc(i)) == 0) {
             ERR_put_error(0x14, 0xA6, 0x21, 0, 0);
             goto err;
         }
         __builtin_memcpy(expanded_str, ssl_default_cipher_list, 48);
-        func_0011A5D0(expanded_str, D_004ACD78);
-        func_0011A5D0(expanded_str, &rule_str[7]);
+        libc_strcat(expanded_str, ssl_cipher_list_separator);
+        libc_strcat(expanded_str, &rule_str[7]);
         rule_str = expanded_str;
     }
-    if (ssl_cipher_methods_need_load) func_L00_00506128();
+    if (ssl_cipher_methods_need_load) ssl_load_cipher_methods();
 
     mask = 8;
     mask |= (ssl_test_algorithms(2) == 0) ? 0x40 : 0;
@@ -127,8 +127,8 @@ CipherStack *ssl_create_cipher_list(SslMethod *ssl_method, CipherStack **cipher_
     num = ssl_method->num_ciphers();
 
     if ((ret = sk_new(0)) == 0) goto err;
-    if ((by_name = sk_new(D_005060C0)) == 0) goto err;
-    if ((by_id = sk_new(func_L00_005060E8)) == 0) goto err;
+    if ((by_name = sk_new(ssl_cipher_list_compare)) == 0) goto err;
+    if ((by_id = sk_new(ssl_cipher_sort_key_compare)) == 0) goto err;
 
     if ((list = crypto_malloc(sizeof(CipherNode) * num + 1)) == 0) goto err;
 
@@ -141,8 +141,8 @@ CipherStack *ssl_create_cipher_list(SslMethod *ssl_method, CipherStack **cipher_
             list[list_num].prev = 0;
             list[list_num].active = 0;
             list_num++;
-            if (!func_L00_005081E0(by_name, cipher)) goto err;
-            if (!func_L00_005081E0(by_id, cipher)) goto err;
+            if (!sk_push(by_name, cipher)) goto err;
+            if (!sk_push(by_id, cipher)) goto err;
         }
     }
 
@@ -168,7 +168,7 @@ CipherStack *ssl_create_cipher_list(SslMethod *ssl_method, CipherStack **cipher_
     for (j = 0; j < k; j++) {
         al = ssl_cipher_aliases[j].algorithms;
         if ((al & mask) == al) continue;
-        if (!func_L00_005081E0(by_name, &ssl_cipher_aliases[j])) goto err;
+        if (!sk_push(by_name, &ssl_cipher_aliases[j])) goto err;
     }
 
     num = 1;
@@ -327,7 +327,7 @@ end_loop:
 
     for (node = head; node != 0; node = node->next) {
         if (node->active) {
-            func_L00_005081E0(ret, node->cipher);
+            sk_push(ret, node->cipher);
         }
     }
 
@@ -342,7 +342,7 @@ end_loop:
         if (*cipher_list_by_id != 0)
             sk_free(*cipher_list_by_id);
         if ((*cipher_list_by_id = sk_dup(ret)) == 0) goto err;
-        func_L00_00507F78(*cipher_list_by_id, D_004FFF30);
+        sk_compare_func_install(*cipher_list_by_id, ssl_cipher_id_compare);
     }
 
     result_list = ret;

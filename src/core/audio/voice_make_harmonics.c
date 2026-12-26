@@ -2,6 +2,7 @@
 /* C adapted from OpenRAC/rac3-decomp func_0018CCD8. */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 angle;
@@ -9,15 +10,15 @@ typedef struct {
     f32 frequency;
 } SynthPhase;
 
-extern f32 D_0016F8A0[][4];
+extern f32 voice_phase_random_seeds[][4];
 extern f32 voice_noise_gain(f32, f32);
-extern void *func_001480F8(void *, s32, s32);
+extern void *voice_clear_memory(void *, s32, s32);
 extern void voice_interpolate_harmonics(s32, s32, f32, f32 *, f32 *, f32 *, f32 *, f32 *, f32, f32, f32);
 extern void voice_advance_phase(SynthPhase *, f32 *, s32, f32);
-extern void func_001503B8(s32, f32 *, f32 *, f32, f32);
-extern void func_001504B0(s32, s32, s32, f32 *, f32 *, s32);
-extern void func_00148348(f32 *, f32 *, f32 *, f32);
-extern void func_001505B0(s32, f32 *);
+extern void voice_prepare_harmonic_phases(s32, f32 *, f32 *, f32, f32);
+extern void voice_expand_harmonics(s32, s32, s32, f32 *, f32 *, s32);
+extern void voice_fill_random(f32 *, f32 *, f32 *, f32);
+extern void voice_limit_amplitude_sum(s32, f32 *);
 
 /* Blends the previous and current spectrum at time, advances the phase and fills the harmonic
    phases and levels; returns their spacing and count. */
@@ -49,13 +50,13 @@ void voice_make_harmonics(SynthPhase *state, s16 *output, f32 *work, f32 *prevLe
     split = (s32)(strength * 0.001953125f * period);
     start = split * factor;
     gain = voice_noise_gain(period, step);
-    func_001480F8(work, 0, 0x808);
+    voice_clear_memory(work, 0, 0x808);
     voice_interpolate_harmonics(n, split, gain, work, levels, prevLevel, phases, prevPhase, spacing, step, time);
     voice_advance_phase(state, &angle, 80, spacing);
-    func_001503B8(n, phases, levels, angle, period);
-    func_001504B0(count, n, factor, phases, levels, split);
-    func_00148348(phases + start, phases + count, D_0016F8A0[*voice], 6.28318548f);
-    func_001505B0(count, levels);
+    voice_prepare_harmonic_phases(n, phases, levels, angle, period);
+    voice_expand_harmonics(count, n, factor, phases, levels, split);
+    voice_fill_random(phases + start, phases + count, voice_phase_random_seeds[*voice], 6.28318548f);
+    voice_limit_amplitude_sum(count, levels);
     *frequency = step;
     *size = count;
 }

@@ -36,25 +36,25 @@ typedef struct {
     f32 fE4;
     s32 end_camera;
     Moby *guard;
-} Vars;
+} BoltCrankVars;
 
 typedef struct {
     u8 pad00[0x46];
     u8 f46;
-} Kind;
+} MobyClass;
 
 struct Moby {
     u8 pad00[0x10];
     vu0_q position;
     u8 state;
     u8 pad21[3];
-    Kind *kind;
+    MobyClass *kind;
     u8 pad28[0x54 - 0x28];
     u8 anim;
     u8 pad55[0x67 - 0x55];
     u8 f67;
     u8 pad68[0xAC - 0x68];
-    Vars *vars;
+    BoltCrankVars *vars;
     u8 padB0[0xBE - 0xB0];
     u8 fBE;
     u8 padBF[0xF8 - 0xBF];
@@ -90,11 +90,11 @@ struct Hero {
     u8 pad0650[0x17A0 - 0x650];
     f32 target_heading;
     u8 pad17A4[0x22F0 - 0x17A4];
-    s32 f22F0;
+    s32 weapon_moby;
     u8 pad22F4[0x230A - 0x22F4];
     u8 busy;
     u8 pad230B[0x2318 - 0x230B];
-    s32 f2318;
+    s32 weapon_id;
     u8 pad231C[0x25CC - 0x231C];
     s32 state;
     u8 pad25D0[0x2CE8 - 0x25D0];
@@ -133,21 +133,21 @@ typedef struct {
     s32 mode;
 } Game;
 
-extern Game D_0021EE54;
+extern Game multiplayer_match_mode;
 extern s32 D_0021F218;
 f32 bolt_crank_pull_speed = 0.0f;
-extern Cuboid *D_L01_00222EA0;
+extern Cuboid *level_cuboids_l01;
 extern Camera cameras[];
 extern Moby *D_L00_0026A8E0[];
-extern Hero *D_003367B8[];
-extern Score D_00354630;
+extern Hero *hero_pointers_pal[];
+extern Score match_state;
 
-extern void func_00420B10(s32, s32);
-extern void func_00453E48(void *, s32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00454370(f32, f32);
-extern f32 func_004543B8(f32);
+extern void camera_end_scripted_mode(s32, s32);
+extern void mem_clear_quadword_pairs(void *, s32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
+extern f32 angle_wrap_floor(f32);
 extern f32 angle_distance(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 math_lerp_cosine(f32, f32, f32);
@@ -156,21 +156,21 @@ extern f32 func_00476080(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_approach_directed(f32 *, f32, f32, s32);
 extern s32 func_00478000(Moby *);
-extern s32 func_00490330(s32, s32, s32, s32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
-extern Hero *func_00511CC0(s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
+extern Hero *local_hero_get_pal(s32);
 extern void hero_set_anim(Hero *, s32, s32, s32, f32);
 extern Hero *func_L00_00508A18(void);
 extern s32 func_L00_005A1078(void);
-extern Hero *func_L00_006AC9B0(s32);
+extern Hero *player_get(s32);
 extern s32 moby_is_null_or_class_1099_171c(Moby *);
-extern void func_L01_00522BE0(s32, vu0_q);
-extern void func_L01_00522C48(s32, vu0_q *);
+extern void camera_scripted_set_position(s32, vu0_q);
+extern void camera_scripted_set_angles(s32, vu0_q *);
 extern void func_L01_00522CC0(s32, f32, f32);
-extern void func_L01_00522D40(s32, vu0_q, vu0_q *, s32, s32, s32);
-extern void func_L01_005A7B30(Moby *, s32, s32, s32, s32);
-extern s32 func_L01_005A89C0(Moby *);
-extern s32 func_L01_005A89F8(Moby *);
+extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
+extern void moby_set_interact_record(Moby *, s32, s32, s32, s32);
+extern s32 moby_disable_interaction(Moby *);
+extern s32 moby_enable_interaction(Moby *);
 
 static __inline__ f32 smaller(f32 a, f32 b) {
     return a < b ? a : b;
@@ -229,13 +229,13 @@ static __inline__ void set_z(Moby *moby, f32 z) {
 }
 
 /* Raises the crank and tells whether it has reached the height. */
-static __inline__ s32 raised(Moby *moby, Vars *vars) {
+static __inline__ s32 raised(Moby *moby, BoltCrankVars *vars) {
     moby->position = vu0_add_z(moby->position, vu0_const_x(0x3C23D70B));
     return vars->top <= vec_z(moby->position);
 }
 
 /* Lowers the crank and tells whether it has reached the height. */
-static __inline__ s32 lowered(Moby *moby, Vars *vars) {
+static __inline__ s32 lowered(Moby *moby, BoltCrankVars *vars) {
     moby->position = vu0_sub_z(moby->position, vu0_const_x(0x3C23D70B));
     return vec_z(moby->position) <= vars->top - 0.5f;
 }
@@ -332,7 +332,7 @@ static __inline__ vu0_q place_of(Hero *hero) {
 }
 
 static __inline__ f32 angle_to(vu0_q from, vu0_q to) {
-    return func_00454208(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2_pal(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* Copies a vector. */
@@ -343,7 +343,7 @@ static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
 /* The bolt crank: a player who presses the button next to it walks around it and turns it, and it sinks into the
  * ground at the end. The direction of the player is read before it is set, as on the disc: only its w is left. */
 void bolt_crank_update(Moby *moby) {
-    Vars *vars = moby->vars;
+    BoltCrankVars *vars = moby->vars;
 
     if (vars->guard != 0) {
         if (vars->guard->state == 0xFE) {
@@ -353,21 +353,21 @@ void bolt_crank_update(Moby *moby) {
         }
     }
     if (vars->player != -1) {
-        Hero *hero = func_00511CC0(vars->player);
+        Hero *hero = local_hero_get_pal(vars->player);
         if ((hero == 0 || hero->state != 0x37) && moby->state == 3) {
             if (1.0f <= vars->turned) {
                 if (vars->stays != 0) {
                     func_00474368(moby, 1, -1);
                 } else {
-                    func_004E2EF0(0, 0, moby);
+                    sound_play_moby_pal(0, 0, moby);
                     func_00474368(moby, 7, -1);
                 }
-                if (cameras[vars->player].active != 0 && D_0021EE54.mode != 1) {
-                    func_00420B10(vars->player, 2);
+                if (cameras[vars->player].active != 0 && multiplayer_match_mode.mode != 1) {
+                    camera_end_scripted_mode(vars->player, 2);
                 }
             } else {
-                if (cameras[vars->player].active != 0 && D_0021EE54.mode != 1) {
-                    func_00420B10(vars->player, 2);
+                if (cameras[vars->player].active != 0 && multiplayer_match_mode.mode != 1) {
+                    camera_end_scripted_mode(vars->player, 2);
                 }
                 vars->player = -1;
                 func_00474368(moby, 1, -1);
@@ -393,7 +393,7 @@ void bolt_crank_update(Moby *moby) {
         vars->team = 10;
         vars->last_team = 10;
         vars->player = -1;
-        func_L01_005A7B30(moby, 10, 0, 1, 0);
+        moby_set_interact_record(moby, 10, 0, 1, 0);
         func_00474368(moby, 1, -1);
         if (fabs_asm(vars->turned) == 1.0f) {
             set_z(moby, vars->top - 0.5f);
@@ -409,20 +409,20 @@ void bolt_crank_update(Moby *moby) {
         s32 i;
 
         if (vars->turned < 1.0f && vars->guard == 0 && (current_level != 1 || D_0021F218 != 0x25)) {
-            func_L01_005A89F8(moby);
+            moby_enable_interaction(moby);
         } else {
-            func_L01_005A89C0(moby);
+            moby_disable_interaction(moby);
         }
-        hero = D_003367B8[0];
-        for (i = 0; i < 10; i++, hero = D_003367B8[i]) {
+        hero = hero_pointers_pal[0];
+        for (i = 0; i < 10; i++, hero = hero_pointers_pal[i]) {
             if (hero != 0) {
                 s32 near = distance_xy(&moby->position, &hero->position) < 2.8f;
                 s32 idle = hero->busy == 0;
                 s32 allowed = may_turn();
                 s32 facing = angle_distance(hero->heading, angle_to(place_of(hero), moby->position)) < 19.198622f;
                 s32 level = fabs_asm(vu0_lane_z(hero->position) - 0.3f - vu0_lane_z(moby->position)) < 0.4f;
-                s32 standing = hero->f2318 == 1 && hero->f22F0 != 0;
-                s32 pressed = func_00490330(0x80, 0xA, 0, hero->pad) != 0;
+                s32 standing = hero->weapon_id == 1 && hero->weapon_moby != 0;
+                s32 pressed = pad_pressed_within(0x80, 0xA, 0, hero->pad) != 0;
                 s32 waited = vars->time >= 0x1A;
 
                 if (near && idle && allowed && facing && level && standing && pressed && waited) {
@@ -430,7 +430,7 @@ void bolt_crank_update(Moby *moby) {
                     Moby *other;
                     s32 n;
 
-                    if (D_0021EE54.mode == 1) {
+                    if (multiplayer_match_mode.mode == 1) {
                         if (hero->team == 0 && vars->turned == 1.0f) {
                             free = 0;
                         } else if (hero->team == 1 && vars->turned == -1.0f) {
@@ -459,11 +459,11 @@ void bolt_crank_update(Moby *moby) {
                         vars->last_player = hero->index;
                         bolt_crank_pull_speed = 0.0f;
                         hero->vt->set_state(hero, 0x37, 1, 0, 1);
-                        if (D_0021EE54.mode != 1) {
+                        if (multiplayer_match_mode.mode != 1) {
                             if (vars->camera >= 0) {
-                                func_L01_00522D40(i, cameras[i].position, &cameras[i].angle, 3, 0x96, 0);
-                                func_L01_00522C48(i, &D_L01_00222EA0[vars->camera].angle);
-                                func_L01_00522BE0(i, D_L01_00222EA0[vars->camera].rows[3]);
+                                camera_scripted_start(i, cameras[i].position, &cameras[i].angle, 3, 0x96, 0);
+                                camera_scripted_set_angles(i, &level_cuboids_l01[vars->camera].angle);
+                                camera_scripted_set_position(i, level_cuboids_l01[vars->camera].rows[3]);
                                 func_L01_00522CC0(i, vars->fE0, vars->fE4);
                             }
                             func_00474368(moby, 3, -1);
@@ -478,15 +478,15 @@ void bolt_crank_update(Moby *moby) {
             }
         }
         if (moby->state == 1) {
-            if (vars->turned < 1.0f || D_0021EE54.mode == 1) {
+            if (vars->turned < 1.0f || multiplayer_match_mode.mode == 1) {
                 if (vars->time == 0) {
                     vars->start = vars->turned;
                 }
                 vars->time++;
-                if (D_0021EE54.mode != 1) {
+                if (multiplayer_match_mode.mode != 1) {
                     f32 ticks = 100.0f; func_00476080(&vars->turned, 0.0f, vars->start / ticks);
                     if (0.0f < vars->turned) {
-                        f32 full = vars->turns * 6.2831855f; moby->heading = func_004543B8(math_lerp_cosine(0.0f, full * vars->start, vars->turned / vars->start));
+                        f32 full = vars->turns * 6.2831855f; moby->heading = angle_wrap_floor(math_lerp_cosine(0.0f, full * vars->start, vars->turned / vars->start));
                     }
                     if ((u8)raised(moby, vars)) {
                         set_z(moby, vars->top);
@@ -509,47 +509,47 @@ void bolt_crank_update(Moby *moby) {
         Hero *hero;
 
         if (first(moby)) {
-            func_L01_005A89C0(moby);
+            moby_disable_interaction(moby);
         }
-        hero = func_L00_006AC9B0(vars->player);
+        hero = player_get(vars->player);
         if (hero == 0) {
             vars->player = -1;
             func_00474368(moby, 1, -1);
             break;
         }
-        if ((fabs_asm(vars->turned) == 1.0f || func_00490330(0x80, 0xA, 0, hero->pad) != 0) && hero->state_time >= 0x33) {
+        if ((fabs_asm(vars->turned) == 1.0f || pad_pressed_within(0x80, 0xA, 0, hero->pad) != 0) && hero->state_time >= 0x33) {
             hero->vt->set_state(hero, 0, 1, 0, 1);
             if (fabs_asm(vars->turned) == 1.0f && vars->stays == 0) {
-                if (D_0021EE54.mode == 1) {
+                if (multiplayer_match_mode.mode == 1) {
                     if (vars->team != 10) {
-                        D_00354630.points[vars->team] -= 10;
-                        if (D_00354630.cranks[vars->team] > 0) {
-                            D_00354630.cranks[vars->team]--;
+                        match_state.points[vars->team] -= 10;
+                        if (match_state.cranks[vars->team] > 0) {
+                            match_state.cranks[vars->team]--;
                         }
                     }
                     vars->team = hero->team;
-                    D_00354630.points[vars->team] += 10;
-                    D_00354630.cranks[vars->team]++;
+                    match_state.points[vars->team] += 10;
+                    match_state.cranks[vars->team]++;
                     moby->f67 = 1;
-                    func_004E2EF0(0, 0, moby);
+                    sound_play_moby_pal(0, 0, moby);
                     func_00474368(moby, 1, -1);
                 } else {
-                    func_004E2EF0(0, 0, moby);
+                    sound_play_moby_pal(0, 0, moby);
                     func_00474368(moby, 7, -1);
                 }
             } else {
                 func_00474368(moby, 1, -1);
             }
-            if (D_0021EE54.mode != 1) {
+            if (multiplayer_match_mode.mode != 1) {
                 s32 player = hero->vt->index(hero);
 
                 if (vars->end_camera != -1) {
-                    func_00420B10(vars->player, 2);
-                    func_L01_00522D40(vars->player, cameras[player].position, &cameras[player].angle, 2, 0x96, 0);
-                    func_L01_00522C48(vars->player, &D_L01_00222EA0[vars->end_camera].angle);
-                    func_L01_00522BE0(vars->player, D_L01_00222EA0[vars->end_camera].rows[3]);
+                    camera_end_scripted_mode(vars->player, 2);
+                    camera_scripted_start(vars->player, cameras[player].position, &cameras[player].angle, 2, 0x96, 0);
+                    camera_scripted_set_angles(vars->player, &level_cuboids_l01[vars->end_camera].angle);
+                    camera_scripted_set_position(vars->player, level_cuboids_l01[vars->end_camera].rows[3]);
                 } else {
-                    func_00420B10(player, 2);
+                    camera_end_scripted_mode(player, 2);
                 }
             }
             vars->player = -1;
@@ -603,7 +603,7 @@ void bolt_crank_update(Moby *moby) {
         gap = resized(gap, bolt_crank_pull_speed);
         hero->position = vu0_add_xyz(hero->position, gap);
         hero->position = vu0_set_z(hero->position, vu0_float_x(z));
-        hero->target_heading = func_00454328(1.5707964f, around);
+        hero->target_heading = angle_add_pal(1.5707964f, around);
         angle_approach_directed(&hero->heading, hero->target_heading, 0.12566371f, 0);
         vars->fall += 0.00392f;
         hero->position = vu0_sub_z(hero->position, vu0_float_x(vars->fall - 2.0f));
@@ -614,12 +614,12 @@ void bolt_crank_update(Moby *moby) {
             vars->fall = 0.0f;
         }
         if (hero->body->anim != 0x1B) {
-            wanted = func_00454328(0.2617994f, around);
+            wanted = angle_add_pal(0.2617994f, around);
             angle_approach_directed(&moby->heading, wanted, 0.06283186f, 0);
-            if (1.0471976f < func_00454370(moby->heading, wanted)) {
-                moby->heading = func_00454370(moby->heading, 1.0471976f);
-            } else if (func_00454370(moby->heading, wanted) < -1.0471976f) {
-                moby->heading = func_00454328(moby->heading, 1.0471976f);
+            if (1.0471976f < angle_sub_pal(moby->heading, wanted)) {
+                moby->heading = angle_sub_pal(moby->heading, 1.0471976f);
+            } else if (angle_sub_pal(moby->heading, wanted) < -1.0471976f) {
+                moby->heading = angle_add_pal(moby->heading, 1.0471976f);
             }
         }
         if (moby->state == 3) {
@@ -629,7 +629,7 @@ void bolt_crank_update(Moby *moby) {
         }
         vars->turned = larger(-1.0f, smaller(1.0f, vars->total / (vars->turns * 6.2831855f)));
         vars->last_team = hero->team;
-        func_00453E48(hero->motion, 0xA0);
+        mem_clear_quadword_pairs(hero->motion, 0xA0);
         break;
     }
     case 5:
@@ -637,7 +637,7 @@ void bolt_crank_update(Moby *moby) {
         f32 angle, turn;
 
         if (first(moby)) {
-            func_L01_005A89C0(moby);
+            moby_disable_interaction(moby);
             vars->time = 0;
             vars->total = vars->turned * radians(vars->turns, 6.2831855f);
         }
@@ -646,13 +646,13 @@ void bolt_crank_update(Moby *moby) {
         vars->angle = angle;
         vars->total += turn;
         vars->turned = larger(-1.0f, smaller(1.0f, vars->total / (vars->turns * 6.2831855f)));
-        moby->heading = func_00454328(moby->heading, turn);
+        moby->heading = angle_add_pal(moby->heading, turn);
         if (1.0f <= fabs_asm(vars->turned)) {
             vars->turner = 0;
             if (vars->stays != 0) {
                 func_00474368(moby, 1, -1);
             } else {
-                func_004E2EF0(0, 0, moby);
+                sound_play_moby_pal(0, 0, moby);
                 func_00474368(moby, 7, -1);
             }
         }
@@ -660,8 +660,8 @@ void bolt_crank_update(Moby *moby) {
     }
     case 7:
         if ((u8)lowered(moby, vars)) {
-            if (vars->end_camera != -1 && D_0021EE54.mode != 1) {
-                func_00420B10(vars->last_player, 2);
+            if (vars->end_camera != -1 && multiplayer_match_mode.mode != 1) {
+                camera_end_scripted_mode(vars->last_player, 2);
             }
             set_z(moby, vars->top - 0.5f);
             vars->turned = 1.0f;
@@ -671,14 +671,14 @@ void bolt_crank_update(Moby *moby) {
         break;
     case 8:
         if (first(moby)) {
-            func_L01_005A89C0(moby);
+            moby_disable_interaction(moby);
         }
         vars->turned = 1.0f;
         moby->fBE |= 4;
         break;
     case 9:
         if (first(moby)) {
-            func_L01_005A89C0(moby);
+            moby_disable_interaction(moby);
         }
         vars->turned = 0.0f;
         moby->fBE &= ~4;
@@ -686,7 +686,7 @@ void bolt_crank_update(Moby *moby) {
         break;
     case 10:
         if (first(moby)) {
-            func_004E2EF0(0, 0, moby);
+            sound_play_moby_pal(0, 0, moby);
         }
         if ((u8)raised(moby, vars)) {
             set_z(moby, vars->top);

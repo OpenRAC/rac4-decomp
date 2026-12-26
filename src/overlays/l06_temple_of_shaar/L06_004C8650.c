@@ -3,10 +3,11 @@
 #include "common.h"
 #include "pal/object_data.h"
 #include "names/game.h"
+#include "names/level_06.h"
 
-extern s16 *D_L06_00288A20[];
-extern s32 D_L06_00222614;
-s32 D_L06_00222660 = 0;
+extern s16 *moby_group_lists_l06[];
+extern s32 moby_array_l06;
+s32 moby_group_last_index_l06 = 0;
 extern void moby_set_state(u8 *, s32, s32);
 extern void func_L06_004016F0(void *);
 
@@ -34,22 +35,22 @@ void func_L06_004C8650(u8 *moby) {
     moby_set_state(self, 1, -1);
     return;
 state1:
-    list = D_L06_00288A20[*(s32 *)vars];
+    list = moby_group_lists_l06[*(s32 *)vars];
     for (;;) {
         index = *(s32 *)vars;
         if ((index & 0xFF) == 0xFF) {
             break;
         }
-        if (D_L06_00222660 < index) {
+        if (moby_group_last_index_l06 < index) {
             break;
         }
         if (list == 0) {
             break;
         }
-        if (list[-1] < 0 && list != D_L06_00288A20[index]) {
+        if (list[-1] < 0 && list != moby_group_lists_l06[index]) {
             break;
         }
-        object = (u32)D_L06_00222614 + ((*(u16 *)list & 0x7FFF) << 8);
+        object = (u32)moby_array_l06 + ((*(u16 *)list & 0x7FFF) << 8);
         if (object == 0) {
             break;
         }

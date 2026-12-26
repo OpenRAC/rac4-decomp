@@ -11,7 +11,7 @@ extern s32 dnas_triple_cbc_encrypt(s32, s32, s32, s32, s32, s32, s32);
 extern s32 dnas_encode_record_block(s32 output, s32 input, s32 material);
 extern s32 dnas_random_menu(void);
 extern s32 dnas_des_encrypt(s32, s32, s32, s32);
-extern s32 func_L00_0050DCF8(s32, s32, s32, s32, s32, s32);
+extern s32 dnas_triple_cbc_encrypt_two_key(s32, s32, s32, s32, s32, s32);
 extern u8 D_0049E840[];
 extern u8 D_0049E860[];
 
@@ -87,7 +87,7 @@ s32 dnas_pack_record(u8 *out, u32 capacity, u32 *out_length, u8 *input, u32 inpu
     for (k = 0; k < 8; k++) {
         d[k] = e[k];
     }
-    if (func_L00_0050DCF8((s32)(out + 0x18), (s32)out, (s32)(out + 0x10), (s32)(out + 0x18), (s32)p, (*out_length - 0x18) / 8) < 0) {
+    if (dnas_triple_cbc_encrypt_two_key((s32)(out + 0x18), (s32)out, (s32)(out + 0x10), (s32)(out + 0x18), (s32)p, (*out_length - 0x18) / 8) < 0) {
         status = -1;
         goto wipe;
     }

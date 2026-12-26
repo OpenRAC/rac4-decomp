@@ -18,7 +18,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1C];
-    s32 f1C;
+    s32 socket;
 } NetSessionPeer;
 
 typedef struct {

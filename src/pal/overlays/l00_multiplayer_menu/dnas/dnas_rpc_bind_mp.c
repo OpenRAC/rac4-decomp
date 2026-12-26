@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_004D51F0. */
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -8,8 +9,8 @@ typedef struct {
     void *server;
 } PalRpcClient;
 
-extern s32 func_0012A538(PalRpcClient *client, s32 id, s32 mode);
-extern s32 func_00127A08(s32 usec);
+extern s32 sif_rpc_bind(PalRpcClient *client, s32 id, s32 mode);
+extern s32 kernel_delay_thread(s32 usec);
 
 /* Binds the RPC client to server id, retrying every 10000 microseconds for up to 1000 attempts.
    Returns 0 or -1. */
@@ -23,8 +24,8 @@ s32 dnas_rpc_bind_mp(PalRpcClient *client, s32 id, s32 mode)
             status = -1;
             break;
         }
-        if (func_0012A538(client, id, mode) < 0) {
-            if (func_00127A08(10000) < 0) {
+        if (sif_rpc_bind(client, id, mode) < 0) {
+            if (kernel_delay_thread(10000) < 0) {
                 status = -1;
                 break;
             }
@@ -34,7 +35,7 @@ s32 dnas_rpc_bind_mp(PalRpcClient *client, s32 id, s32 mode)
             status = 0;
             break;
         }
-        if (func_00127A08(10000) < 0) {
+        if (kernel_delay_thread(10000) < 0) {
             status = -1;
             break;
         }

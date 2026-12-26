@@ -57,7 +57,7 @@ extern void *nav_graph_alloc(s32, u8 **, u8 *);
 extern void fill_words(void *, s32, s32);
 extern s32 nav_graph_load_groups(u8 *, u8 **, u8 *);
 extern s32 nav_graph_load_nodes(u8 *, u8 **, u8 *);
-extern s32 func_0048BA50(u8 *, u8 **, u8 *);
+extern s32 nav_graph_load_exits(u8 *, u8 **, u8 *);
 extern s32 nav_graph_load_gates(u8 *, u8 **, u8 *);
 extern s32 nav_graph_load_group_routes(u8 *, u8 **, u8 *);
 extern s32 nav_graph_load_node_routes(u8 *, u8 **, u8 *);
@@ -85,7 +85,7 @@ static __inline__ s32 load(u8 *data, u8 **cursor, u8 *limit) {
         graph()->version = head[0];
         failed = nav_graph_load_groups(data + head[4], cursor, limit);
         failed |= nav_graph_load_nodes(data + head[5], cursor, limit);
-        failed |= func_0048BA50(data + head[6], cursor, limit);
+        failed |= nav_graph_load_exits(data + head[6], cursor, limit);
         failed |= nav_graph_load_gates(data + head[7], cursor, limit);
         failed |= nav_graph_load_group_routes(data + head[8], cursor, limit);
         failed |= nav_graph_load_node_routes(data + head[9], cursor, limit);

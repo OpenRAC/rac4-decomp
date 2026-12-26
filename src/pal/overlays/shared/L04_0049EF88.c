@@ -2,20 +2,22 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_04.h"
+#include "names/pal/levels.h"
 
 /* What the vehicle does at the moment. The smoke reads how fast it goes. */
 typedef struct {
     u8 pad0[0x250];
     vu0_q velocity;
     u8 pad260[0x2B8 - 0x260];
-    s32 f2B8; /* 0: no smoke at all */
+    s32 driver; /* 0: no smoke at all */
     u8 pad2BC[0x2F0 - 0x2BC];
     f32 speed; /* along its front, negative when it drives back */
-} Data;
+} Vehicle;
 
 typedef struct {
     u8 pad0[0x2D0];
-    Data *data;
+    Vehicle *data;
     u8 pad2D4[0x2E0 - 0x2D4];
     f32 f2E0; /* how hard it turns */
 } Vars;
@@ -32,24 +34,24 @@ typedef struct {
 typedef struct {
     u8 pad0[0x16C];
     u8 *f16C;
-} TextureTable;
+} ParticleTextureTable;
 
-extern s32 D_0021E714[1];
+extern s32 is_multiplayer[1];
 
 /* The places of the three exhausts on the vehicle. */
-extern vu0_q D_003A4800[];
-vu0_q *D_00221BA4 = D_003A4800;
+extern vu0_q hover_vehicle_exhaust_points[];
+vu0_q *hover_vehicle_exhaust_points_ptr = hover_vehicle_exhaust_points;
 
-extern TextureTable D_00295558;
+extern ParticleTextureTable D_00295558;
 
 /* Random numbers from the first value to the second. */
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
 
 /* Three kinds of particles: a spark, a small cloud and a cloud that grows. */
 extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
-extern void func_00492D48(vu0_q *, vu0_q *, s32, s32, f32, s32);
-extern u8 *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern void particle_spawn_growing(vu0_q *, vu0_q *, s32, s32, f32, s32);
+extern u8 *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 
 /*
  * A direction without its height: only the part along the ground counts for
@@ -92,15 +94,15 @@ static __inline__ vu0_q halved(vu0_q v) {
 }
 
 /* Smoke behind the three exhausts of a vehicle, thicker the faster it moves and turns; at speed sparks fly off too. */
-void func_L04_0049EF88(Moby *moby) {
+void hover_vehicle_spawn_exhaust_smoke(Moby *moby) {
     Vars *vars = moby->vars;
-    Data *data = vars->data;
+    Vehicle *data = vars->data;
     f32 power;
     vu0_q way;
     vu0_q drift;
     s32 i;
 
-    if (data->f2B8 == 0) {
+    if (data->driver == 0) {
         return;
     }
     {
@@ -117,28 +119,28 @@ void func_L04_0049EF88(Moby *moby) {
         drift = vu0_set_z(drift, vu0_float_x(z * 0.25f));
     }
     for (i = 0; i < 3; i++) {
-        vu0_q point = vu0_turn_point(D_00221BA4[i], moby->basis, moby->position);
+        vu0_q point = vu0_turn_point(hover_vehicle_exhaust_points_ptr[i], moby->basis, moby->position);
         vu0_q speed = vu0_sub_xyz(drift, vu0_scale_xyz(way, vu0_float_x(third(power) * 0.3f)));
-        s32 shade = func_00472E70(16, 32);
+        s32 shade = rand_int_pal(16, 32);
         s32 color = grey(shade, shade + 8, 0x7F);
-        s32 spin = func_00472E70(0, 2) - 1;
+        s32 spin = rand_int_pal(0, 2) - 1;
 
-        func_00492E68(&point, 0.05f, 0.8f, 1.01f, func_00472EB8(0.25f, 0.4f) * 210000.0f, spin, &speed, color, 0);
+        particle_spawn_drifting_smoke(&point, 0.05f, 0.8f, 1.01f, rand_range_pal(0.25f, 0.4f) * 210000.0f, spin, &speed, color, 0);
         if (power > 0.5f) {
             point = vu0_sub_xyz(point, vu0_scale_lit(data->velocity, 0.333f));
         } else {
             point = vu0_sub_xyz(point, halved(data->velocity));
         }
-        shade = func_00472E70(32, 64);
+        shade = rand_int_pal(32, 64);
         color = grey(shade, shade, 0x40);
-        func_00492D48(&point, &speed, color, 0x101010, func_00472EB8(0.5f, 0.75f) * 210000.0f, frames_at_50(func_00472E70(15, 20)));
+        particle_spawn_growing(&point, &speed, color, 0x101010, rand_range_pal(0.5f, 0.75f) * 210000.0f, frames_at_50(rand_int_pal(15, 20)));
         if (power > 0.5f) {
             point = vu0_sub_xyz(point, vu0_scale_lit(data->velocity, 0.333f));
-            shade = func_00472E70(18, 36);
+            shade = rand_int_pal(18, 36);
             color = grey(shade, shade + 8, 0x7F);
-            spin = func_00472E70(0, 2) - 1;
-            func_00492E68(&point, 0.1f, 0.85f, 1.02f, func_00472EB8(0.3f, 0.5f) * 210000.0f, spin, &speed, color, 0);
-            if (D_0021E714[0] != 1 && data->speed > 0.0f && power > 0.7f) {
+            spin = rand_int_pal(0, 2) - 1;
+            particle_spawn_drifting_smoke(&point, 0.1f, 0.85f, 1.02f, rand_range_pal(0.3f, 0.5f) * 210000.0f, spin, &speed, color, 0);
+            if (is_multiplayer[0] != 1 && data->speed > 0.0f && power > 0.7f) {
                 vu0_q step;
                 s32 size = i != 2 ? 30 : 45;
                 s32 grow = i != 2 ? -10 : -15;

@@ -17,11 +17,11 @@ typedef struct {
     MenuEntryArray *certificates;
 } MenuConnectionControl;
 
-extern MenuEntryArray *func_L00_00508528__pal(s32 initialCount);
-extern s32 func_L00_005086E0(MenuEntryArray *array, void *entry);
-extern void func_L00_004F7FC0(void *entry);
-extern void func_L00_00508810(MenuEntryArray *array, MenuEntryRelease release);
-extern void func_L00_004F7EA0(void *entry);
+extern MenuEntryArray *sk_new(s32 initialCount);
+extern s32 sk_push(MenuEntryArray *array, void *entry);
+extern void ssl_dispatch_cert_retain(void *entry);
+extern void sk_pop_free_pal(MenuEntryArray *array, MenuEntryRelease release);
+extern void ssl_dispatch_cert_free(void *entry);
 
 /* Handles SSLv3 connection control commands: reads or resets the renegotiation counters, reads
    the flags, and adds a certificate to, or frees, the connection's extra certificate list.
@@ -48,17 +48,17 @@ s32 ssl3_ctrl(MenuConnectionControl *connection, s32 command, s32 unused, void *
         break;
     case 17:
         if (connection->certificates == NULL &&
-            (connection->certificates = func_L00_00508528__pal(0)) == NULL) {
+            (connection->certificates = sk_new(0)) == NULL) {
             return 0;
         }
-        if (func_L00_005086E0(connection->certificates, entry) > 0) {
-            func_L00_004F7FC0(entry);
+        if (sk_push(connection->certificates, entry) > 0) {
+            ssl_dispatch_cert_retain(entry);
             result = 1;
         }
         break;
     case 18:
         if (connection->certificates != NULL) {
-            func_L00_00508810(connection->certificates, func_L00_004F7EA0);
+            sk_pop_free_pal(connection->certificates, ssl_dispatch_cert_free);
             connection->certificates = NULL;
         }
         result = 1;

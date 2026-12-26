@@ -32,7 +32,7 @@ extern s32 game_frame_count;
 extern vu0_q camera_position;
 extern vu0_q camera_basis[];
 s32 D_00221B40 = 6;
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
 extern s32 D_002239D0[2];
 
@@ -85,7 +85,7 @@ static __inline__ void face(const vu0_q *position, vu0_q *out, f32 angle, f32 si
 
 /* A corner of the unit square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_003AC880[i];
+    return unit_square_corners[i];
 }
 
 /* A point turned and moved by a matrix, whose first row is given apart. */

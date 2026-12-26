@@ -3,10 +3,10 @@
 #include "names/game_data.h"
 
 s32 queued_kill_count = 0;
-typedef struct Type1 {
+typedef struct KillRecord {
     char data[0x18];
-} Type1;
-extern Type1 queued_kills[];
+} KillRecord;
+extern KillRecord queued_kills[];
 extern void copy_aligned(void *, const void *, s32);
 
 /* Appends a 0x18-byte kill record to the queue. */

@@ -11,18 +11,18 @@ typedef struct Type2 {
 
 typedef struct Type1 {
     char _p0[0x20];
-    u8 f20;
+    u8 state;
     char _p21[0x30 - 0x21];
     u8 f30;
     char _p31[0xAC - 0x31];
-    Type2 *fAC;
+    Type2 *pvars;
 } Type1;
 
 void func_L41_003BBFE8(Type1 *moby, s32 value) {
-    Type2 *p = moby->fAC;
+    Type2 *p = moby->pvars;
 
     p->f5C = value;
-    moby->f20 = 3;
+    moby->state = 3;
     p->timer = 300;
     moby->f30 = 0xFF;
 }

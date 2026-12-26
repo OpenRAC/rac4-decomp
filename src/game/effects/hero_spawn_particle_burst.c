@@ -11,26 +11,26 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x150 - 0xB0];
     vu0_q f150;
     u8 pad160[0x1B0 - 0x160];
-    f32 f1B0;
+    f32 speed;
     u8 pad1B4[0x2E0 - 0x1B4];
-    f32 f2E0;
+    f32 water_height;
     u8 pad2E4[0x25C4 - 0x2E4];
-    f32 f25C4;
+    f32 time_scale;
     u8 pad25C8[0x25CC - 0x25C8];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2EF0 - 0x25D0];
-    Moby *f2EF0;
+    Moby *moby;
 } Hero;
 
 extern f32 seconds_per_frame;
 extern f32 rand_range(f32, f32);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern void func_004926D8(vu0_q *, vu0_q *, f32);
-extern void func_00492B90(vu0_q *, vu0_q *, f32, f32, s32);
+extern void particle_spawn_warm_spark(vu0_q *, vu0_q *, f32);
+extern void particle_spawn_over_floor(vu0_q *, vu0_q *, f32, f32, s32);
 
 static __inline__ void move(vu0_q *v, f32 x, f32 y, f32 z) {
     *v = vu0_add_xyz(*v, vu0_join(vu0_quad_xy(x, y), vu0_z_float_q(z)));
@@ -64,40 +64,40 @@ void hero_spawn_particle_burst(Hero *hero, s32 count, s32 source, s32 sparks) {
             f32 y = rand_range(-0.1f, 0.1f);
             f32 z = rand_range(-0.5f, 0.1f);
 
-            position = vu0_add_xyz(hero->fA0, vu0_join(vu0_xy_floats(x, y), vu0_z_float(z)));
+            position = vu0_add_xyz(hero->position, vu0_join(vu0_xy_floats(x, y), vu0_z_float(z)));
         } else if (source == 1) {
             if ((i & 1) == 0) {
-                moby_joint_world_position(hero->f2EF0, 0, &position);
+                moby_joint_world_position(hero->moby, 0, &position);
             } else {
-                moby_joint_world_position(hero->f2EF0, 14, &position);
+                moby_joint_world_position(hero->moby, 14, &position);
             }
         } else if (source == 2) {
             if ((i & 1) == 0) {
-                moby_joint_world_position(hero->f2EF0, 16, &position);
+                moby_joint_world_position(hero->moby, 16, &position);
             } else {
-                moby_joint_world_position(hero->f2EF0, 15, &position);
+                moby_joint_world_position(hero->moby, 15, &position);
             }
         }
-        raise_to(&position, hero->f2E0);
+        raise_to(&position, hero->water_height);
         velocity = hero->f150;
-        if (hero->f25CC == 0x33) {
+        if (hero->state == 0x33) {
             scale(&velocity, vu0_lit_x(1.15f));
         } else {
             scale(&velocity, vu0_lit_x(0.7f));
         }
         {
-            f32 x = rand_range(-0.4f * seconds_per_frame * hero->f25C4, 0.4f * seconds_per_frame * hero->f25C4);
-            f32 y = rand_range(-0.4f * seconds_per_frame * hero->f25C4, 0.4f * seconds_per_frame * hero->f25C4);
-            f32 z = rand_range(-seconds_per_frame * hero->f25C4, 0.0f * seconds_per_frame * hero->f25C4);
+            f32 x = rand_range(-0.4f * seconds_per_frame * hero->time_scale, 0.4f * seconds_per_frame * hero->time_scale);
+            f32 y = rand_range(-0.4f * seconds_per_frame * hero->time_scale, 0.4f * seconds_per_frame * hero->time_scale);
+            f32 z = rand_range(-seconds_per_frame * hero->time_scale, 0.0f * seconds_per_frame * hero->time_scale);
 
             move(&velocity, x, y, z);
         }
         if (sparks) {
-            vu0_q *basis = hero->f2EF0->basis;
+            vu0_q *basis = hero->moby->basis;
 
-            func_004926D8(&position, basis, hero->f1B0 * rand_range(0.7f, 1.1f));
+            particle_spawn_warm_spark(&position, basis, hero->speed * rand_range(0.7f, 1.1f));
         } else {
-            func_00492B90(&position, &velocity, rand_range(4200.0f, 7350.0f), -1.0f, 0x88A0A0A0);
+            particle_spawn_over_floor(&position, &velocity, rand_range(4200.0f, 7350.0f), -1.0f, 0x88A0A0A0);
         }
     }
 }

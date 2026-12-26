@@ -56,11 +56,11 @@ typedef struct {
     u32 length;
     u8 *data;
     u32 flags;
-} PalMenuSharedObject;
+} Asn1Object;
 
 typedef struct {
     u8 pad00[4];
-    PalMenuSharedObject *shared;
+    Asn1Object *shared;
 } PalMenuObject;
 
 typedef struct {
@@ -74,7 +74,7 @@ typedef struct {
     void *f0C;
     void *f10;
     void *f14;
-} PalMenuResourceData;
+} DsaKey;
 
 extern void rsa_free(void *data);
 extern void dsa_free(void *data);
@@ -85,7 +85,7 @@ extern s32 func_L00_005364B0(s32, u32, s32);
 extern void func_L00_00536308(u8 **, s32, u32, s32, s32);
 extern void *libc_memcpy(void *, const void *, u32);
 
-void func_L00_00535D98(PalMenuSharedObject *object);
+void func_L00_00535D98(Asn1Object *object);
 
 void func_L00_0051CCA0(PalMenuObject *object);
 
@@ -113,4 +113,4 @@ void evp_pkey_free_data(PalMenuTypedResource *pkey)
 
 void func_L00_00520868(void *state);
 
-s32 func_L00_00535AD0(PalMenuSharedObject *object, u8 **destination);
+s32 func_L00_00535AD0(Asn1Object *object, u8 **destination);

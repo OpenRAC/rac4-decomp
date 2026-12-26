@@ -17,19 +17,19 @@ typedef struct {
     u8 b28;
     u8 pad29[3];
     f32 damage;
-    s32 hasPush;
+    s32 has_push;
     f32 original;
     s32 w38;
     Moby *victim;
-} Entry;
+} QueuedDamage;
 
 typedef struct {
     u8 pad0[0x14];
     s32 next;
 } Result;
 
-extern Result D_00239740;
-extern Entry damage_queue[64];
+extern Result coll_hit;
+extern QueuedDamage damage_queue[64];
 
 /* The length of the push, kept with the sum it came from. */
 static __inline__ f32 push_length(vu0_q push)
@@ -41,9 +41,9 @@ static __inline__ f32 push_length(vu0_q push)
 /* Queues a damage entry for the moby, merging with its pending one when the new hit is weaker. */
 void moby_damage_queue_hit(Moby *moby, s32 attacker, s32 hitFlags, vu0_q position, vu0_q push, f32 damage)
 {
-    s32 slot = D_00239740.next;
+    s32 slot = coll_hit.next;
     s32 flags = 0;
-    Entry *pending;
+    QueuedDamage *pending;
 
     if (moby->slot != 0xFF) {
         pending = &damage_queue[moby->slot];
@@ -62,12 +62,12 @@ void moby_damage_queue_hit(Moby *moby, s32 attacker, s32 hitFlags, vu0_q positio
     damage_queue[slot].original = damage_queue[slot].damage = damage;
     damage_queue[slot].w38 = 0;
     if (push_length(push) > 0.0001f) {
-        damage_queue[slot].hasPush = 1;
+        damage_queue[slot].has_push = 1;
     } else {
-        damage_queue[slot].hasPush = 0;
+        damage_queue[slot].has_push = 0;
     }
     damage_queue[slot].position = position;
     damage_queue[slot].push = push;
     moby->slot = slot;
-    D_00239740.next = (slot + 1) & 63;
+    coll_hit.next = (slot + 1) & 63;
 }

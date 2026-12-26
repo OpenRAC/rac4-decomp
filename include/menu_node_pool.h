@@ -12,9 +12,9 @@ typedef struct {
     u8 pad15;
     u8 ownership;
     u8 pad17;
-    u32 f18;
-    u32 f1C;
-    u32 f20;
+    u32 parent;
+    u32 next_sibling;
+    u32 first_child;
     u8 pad24[4];
 } MenuNode;
 

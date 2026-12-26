@@ -18,8 +18,8 @@ typedef struct {
     char position[0x20 - 0x10];
     GasCloudVars sub;
 } GasCloudParticle;
-extern void func_004EEDC8__pal(void *, void *, s32);
-extern s32 func_00454480(s32, s32, f32);
+extern void platform_carry_point(void *, void *, s32);
+extern s32 color_mix_pal(s32, s32, f32);
 extern void particle_free(GasCloudParticle *);
 extern s32 timer_tick_short(s16 *);
 
@@ -33,8 +33,8 @@ void particle_update_gas_cloud(GasCloudParticle *particle) {
         return;
     }
     vars = &particle->sub;
-    func_004EEDC8__pal(particle->position, particle->position, 0);
+    platform_carry_point(particle->position, particle->position, 0);
     life_fraction = particle->life * vars->inverse_duration;
-    particle->color = func_00454480(vars->end_color, vars->start_color, life_fraction);
+    particle->color = color_mix_pal(vars->end_color, vars->start_color, life_fraction);
     particle->size = ((particle->sub.start_size - vars->end_size) * life_fraction + vars->end_size) * 210000.0f;
 }

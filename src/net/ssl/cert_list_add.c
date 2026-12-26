@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "net_control_list.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void cert_destroy(s32);
 /* Adds a certificate to the trusted or the ordinary list, replacing one with the same subject
@@ -20,9 +21,9 @@ NetControlNode *cert_list_add(NetControlNode *certificate) {
         cert_destroy((s32)cert_list_remove(existing));
     }
     if (certificate->flags & 0x80) {
-        head = &D_0016AC18;
+        head = &cert_trusted_list;
     } else {
-        head = &D_0016AC1C;
+        head = &cert_untrusted_list;
     }
     h = *head;
     if (h == 0) {

@@ -3,8 +3,8 @@
 #include "names/levels.h"
 
 typedef struct {
-    unsigned long *f0;
-    s32 f4;
+    unsigned long *d;
+    s32 top;
 } Bignum;
 
 extern s32 bn_num_bits(Bignum *);
@@ -19,9 +19,9 @@ unsigned long bn_get_word(Bignum *bn) {
     if ((bits + 7) / 8 >= 9) {
         return -1;
     }
-    i = bn->f4 - 1;
+    i = bn->top - 1;
     while (i >= 0) {
-        value = bn->f0[i];
+        value = bn->d[i];
         i--;
     }
     return value;

@@ -2,9 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern vu0_q D_00239760;
+extern vu0_q coll_hit_point;
 
 /* Returns the height of the ground between two distances above and below a point, 0 if there is none. */
 f32 collision_ground_height(vu0_q point, s32 mask, void *skip, f32 above, f32 below) {
@@ -19,7 +20,7 @@ f32 collision_ground_height(vu0_q point, s32 mask, void *skip, f32 above, f32 be
     high[0] = vu0_add_z(high[0], vu0_float_x(above));
 
     if (coll_test_line(high, low, mask | 2, skip, 0)) {
-        return vu0_lane_z(D_00239760);
+        return vu0_lane_z(coll_hit_point);
     }
     return 0.0f;
 }

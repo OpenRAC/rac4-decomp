@@ -3,18 +3,18 @@
 
 // Call method +0x18 with (0x101, arg2, arg1).
 
-typedef struct Type1 Type1;
+typedef struct CryptoMethodContext CryptoMethodContext;
 
-typedef struct Type2 {
+typedef struct CryptoMethod {
     char _p0[0x18];
-    void (*f18)(Type1 *arg0, s32 arg1, s32 arg2, s32 arg3);
-} Type2;
+    void (*get_param)(CryptoMethodContext *arg0, s32 arg1, s32 arg2, s32 arg3);
+} CryptoMethod;
 
-struct Type1 {
-    Type2 *f0;
+struct CryptoMethodContext {
+    CryptoMethod *method;
 };
 
 /* Queries parameter id of the context into record, using command 0x101. */
-void crypto_method_get_param(Type1 *ctx, s32 record, s32 id) {
-    ctx->f0->f18(ctx, 0x101, id, record);
+void crypto_method_get_param(CryptoMethodContext *ctx, s32 record, s32 id) {
+    ctx->method->get_param(ctx, 0x101, id, record);
 }

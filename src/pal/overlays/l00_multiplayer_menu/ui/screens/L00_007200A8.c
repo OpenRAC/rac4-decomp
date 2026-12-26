@@ -37,10 +37,10 @@ typedef struct Type5 {
     void *f24C;
 } Type5;
 
-extern void *func_L00_0071ED58(void *);
+extern void *mp_screen_new_pal(void *);
 extern void mp_widget_desc_set(Type1 *, u32, s32, char *);
-extern void func_L00_0071AE38(void *, u32, s32, s32, s32, s32);
-extern void func_L00_0071EE50(void *, Type3 *);
+extern void mp_text_row_desc_set(void *, u32, s32, s32, s32, s32);
+extern void mp_screen_create_widgets(void *, Type3 *);
 extern u8 D_004BA1D8[];
 
 /* Constructs a screen with six buttons: sets its vtable, color base and widget memory, builds
@@ -56,7 +56,7 @@ void *func_L00_007200A8(void *screen) {
     Type3 *list;
     Type5 *object = screen;
 
-    func_L00_0071ED58(screen);
+    mp_screen_new_pal(screen);
     object->f58 = D_004BA1D8;
     object->f23C = 2;
     object->f240 = 0x43000000;
@@ -64,7 +64,7 @@ void *func_L00_007200A8(void *screen) {
 
     record0.f0.word = -1;
     mp_widget_desc_set(&record0.f0.f0, 0xFFFFFFFFU, 0, 0);
-    func_L00_0071AE38(&record0, 0xFFFFFFFFU, 0x43000031, 0, 0x43000026, 0);
+    mp_text_row_desc_set(&record0, 0xFFFFFFFFU, 0x43000031, 0, 0x43000026, 0);
 
     {
         s32 state, value0, value1;
@@ -73,7 +73,7 @@ void *func_L00_007200A8(void *screen) {
         value0 = state | 0x30;
         value1 = state | 0x25;
         mp_widget_desc_set(&record1.f0.f0, 0xFFFFFFFFU, 0, 0);
-        func_L00_0071AE38(&record1, 0xFFFFFFFFU, value0, 0, value1, 0);
+        mp_text_row_desc_set(&record1, 0xFFFFFFFFU, value0, 0, value1, 0);
     }
 
     {
@@ -83,7 +83,7 @@ void *func_L00_007200A8(void *screen) {
         value0 = state | 0x2F;
         value1 = state | 0x24;
         mp_widget_desc_set(&record2.f0.f0, 0xFFFFFFFFU, 0, 0);
-        func_L00_0071AE38(&record2, 0xFFFFFFFFU, value0, 0, value1, 0);
+        mp_text_row_desc_set(&record2, 0xFFFFFFFFU, value0, 0, value1, 0);
     }
 
     {
@@ -93,7 +93,7 @@ void *func_L00_007200A8(void *screen) {
         value0 = state | 0x2E;
         value1 = state | 0x22;
         mp_widget_desc_set(&record3.f0.f0, 0xFFFFFFFFU, 0, 0);
-        func_L00_0071AE38(&record3, 0xFFFFFFFFU, value0, 0, value1, 0);
+        mp_text_row_desc_set(&record3, 0xFFFFFFFFU, value0, 0, value1, 0);
     }
 
     {
@@ -103,7 +103,7 @@ void *func_L00_007200A8(void *screen) {
         value0 = state | 0x2D;
         value1 = state | 0x21;
         mp_widget_desc_set(&record4.f0.f0, 0xFFFFFFFFU, 0, 0);
-        func_L00_0071AE38(&record4, 0xFFFFFFFFU, value0, 0, value1, 0);
+        mp_text_row_desc_set(&record4, 0xFFFFFFFFU, value0, 0, value1, 0);
     }
 
     {
@@ -113,7 +113,7 @@ void *func_L00_007200A8(void *screen) {
         value0 = state | 0x2C;
         value1 = state | 0x20;
         mp_widget_desc_set(&record5.f0.f0, 0xFFFFFFFFU, 0, 0);
-        func_L00_0071AE38(&record5, 0xFFFFFFFFU, value0, 0, value1, 0);
+        mp_text_row_desc_set(&record5, 0xFFFFFFFFU, value0, 0, value1, 0);
     }
 
     list = &descriptor;
@@ -127,6 +127,6 @@ void *func_L00_007200A8(void *screen) {
     descriptor.f48[4] = &record4;
     descriptor.f48[5] = &record5;
     descriptor.f48[0] = &record0;
-    func_L00_0071EE50(screen, list);
+    mp_screen_create_widgets(screen, list);
     return screen;
 }

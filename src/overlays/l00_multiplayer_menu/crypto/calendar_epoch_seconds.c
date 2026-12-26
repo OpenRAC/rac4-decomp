@@ -10,15 +10,15 @@ extern const u16 month_day_offsets[][13];
 
 typedef struct {
     s32 tm_sec, tm_min, tm_hour, tm_mday, tm_mon, tm_year, tm_yday, tm_isdst;
-} Type2;
+} BrokenDownTime;
 
 extern long calendar_seconds_difference(s32, s32, s32, s32, s32, void *);
 
 /* Turns a broken-down UTC time into seconds since the start of 1970, folding months outside 0 to
    11 into the year and clamping seconds to 0 to 59. */
 long calendar_epoch_seconds(s32 *fields) {
-    Type2 *time = (Type2 *)fields;
-    Type2 epoch;
+    BrokenDownTime *time = (BrokenDownTime *)fields;
+    BrokenDownTime epoch;
     long seconds;
     s32 sec = time->tm_sec;
     s32 min = time->tm_min;

@@ -28,7 +28,7 @@ typedef struct {
     Data data;
 } Particle;
 
-extern void func_004EDD90(void *, void *, s32);
+extern void platform_carry_point(void *, void *, s32);
 extern s32 color_mix(s32, s32, f32);
 extern f32 math_ease_out_quad(f32);
 extern f32 math_square(f32);
@@ -45,7 +45,7 @@ void particle_update_grow_and_ease(Particle *p) {
     f32 ease;
 
     velocity[0] = value;
-    func_004EDD90(&p->position, &p->position, 0);
+    platform_carry_point(&p->position, &p->position, 0);
     age = 1.0f - (f32)p->life / (f32)vars->total;
     if (vars->phase == 0) {
         p->color = color_mix(0x103080, vars->color, age) | (vars->alpha << 24);

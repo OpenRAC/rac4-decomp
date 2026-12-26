@@ -1,11 +1,12 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 /* Binary-searches the sorted table for arg0's key, marks that entry used and bumps the table counters */
-extern s32 D_221454;
-extern u8 *D_221450;
+extern s32 joint_pool_base_short;
+extern u8 *joint_pool_entries_short;
 extern s32 D_221460;
-extern s32 D_221464;
+extern s32 joint_pool_entry_count_short;
 extern s32 D_221468;
 extern s32 D_22146C;
 
@@ -26,11 +27,11 @@ void joint_pool_free(u8 *moby)
         p = *(u8 **)(moby + 0x24);
         if (p != 0 && p[8] != 0) {
             low = 0;
-            high = D_221464;
-            key = (temp_v1 - D_221454) >> 6;
+            high = joint_pool_entry_count_short;
+            key = (temp_v1 - joint_pool_base_short) >> 6;
             mid = high >> 1;
             for (;;) {
-                entry = (u8 *)(mid * 8 + (u32)D_221450);
+                entry = (u8 *)(mid * 8 + (u32)joint_pool_entries_short);
                 v = *(u16 *)(entry + 4);
                 if (key < v) {
                     high = mid - 1;

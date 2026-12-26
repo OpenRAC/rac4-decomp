@@ -8,7 +8,7 @@ typedef struct {
 } CallbackTable;
 struct CallbackVars {
     s32 unk0;
-    CallbackTable *vt;
+    CallbackTable *callbacks;
 };
 
 extern s32 func_L00_005BC9B8(void *);
@@ -22,7 +22,7 @@ void particle_update_callback(char *particle) {
         if (func_L00_005BC9B8(particle + 0xA) != 0) {
             func_L00_00607960(particle);
         } else {
-            vars->vt->fn(particle, vars);
+            vars->callbacks->fn(particle, vars);
         }
     }
 }

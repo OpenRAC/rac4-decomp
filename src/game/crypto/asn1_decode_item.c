@@ -2,6 +2,7 @@
 /* C adapted from OpenRAC/rac3-decomp func_L39_0050F5B8. */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     u8 *data;
@@ -9,13 +10,13 @@ typedef struct {
 } BerContent;
 
 typedef struct {
-    s32 f0;
+    s32 tag;
     s32 f4;
-    s32 f8;
+    s32 context;
     BerContent pr;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
+    s32 encoding;
+    s32 encoding_length;
+    s32 error_path;
 } Asn1Value;
 
 typedef struct {
@@ -35,18 +36,18 @@ typedef struct BerStream {
     s32 position;
 } BerStream;
 
-extern s32 func_0040DDA0(Asn1Item *);
+extern s32 asn1_item_is_streamed(Asn1Item *);
 extern s32 ber_read_header(s32 *, s32 *, s32 *, BerContent *, s32, s32);
 extern s32 ber_stream_grow(BerStream *, s32 *, s32 *, s32);
 extern s32 asn1_path_append_index(s32, Asn1Item *, s32, s32, s32 *);
-extern void func_0040A9D0(u32 *, Asn1Item *);
-extern s32 func_0040B040(s32 *, s32, s32);
+extern void ber_skip_element_tokens(u32 *, Asn1Item *);
+extern s32 ber_indefinite_length_scan(s32 *, s32, s32);
 extern void asn1_path_pop_component(s32 *);
 extern s32 asn1_decode_chunked_string(s32 *, Asn1Item *, void **, s32, s32, BerStream *, s32, BerContent *, s32 *);
 extern s32 lib_strlen(char *);
 extern void *lib_malloc(s32);
-extern void func_00403480(void *, char *);
-extern u8 D_003CD3D8[];
+extern void lib_strcpy_forward(void *, char *);
+extern u8 asn1_skip_slot_marker[];
 
 /* Decodes the value described by an item table entry from BER data, or from a stream, recursing
    into its child items, and hands each tagged value to its handler or slot. Stores the bytes
@@ -69,7 +70,7 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
     *error_path = 0;
     flags = item->flags & ~0x200;
     path = 0;
-    content_offset = func_0040DDA0(item);
+    content_offset = asn1_item_is_streamed(item);
     header_size = 0;
     element_index = -1;
     if (stream && (data == 0 || (item->flags & 0x8800))) {
@@ -82,7 +83,7 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
                 return asn1_path_append_index(error, item, path, -1, error_path);
         }
     }
-    if (slots[item->slot_index] == D_003CD3D8) {
+    if (slots[item->slot_index] == asn1_skip_slot_marker) {
         *used = 0;
         return 0;
     }
@@ -111,14 +112,14 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
             }
         }
         if (tag & 0x20) {
-            func_0040A9D0(&child_entries, item);
+            ber_skip_element_tokens(&child_entries, item);
             for (i = 1; i < child_entries; i++) {
                 if (item[i].flags != 0x103 && slots[item[i].slot_index] != 0)
                     break;
             }
             if (i >= child_entries) {
                 if (*used == 0) {
-                    error = func_0040B040(used, data, available);
+                    error = ber_indefinite_length_scan(used, data, available);
                     if (error != 0)
                         return asn1_path_append_index(error, item, path, -1, error_path);
                     content.length = *used - header_size;
@@ -150,7 +151,7 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
                     if (single_child)
                         break;
                     if (!(flags & 0x400)) {
-                        func_0040A9D0(&child_entries, &item[child]);
+                        ber_skip_element_tokens(&child_entries, &item[child]);
                         child += child_entries;
                     }
                 }
@@ -165,15 +166,15 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
                     return asn1_path_append_index(0x806, item, path, element_index, error_path);
                 if (!single_child && !(flags & 0x400) && item[child].flags != 0x103) {
                     while (item[child].flags != 0x103) {
-                        if (!(item[child].flags & 0x200) && slots[item[child].slot_index] != D_003CD3D8) {
+                        if (!(item[child].flags & 0x200) && slots[item[child].slot_index] != asn1_skip_slot_marker) {
                             if (item[child].name != 0) {
                                 path = (s32)lib_malloc(lib_strlen(item[child].name) + 1);
                                 if (path != 0)
-                                    func_00403480((void *)path, item[child].name);
+                                    lib_strcpy_forward((void *)path, item[child].name);
                             }
                             return asn1_path_append_index(0x805, item, path, element_index, error_path);
                         }
-                        func_0040A9D0(&child_entries, &item[child]);
+                        ber_skip_element_tokens(&child_entries, &item[child]);
                         child += child_entries;
                     }
                 }
@@ -181,7 +182,7 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
         }
     } else {
         if (*used == 0) {
-            error = func_0040B040(used, data, available);
+            error = ber_indefinite_length_scan(used, data, available);
             if (error != 0)
                 return asn1_path_append_index(error, item, path, -1, error_path);
             content.length = *used - header_size;
@@ -191,15 +192,15 @@ s32 asn1_decode_item(Asn1Item *item, s32 context, s32 data, s32 available, BerSt
     if (slot != 0) {
         if (item->handler != 0) {
             Asn1Value args;
-            args.f0 = tag;
+            args.tag = tag;
             args.f4 = data + 1;
-            args.f8 = context;
-            args.f14 = data;
-            args.f18 = *used;
+            args.context = context;
+            args.encoding = data;
+            args.encoding_length = *used;
             args.pr = content;
-            args.f1C = 0;
+            args.error_path = 0;
             error = item->handler(&args, slot);
-            path = args.f1C;
+            path = args.error_path;
             asn1_path_pop_component(&path);
             if (error != 0)
                 return asn1_path_append_index(error, item, path, element_index, error_path);

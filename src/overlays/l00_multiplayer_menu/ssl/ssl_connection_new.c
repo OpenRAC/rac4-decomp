@@ -2,6 +2,7 @@
 #include "menu_entry_array.h"
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef struct PalMenuSession PalMenuSession;
@@ -33,7 +34,7 @@ struct PalMenuSessionOwner {
     void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
 };
 
-void func_L00_00507CE0(PalMenuSessionOwner *owner, PalMenuSession *session);
+void ssl_session_list_add(PalMenuSessionOwner *owner, PalMenuSession *session);
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
@@ -154,35 +155,35 @@ struct PalMenuConnection {
     void *f58;
     u32 f5C;
     u8 pad60[0x24];
-    MenuResources *f84;
+    MenuResources *cert;
     u32 f88;
     u32 f8C;
     PalMenuPacketData f90;
     PalMenuSession *fB0;
-    void *fB4;
+    void *verify_mode;
     s32 fB8;
     void *fBC;
     u8 padC0[0x14];
     u32 fD4;
     u8 padD8[4];
-    PalMenuPacketContext *fDC;
+    PalMenuPacketContext *ctx;
     u8 padE0[8];
-    u64 fE8;
-    MenuEntryArray *fF0;
+    u64 verify_result;
+    MenuEntryArray *ex_data;
     u8 padF4[8];
-    u32 fFC;
+    u32 references;
     u64 f100;
     u32 f108;
     s32 f10C;
     s32 f110;
     s32 f114;
     u8 pad118[0x10];
-    void *f128;
+    void *md_context;
     u8 pad12C[4];
 };
 
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
+s32 ssl3_do_write(PalMenuConnection *connection, s32 type);
+void ssl3_cleanup_key_block(PalMenuConnection *connection);
 s32 ssl_undefined_function(PalMenuConnection *connection);
 s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
 
@@ -228,11 +229,11 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 
 struct PalMenuPacketContext {
@@ -253,7 +254,7 @@ struct PalMenuPacketContext {
     void *f44;
     void *f48;
     u8 f4C[0x2C];
-    s32 f78;
+    s32 references;
     void *f7C;
     void *f80;
     void *f84;
@@ -263,7 +264,7 @@ struct PalMenuPacketContext {
     void *f94;
     void *f98;
     void *f9C;
-    MenuResources *fA0;
+    MenuResources *cert;
     void *fA4;
     s32 fA8;
     void *fAC;
@@ -291,17 +292,17 @@ typedef struct {
     MenuEntryArray *f8;
 } PalMenuPacketRegistry;
 
-void func_L00_00507AF0(PalMenuPacketContext *packet, s32 mode);
+void ssl_ctx_flush_sessions(PalMenuPacketContext *packet, s32 mode);
 void SSL_CTX_free(PalMenuPacketContext *packet);
 void crypto_new_ex_data(MenuEntryArray *registry, void *owner, MenuEntryArray **entries);
 
-extern s32 *func_0011A1A0(void);
+extern s32 *libc_errno_ptr(void);
 extern s32 ssl3_read_bytes(PalMenuConnection *connection, s32 command, void *buffer, s32 count);
 extern s64 err_get_error(void);
 extern s32 ssl3_check_renegotiation(PalMenuConnection *connection);
 
 extern void dh_free(void *object);
-extern void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release);
+extern void sk_pop_free(MenuEntryArray *array, MenuEntryRelease release);
 extern void ssl_dispatch_name_free(void *object);
 
 struct MenuResources {
@@ -314,19 +315,19 @@ struct MenuResources {
     u8 pad34[0x0C];
     void *entries[10];
     MenuEntryArray *f68;
-    s32 f6C;
+    s32 references;
 };
 
-extern s32 func_L00_004FAAF0(s32 *handle, s32 value, s32 group, const char *file, s32 line);
+extern s32 crypto_add_lock(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern void rsa_free(void *resource);
 
 extern void ERR_put_error(s32 group, s32 code, s32 reason, const char *file, s32 line);
-extern s32 func_L00_004FF4A8(PalMenuConnection *connection, s32 mode);
+extern s32 SSL_clear(PalMenuConnection *connection, s32 mode);
 extern void *func_L00_00507D60(void);
 extern void *libc_memset(void *dest, s32 value, u32 size);
 extern void *evp_md_ctx_new(void);
-extern void func_L00_0051A7B8(void *object);
-extern const char D_L00_004AC9D8[];
+extern void evp_md_ctx_free(void *object);
+extern const char str_ssl_lib_c_4[];
 
 /* Creates a connection from a context: copies its settings, takes references, allocates the
    initial buffer and runs the method's constructor. Returns the connection, or null after
@@ -351,22 +352,22 @@ PalMenuConnection *ssl_connection_new(PalMenuPacketContext *ctx)
     }
 
     libc_memset(ssl, 0, sizeof(*ssl));
-    if (ctx->fA0 != NULL) {
-        func_L00_004FAAF0(&ctx->fA0->f6C, 1, 0xD, D_L00_004AC9D8, 0x121);
-        ssl->f84 = ctx->fA0;
+    if (ctx->cert != NULL) {
+        crypto_add_lock(&ctx->cert->references, 1, 0xD, str_ssl_lib_c_4, 0x121);
+        ssl->cert = ctx->cert;
     } else {
-        ssl->f84 = NULL;
+        ssl->cert = NULL;
     }
     ssl->f8C = ctx->fB4;
     ssl->f90 = ctx->fB8;
-    ssl->fB4 = ctx->fAC;
+    ssl->verify_mode = ctx->fAC;
     ssl->fB8 = ctx->fA8;
     ssl->fBC = ctx->fB0;
-    func_L00_004FAAF0(&ctx->f78, 1, 0xC, D_L00_004AC9D8, 0x12C);
-    ssl->fDC = ctx;
-    ssl->fE8 = 0;
+    crypto_add_lock(&ctx->references, 1, 0xC, str_ssl_lib_c_4, 0x12C);
+    ssl->ctx = ctx;
+    ssl->verify_result = 0;
     ssl->methods = ctx->methods;
-    if ((ssl->f128 = evp_md_ctx_new()) == NULL) {
+    if ((ssl->md_context = evp_md_ctx_new()) == NULL) {
         goto clean_connection;
     }
     if (ssl->methods->f04(ssl) != 0) {
@@ -374,22 +375,22 @@ PalMenuConnection *ssl_connection_new(PalMenuPacketContext *ctx)
     }
 
 clean_connection:
-    if (ssl->f128 != NULL) {
-        func_L00_0051A7B8(ssl->f128);
+    if (ssl->md_context != NULL) {
+        evp_md_ctx_free(ssl->md_context);
     }
     SSL_CTX_free(ctx);
     crypto_free(ssl);
     goto allocation_failed;
 
 initialized:
-    ssl->fFC = 1;
+    ssl->references = 1;
     ssl->f24 = ctx->methods->f10 != ssl_undefined_function;
     ssl->f100 = ctx->f08;
-    ssl->f114 = ssl->fDC->f118;
-    ssl->f110 = ssl->fDC->f114;
+    ssl->f114 = ssl->ctx->f118;
+    ssl->f110 = ssl->ctx->f114;
     ssl->f88 = 0;
-    func_L00_004FF4A8(ssl, 1);
-    crypto_new_ex_data(entries, ssl, &ssl->fF0);
+    SSL_clear(ssl, 1);
+    crypto_new_ex_data(entries, ssl, &ssl->ex_data);
     return ssl;
 
 allocation_failed:

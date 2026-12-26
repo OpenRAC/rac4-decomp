@@ -21,7 +21,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0, f1, f2, f3;
+    u8 type, flags, texture, blend_mode;
     u32 color;
     u8 angle, f9;
     s16 life;
@@ -32,8 +32,8 @@ typedef struct {
 
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
-extern void func_0046D258(Moby *, s32, vu0_q *);
-extern f32 func_00454328(f32, f32);
+extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
+extern f32 angle_add_pal(f32, f32);
 extern f32 point_axis_in_frame(vu0_q, vu0_q *, vu0_q, s32);
 
 static __inline__ vu0_q axis_w(void) {
@@ -79,11 +79,11 @@ void particle_update_orbit_joint(Particle *p) {
         turn_to(&work[1].v, offset, m);
         sub_from(&p->position, &work[1].v);
         vars->pull += 0.07201201f;
-        func_0046D258(vars->moby, 0, &joint);
+        moby_joint_world_position_pal(vars->moby, 0, &joint);
         offset = vu0_sub_xyz(joint, p->position);
         offset = vu0_resize_at(&offset, vars->pull);
         p->position = vu0_add_xyz(p->position, offset);
-        vars->angle = func_00454328(vars->angle, 0.62831855f);
+        vars->angle = angle_add_pal(vars->angle, 0.62831855f);
         vars->radius *= 0.88f;
         vu0_sin_cos(vars->angle, work[0].lanes, vf15);
         up = vu0_pair_mixed(0.0f, work[0].lanes[0] * vars->radius);

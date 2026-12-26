@@ -5,7 +5,7 @@
 
 int disable_interrupts(void);
 int enable_interrupts(void);
-extern s32 func_0012E6D0();
+extern s32 timer_set_handler_locked();
 
 /* Sets a timer counter's handler with interrupts disabled. */
 s32 set_counter_handler(s32 a0, s32 a1, s32 a2, s32 a3) {
@@ -13,7 +13,7 @@ s32 set_counter_handler(s32 a0, s32 a1, s32 a2, s32 a3) {
     s32 result;
 
     interrupts_were_on = disable_interrupts();
-    result = func_0012E6D0(a0, a1, a2, a3);
+    result = timer_set_handler_locked(a0, a1, a2, a3);
     if (interrupts_were_on) {
         enable_interrupts();
     }

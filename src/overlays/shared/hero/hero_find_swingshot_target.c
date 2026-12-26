@@ -30,7 +30,7 @@ typedef struct Hero {
     u8 padBC[0x230];
     s32 f2EC;
     u8 pad2F0[0xBA];
-    s16 f3AA;
+    s16 swingshot_block_timer;
     u8 pad3AC[0x1B24];
     Moby *swing_target;
     u8 pad1ED4[4];
@@ -40,14 +40,14 @@ typedef struct Hero {
     u8 pad1EDF[0x6ED];
     s32 state;
     u8 pad25D0[0x8FE];
-    u8 f2ECE;
+    u8 crouch_throwing;
     u8 pad2ECF[0x21];
     Moby *own_moby;
 } Hero;
 
 extern Moby *swingshot_targets[];
 extern f32 auto_aim_score_target(Hero *, Moby *, f32, f32, f32, f32, s32 *);
-extern s32 func_00472518(vu0_q *, s32, s32);
+extern s32 cuboid_contains_point(vu0_q *, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 
 /* Returns the dot product of two vectors. */
@@ -68,7 +68,7 @@ void hero_find_swingshot_target(Hero *hero, s32 wide) {
     s32 i;
 
     hero->swing_found = 0;
-    if (hero->f3AA != 0) {
+    if (hero->swingshot_block_timer != 0) {
         return;
     }
     best_score = 100000000.0f;
@@ -108,7 +108,7 @@ void hero_find_swingshot_target(Hero *hero, s32 wide) {
         if (hero->state == 0x2C || wide) {
             rise = 1.483529806f;
         }
-        if (hero->state == 1 || hero->state == 0x1D || hero->f2ECE != 0) {
+        if (hero->state == 1 || hero->state == 0x1D || hero->crouch_throwing != 0) {
             rise = 0.08726646f;
             cone = rise;
         }
@@ -124,7 +124,7 @@ void hero_find_swingshot_target(Hero *hero, s32 wide) {
         if (moby->drawn == 0) {
             score += 10.0f;
         }
-        if (vars->cuboid >= 0 && func_00472518(&hero->position, vars->cuboid, 0) != 0) {
+        if (vars->cuboid >= 0 && cuboid_contains_point(&hero->position, vars->cuboid, 0) != 0) {
             continue;
         }
         if (score < best_score) {

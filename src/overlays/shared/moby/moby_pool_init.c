@@ -2,12 +2,12 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-s32 D_0021E960 = 0;
+s32 moby_dynamic_slot_count = 0;
 s32 D_0021E944 = 0;
 s32 D_0021E954 = 0;
-s32 D_0021E95C = 0;
-s32 D_0021E958 = 0;
-s32 D_0021E964 = 0;
+s32 moby_static_instance_count = 0;
+s32 moby_static_spawned_count = 0;
+s32 moby_dynamic_region_size = 0;
 s32 moby_array = 0;
 
 extern s32 is_multiplayer;
@@ -25,17 +25,17 @@ void moby_pool_init(s32 *header, s32 arg1, s32 *pool_address) {
 
     static_count = header[0];
     p = header + 2;
-    D_0021E960 = header[1];
+    moby_dynamic_slot_count = header[1];
     if (is_multiplayer == 1) {
-        D_0021E960 = 0x1F4;
+        moby_dynamic_slot_count = 0x1F4;
     }
-    D_0021E958 = 0;
-    D_0021E95C = static_count;
+    moby_static_spawned_count = 0;
+    moby_static_instance_count = static_count;
     t = *pool_address;
-    D_0021E964 = (D_0021E960 + D_0021E954) << 8;
+    moby_dynamic_region_size = (moby_dynamic_slot_count + D_0021E954) << 8;
     moby_array = t;
-    func_L00_005BCAE0((void *)t, 0, (static_count + D_0021E944 + D_0021E960 + D_0021E954) << 8);
-    D_0021E958 = func_L00_005D2B10((s32)p, static_count);
+    func_L00_005BCAE0((void *)t, 0, (static_count + D_0021E944 + moby_dynamic_slot_count + D_0021E954) << 8);
+    moby_static_spawned_count = func_L00_005D2B10((s32)p, static_count);
     func_L00_005BCAE0(D_00244218, 0, 0xC0);
     func_L00_005BCAE0(D_002442D8, 0, 0xC0);
 }

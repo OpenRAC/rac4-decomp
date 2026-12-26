@@ -5,11 +5,11 @@
 
 typedef struct { s32 capacity; s32 count; u64 *words; } BigInt;
 
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void *lib_malloc(s32);
 extern s32 bigint_bit_length(BigInt *);
 extern s32 bigint_window_size(s32);
-extern s32 func_00410338(BigInt *, s32, s32, s32 *, s32 *);
+extern s32 bigint_next_window(BigInt *, s32, s32, s32 *, s32 *);
 
 /* Splits the bit length of a number into windows: allocates a table of (size, value) pairs and fills it. */
 s32 bigint_exp_window_plan(BigInt *exponent, s32 *width, s32 **plan, s32 *count, s32 *max_window)
@@ -40,11 +40,11 @@ s32 bigint_exp_window_plan(BigInt *exponent, s32 *width, s32 **plan, s32 *count,
             error = 0x100;
             break;
         }
-        func_00403308(entries, 0, *count << 2);
+        mem_set_checked(entries, 0, *count << 2);
         i = 0;
         bits -= 2;
         do {
-            error = func_00410338(exponent, bits, *width, &squarings, &multiplier);
+            error = bigint_next_window(exponent, bits, *width, &squarings, &multiplier);
             if (error != 0) {
                 break;
             }

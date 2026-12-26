@@ -1,8 +1,9 @@
 /* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "vu0.h"
+#include "names/level_05.h"
 #include "names/levels.h"
 
-extern u8 *D_L05_00363038[];
+extern u8 *hero_list_l05[];
 
 /* Returns the horizontal distance from the point to the nearest of the ten heroes and, when out
    is given, stores that hero there. */
@@ -16,7 +17,7 @@ f32 hero_nearest_distance_xy(const vu0_q *point, u8 **out) {
     f32 distance;
     f32 best = 1e+10f;
 
-    slot = D_L05_00363038;
+    slot = hero_list_l05;
     hero = *slot;
     remaining = 9;
     do {

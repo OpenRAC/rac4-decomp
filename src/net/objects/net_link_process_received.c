@@ -1,16 +1,17 @@
 /* cflags: @ee32-040921 -O2 -G0 */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-typedef struct { u8 f0; u8 f1; u16 f2; s32 _p4[3]; } Hdr;
+typedef struct { u8 message_type; u8 f1; u16 length; s32 _p4[3]; } Hdr;
 extern s32 dme_ring_consume(void *arg0, s32 arg1);
 extern s32 dme_ring_repack(s32 arg0, s32 arg1, s32 arg2);
 extern s32 dme_ring_read_span(void *arg0, s32 *arg1);
 extern s32 dme_ring_read_pointer(void *arg0, s32 *arg1);
-extern s32 func_01EA73A8(u32 *arg0, s32 *arg1);
+extern s32 dme_ring_is_wrapped(u32 *arg0, s32 *arg1);
 extern s32 dme_read_le16(u8 *arg0, u16 *arg1);
 extern s32 net_session_handle_message(void *, void *, u8, u8 *, u16);
-extern s32 D_0016954C[];
+extern s32 net_link_scratch_buffer[];
 
 /* Takes whole records (type byte, 16-bit length, optional 32-bit tag) off the link's receive
    queue and handles each one, stopping when the session state changes. */
@@ -34,9 +35,9 @@ s32 net_link_process_received(s32 *session, u8 *link) {
         return 2;
     }
     recv_queue = link + 0x54;
-    func_01EA73A8((u32 *)recv_queue, &sp10);
+    dme_ring_is_wrapped((u32 *)recv_queue, &sp10);
     if (sp10 != 0) {
-        r = dme_ring_repack((s32)recv_queue, 1, D_0016954C[0]);
+        r = dme_ring_repack((s32)recv_queue, 1, net_link_scratch_buffer[0]);
         if (r != 0) {
             return r;
         }
@@ -52,19 +53,19 @@ s32 net_link_process_received(s32 *session, u8 *link) {
         if (read_result != 0) {
             return read_result;
         }
-        h.f0 = *cursor;
-        dme_read_le16(cursor + 1, &h.f2);
-        record_size = h.f2 + 3;
-        if (h.f2 != 0) {
-            if (h.f0 & mask) {
-                record_size = h.f2 + 7;
+        h.message_type = *cursor;
+        dme_read_le16(cursor + 1, &h.length);
+        record_size = h.length + 3;
+        if (h.length != 0) {
+            if (h.message_type & mask) {
+                record_size = h.length + 7;
             }
         }
         if (available < record_size) {
             goto zero;
         }
         cursor = cursor + 3;
-        handle_result = net_session_handle_message(session, link, h.f0, cursor, h.f2);
+        handle_result = net_session_handle_message(session, link, h.message_type, cursor, h.length);
         if (handle_result != 0) {
             return handle_result;
         }

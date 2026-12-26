@@ -3,12 +3,12 @@
 #include "names/pal/levels.h"
 
 extern u64 err_peek_error(void);
-extern s32 func_L00_005011F0(PalMenuConnection *connection);
+extern s32 ssl_get_want_state(PalMenuConnection *connection);
 extern PalConnectionRequest *ssl_get_rbio(PalMenuConnection *connection);
 extern PalConnectionRequest *ssl_get_wbio(PalMenuConnection *connection);
 extern s32 bio_read_flag(PalConnectionRequest *request);
-extern s32 func_L00_004F7760(PalConnectionRequest *request);
-extern s32 func_L00_00517338(PalConnectionRequest *request);
+extern s32 bio_write_flag_pal(PalConnectionRequest *request);
+extern s32 bio_retry_reason(PalConnectionRequest *request);
 
 /* Turns an I/O return value into an SSL error code from the error queue, the wanted operation
    and the BIO retry flags. */
@@ -24,32 +24,32 @@ s32 SSL_get_error(PalMenuConnection *connection, s32 status)
     if (code != 0) {
         return (s32)((code >> 24) & 0xFF) != 2 ? 1 : 5;
     }
-    if (status < 0 && func_L00_005011F0(connection) == 3) {
+    if (status < 0 && ssl_get_want_state(connection) == 3) {
         request = ssl_get_rbio(connection);
         if (bio_read_flag(request)) {
             return 2;
         }
-        if (func_L00_004F7760(request)) {
+        if (bio_write_flag_pal(request)) {
             return 3;
         }
-        if (func_L00_004F7770(request)) {
+        if (bio_should_io_special(request)) {
             goto status_from_request;
         }
     }
-    if (status < 0 && func_L00_005011F0(connection) == 2) {
+    if (status < 0 && ssl_get_want_state(connection) == 2) {
         request = ssl_get_wbio(connection);
-        if (func_L00_004F7760(request)) {
+        if (bio_write_flag_pal(request)) {
             return 3;
         }
         if (bio_read_flag(request)) {
             return 2;
         }
-        if (func_L00_004F7770(request)) {
+        if (bio_should_io_special(request)) {
         status_from_request:
-            return func_L00_00517338(request) != 2 ? 5 : 7;
+            return bio_retry_reason(request) != 2 ? 5 : 7;
         }
     }
-    if (status < 0 && func_L00_005011F0(connection) == 4) {
+    if (status < 0 && ssl_get_want_state(connection) == 4) {
         return 4;
     }
     if (status == 0) {

@@ -43,16 +43,16 @@ typedef struct HashTable {
 } HashTable;
 
 extern void *crypto_malloc(s32 size);
-extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
+extern void *crypto_realloc(void *buffer, u32 newSize, u32 oldSize);
 extern void crypto_free(void *memory);
 extern void *lh_delete(HashTable *table, void *key);
 extern void lh_expand(HashTable *table);
-extern void func_L00_004F8E50(HashTable *table);
+extern void lh_contract(HashTable *table);
 extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 #include "menu_entry_array.h"
 
-typedef struct PalMenuSession PalMenuSession;
-struct PalMenuSession {
+typedef struct SslSession SslSession;
+struct SslSession {
     u8 pad[0x8C];
     s32 f8C;
     u8 pad90[8];
@@ -62,25 +62,25 @@ struct PalMenuSession {
     u8 padAC[0x10];
     s32 fBC;
     u8 padC0[4];
-    PalMenuSession *fC4;
-    PalMenuSession *fC8;
+    SslSession *fC4;
+    SslSession *fC8;
     u8 padCC[4];
 };
 
 struct HashTable;
-typedef struct PalMenuSessionOwner PalMenuSessionOwner;
+typedef struct SslContext SslContext;
 
-struct PalMenuSessionOwner {
+struct SslContext {
     u8 pad00[0x1C];
     struct HashTable *f1C;
     u8 pad20[8];
-    PalMenuSession *f28;
-    PalMenuSession *f2C;
+    SslSession *f28;
+    SslSession *f2C;
     u8 pad30[0x14];
-    void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
+    void (*f44)(SslContext *, SslSession *);
 };
 
-void func_L00_00507CE0(PalMenuSessionOwner *owner, PalMenuSession *session);
+void ssl_session_list_add(SslContext *owner, SslSession *session);
 
 typedef struct PalConnectionRequest PalConnectionRequest;
 typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
@@ -109,7 +109,7 @@ typedef struct {
 } PalMenuTransferBuffer;
 
 typedef struct PalMenuBufferHandle PalMenuBufferHandle;
-typedef struct PalMenuConnection PalMenuConnection;
+typedef struct SslConnection SslConnection;
 typedef struct PalMenuConnectionState PalMenuConnectionState;
 typedef struct PalMenuPacketContext PalMenuPacketContext;
 typedef struct MenuResources MenuResources;
@@ -119,13 +119,13 @@ typedef struct {
 } PalMenuPacketData;
 typedef struct {
     s32 type;
-    s32 (*f04)(PalMenuConnection *connection);
-    void (*f08)(PalMenuConnection *connection);
-    void (*f0C)(PalMenuConnection *connection);
-    s32 (*f10)(PalMenuConnection *connection);
+    s32 (*f04)(SslConnection *connection);
+    void (*f08)(SslConnection *connection);
+    void (*f0C)(SslConnection *connection);
+    s32 (*f10)(SslConnection *connection);
     s32 (*f14)(void *object);
     u8 pad18[8];
-    s32 (*f20)(PalMenuConnection *connection, void *buffer, s32 length);
+    s32 (*f20)(SslConnection *connection, void *buffer, s32 length);
     u8 pad24[0x14];
     void *(*f38)(u8 *source);
     s32 (*f3C)(void *record, u8 *destination);
@@ -175,7 +175,7 @@ struct PalMenuConnectionState {
     u8 pad18C[0xC];
 };
 
-struct PalMenuConnection {
+struct SslConnection {
     s32 type;
     s32 f04;
     PalMenuConnectionMethods *methods;
@@ -184,7 +184,7 @@ struct PalMenuConnection {
     PalConnectionRequest *f14;
     s32 f18;
     s32 f1C;
-    s32 (*f20)(PalMenuConnection *connection);
+    s32 (*f20)(SslConnection *connection);
     u32 f24;
     u8 pad28[4];
     u32 f2C;
@@ -205,7 +205,7 @@ struct PalMenuConnection {
     u32 f88;
     u32 f8C;
     PalMenuPacketData f90;
-    PalMenuSession *fB0;
+    SslSession *fB0;
     void *fB4;
     s32 fB8;
     void *fBC;
@@ -228,10 +228,10 @@ struct PalMenuConnection {
     u8 pad12C[4];
 };
 
-s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
-void func_L00_00527D88(PalMenuConnection *connection);
-s32 ssl_undefined_function(PalMenuConnection *connection);
-s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
+s32 ssl3_do_write(SslConnection *connection, s32 type);
+void ssl3_cleanup_key_block(SslConnection *connection);
+s32 ssl_undefined_function(SslConnection *connection);
+s32 SSL_write(SslConnection *connection, void *buffer, s32 length);
 
 void bio_mark_read_retry(PalConnectionRequest *request);
 
@@ -273,7 +273,7 @@ typedef struct {
 
 extern void *libc_memset(void *, s32, u32);
 
-void func_L00_004FDB38(MenuState *state);
+void ssl2_clear(MenuState *state);
 
 extern void *func_L00_00507D60(void);
 
@@ -284,7 +284,7 @@ static inline void initializeMethodStorage(PalMenuConnectionMethods *table, u8 *
     }
 }
 
-extern s32 func_L00_004FAF10(void *object);
+extern s32 ssl23_connect(void *object);
 
 extern s32 ssl2_read(MenuState *state, void *buffer, s32 length);
 

@@ -3,21 +3,21 @@
 
 // Clear +0xC, +0x14, +0x1C and +0x20.
 
-typedef struct Type1 {
+typedef struct Bio {
     char _p0[0xC];
-    s32 fC;
+    s32 is_initialized;
     char _p10[0x14 - 0x10];
-    s32 f14;
+    s32 flags;
     char _p18[0x1C - 0x18];
-    s32 f1C;
+    s32 socket;
     s32 f20;
-} Type1;
+} Bio;
 
 /* Clears the descriptor, state and data fields of a new socket BIO and returns 1. */
-s32 bio_socket_init(Type1 *bio) {
-    bio->fC = 0;
-    bio->f1C = 0;
+s32 bio_socket_init(Bio *bio) {
+    bio->is_initialized = 0;
+    bio->socket = 0;
     bio->f20 = 0;
-    bio->f14 = 0;
+    bio->flags = 0;
     return 1;
 }

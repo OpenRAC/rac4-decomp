@@ -28,12 +28,12 @@ typedef struct {
 } JointModifier;
 
 extern f32 D_00222DEC;
-extern void func_0046C7D0(void *, s64);
+extern void moby_remove_joint_modifier(void *, s64);
 extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
-extern void func_0046C718(Moby *, void *, JointModifier *);
-extern void func_L01_00587A28(Moby *, void *, vu0_q *);
-extern void func_L01_006518F8(vu0_q *);
-extern void func_004FDE18(vu0_q *, vu0_q *);
+extern void moby_add_joint_modifier(Moby *, void *, JointModifier *);
+extern void moby_get_scaled_joint_matrix(Moby *, void *, vu0_q *);
+extern void matrix_normalize_rows_shared(vu0_q *);
+extern void matrix_to_quaternion(vu0_q *, vu0_q *);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -133,7 +133,7 @@ void moby_joint_modifier_drive(Moby *moby, JointModifier *layer, void *point, f3
             goto test;
         }
         if (layer->active != 0 && layer->owner->state < 127) {
-            func_0046C7D0(layer->owner, (s64)layer);
+            moby_remove_joint_modifier(layer->owner, (s64)layer);
         }
         layer->active = 0;
     }
@@ -142,7 +142,7 @@ test:
     if (layer->target[0] == 0.0f && layer->target[1] == 0.0f && layer->target[2] == 0.0f && layer->factor == 1.0f &&
         fabs_asm(layer->angle[0]) < 0.005f && fabs_asm(layer->angle[1]) < 0.005f && fabs_asm(layer->angle[2]) < 0.005f) {
         if (layer->active != 0) {
-            func_0046C7D0(moby, (s64)layer);
+            moby_remove_joint_modifier(moby, (s64)layer);
         }
     } else {
         vu0_q part[4];
@@ -156,7 +156,7 @@ test:
         angle_spring_step(&layer->angle[1], &layer->speed[1], layer->target[1], stiffness, damping, 0.0f, 0);
         angle_spring_step(&layer->angle[2], &layer->speed[2], layer->target[2], stiffness, damping, 0.0f, 0);
         if (layer->active == 0) {
-            func_0046C718(moby, point, layer);
+            moby_add_joint_modifier(moby, point, layer);
         }
         vu0_quat_rows(old, turned_back(&layer->turn), state, acc2);
         for (i = 0; i < 9; i++) {
@@ -167,9 +167,9 @@ test:
             __asm__("" : "+m"(D_00222DEC));
         }
         euler_basis(turn, layer->angle);
-        func_L01_00587A28(moby, point, part);
+        moby_get_scaled_joint_matrix(moby, point, part);
         multiply(basis, old, part);
-        func_L01_006518F8(basis);
+        matrix_normalize_rows_shared(basis);
         copy_rows(inverse, basis);
         transpose(inverse, inverse);
         {
@@ -180,7 +180,7 @@ test:
             multiply3(turn, rows, turn, acc3);
             multiply3(turn, turn, inverse, acc3);
         }
-        func_004FDE18(&layer->turn, turn);
+        matrix_to_quaternion(&layer->turn, turn);
         layer->scale = vu0_set_xyz(layer->scale, same_xyz(layer->factor));
         layer->dirty = 0;
         qzero_r(&layer->target);

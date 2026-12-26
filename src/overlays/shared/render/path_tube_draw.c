@@ -43,7 +43,7 @@ extern void gs_set_texture(void *, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void draw_arrays_submit(void *, s32, vu0_q *, s32 *, Coord *, s32, s32);
 extern s32 color_mix(s32, s32, f32);
-extern s32 func_L01_0055AAA8(void *, vu0_q, vu0_q, f32, f32);
+extern s32 camera_test_segment_in_view(void *, vu0_q, vu0_q, f32, f32);
 
 static __inline__ f32 camera_distance(const vu0_q *place) {
     vu0_q saved[2];
@@ -111,7 +111,7 @@ void path_tube_draw(Moby *moby, vu0_q side, f32 lift, f32 length, f32 scroll, f3
         n = 0;
         phase -= cvtsw_asm(cvtws_asm(phase));
         while ((more = i < path->count - 1 && n < 0x30 && phase + vec_x(vu0_w_quad(point_of(path, i)->point.position)) < length * 16.0f
-                && func_L01_0055AAA8(draw_camera, point_of(path, i)->point.position, point_of(path, i)->next, 80.0f, 0.5f) != -1)) {
+                && camera_test_segment_in_view(draw_camera, point_of(path, i)->point.position, point_of(path, i)->next, 80.0f, 0.5f) != -1)) {
             vu0_q axis = side;
             s32 at = ring_at(first, i);
             s32 before, after;

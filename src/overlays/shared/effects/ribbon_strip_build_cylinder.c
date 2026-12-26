@@ -29,9 +29,9 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-Moby *D_00220B70 = 0;
-extern s32 D_00390250[];
-extern u8 *D_00222C18;
+Moby *weather_controller_moby = 0;
+extern s32 weather_opening_indices[];
+extern u8 *level_areas;
 extern Cuboid *level_cuboids;
 
 /* A vector of two halves of two words each. */
@@ -143,7 +143,7 @@ void ribbon_strip_build_cylinder(s32 index, vu0_q start_pos, vu0_q width_vector,
     f32 dx, dy, dir_x, dir_y, edge;
     s32 count, i, j, acc;
 
-    cuboid = &level_cuboids[*(s32 *)((D_00390250[index] << 2) + *(s32 *)(D_00222C18 + D_00220B70->vars->arena * 0x30 + 0x40))];
+    cuboid = &level_cuboids[*(s32 *)((weather_opening_indices[index] << 2) + *(s32 *)(level_areas + weather_controller_moby->vars->arena * 0x30 + 0x40))];
     a = join(none, none);
     step = a;
     word = vu0_pair_const_q(0, 0xBF800000);

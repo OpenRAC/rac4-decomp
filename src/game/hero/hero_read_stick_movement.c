@@ -45,9 +45,9 @@ extern f32 hero_get_heading(Player *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern s32 func_0048F878(s32, s32, s32, s32);
+extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 func_00515718(Player *);
-extern void func_00524BF0(Player *, vu0_q *, vu0_q *, f32);
+extern void hero_set_point_height(Player *, vu0_q *, vu0_q *, f32);
 
 /* The stick in the frame of the camera: x and y exchanged and turned round. */
 static __inline__ vu0_q quarter(vu0_q v)
@@ -143,7 +143,7 @@ void hero_read_stick_movement(Player *player, s32 mode, f32 scale)
 
         player->heading = math_atan2(-y, -x);
         if (player->strafing != 0 ||
-            (player->mode == 1 && func_0048F878(40, 2, 0, player->controller) != 0 &&
+            (player->mode == 1 && pad_pressed_within(40, 2, 0, player->controller) != 0 &&
              func_00515718(player) != 1 && func_00515718(player) != 15)) {
             if (player->state != 16) {
                 s32 direction = 2;
@@ -168,7 +168,7 @@ void hero_read_stick_movement(Player *player, s32 mode, f32 scale)
     player->heading = angle_add(player->heading, player->camera_angle);
     turned = quarter(stick);
     player->move = vu0_turn(turned, player->camera_basis);
-    func_00524BF0(player, &player->move, &player->move, 0.0f);
+    hero_set_point_height(player, &player->move, &player->move, 0.0f);
     {
         vu0_q unit = player->move;
 

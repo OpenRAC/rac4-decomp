@@ -2,20 +2,20 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Type1 {
+typedef struct RtSocket {
     u8 pad0[0x1C];
-    s32 f1C;
-} Type1;
+    s32 port;
+} RtSocket;
 
 s32 rt_socket_is_valid(void);
 
 /* Writes the socket's saved port. Returns 0, or 2 for an invalid socket. */
-s32 rt_socket_port(Type1 *socket, s32 *port_out)
+s32 rt_socket_port(RtSocket *socket, s32 *port_out)
 {
     *port_out = 0;
     if (rt_socket_is_valid() == 0) {
         return 2;
     }
-    *port_out = socket->f1C;
+    *port_out = socket->port;
     return 0;
 }

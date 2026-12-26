@@ -17,7 +17,7 @@ void *func_L00_00519EF0__pal(void)
 }
 
 /* Returns the single DES CBC cipher descriptor. */
-void *func_L00_0051A068(void)
+void *evp_des_cbc(void)
 {
     return D_0049FCA0;
 }
@@ -65,14 +65,14 @@ typedef struct {
 } MenuDescriptor;
 
 extern s32 des_set_key(u8 *out, unsigned long *state);
-extern void func_L00_0053F670(void *out, s32 format, u64 count, void *state,
+extern void DES_ncbc_encrypt(void *out, s32 format, u64 count, void *state,
                              MenuDescriptorRecord *record, s32 mode);
-extern void func_L00_005215B0(void *out, s32 format, u64 count, void *state,
+extern void RC2_cbc_encrypt(void *out, s32 format, u64 count, void *state,
                              MenuDescriptorRecord *record, s32 mode);
 
 extern s32 evp_cipher_ctx_key_length(MenuDescriptor *descriptor);
 extern void rc4_set_key(void *schedule, s32 size, const void *key);
-extern void func_L00_00525F10(void *schedule, u64 size, void *out, const void *in);
+extern void rc4_transform(void *schedule, u64 size, void *out, const void *in);
 extern void *libc_memcpy(void *dest, const void *source, u32 size);
 
 /* Saves the IV in the cipher context and, given a key, builds its DES key schedule. */
@@ -93,12 +93,12 @@ void des_cbc_init(MenuDescriptor *descriptor, void *out, const MenuDescriptorRec
    direction. */
 void des_cbc_cipher(MenuDescriptor *descriptor, s32 format, void *out, u32 count)
 {
-    func_L00_0053F670(out, format, count, descriptor->f78, &descriptor->f2C, descriptor->f04);
+    DES_ncbc_encrypt(out, format, count, descriptor->f78, &descriptor->f2C, descriptor->f04);
 }
 
-void func_L00_0051A1C0(MenuDescriptor *descriptor, s32 format, void *out, u32 count)
+void rc2_cbc_cipher(MenuDescriptor *descriptor, s32 format, void *out, u32 count)
 {
-    func_L00_005215B0(out, format, count, descriptor->f78, &descriptor->f2C, descriptor->f04);
+    RC2_cbc_encrypt(out, format, count, descriptor->f78, &descriptor->f2C, descriptor->f04);
 }
 
 /* Copies inl bytes from in to out unless they are the same buffer. */
@@ -109,7 +109,7 @@ void null_cipher_copy(MenuDescriptor *descriptor, void *dest, const void *source
     }
 }
 
-void func_L00_0051A220(MenuDescriptor *descriptor, const void *key)
+void rc4_init_key(MenuDescriptor *descriptor, const void *key)
 {
     u8 *state = (u8 *)descriptor->f78;
 
@@ -119,7 +119,7 @@ void func_L00_0051A220(MenuDescriptor *descriptor, const void *key)
     rc4_set_key(state + 0x10, evp_cipher_ctx_key_length(descriptor), state);
 }
 
-void func_L00_0051A290(MenuDescriptor *descriptor, const void *in, void *out, u32 size)
+void rc4_cipher(MenuDescriptor *descriptor, const void *in, void *out, u32 size)
 {
-    func_L00_00525F10((u8 *)descriptor->f78 + 0x10, size, out, in);
+    rc4_transform((u8 *)descriptor->f78 + 0x10, size, out, in);
 }

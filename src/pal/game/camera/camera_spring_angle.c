@@ -2,8 +2,8 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 
-extern f32 func_00454370(f32 target, f32 current);
-extern f32 func_00454328(f32 angle, f32 step);
+extern f32 angle_sub_pal(f32 target, f32 current);
+extern f32 angle_add_pal(f32 angle, f32 step);
 
 static inline f32 clampVelocity(f32 value, f32 limit)
 {
@@ -15,7 +15,7 @@ static inline f32 clampVelocity(f32 value, f32 limit)
  * angular distance always limits the final step. */
 f32 camera_spring_angle(f32 *velocity, f32 current, f32 target, f32 acceleration, f32 damping, f32 limit)
 {
-    f32 difference = func_00454370(target, current);
+    f32 difference = angle_sub_pal(target, current);
     f32 previous = *velocity;
     f32 speed;
     f32 step;
@@ -29,5 +29,5 @@ f32 camera_spring_angle(f32 *velocity, f32 current, f32 target, f32 acceleration
     remaining = fabs_asm(difference);
     step = clampVelocity(*velocity, remaining);
     *velocity = step;
-    return func_00454328(current, step);
+    return angle_add_pal(current, step);
 }

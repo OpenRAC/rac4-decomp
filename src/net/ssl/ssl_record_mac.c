@@ -2,24 +2,25 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-typedef struct { char _p0[8]; u32 f8; u32 fC; char _p10[0x10]; u32 f20; u32 f24; u32 f28; u32 f2C; } Ctx;
+typedef struct { char _p0[8]; u32 write_cipher_suite; u32 read_cipher_suite; char _p10[0x10]; u32 write_sequence_low; u32 write_sequence_high; u32 read_sequence_low; u32 read_sequence_high; } SslLink;
 
 extern void libc_assert_fail(char *file, s32 line, char *expr);
-extern void func_01EAE980(void *);
-extern void *func_01EAEA48(void *, const void *, s32);
+extern void rt_sha1_init(void *);
+extern void *rt_sha1_update(void *, const void *, s32);
 extern void rt_sha1_final(u8 *ctx, u8 *out, u32 len);
 extern void rt_md5_init(s32 *arg0);
-extern void *func_01EB1C60(void *, const void *, s32);
+extern void *rt_md5_update(void *, const void *, s32);
 extern void rt_md5_final(u8 *out, void *ctx);
-extern u8 D_00199EB0[];
-extern u8 D_00199EE0[];
-extern s32 D_00199F28[];
-extern s32 D_0019A108[];
+extern u8 ssl_record_pad_inner[];
+extern u8 ssl_record_pad_outer[];
+extern s32 str_ssllib_c[];
+extern s32 ssl_assert_false_text[];
 
 /* Computes the SSL 3.0 record MAC over the sequence number, type, length and data, for the write
    or read direction, advancing that sequence number. Returns the MAC size (16 or 20). */
-s32 ssl_record_mac(Ctx *link, s32 is_write, u8 *out, u8 type, u8 *data, u32 length) {
+s32 ssl_record_mac(SslLink *link, s32 is_write, u8 *out, u8 type, u8 *data, u32 length) {
     u8 msg[0xB];
     u8 *end;
     u8 hc0[0x60];
@@ -32,24 +33,24 @@ s32 ssl_record_mac(Ctx *link, s32 is_write, u8 *out, u8 type, u8 *data, u32 leng
     s32 ret;
 
     if (is_write != 0) {
-        t3 = link->f20;
+        t3 = link->write_sequence_low;
         s1 = (u8 *)link + 0x110;
-        t4 = link->f8;
-        t2 = link->f24;
+        t4 = link->write_cipher_suite;
+        t2 = link->write_sequence_high;
         n = t3 + 1;
-        link->f20 = n;
+        link->write_sequence_low = n;
         if (n == 0) {
-            link->f24 = t2 + 1;
+            link->write_sequence_high = t2 + 1;
         }
     } else {
-        t3 = link->f28;
+        t3 = link->read_sequence_low;
         s1 = (u8 *)link + 0x120;
-        t4 = link->fC;
-        t2 = link->f2C;
+        t4 = link->read_cipher_suite;
+        t2 = link->read_sequence_high;
         n = t3 + 1;
-        link->f28 = n;
+        link->read_sequence_low = n;
         if (n == 0) {
-            link->f2C = t2 + 1;
+            link->read_sequence_high = t2 + 1;
         }
     }
     msg[0] = t2 >> 24;
@@ -69,34 +70,34 @@ s32 ssl_record_mac(Ctx *link, s32 is_write, u8 *out, u8 type, u8 *data, u32 leng
     case 4:
         ret = 0x10;
         rt_md5_init((s32 *)hc0);
-        func_01EB1C60(hc0, s1, 0x10);
-        func_01EB1C60(hc0, D_00199EB0, 0x30);
-        func_01EB1C60(hc0, msg, end - msg);
-        func_01EB1C60(hc0, data, length);
+        rt_md5_update(hc0, s1, 0x10);
+        rt_md5_update(hc0, ssl_record_pad_inner, 0x30);
+        rt_md5_update(hc0, msg, end - msg);
+        rt_md5_update(hc0, data, length);
         rt_md5_final(out, hc0);
         rt_md5_init((s32 *)hc0);
-        func_01EB1C60(hc0, s1, 0x10);
-        func_01EB1C60(hc0, D_00199EE0, 0x30);
-        func_01EB1C60(hc0, out, 0x10);
+        rt_md5_update(hc0, s1, 0x10);
+        rt_md5_update(hc0, ssl_record_pad_outer, 0x30);
+        rt_md5_update(hc0, out, 0x10);
         rt_md5_final(out, hc0);
         break;
     case 5:
         ret = 0x14;
-        func_01EAE980(hc1);
-        func_01EAEA48(hc1, s1, 0x10);
-        func_01EAEA48(hc1, D_00199EB0, 0x28);
-        func_01EAEA48(hc1, msg, end - msg);
-        func_01EAEA48(hc1, data, length);
+        rt_sha1_init(hc1);
+        rt_sha1_update(hc1, s1, 0x10);
+        rt_sha1_update(hc1, ssl_record_pad_inner, 0x28);
+        rt_sha1_update(hc1, msg, end - msg);
+        rt_sha1_update(hc1, data, length);
         rt_sha1_final(hc1, out, 0x14);
-        func_01EAE980(hc1);
-        func_01EAEA48(hc1, s1, 0x10);
-        func_01EAEA48(hc1, D_00199EE0, 0x28);
-        func_01EAEA48(hc1, out, 0x14);
+        rt_sha1_init(hc1);
+        rt_sha1_update(hc1, s1, 0x10);
+        rt_sha1_update(hc1, ssl_record_pad_outer, 0x28);
+        rt_sha1_update(hc1, out, 0x14);
         rt_sha1_final(hc1, out, 0x14);
         break;
     default:
         ret = 0;
-        libc_assert_fail((char *)D_00199F28, 0x51A, (char *)D_0019A108);
+        libc_assert_fail((char *)str_ssllib_c, 0x51A, (char *)ssl_assert_false_text);
         break;
     }
     return ret;

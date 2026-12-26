@@ -1,24 +1,24 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-typedef struct Type2 Type2;
-typedef struct Type3 Type3;
-struct Type3 {
+typedef struct X509Certificate X509Certificate;
+typedef struct X509CertInfo X509CertInfo;
+typedef struct X509Validity X509Validity;
+struct X509Validity {
     char _p0[0x4];
-    s32 f4;
+    s32 not_after;
 };
-struct Type2 {
+struct X509CertInfo {
     char _p0[0x10];
-    Type3 *f10;
+    X509Validity *validity;
 };
-struct Type1 {
+struct X509Certificate {
     char _p0[0x4];
-    Type2 *f4;
+    X509CertInfo *cert_info;
 };
 /* Return an observed field or field-derived value through the documented pointer offsets. */
 
 /* Returns the end of the certificate's validity period. */
-s32 x509_get_not_after(Type1 *cert) {
-    return cert->f4->f10->f4;
+s32 x509_get_not_after(X509Certificate *cert) {
+    return cert->cert_info->validity->not_after;
 }

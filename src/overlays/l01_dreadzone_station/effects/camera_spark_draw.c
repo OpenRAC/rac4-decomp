@@ -11,14 +11,14 @@ typedef struct {
     u32 color[4];
     f32 uv[4][2];
     vu0_q f70[2];
-} Quad;
+} SparkQuad;
 
 extern u8 quad_corners[4];
 extern vu0_q camera_position[5];
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
-extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
+extern void gfx_draw_textured_quad(void *, SparkQuad *, vu0_q *, s32);
+extern void quad_set_texture_state(SparkQuad *, s32, s32, s32);
 
 /* A vector turned by the view's three rows. */
 static __inline__ vu0_q turn_view(vu0_q v, const vu0_q *m) {
@@ -43,7 +43,7 @@ static __inline__ void place(vu0_q *v, vu0_q *corner, f32 size, f32 stretch, f32
 
 /* Draws one small spark in front of the view: a quad of random size, depth and spin, its texture in one of three positions. */
 void camera_spark_draw(void) {
-    Quad quad;
+    SparkQuad quad;
     vu0_q corner[4];
     vu0_q offset;
     vu0_q ahead;
@@ -62,7 +62,7 @@ void camera_spark_draw(void) {
     size = rand_range(0.1f, 0.4f);
     for (n = 3; n != -1; n--) {
     }
-    func_L01_0055B1C0(&quad, 0x25, 1, 0x80);
+    quad_set_texture_state(&quad, 0x25, 1, 0x80);
     tint = ((rand_below(20) + 10) << 24) | 0x646464;
     left = vu0_pair_const(0, 0xBF800000);
     top = vu0_pair_const(0x3F800000, 0);

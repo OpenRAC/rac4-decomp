@@ -8,40 +8,40 @@
 typedef struct {
     s32 num;
     void **data;
-} Type2;
+} CertificateStack;
 
 typedef struct {
     s32 length;
     u8 *data;
-} Type3;
+} MessageBuffer;
 
 typedef struct {
     u8 _p0[0x18];
     void *cert_store;
     u8 _p1C[0x110 - 0x1C];
-    Type2 *extra_certs;
-} Type4;
+    CertificateStack *extra_certs;
+} SslContext;
 
 typedef struct {
     u8 _p0[0x3C];
-    Type3 *init_buf;
+    MessageBuffer *init_buf;
     u8 _p40[0x88 - 0x40];
-    Type2 *chain;
+    CertificateStack *chain;
     u8 _p8C[0xDC - 0x8C];
-    Type4 *ctx;
-} Type5;
+    SslContext *ctx;
+} SslConnection;
 
 typedef struct {
     s32 type;
     void *x509;
-} Type6;
+} X509Object;
 
-extern s32 func_L00_00516FC0(void *, s32);
+extern s32 buf_mem_grow(void *, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *ssl_dispatch_store_ctx_new(void);
 extern s32 ssl_dispatch_store_ctx_init(void *, void *, void *, void *);
 extern void *ssl_dispatch_issuer(void *);
-extern s32 ssl_dispatch_find_subject(void *, s32, void *, Type6 *);
+extern s32 ssl_dispatch_find_subject(void *, s32, void *, X509Object *);
 extern void ssl_dispatch_cert_free(void *);
 extern s32 ssl_dispatch_cert_encode(void *, u8 **);
 extern void *ssl_dispatch_subject(void *);
@@ -51,16 +51,16 @@ extern void ssl_dispatch_store_ctx_free(void *);
 
 /* Builds the Certificate handshake message from the certificate and its chain (or the configured
    extra certificates). Returns the message length, or 0 on failure. */
-unsigned long ssl3_output_cert_chain(Type5 *ssl, void *cert) {
+unsigned long ssl3_output_cert_chain(SslConnection *ssl, void *cert) {
     u8 *p;
     s32 cert_len, i;
     unsigned long total = 7;
-    Type3 *buf;
+    MessageBuffer *buf;
     void *store_ctx = 0;
-    Type6 obj;
+    X509Object obj;
 
     buf = ssl->init_buf;
-    if (!func_L00_00516FC0(buf, 0x800)) {
+    if (!buf_mem_grow(buf, 0x800)) {
         ERR_put_error(20, 148, 0x807, 0, 0);
         return 0;
     }
@@ -74,7 +74,7 @@ unsigned long ssl3_output_cert_chain(Type5 *ssl, void *cert) {
         }
         for (;;) {
             cert_len = ssl_dispatch_cert_encode(cert, 0);
-            if (!func_L00_00516FC0(buf, (s32)(cert_len + total + 3))) {
+            if (!buf_mem_grow(buf, (s32)(cert_len + total + 3))) {
                 ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }
@@ -105,7 +105,7 @@ unsigned long ssl3_output_cert_chain(Type5 *ssl, void *cert) {
         for (i = 0; i < ssl->chain->num; i++) {
             cert = ssl->chain->data[i];
             cert_len = ssl_dispatch_cert_encode(cert, 0);
-            if (!func_L00_00516FC0(buf, (s32)(cert_len + total + 3))) {
+            if (!buf_mem_grow(buf, (s32)(cert_len + total + 3))) {
                 ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }
@@ -120,7 +120,7 @@ unsigned long ssl3_output_cert_chain(Type5 *ssl, void *cert) {
         for (i = 0; i < ssl->ctx->extra_certs->num; i++) {
             cert = ssl->ctx->extra_certs->data[i];
             cert_len = ssl_dispatch_cert_encode(cert, 0);
-            if (!func_L00_00516FC0(buf, (s32)(cert_len + total + 3))) {
+            if (!buf_mem_grow(buf, (s32)(cert_len + total + 3))) {
                 ERR_put_error(20, 148, 0x807, 0, 0);
                 return 0;
             }

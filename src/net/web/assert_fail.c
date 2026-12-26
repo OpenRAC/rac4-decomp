@@ -2,26 +2,27 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-typedef struct Obj_01F0C090 Obj_01F0C090;
-typedef struct VT_01F0C090 {
+typedef struct AssertHandler AssertHandler;
+typedef struct AssertHandlerVtable {
     u8 pad0[0x80];
-    s32 (*f80)(Obj_01F0C090 *, char *);
-} VT_01F0C090;
-struct Obj_01F0C090 {
-    VT_01F0C090 *vt;
+    s32 (*report_assert)(AssertHandler *, char *);
+} AssertHandlerVtable;
+struct AssertHandler {
+    AssertHandlerVtable *vtable;
 };
 
-extern s32 D_0016E678;
-extern char D_0016F5A8[];
-extern char D_0019E838[];
-extern char D_0019E850[];
-extern char D_0019E880[];
-extern char D_0019E8A0[];
+extern s32 assert_has_failed;
+extern char assert_message_buffer[];
+extern char str_file_line[];
+extern char assert_report_opening_rule[];
+extern char str_assert_file_line[];
+extern char assert_report_closing_rule[];
 extern void libc_strncpy(char *, char *, s32);
 extern void libc_printf(char *, ...);
 extern void libc_sprintf(char *, char *, ...);
-extern Obj_01F0C090 *func_01EEE1FC(void);
+extern AssertHandler *web_get_renderer(void);
 extern void path_strip_directories(char *);
 
 /* Assertion failure: formats the source file name and line `line` and passes the message to the
@@ -29,23 +30,23 @@ extern void path_strip_directories(char *);
    handler returns nonzero. */
 void assert_fail(char *file_path, s32 line) {
     char file_name[256];
-    Obj_01F0C090 *handler;
+    AssertHandler *handler;
 
-    D_0016E678 = 1;
+    assert_has_failed = 1;
     libc_strncpy(file_name, file_path, 0xFF);
     path_strip_directories(file_name);
-    libc_sprintf(D_0016F5A8, D_0019E838, file_name, line);
-    handler = func_01EEE1FC();
+    libc_sprintf(assert_message_buffer, str_file_line, file_name, line);
+    handler = web_get_renderer();
     if (handler != NULL) {
-        if (handler->vt->f80(handler, D_0016F5A8) != 0) {
+        if (handler->vtable->report_assert(handler, assert_message_buffer) != 0) {
             return;
         }
         while (1) {
         }
     }
-    libc_printf(D_0019E850);
-    libc_printf(D_0019E880, file_name, line);
-    libc_printf(D_0019E8A0);
+    libc_printf(assert_report_opening_rule);
+    libc_printf(str_assert_file_line, file_name, line);
+    libc_printf(assert_report_closing_rule);
     while (1) {
     }
 }

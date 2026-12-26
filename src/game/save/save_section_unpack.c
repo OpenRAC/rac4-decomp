@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf13 */
 #include "common.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/game_data.h"
 #include "names/resident_data.h"
@@ -12,7 +13,7 @@ extern CardState memcard_state;
 s32 save_changed_chunk_count = 0;
 extern s32 save_checksum_ok(u8 *);
 extern s32 save_block_size(Entry *);
-extern s32 func_0011A2DC(const void *, const void *, s32);
+extern s32 libc_memcmp(const void *, const void *, s32);
 extern void copy_aligned(void *, const void *, s32);
 
 /* Copies each saved chunk back into its table entry and counts unknown, short or missing ones. */
@@ -40,7 +41,7 @@ s32 save_section_unpack(u8 *section, u8 *end, s32 index, Entry *table)
                 table[i].status = -2; n = table[i].size;
             }
             src = section + 8;
-            if (func_0011A2DC(dest, src, n)) save_changed_chunk_count++;
+            if (libc_memcmp(dest, src, n)) save_changed_chunk_count++;
             if (table[i].tag != 0x1770) {
                 copy_aligned(dest, src, n);
                 total += 8 + ((n + 3) & ~3);

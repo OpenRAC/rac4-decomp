@@ -4,12 +4,12 @@
 #include "names/net.h"
 
 void *libc_memset(void *, s32, s32);
-void *func_01EA47E8(void);
+void *dme_get_client(void);
 
 /* Looks up the client record and clears it. Returns it, or null when there is none. */
 void *dme_reset_client(void)
 {
-    void *client = func_01EA47E8();
+    void *client = dme_get_client();
 
     if (client != NULL) {
         client = libc_memset(client, 0, 0x2C);

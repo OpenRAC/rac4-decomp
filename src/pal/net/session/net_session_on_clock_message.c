@@ -5,10 +5,10 @@
 extern s32 dme_write_le16(u8 *out, s32 value);
 extern s32 dme_write_le32(u8 *out, u32 value);
 extern s32 dme_read_le32(u8 *input, u32 *out);
-extern s32 func_01EABC10(u32 *out);
-extern s32 func_01EABC68(u32 *out);
-extern void func_01EABCD0(s32 value);
-extern s32 func_01EABCE0(u32 delta, s32 value);
+extern s32 net_server_clock_advance(u32 *out);
+extern s32 net_session_get_clock_ms(u32 *out);
+extern void net_server_time_set(s32 value);
+extern s32 net_server_time_sample(u32 delta, s32 value);
 
 /* Updates the clock from the active peer or answers another peer's clock request. */
 s32 net_session_on_clock_message(PalNetPeerState *session, u16 sender, u8 *message)
@@ -30,20 +30,20 @@ s32 net_session_on_clock_message(PalNetPeerState *session, u16 sender, u8 *messa
         u32 diff;
         u32 value;
 
-        func_01EABC68(&local);
+        net_session_get_clock_ms(&local);
         diff = local - first;
         dme_read_le32(message + 6, &timestamp);
         value = timestamp;
         if (session->f1E8 == 0) {
             session->f1E8 = 1;
-            func_01EABCD0(value);
+            net_server_time_set(value);
         } else {
-            func_01EABCE0(diff, value);
+            net_server_time_sample(diff, value);
         }
     } else {
         dme_write_le32(response + 2, timestamp);
         second_field = response + 6;
-        func_01EABC10(&timestamp);
+        net_server_clock_advance(&timestamp);
         dme_write_le32(second_field, timestamp);
         dme_write_le16(response, net_make_message_header(15, sizeof(response)));
         spans.count = 0;

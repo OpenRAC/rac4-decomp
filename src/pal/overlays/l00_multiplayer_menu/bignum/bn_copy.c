@@ -2,6 +2,7 @@
 #include "pal/l00_big_integer.h"
 #include "pal/l00_hash_table.h"
 #include "names/pal/core.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 extern PalBigInteger *bn_expand(PalBigInteger *, s32);
@@ -9,7 +10,7 @@ extern void *libc_memset(void *, s32, u32);
 extern void *libc_memcpy(void *, const void *, u32);
 
 /* Copy the limbs and sign into an existing integer, growing it as needed. */
-PalBigInteger *func_L00_005388D0(PalBigInteger *destination, const PalBigInteger *source) {
+PalBigInteger *bn_copy(PalBigInteger *destination, const PalBigInteger *source) {
     if (destination == source) {
         return destination;
     }
@@ -66,7 +67,7 @@ u64 bn_div_word(PalBigInteger *value, u64 divisor)
     return remainder;
 }
 
-extern s32 func_L00_005212C8(void *, s32, s32);
+extern s32 crypto_random_bytes(void *, s32, s32);
 extern void *bn_bin2bn(u8 *, s32, void *);
 
 /* Makes a random number of n bits: fills bytes from the random source, forces the top bit or two
@@ -77,11 +78,11 @@ s32 bnrand(PalBigInteger *integer, void *stream, s32 bits, s32 leadingPair, s32 
     s32 bit = (bits - 1) % 8;
     s32 readLength = length + 1;
     u32 topMask = 0xFFU << bit;
-    u8 *bytes = func_L00_004FB1D8(readLength);
+    u8 *bytes = crypto_malloc(readLength);
     s32 accepted = 0;
 
     if (bytes != NULL) {
-        func_L00_005212C8(stream, (s32)bytes, readLength);
+        crypto_random_bytes(stream, (s32)bytes, readLength);
         if (leadingPair) {
             if (bit == 0) {
                 bytes[0] = 1;
@@ -143,10 +144,10 @@ u64 word_mod_inverse(u64 modulus)
     return 0;
 }
 
-extern const s8 D_L00_004B0780[];
+extern const s8 bn_nibble_bit_lengths[];
 
 /* Count the significant bits in a word using the nibble-width table. */
-s32 func_L00_00547370(u64 value)
+s32 BN_num_bits_word(u64 value)
 {
     s32 shift;
     if ((value & 0xFFFFFFFF00000000UL) != 0) {
@@ -164,9 +165,9 @@ s32 func_L00_00547370(u64 value)
     }
     value >>= shift;
     if ((value & 0xF0) != 0) {
-        return D_L00_004B0780[(s32)(value >> 4)] + shift + 4;
+        return bn_nibble_bit_lengths[(s32)(value >> 4)] + shift + 4;
     }
-    return D_L00_004B0780[(s32)value] + shift;
+    return bn_nibble_bit_lengths[(s32)value] + shift;
 }
 
 /* Returns the given bit of a big integer, or 0 when the index is out of range. */

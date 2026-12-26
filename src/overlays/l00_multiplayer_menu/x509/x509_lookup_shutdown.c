@@ -3,28 +3,28 @@
 
 // Call handler +0x14 of the table at +0x8: -1 without a table, 1 without the handler.
 
-typedef struct Type1 Type1;
+typedef struct X509Lookup X509Lookup;
 
-typedef struct Type2 {
+typedef struct X509LookupMethod {
     char _p0[0x10];
-    s32 (*f10)(Type1 *arg0);
-    s32 (*f14)(Type1 *arg0);
-    s32 (*f18)(Type1 *arg0);
-} Type2;
+    s32 (*f10)(X509Lookup *arg0);
+    s32 (*shutdown)(X509Lookup *arg0);
+    s32 (*f18)(X509Lookup *arg0);
+} X509LookupMethod;
 
-struct Type1 {
+struct X509Lookup {
     s32 f0;
     s32 f4;
-    Type2 *f8;
+    X509LookupMethod *method;
 };
 
 /* Runs the lookup type shutdown handler; returns -1 without a type and 1 without a handler. */
-s32 X509_LOOKUP_shutdown(Type1 *lookup) {
-    if (lookup->f8 == 0) {
+s32 X509_LOOKUP_shutdown(X509Lookup *lookup) {
+    if (lookup->method == 0) {
         return -1;
     }
-    if (lookup->f8->f14 == 0) {
+    if (lookup->method->shutdown == 0) {
         return 1;
     }
-    return lookup->f8->f14(lookup);
+    return lookup->method->shutdown(lookup);
 }

@@ -37,7 +37,7 @@ extern MenuAlgorithm *func_L00_0051C858(s32);
 extern s32 i2d_X509_SIG(MenuDigestInfo *, u8 **);
 extern s32 rsa_size(void *);
 extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
-extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 extern void *libc_memset(void *, s32, u32);
 
 /* Encodes the digest with its algorithm identifier in DER and signs it with the RSA private key.
@@ -54,11 +54,11 @@ s32 RSA_sign(s32 algorithm, const u8 *digestData, u32 digestLength, u8 *output, 
     info.identifier = &identifier;
     info.identifier->algorithm = func_L00_0051C858(algorithm);
     if (info.identifier->algorithm == NULL) {
-        func_L00_004F89C8(4, 0x7E, 0x78, NULL, 0);
+        ERR_put_error_pal(4, 0x7E, 0x78, NULL, 0);
         return 0;
     }
     if (info.identifier->algorithm->length == 0) {
-        func_L00_004F89C8(4, 0x7E, 0x77, NULL, 0);
+        ERR_put_error_pal(4, 0x7E, 0x77, NULL, 0);
         return 0;
     }
     parameter.type = 5;
@@ -70,12 +70,12 @@ s32 RSA_sign(s32 algorithm, const u8 *digestData, u32 digestLength, u8 *output, 
     length = i2d_X509_SIG(&info, NULL);
     capacity = rsa_size(key);
     if (length - 1 > capacity) {
-        func_L00_004F89C8(4, 0x7E, 0x6F, NULL, 0);
+        ERR_put_error_pal(4, 0x7E, 0x6F, NULL, 0);
         return 0;
     }
-    buffer = func_L00_004FB1D8(capacity + 1);
+    buffer = crypto_malloc(capacity + 1);
     if (buffer == NULL) {
-        func_L00_004F89C8(4, 0x7E, 0x21, NULL, 0);
+        ERR_put_error_pal(4, 0x7E, 0x21, NULL, 0);
         return 0;
     }
     cursor = buffer;

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_05.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -10,7 +11,7 @@ typedef struct Hero Hero;
 
 typedef struct {
     u8 pad0[0x4C];
-    s32 (*f4C)(Hero *);
+    s32 (*player_index)(Hero *);
 } HeroMethods;
 
 typedef struct {
@@ -21,18 +22,18 @@ typedef struct {
     f32 f10C;
     u8 pad110[0x90];
     s32 buttons;
-} Pad;
+} PadState;
 
 struct Hero {
     u8 pad0[0x14];
-    HeroMethods *f14;
+    HeroMethods *methods;
     u8 pad18[0x3BA - 0x18];
-    s16 f3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x266D - 0x3BC];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x2EFC - 0x266E];
     vu0_q *camera;
-    Pad *pad;
+    PadState *pad;
 };
 
 typedef struct {
@@ -60,43 +61,43 @@ typedef struct {
     u8 f266;
     u8 f267;
     u8 f268;
-} Vars;
+} HoverShipGunPvars;
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
-} Model;
+    s32 collision;
+} MobyClass;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q position;
     u8 pad20[4];
-    Model *f24;
+    MobyClass *class_data;
     u8 pad28[0x98 - 0x28];
     s32 collision;
     u8 pad9C[0xAC - 0x9C];
-    Vars *vars;
+    HoverShipGunPvars *vars;
     u8 padB0[0x48];
     f32 yaw;
 };
 
 extern s32 D_002237D0[2];
-extern vu0_q D_0023F2A0;
-extern s32 D_0021E694;
-extern s32 D_0021E698;
+extern vu0_q coll_hit_point;
+extern s32 is_multiplayer;
+extern s32 local_play_mode;
 extern u8 *match_rules;
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Moby *func_L01_0068E5D8(Hero *, vu0_q *, vu0_q *, s32, s32, f32, f32, f32, f32, f32);
-extern void func_L00_005F1778(void *, void *, s32);
-extern void func_L01_00539B70(s32, Moby *, s32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
+extern Moby *weapon_target_get(Hero *, vu0_q *, vu0_q *, s32, s32, f32, f32, f32, f32, f32);
+extern void moby_get_aim_point(void *, void *, s32);
+extern void target_marker_add(s32, Moby *, s32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern f32 lerp_float(f32, f32, f32);
-extern s32 func_00453568(u8 *);
+extern s32 timer_tick_byte(u8 *);
 extern void hover_ship_fire_gun(Moby *, vu0_q *, Moby *, u32);
-extern void func_L05_004684D8(Moby *, Vars *, vu0_q);
-extern s32 func_L05_00468A20(Moby *, Vars *, vu0_q, Hero *, s32, s32);
-extern vu0_q lock_on_draw_marks(Moby *, Vars *, Hero *, vu0_q, s32 *, s32, s32);
-extern s32 lock_on_take_target(Moby *, Vars *, vu0_q *);
+extern void vehicle_gun_prune_targets(Moby *, HoverShipGunPvars *, vu0_q);
+extern s32 hover_ship_gun_find_target(Moby *, HoverShipGunPvars *, vu0_q, Hero *, s32, s32);
+extern vu0_q lock_on_draw_marks(Moby *, HoverShipGunPvars *, Hero *, vu0_q, s32 *, s32, s32);
+extern s32 lock_on_take_target(Moby *, HoverShipGunPvars *, vu0_q *);
 extern s32 func_L01_006B5358(Hero *, s32, u8, s32, vu0_q *, s32);
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -109,10 +110,10 @@ static __inline__ f32 distance(vu0_q a, vu0_q b) {
 /* Runs the guns of a vehicle's driver: draws a mark on the target in front and one on the point aimed at, reloads, and
  * fires the main gun and, in one mode of the game, the second weapon at its marked targets. */
 void hover_ship_update_guns(Moby *moby) {
-    Vars *vars = moby->vars;
+    HoverShipGunPvars *vars = moby->vars;
     Vehicle *vehicle = vars->vehicle;
     Hero *hero = vehicle->driver;
-    Pad *pad = NULL;
+    PadState *pad = NULL;
     vu0_q facing;
     vu0_q place;
     vu0_q way;
@@ -123,24 +124,24 @@ void hover_ship_update_guns(Moby *moby) {
     u32 color;
     s32 kind;
 
-    if (hero->f3BA == 0) {
+    if (hero->input_lock_timer == 0) {
         pad = hero->pad;
     }
     moby->collision = 0;
     facing = vector_from_angles(D_002237D0, 1.0f, moby->yaw, -vars->pitch);
-    target = func_L01_0068E5D8(hero, &moby->position, &facing, 0, 0, 0.04363323f, 0.08726646f, 70.0f, 0.6981317f, 0.2617994f);
+    target = weapon_target_get(hero, &moby->position, &facing, 0, 0, 0.04363323f, 0.08726646f, 70.0f, 0.6981317f, 0.2617994f);
     if (target != NULL) {
-        func_L00_005F1778(target, &place, 0);
+        moby_get_aim_point(target, &place, 0);
         color = 0xFF0F0FFF;
         kind = 0x26;
         part = distance(hero->camera[0], place) / 150.0f;
-        func_L01_00539B70(hero->f14->f4C(hero), moby, color, &place, kind, -1, 4, fabs_asm(1.0f - part * 0.6f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        target_marker_add(hero->methods->player_index(hero), moby, color, &place, kind, -1, 4, fabs_asm(1.0f - part * 0.6f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
     }
     reach = vu0_const_x(0x42200000);
     way = vu0_scale_xyz(facing, reach);
     place = vu0_add_xyz(moby->position, way);
     if (coll_test_line(&moby->position, &place, 0, moby, 0)) {
-        aim_fraction = distance(moby->position, D_0023F2A0) / 40.0f;
+        aim_fraction = distance(moby->position, coll_hit_point) / 40.0f;
     } else {
         aim_fraction = 1.0f;
     }
@@ -153,8 +154,8 @@ void hover_ship_update_guns(Moby *moby) {
     color = 0xFF0FFF0F;
     kind = 0x26;
     part = distance(hero->camera[0], place) / 150.0f;
-    func_L01_00539B70(hero->f14->f4C(hero), moby, color, &place, kind, -1, 4, fabs_asm(0.9f - part * 0.65f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
-    if (func_00453568(&vars->reload_timer) && vars->shots_left < 8) {
+    target_marker_add(hero->methods->player_index(hero), moby, color, &place, kind, -1, 4, fabs_asm(0.9f - part * 0.65f), 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+    if (timer_tick_byte(&vars->reload_timer) && vars->shots_left < 8) {
         vars->reload_timer = 30;
         vars->shots_left++;
     }
@@ -169,27 +170,27 @@ void hover_ship_update_guns(Moby *moby) {
         vars->f1F8 = 0;
     }
     if (pad != NULL && (pad->buttons & 0x28) && vars->f1F0 == 0 && vars->shots_left != 0 && vars->f1F8 >= 3) {
-        if (D_0021E694 == 1 && match_rules != 0 && match_rules[0x20] == 0) {
+        if (is_multiplayer == 1 && match_rules != 0 && match_rules[0x20] == 0) {
             vars->shots_left--;
         }
         vars->reload_timer = 30;
         hover_ship_fire_gun(moby, &place, target, 0xFFFFFFFF);
     }
-    if (D_0021E694 == 0 && D_0021E698 == 0) {
+    if (is_multiplayer == 0 && local_play_mode == 0) {
         s32 fire = 0;
         s32 found;
 
-        func_L05_004684D8(moby, vars, facing);
-        if (hero->f3BA == 0) {
+        vehicle_gun_prune_targets(moby, vars, facing);
+        if (hero->input_lock_timer == 0) {
             if (pad->buttons & 4) {
                 fire = 1;
             }
         } else {
             vars->alt_fire_held = 0;
         }
-        found = func_L05_00468A20(moby, vars, facing, hero, fire, 1);
+        found = hover_ship_gun_find_target(moby, vars, facing, hero, fire, 1);
         lock_on_draw_marks(moby, vars, hero, facing, NULL, found, 1);
-        func_00453568(&vars->f268);
+        timer_tick_byte(&vars->f268);
         if (!fire && vars->f268 == 0) {
             s32 other = lock_on_take_target(moby, vars, &place);
 
@@ -203,5 +204,5 @@ void hover_ship_update_guns(Moby *moby) {
         }
         vars->alt_fire_held = fire;
     }
-    moby->collision = moby->f24->f10;
+    moby->collision = moby->class_data->collision;
 }

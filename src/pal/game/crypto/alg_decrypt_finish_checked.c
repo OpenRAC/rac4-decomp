@@ -3,9 +3,9 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct S { u8 pad[0x30]; s32 *a; struct S *b; } S;
-s32 crypto_handle_validate(S *);
-s32 func_003FD630__pal(void *);
+typedef struct CryptoHandle { u8 pad[0x30]; s32 *a; struct CryptoHandle *b; } CryptoHandle;
+s32 crypto_handle_validate(CryptoHandle *);
+s32 crypto_handle_check(void *);
 s32 alg_obj_call_method_1c(void *, void *, void *, void *, void *, void *);
 
 /* Checks the context and the extra argument, then finishes the decryption with
@@ -17,7 +17,7 @@ s32 alg_decrypt_finish_checked(void *a0, void *output, void *written, void *capa
     if (r != 0) {
         return r;
     }
-    r = func_003FD630__pal(argument);
+    r = crypto_handle_check(argument);
     if (r != 0) {
         return r;
     }

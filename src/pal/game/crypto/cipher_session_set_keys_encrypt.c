@@ -22,7 +22,7 @@ extern s32 alg_key_slot_get_length(void *, s32 *);
 extern s32 alg_cipher_slot_set_encrypt(void *, s32, s32);
 extern s32 alg_cipher_slot_set_decrypt(void *, s32, s32);
 extern s32 alg_cipher_slot_get_length(void *, s32 *);
-extern void func_00403308(void *, s32, s32);
+extern void mem_set_checked(void *, s32, s32);
 extern void lib_free(void *);
 extern void *lib_malloc(s32);
 
@@ -55,7 +55,7 @@ s32 cipher_session_set_keys_encrypt(CipherSession *p, s32 key, s32 arg2, s32 arg
         return 0x20C;
     }
     if (p->block_buffer != NULL) {
-        func_00403308(p->block_buffer, 0, p->block_size * 2);
+        mem_set_checked(p->block_buffer, 0, p->block_size * 2);
         lib_free(p->block_buffer);
     }
     p->block_size = cipher_block_size;
@@ -105,7 +105,7 @@ s32 cipher_session_set_keys_by_mode(CipherSession *p, s32 key, s32 arg2, s32 arg
         return 0x20C;
     }
     if (p->block_buffer != NULL) {
-        func_00403308(p->block_buffer, 0, p->block_size * 2);
+        mem_set_checked(p->block_buffer, 0, p->block_size * 2);
         lib_free(p->block_buffer);
     }
     p->block_size = cipher_block_size;

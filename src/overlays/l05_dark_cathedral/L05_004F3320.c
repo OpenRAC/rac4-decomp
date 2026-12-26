@@ -1,9 +1,6 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
-#include "names/game.h"
-#include "names/level_05.h"
-#include "names/resident_data.h"
 
 typedef struct { u8 pad0[0x10]; vu0_q position; } Body;
 typedef struct { u8 pad0[0x450]; Body *body; } Vars;
@@ -33,25 +30,25 @@ typedef struct {
 extern vu0_q *D_00222910;
 extern struct { s32 *colors; TexCoord *texcoords; } D_00222914;
 extern s32 D_00222928;
-extern s32 current_view;
-extern s32 game_frame_count;
+extern s32 D_0021DD9C;
+extern s32 D_0021DDB8;
 typedef struct { vu0_q rows[4]; u8 pad40[0x430]; } Axes;
 
 extern Camera D_0022D100[];
 extern Axes D_0022D390[];
 extern Key D_003A7310[];
 extern vu0_q D_003A7710[];
-extern TexCoord quad_uv_table[];
+extern TexCoord D_003A7750[];
 
-extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void gs_set_texture(void *, s32);
-extern void draw_buffers_submit_quad(void *, s32);
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044DAB0(void *, s32);
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern void copy_aligned(void *, const void *, u32);
-extern s32 color_mix(s32, s32, f32);
-extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern f32 rand_range(f32, f32);
-extern f32 lerp_float(f32, f32, f32);
+extern void func_00453718(void *, const void *, u32);
+extern s32 func_00453C68(s32, s32, f32);
+extern void func_0046C978(Moby *, s32, vu0_q *);
+extern f32 func_004725D8(f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
 
 /* The distance between two points. */
 static __inline__ f32 distance_to(const vu0_q *a, const vu0_q *b) {
@@ -66,7 +63,7 @@ static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
 
 /* Sets the texture coordinates of the strip to an entry of the table. */
 static __inline__ void set_picture(const TexCoord *table, s32 index) {
-    copy_aligned(D_00222914.texcoords, table + index * 4, 0x20);
+    func_00453718(D_00222914.texcoords, table + index * 4, 0x20);
 }
 
 /* A point so far back along the third axis of a basis. */
@@ -76,7 +73,7 @@ static __inline__ void back_along(vu0_q *out, const vu0_q *point, const vu0_q *b
 
 /* From a to b by t. */
 static __inline__ f32 blend(const f32 *a, const f32 *b, f32 t) {
-    return lerp_float(*a, *b, t);
+    return func_004756D0(*a, *b, t);
 }
 
 /* Sets a corner of the strip to the sum of two vectors. */
@@ -86,7 +83,7 @@ static __inline__ void put(s32 index, const vu0_q *a, const vu0_q *b) {
 
 /* The color of the flash: orange, its alpha different in every frame. */
 static __inline__ s32 flash_color(const f32 *fade) {
-    return ((s32)(rand_range(32.0f, 64.0f) * *fade) << 24) + 0x102040;
+    return ((s32)(func_004725D8(32.0f, 64.0f) * *fade) << 24) + 0x102040;
 }
 
 /* Takes 1 off a phase above 1 and says whether it did. */
@@ -158,7 +155,7 @@ static __inline__ void draw_line(const vu0_q *from, const vu0_q *to, const f32 *
     put(1, from, &far_side);
     put(2, to, &near_side);
     put(3, to, &far_side);
-    draw_buffers_submit_quad(&D_00222910, 1);
+    func_0044DAB0(&D_00222910, 1);
 }
 
 /* The four rows of a matrix. */
@@ -194,7 +191,7 @@ static __inline__ void draw_sprite(const vu0_q *at, f32 width, f32 height, f32 d
     set_vec(&spot, at);
     sub_to(&side, &D_0022D100[0].position, &spot);
     set_vec(&eye, &side);
-    set_vec(&row, &D_0022D390[current_view].rows[0]);
+    set_vec(&row, &D_0022D390[D_0021DD9C].rows[0]);
     set_vec(&view, &side);
     cross_by(&side, &view, &row, &view, &acc);
     cross_by(&up, &side, &view, &side, &acc);
@@ -209,7 +206,7 @@ static __inline__ void draw_sprite(const vu0_q *at, f32 width, f32 height, f32 d
 
         turn(&D_00222910[i], corner(i), rows[0], rows);
     }
-    draw_buffers_submit_quad(&D_00222910, 1);
+    func_0044DAB0(&D_00222910, 1);
 }
 
 /* Draws the pulses that leave the two muzzles of a gun as strips that shrink with their distance, and a flickering flash at
@@ -242,14 +239,14 @@ void func_L05_004F3320(Moby *moby) {
         s32 count = 0;
         s32 color;
 
-        moby_joint_world_position(moby, i + 1, &point);
+        func_0046C978(moby, i + 1, &point);
         basis = moby->basis;
         back_along(&point, &point, basis, vu0_const_x(0x3E4CCCCD)); /* 0.2f */
-        phase = (f32)((game_frame_count + i * 4) % 16) * 0.125f;
+        phase = (f32)((D_0021DDB8 + i * 4) % 16) * 0.125f;
         count = wrap(&phase);
         phase *= 0.7f;
-        gs_set_texture(&D_00222910, 63);
-        gs_set_blend_mode(&D_00222910, 0, 1, 1);
+        func_0044D538(&D_00222910, 63);
+        func_0044D2B8(&D_00222910, 0, 1, 1);
         for (; phase < 1.0f; phase += 0.7f) {
             const Key *last;
             const Key *next;
@@ -264,12 +261,12 @@ void func_L05_004F3320(Moby *moby) {
             t = part_of(phase, &last->time, &next->time);
             length = blend(&last->length, &next->length, t) * 3.0f;
             width = blend(&last->width, &next->width, t) * 1.25f;
-            color = color_mix(0x80000000, 0x80204080, blend(&last->light, &next->light, t) * fade);
+            color = func_00453C68(0x80000000, 0x80204080, blend(&last->light, &next->light, t) * fade);
             set_colors(color);
             if ((u8)odd) {
-                set_picture(quad_uv_table, 4);
+                set_picture(D_003A7750, 4);
             } else {
-                set_picture(quad_uv_table, 3);
+                set_picture(D_003A7750, 3);
             }
             back_along(&end, &point, moby->basis, length_lane(&length));
             draw_line(&point, &end, &width, 0.1f);
@@ -277,13 +274,13 @@ void func_L05_004F3320(Moby *moby) {
         }
         back = 0.8f;
         color = flash_color(&fade);
-        width = rand_range(back, 1.0f);
-        height = rand_range(back, 1.0f);
+        width = func_004725D8(back, 1.0f);
+        height = func_004725D8(back, 1.0f);
         back = height + -0.3f;
         back_along(&middle, &point, moby->basis, length_lane(&back));
-        gs_set_texture(&D_00222910, 12);
+        func_0044D538(&D_00222910, 12);
         set_colors(color);
-        set_picture(quad_uv_table, 4);
+        set_picture(D_003A7750, 4);
         draw_sprite(&middle, width, height, -0.5f);
     }
 }

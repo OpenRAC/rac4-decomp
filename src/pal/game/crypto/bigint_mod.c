@@ -8,7 +8,7 @@ typedef struct {
     u64 *words;
 } BigInt;
 
-extern void func_00410468(s32 *);
+extern void bigint_init(s32 *);
 extern void bigint_free(BigInt *);
 extern s32 bigint_grow_discard(s32, BigInt *);
 extern s32 bigint_compare(BigInt *, BigInt *);
@@ -16,7 +16,7 @@ extern s32 bigint_copy(BigInt *, BigInt *);
 extern s32 bigint_leading_zero_bits(BigInt *, s32 *);
 extern s32 bigint_shift_bits_left(s32, BigInt *);
 extern s32 bigint_shift_words_right(s32, BigInt *);
-extern s32 func_00412620(BigInt *, BigInt *);
+extern s32 bigint_sub_in_place(BigInt *, BigInt *);
 extern s32 bigint_shift_in_word(s64, BigInt *);
 extern s32 bigint_estimate_quotient_digit(BigInt *, BigInt *, BigInt *, BigInt *);
 extern s32 bigint_shift_bits_right(s32, BigInt *);
@@ -33,8 +33,8 @@ s32 func_00411388__pal(BigInt *value, BigInt *modulus, BigInt *remainder)
     s32 i;
     s32 error;
 
-    func_00410468(&t0.capacity);
-    func_00410468(&t1.capacity);
+    bigint_init(&t0.capacity);
+    bigint_init(&t1.capacity);
     for (;;) {
         if (bigint_compare(value, modulus) < 0) {
             error = bigint_copy(value, remainder);
@@ -60,7 +60,7 @@ s32 func_00411388__pal(BigInt *value, BigInt *modulus, BigInt *remainder)
             if ((error = bigint_shift_words_right(na - nb, remainder)) != 0)
                 break;
         } else {
-            if ((error = func_00412620(modulus, remainder)) != 0)
+            if ((error = bigint_sub_in_place(modulus, remainder)) != 0)
                 break;
         }
         if ((error = bigint_grow_discard(na, &t1)) != 0)
@@ -69,7 +69,7 @@ s32 func_00411388__pal(BigInt *value, BigInt *modulus, BigInt *remainder)
             break;
         for (i = na - nb - 1; i >= 0; i--) {
             if (bigint_compare(remainder, modulus) >= 0) {
-                if ((error = func_00412620(modulus, remainder)) != 0)
+                if ((error = bigint_sub_in_place(modulus, remainder)) != 0)
                     break;
             }
             if ((error = bigint_shift_in_word(value->words[i], remainder)) != 0)
@@ -78,12 +78,12 @@ s32 func_00411388__pal(BigInt *value, BigInt *modulus, BigInt *remainder)
                 if ((error = bigint_estimate_quotient_digit(remainder, modulus, &t0, &t1)) != 0)
                     break;
                 while (bigint_compare(&t1, remainder) > 0) {
-                    if ((error = func_00412620(modulus, &t1)) != 0)
+                    if ((error = bigint_sub_in_place(modulus, &t1)) != 0)
                         break;
                 }
                 if (error != 0)
                     break;
-                if ((error = func_00412620(&t1, remainder)) != 0)
+                if ((error = bigint_sub_in_place(&t1, remainder)) != 0)
                     break;
             }
         }
@@ -95,7 +95,7 @@ s32 func_00411388__pal(BigInt *value, BigInt *modulus, BigInt *remainder)
             bigint_shift_bits_right(shift, modulus);
         }
         if (bigint_compare(remainder, modulus) >= 0)
-            error = func_00412620(modulus, remainder);
+            error = bigint_sub_in_place(modulus, remainder);
         break;
     }
     bigint_free(&t0);

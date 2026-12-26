@@ -25,8 +25,8 @@ typedef struct Ssl {
     s32 read_ahead;
 } Ssl;
 extern void *libc_memcpy(void *, const void *, unsigned int);
-extern s32 *func_0011A1A0(void);
-extern s32 func_L00_00516990(void *, u8 *, s32);
+extern s32 *libc_errno_ptr(void);
+extern s32 bio_read(void *, u8 *, s32);
 
 /* Makes n bytes available as the current packet, reading from the read BIO into the SSL 3 buffer
    as needed. With extend set it appends to the packet; returns n, or the failing read result. */
@@ -67,10 +67,10 @@ s32 ssl3_read_n(Ssl *ssl, s32 n, s32 max_read, s32 extend) {
     ssl->packet = ssl->s3->buf;
 
     while (buffered < n) {
-        *func_0011A1A0() = 0;
+        *libc_errno_ptr() = 0;
         if (ssl->rbio != 0) {
             ssl->rwstate = 3;
-            read_result = func_L00_00516990(ssl->rbio, &ssl->s3->buf[packet_offset + buffered], max_read - buffered);
+            read_result = bio_read(ssl->rbio, &ssl->s3->buf[packet_offset + buffered], max_read - buffered);
         } else {
             ERR_put_error(0x14, 0x96, 0xD3, 0, 0);
             read_result = -1;

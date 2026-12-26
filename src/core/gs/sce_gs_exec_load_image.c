@@ -2,9 +2,10 @@
 /* C adapted from rac3-decomp func_0012CCC8 (NTSC-U func_0012CCC8, commit 403f30a9) */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 extern int kprintf();
-extern char D_00194C20[];
+extern char gs_load_image_error_text[];
 
 /* Sends a prepared image upload to the GS over DMA channel 2 (GIF): the header packet and then
    the image data. Returns 0, or -1 on DMA timeout. */
@@ -37,7 +38,7 @@ int sceGsExecLoadImage(u64 *packet, u64 *image)
     *(volatile u32 *)0x1000A010 = ((u32)image & 0x0FFFFFFF) | 0x80000000;
     goto L3;
 L1:
-    kprintf(D_00194C20);
+    kprintf(gs_load_image_error_text);
     return -1;
 L2:
     *(volatile u32 *)0x1000A010 = (u32)image & 0x0FFFFFFF;

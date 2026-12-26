@@ -8,11 +8,11 @@ typedef struct HeroVtable {
 } HeroVtable;
 
 extern s32 is_online_game;
-extern u8 *func_00511CC0(s32 context);
+extern u8 *local_hero_get_pal(s32 context);
 extern u8 *hero_get_by_index(s32 context);
 extern s32 alpha_mod_installed_count(void *inventory, s32 slot, s32 kind);
-extern f32 func_00472EB8(f32 first, f32 last);
-extern s32 func_00549710(void *inventory, s32 slot, s32 amount);
+extern f32 rand_range_pal(f32 first, f32 last);
+extern s32 weapon_add_experience_pal(void *inventory, s32 slot, s32 amount);
 extern void weapon_level_up(void *inventory, s32 slot, void *object,
                           void *data, s32 identifier, s32 notify);
 
@@ -22,16 +22,16 @@ void func_00433688(void *moby, s32 amount)
 {
     f32 value = (f32)amount;
     u8 *pvars = *(u8 **)((u8 *)moby + 0xAC);
-    u8 *hero = func_00511CC0(0);
+    u8 *hero = local_hero_get_pal(0);
     s32 result;
     if (hero) {
         result = alpha_mod_installed_count(*(void **)(hero + 0x26E4), 8, 6);
         value += (f32)result * 0.5f * value;
     }
-    value += func_00472EB8(0.0f, 1.0f);
+    value += rand_range_pal(0.0f, 1.0f);
     hero = hero_get_by_index(pvars[0x16]);
     if (is_online_game != 1) {
-        result = func_00549710(*(void **)(hero + 0x26E4), 8, (s32)value);
+        result = weapon_add_experience_pal(*(void **)(hero + 0x26E4), 8, (s32)value);
         if (result) {
             void *entity = *(void **)(hero + 0x22F0);
             HeroVtable *vtable = *(HeroVtable **)(hero + 0x14);

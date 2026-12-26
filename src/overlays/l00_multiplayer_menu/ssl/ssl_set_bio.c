@@ -7,32 +7,32 @@ extern void bio_free_all(void *arg0);
 
 typedef struct Type1 {
     char _p0[0x24];
-    struct Type1 *f24;
+    struct Type1 *next_bio;
 } Type1;
 
 typedef struct {
     char _p0[0xC];
-    Type1 *fC;
-    Type1 *f10;
-    Type1 *f14;
+    Type1 *read_bio;
+    Type1 *write_bio;
+    Type1 *buffer_bio;
 } Type2;
 
 /* Sets the connection's read and write BIOs, popping the buffering BIO off and freeing the old
    BIOs that are no longer used. */
 void SSL_set_bio(Type2 *ssl, Type1 *rbio, Type1 *wbio)
 {
-    if (ssl->f14 != NULL) {
-        if (ssl->f10 == ssl->f14) {
-            ssl->f10 = ssl->f10->f24;
-            ssl->f14->f24 = NULL;
+    if (ssl->buffer_bio != NULL) {
+        if (ssl->write_bio == ssl->buffer_bio) {
+            ssl->write_bio = ssl->write_bio->next_bio;
+            ssl->buffer_bio->next_bio = NULL;
         }
     }
-    if (ssl->fC != NULL && ssl->fC != rbio) {
-        bio_free_all(ssl->fC);
+    if (ssl->read_bio != NULL && ssl->read_bio != rbio) {
+        bio_free_all(ssl->read_bio);
     }
-    if (ssl->f10 != NULL && ssl->f10 != wbio && ssl->fC != ssl->f10) {
-        bio_free_all(ssl->f10);
+    if (ssl->write_bio != NULL && ssl->write_bio != wbio && ssl->read_bio != ssl->write_bio) {
+        bio_free_all(ssl->write_bio);
     }
-    ssl->fC = rbio;
-    ssl->f10 = wbio;
+    ssl->read_bio = rbio;
+    ssl->write_bio = wbio;
 }

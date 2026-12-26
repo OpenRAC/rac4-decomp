@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/net.h"
-s32 func_01EA3E08();
+s32 dme_update_connections();
 s32 dme_map_transport_error(s32);
 s32 dme_lock();
 s32 dme_unlock();
@@ -15,7 +15,7 @@ s32 dme_update(void) {
 
     var_v0 = dme_map_transport_error(dme_lock());
     if (var_v0 == 0) {
-        temp_s0 = func_01EA3E08();
+        temp_s0 = dme_update_connections();
         temp_v0 = dme_map_transport_error(dme_unlock());
         var_v0 = (temp_v0 == 0) ? temp_s0 : temp_v0;
     }

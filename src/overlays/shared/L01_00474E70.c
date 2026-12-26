@@ -1,5 +1,6 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
+#include "names/level_01.h"
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef int solver_s128 __attribute__((mode(TI)));
@@ -14,9 +15,9 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 #define M2C_R5900_PROT3W(a) __builtin_prot3w((u128)(a))
 typedef char m2c_fpr_width[(sizeof(f32)==4)?1:-1];
 
-extern s128 D_00223C50;
+extern s128 charge_blast_center;
 
-/* Returns the 16-byte value at D_00223C50. */
+/* Returns the 16-byte value at `charge_blast_center`. */
 s128 func_L01_00474E70(void) {
-    return D_00223C50;
+    return charge_blast_center;
 }

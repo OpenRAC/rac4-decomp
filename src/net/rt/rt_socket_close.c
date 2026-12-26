@@ -3,29 +3,29 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-typedef struct Type2 Type2;
-struct Type1 {
+typedef struct RtSocketApi RtSocketApi;
+typedef struct RtSocketCloseRecord RtSocketCloseRecord;
+struct RtSocketApi {
     char _p0[0xC];
-    s32 (*fC)();
+    s32 (*close_socket)();
 };
-struct Type2 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
+struct RtSocketCloseRecord {
+    s32 is_allocated;
+    s32 is_open;
+    s32 connection;
 };
 
 s32 rt_socket_free(void *);
 s32 rt_socket_is_valid();
-extern Type1 *rt_socket_api;
+extern RtSocketApi *rt_socket_api;
 
 /* Closes a socket through the driver and releases its record. Does nothing when the socket is
    not valid. */
-void rt_socket_close(Type2 *socket) {
+void rt_socket_close(RtSocketCloseRecord *socket) {
     if (rt_socket_is_valid() != 0) {
-        rt_socket_api->fC(socket->f8);
-        socket->f4 = 0;
-        socket->f0 = 0;
+        rt_socket_api->close_socket(socket->connection);
+        socket->is_open = 0;
+        socket->is_allocated = 0;
         rt_socket_free(socket);
     }
 }

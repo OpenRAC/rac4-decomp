@@ -1,19 +1,20 @@
 /* cflags: @ee29 @eeas -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* Converts one decoded picture to the output format: feeds the IPU through DMA channel 4, in two parts when the picture is
  * larger than one transfer, and tells the stream's callbacks before and after. */
 void mpeg_convert_picture();
-extern s32 func_00127738(s32);
-extern s32 func_001276D0(s32);
-extern s32 func_001268D0(s32, s32);
+extern s32 enable_dmac_safe(s32);
+extern s32 disable_dmac_safe(s32);
+extern s32 remove_dmac_handler(s32, s32);
 extern s32 disable_interrupts(void);
-extern s32 func_00142290(s32, s32 *);
+extern s32 mpeg_dispatch_callback(s32, s32 *);
 int disable_interrupts(void);
 int enable_interrupts(void);
-extern void func_00126E20(s32);
-extern s32 func_001268C0();
+extern void flush_cache(s32);
+extern s32 add_dmac_handler_arg();
 typedef struct {
     s32 type;
     s32 pad4;
@@ -69,7 +70,7 @@ static inline void csc_136D50(MpegConversion *ctx, u32 destination, s32 macroblo
     }
     cmd_136D50(ctx, macroblocks | 0x70000000);
     event[0] = 4;
-    func_00142290(ctx->handle, event);
+    mpeg_dispatch_callback(ctx->handle, event);
     while ((*(volatile u32 *)0x1000B000 >> 8) & 1) {
     }
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
@@ -81,13 +82,13 @@ static inline void csc_136D50(MpegConversion *ctx, u32 destination, s32 macroblo
    callbacks before and after. */
 void mpeg_convert_picture(MpegConversion *decoder, MpegSource *picture)
 {
-    extern void func_00126E20(s32);
-    extern s32 func_001268C0();
-    extern s32 func_00127738(s32);
-    extern s32 func_001276D0(s32);
-    extern s32 func_001268D0(s32, s32);
-    extern void func_001430D0();
-    extern void D_001438B0();
+    extern void flush_cache(s32);
+    extern s32 add_dmac_handler_arg();
+    extern s32 enable_dmac_safe(s32);
+    extern s32 disable_dmac_safe(s32);
+    extern s32 remove_dmac_handler(s32, s32);
+    extern void mpeg_convert_large_picture();
+    extern void mpeg_convert_picture_interrupt();
     MpegDmaEvent event;
     IpuInputTransfer transfer;
     s32 macroblocks;
@@ -99,7 +100,7 @@ void mpeg_convert_picture(MpegConversion *decoder, MpegSource *picture)
 
     event.type = 2;
     macroblocks = picture->columns * picture->rows;
-    func_00142290(decoder->handle, (s32 *)&event);
+    mpeg_dispatch_callback(decoder->handle, (s32 *)&event);
     if (*(volatile u32 *)0x10002010 & 0x4000) {
         *(volatile u32 *)0x10002010 = 0x40000000;
     }
@@ -111,15 +112,15 @@ void mpeg_convert_picture(MpegConversion *decoder, MpegSource *picture)
     decoder->commandClass = 0;
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
-    func_00126E20(0);
+    flush_cache(0);
     mask = 0xFFFFFFF;
     transfer.addr = picture->addr & mask;
     transfer.size = macroblocks * 0x18;
     maxQuadwords = 0xFFFF;
     if (maxQuadwords < transfer.size) {
-        handler = func_001268C0(4, D_001438B0, 0, &transfer);
+        handler = add_dmac_handler_arg(4, mpeg_convert_picture_interrupt, 0, &transfer);
         *(volatile u32 *)0x1000E010 = 0x10;
-        func_00127738(4);
+        enable_dmac_safe(4);
         restoreInterrupts = disable_interrupts();
         *(volatile u32 *)0x1000B410 = transfer.addr;
         *(volatile u32 *)0x1000B420 = maxQuadwords;
@@ -132,10 +133,10 @@ void mpeg_convert_picture(MpegConversion *decoder, MpegSource *picture)
         if (small) {
             csc_136D50(decoder, decoder->output, macroblocks);
         } else {
-            func_001430D0(decoder, decoder->output, macroblocks);
+            mpeg_convert_large_picture(decoder, decoder->output, macroblocks);
         }
-        func_001276D0(4);
-        func_001268D0(4, handler);
+        disable_dmac_safe(4);
+        remove_dmac_handler(4, handler);
     } else {
         restoreInterrupts = disable_interrupts();
         *(volatile u32 *)0x1000B410 = picture->addr & mask;
@@ -148,9 +149,9 @@ void mpeg_convert_picture(MpegConversion *decoder, MpegSource *picture)
         if (small) {
             csc_136D50(decoder, decoder->output, macroblocks);
         } else {
-            func_001430D0(decoder, decoder->output, macroblocks);
+            mpeg_convert_large_picture(decoder, decoder->output, macroblocks);
         }
     }
     event.type = 3;
-    func_00142290(decoder->handle, (s32 *)&event);
+    mpeg_dispatch_callback(decoder->handle, (s32 *)&event);
 }

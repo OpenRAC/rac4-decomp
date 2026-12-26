@@ -1,10 +1,11 @@
 #include "pal/object_data.h"
+#include "names/pal/level_05.h"
 
 typedef struct {
     s32 w[15];
 } FlagBlock;
 
-static FlagBlock D_L05_003ADF88 = {{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
+static FlagBlock dark_cathedral_boss_part_flags = {{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
 
 /* Copies the 15 flags, clears the bits selected by vars+0x558, and packs the rest into +0x74. */
 void func_L05_004DD2B8(u8 *arg0) {
@@ -13,7 +14,7 @@ void func_L05_004DD2B8(u8 *arg0) {
     s32 i;
     s32 mask;
 
-    tmp = D_L05_003ADF88;
+    tmp = dark_cathedral_boss_part_flags;
     idx = *(s32 *)((u8 *)((PalObject *)arg0)->data + 0x558);
     switch (idx) {
     case 0:

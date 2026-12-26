@@ -1,12 +1,14 @@
 /* cflags: -mvu0-use-vf0-vf3 -fno-sched-interblock */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
-    vu0_q f20;
+    vu0_q up_direction;
     f32 f30;
     f32 f34;
     f32 f38;
@@ -45,12 +47,12 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern Trail D_003A6320;
+extern Trail shot_trail_effect_defaults;
 
-extern s32 func_00432E90(Trail *, s32);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00472E40(s32);
+extern s32 shatter_explosion_spawn_simple(Trail *, s32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 rand_below_pal(s32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 
 static __inline__ vu0_q scaled(const vu0_q *v, vu0_q k) {
@@ -69,11 +71,11 @@ void explosive_shot_burst_spawn(Moby *moby, vu0_q forward, vu0_q up) {
     vu0_q *pos;
 
     vars = moby->vars;
-    trail = D_003A6320;
-    trail.f38 = func_00472EB8(0.4f, 1.0f);
+    trail = shot_trail_effect_defaults;
+    trail.f38 = rand_range_pal(0.4f, 1.0f);
     trail.f34 = 1.0f;
     trail.f74 = 1.4f;
-    trail.f20 = up;
+    trail.up_direction = up;
     trail.f30 = 10.0f;
     trail.f40 = 0x1E;
     trail.f70 = 2;
@@ -92,8 +94,8 @@ void explosive_shot_burst_spawn(Moby *moby, vu0_q forward, vu0_q up) {
     }
     basis = (u32)moby->basis;
     pos = &moby->pos;
-    trail.f0 = moby->pos;
-    func_00432E90(&trail, trail_count);
+    trail.position = moby->pos;
+    shatter_explosion_spawn_simple(&trail, trail_count);
     for (i = 0; i < 3; i++) {
         vu0_q a;
         vu0_q b;
@@ -102,14 +104,14 @@ void explosive_shot_burst_spawn(Moby *moby, vu0_q forward, vu0_q up) {
 
         velocity = scaled(&forward, vu0_lit_x_once(0.0040000007f));
         a = *(vu0_q *)(basis + 0x20);
-        velocity = vu0_scale_xyz(a, vu0_float_x(func_00472EB8(3.0f, 7.0f) * 0.020000001f));
+        velocity = vu0_scale_xyz(a, vu0_float_x(rand_range_pal(3.0f, 7.0f) * 0.020000001f));
         b = *(vu0_q *)(basis + 0x10);
-        velocity = vu0_scale_xyz(b, vu0_float_x(func_00472EB8(5.0f, -5.0f) * 0.020000001f));
+        velocity = vu0_scale_xyz(b, vu0_float_x(rand_range_pal(5.0f, -5.0f) * 0.020000001f));
         velocity = vu0_scale_xyz(up, vu0_const_x(0x3DCCCCCE));
-        mode = func_00472E40(3) ? 0 : 2;
-        piece = func_00414308(pos, &velocity, func_00472E70(0x64, 0x7D), mode, 0, 1);
+        mode = rand_below_pal(3) ? 0 : 2;
+        piece = func_00414308(pos, &velocity, rand_int_pal(0x64, 0x7D), mode, 0, 1);
         if (piece != NULL) {
-            *(f32 *)(piece + 0x70) *= func_00472EB8(0.75f, 1.25f);
+            *(f32 *)(piece + 0x70) *= rand_range_pal(0.75f, 1.25f);
         }
     }
 }

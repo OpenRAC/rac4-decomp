@@ -3,6 +3,7 @@
 #include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x40];
@@ -17,14 +18,14 @@ extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, s32, f32);
 extern s32 mp_profile_editor_button_for_digit(void *, u32, s32);
 extern void mp_news_uppercase(s32, u8 *);
 extern u8 *mp_menu_manager;
-extern u8 *D_0021DDCC;
+extern u8 *first_player_pad;
 extern u8 *mp_session;
-extern u8 D_003DB04D[];
+extern u8 mp_profile_names[];
 extern Rec mp_profile_records[];
-extern u32 D_004EC530[];
-extern s32 D_004EC548[];
-extern s32 D_004EC560[];
-extern s32 D_004EC578[];
+extern u32 mp_skin_unlock_flags[];
+extern s32 mp_cheat_code_hash_multipliers[];
+extern s32 mp_unlockable_skin_ids[];
+extern s32 mp_cheat_code_text_ids[];
 s32 mp_edited_profile_index = 0;
 
 /* Derives an eight-button code for each of five unlockables from a hash of the upper-cased
@@ -48,12 +49,12 @@ void mp_profile_editor_check_cheat_codes(u8 *screen) {
     u32 nib;
     s32 code_length;
 
-    len = libc_strlen(D_003DB04D + mp_edited_profile_index * 0x1E0);
+    len = libc_strlen(mp_profile_names + mp_edited_profile_index * 0x1E0);
     if (len == 0) {
         return;
     }
     hash = 0;
-    libc_strcpy(name, D_003DB04D + mp_edited_profile_index * 0x1E0);
+    libc_strcpy(name, mp_profile_names + mp_edited_profile_index * 0x1E0);
     mp_news_uppercase(*(s32 *)(mp_session + 0x68), name);
     for (j = 0; j < len; j++) {
         hash += name[j] * (j + 1);
@@ -62,20 +63,20 @@ void mp_profile_editor_check_cheat_codes(u8 *screen) {
     nib = 0xF;
     code_length = 8;
     for (i = 0; i < 5; i++) {
-        v = hash * D_004EC548[i];
+        v = hash * mp_cheat_code_hash_multipliers[i];
         if (progress[i] >= 0) {
             sh = progress[i] * 4;
             bit = mp_profile_editor_button_for_digit(screen, (v & (nib << sh)) >> sh, 0);
-            flags = *(s32 *)(D_0021DDCC + 0x1C4);
+            flags = *(s32 *)(first_player_pad + 0x1C4);
             if (flags & bit) {
                 if (++progress[i] == code_length) {
                     ctx = mp_menu_manager;
-                    t = text_get(D_004EC578[i]);
+                    t = text_get(mp_cheat_code_text_ids[i]);
                     mp_menu_show_message_box(ctx, t, text_get(0x3431), 4, 0, 0, 0, 0.6f);
                     profile = &mp_profile_records[mp_edited_profile_index];
-                    profile->mask |= D_004EC530[i];
-                    ((void (*)(u8 *, s32))(*(void **)(*(u8 **)(*(u8 **)(screen + 0xD8) + 0x58) + 0xD0)))(*(u8 **)(screen + 0xD8), D_004EC560[i]);
-                    ((void (*)(u8 *, s32))(*(void **)(*(u8 **)(*(u8 **)(screen + 0xD8) + 0x58) + 0xA4)))(*(u8 **)(screen + 0xD8), D_004EC560[i]);
+                    profile->mask |= mp_skin_unlock_flags[i];
+                    ((void (*)(u8 *, s32))(*(void **)(*(u8 **)(*(u8 **)(screen + 0xD8) + 0x58) + 0xD0)))(*(u8 **)(screen + 0xD8), mp_unlockable_skin_ids[i]);
+                    ((void (*)(u8 *, s32))(*(void **)(*(u8 **)(*(u8 **)(screen + 0xD8) + 0x58) + 0xA4)))(*(u8 **)(screen + 0xD8), mp_unlockable_skin_ids[i]);
                     progress[i] = -2;
                 }
             } else if (flags & 0xF000) {

@@ -8,10 +8,10 @@
 extern void *libc_memcpy(void *, const void *, s32);
 extern void *libc_memset(void *, s32, s32);
 extern void libc_assert_fail(const char *, s32, const char *);
-extern u32 func_01EAD5D8(void *);
-extern void func_01EAD840(void *, s32);
-extern void func_01EADA78(void *, void *);
-extern void func_01EADFBC(void *, void *, void *, void *, u32);
+extern u32 rt_integer_bit_count(void *);
+extern void rt_integer_shift_left(void *, s32);
+extern void rt_integer_modulo(void *, void *);
+extern void rt_integer_montgomery_multiply(void *, void *, void *, void *, u32);
 extern void (*rt_power_idle_hook)(void);
 extern char rt_integer_diagnostic_source[];
 extern char rt_modulus_diagnostic[];
@@ -45,8 +45,8 @@ void rt_montgomery_power(u8 *out, u8 *base, u32 *exp, u8 *mod)
     u32 w;
     u32 mont_inverse;
 
-    mod_bits = func_01EAD5D8(mod);
-    exp_bits = func_01EAD5D8(exp);
+    mod_bits = rt_integer_bit_count(mod);
+    exp_bits = rt_integer_bit_count(exp);
     if (rt_integer_zero((s32 *)mod) != 0) {
         libc_assert_fail(rt_integer_diagnostic_source, 0x5D9, rt_modulus_diagnostic);
         libc_memcpy(out, mod, 0x200);
@@ -64,9 +64,9 @@ void rt_montgomery_power(u8 *out, u8 *base, u32 *exp, u8 *mod)
     mont_inverse *= 2 - m0 * mont_inverse;
     mont_inverse *= 2 - m0 * mont_inverse;
     libc_memcpy(r, base, 0x200);
-    func_01EAD840(r, mod_bits);
+    rt_integer_shift_left(r, mod_bits);
     mont_inverse = -mont_inverse;
-    func_01EADA78(r, mod);
+    rt_integer_modulo(r, mod);
     if (exp_bits == 0) {
         rt_integer_init((s32 *)out, 1);
     } else {
@@ -83,9 +83,9 @@ void rt_montgomery_power(u8 *out, u8 *base, u32 *exp, u8 *mod)
                     bit = 0x80000000;
                     p--;
                 }
-                func_01EADFBC(t, t, t, mod, mont_inverse);
+                rt_integer_montgomery_multiply(t, t, t, mod, mont_inverse);
                 if (bit & *p) {
-                    func_01EADFBC(t, t, r, mod, mont_inverse);
+                    rt_integer_montgomery_multiply(t, t, r, mod, mont_inverse);
                 }
                 if (rt_power_idle_hook) {
                     rt_power_idle_hook();
@@ -93,7 +93,7 @@ void rt_montgomery_power(u8 *out, u8 *base, u32 *exp, u8 *mod)
             } while (--i != 0);
         }
         rt_integer_init((s32 *)r, 1);
-        func_01EADFBC(t, t, r, mod, mont_inverse);
+        rt_integer_montgomery_multiply(t, t, r, mod, mont_inverse);
         libc_memcpy(out, t, 0x200);
     }
 }

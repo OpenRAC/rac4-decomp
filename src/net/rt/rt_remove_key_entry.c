@@ -3,7 +3,7 @@
 #include "names/net.h"
 
 s32 dme_find_key_node();
-s32 func_01EB2F70(s32);
+s32 rt_free_key_entry(s32);
 s32 rt_find_key_entry(s32, s32);
 s32 rt_unlink_key_entry(s32, s32);
 
@@ -16,6 +16,6 @@ void rt_remove_key_entry(s32 id, s32 address) {
     entry = rt_find_key_entry(node, address);
     if (entry != 0) {
         rt_unlink_key_entry(node, entry);
-        func_01EB2F70(entry);
+        rt_free_key_entry(entry);
     }
 }

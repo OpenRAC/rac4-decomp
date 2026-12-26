@@ -3,17 +3,17 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-void **func_01EF3654(s32);
+void **ui_tag_module_alloc(s32);
 extern void **form_tag_module;
-extern s32 D_001708B0[];
+extern s32 form_tag_module_vtable[];
 
 /* Returns the single form tag module, creating it on first use. */
 void **form_tag_module_get(void) {
     void **module;
 
     if (form_tag_module == NULL) {
-        module = func_01EF3654(8);
-        *module = D_001708B0;
+        module = ui_tag_module_alloc(8);
+        *module = form_tag_module_vtable;
         form_tag_module = module;
     }
     return form_tag_module;

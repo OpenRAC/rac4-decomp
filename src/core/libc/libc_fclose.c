@@ -27,7 +27,7 @@ struct StdioFile {
 extern s32 libc_impure_ptr_view[];
 
 extern s32 libc_fflush(void *);
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 
 /* Closes a stream: flushes it if it is writable, calls its close callback and marks it free.
    Returns 0, or -1 if either step failed. */
@@ -45,7 +45,7 @@ s32 libc_fclose(u8 *stream) {
     }
     reent = file->reent;
     if (reent->didinit == 0) {
-        func_0011C6C0((u8 *)reent);
+        libc_sinit((u8 *)reent);
     }
     if (file->flags == 0) {
         return 0;

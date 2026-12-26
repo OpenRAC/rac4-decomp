@@ -3,7 +3,7 @@
 
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 flags;
     u8 pad[0x20];
 } Entry;
 
@@ -17,5 +17,5 @@ void func_004AFDB8(void) {
 
     player = gui_context_current();
     state = &D_3094F8[player];
-    state->f4 = state->f4 & ~1;
+    state->flags = state->flags & ~1;
 }

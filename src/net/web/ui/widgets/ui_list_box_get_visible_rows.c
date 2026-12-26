@@ -3,24 +3,24 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct ListBox ListBox;
+struct ListBox {
     char _p0[0xC4];
-    s32 fC4;
-    s32 fC8;
-    s32 fCC;
+    s32 max_items;
+    s32 max_visible_rows;
+    s32 item_count;
 };
 
 s32 assert_fail(void *, s32);
 extern s32 ui_list_box_file_name[];
 
 /* Returns the number of rows a list box shows. */
-s32 ui_list_box_get_visible_rows(Type1 *list) {
-    if (list->fCC > list->fC4) {
+s32 ui_list_box_get_visible_rows(ListBox *list) {
+    if (list->item_count > list->max_items) {
         assert_fail(ui_list_box_file_name, 0x211);
     }
-    if (list->fC8 > list->fC4) {
+    if (list->max_visible_rows > list->max_items) {
         assert_fail(ui_list_box_file_name, 0x212);
     }
-    return list->fC8;
+    return list->max_visible_rows;
 }

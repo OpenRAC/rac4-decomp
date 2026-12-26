@@ -1,29 +1,30 @@
 /* cflags: @divpad -ffast-math */
 #include "common.h"
+#include "names/pal/game_data.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-extern f32 D_002373F0[];
-extern f32 D_00221E0C__pal;
-extern f32 D_00221E10__pal[];
+extern f32 camera_fov_tangent[];
+extern f32 lod_distance_scale;
+extern f32 lod_blend_distances[];
 extern void func_004E3A68(void);
 
-// Sets the three values of D_00221E10 to 6, 4 and 2 times D_00221E0C, scaled by
-// 0.62 / D_002373F0 clamped to [1, 4] (or by 1 when arg0 is set), then calls
-// func_004E3A68.
+/* Sets the three detail distances to 6, 4 and 2 times the distance scale, multiplied by 0.62
+   over the field of view's tangent, kept within 1 to 4 (or by 1 when the argument is set), then
+   rebuilds the blend matrix. */
 void func_004E3BB0(s32 arg0)
 {
-    f32 scale = 0.62f / D_002373F0[0];
+    f32 scale = 0.62f / camera_fov_tangent[0];
     f32 base;
 
     scale = MIN(MAX(scale, 1.0f), 4.0f);
     if (arg0 != 0) {
         scale = 1.0f;
     }
-    base = D_00221E0C__pal;
-    D_00221E10__pal[0] = base * (scale * 6.0f);
-    D_00221E10__pal[1] = base * (scale * 4.0f);
-    D_00221E10__pal[2] = (base + base) * scale;
+    base = lod_distance_scale;
+    lod_blend_distances[0] = base * (scale * 6.0f);
+    lod_blend_distances[1] = base * (scale * 4.0f);
+    lod_blend_distances[2] = (base + base) * scale;
     func_004E3A68();
 }

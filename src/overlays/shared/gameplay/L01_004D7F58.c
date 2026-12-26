@@ -7,23 +7,23 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    vu0_q f0;
-    f32 f10;
+    vu0_q start_position;
+    f32 bob_phase;
     f32 f14;
-    f32 f18;
-    s32 f1C;
+    f32 facing_yaw;
+    s32 linked_index;
 } Vars;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x10];
     u8 f31;
     u8 pad32[0x2E];
-    s32 f60;
+    s32 tint_color;
     u8 pad64[0x48];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0xE];
     u8 fBE;
     u8 padBF;
@@ -42,8 +42,8 @@ extern void moby_delete(Moby *);
 extern f32 rand_angle(void);
 extern void moby_set_state(Moby *, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern void func_L00_005EE7E8(Moby *, f32, f32, f32, f32 *, f32 *);
-extern s32 func_L00_0061E4C8(s32, s32, f32);
+extern void moby_position_sine_bob(Moby *, f32, f32, f32, f32 *, f32 *);
+extern s32 ui_player_set_mode_level(s32, s32, f32);
 extern s32 color_pulse(s32, s32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -65,19 +65,19 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 
 /* Bobs an object and lets its colour pulse with the angle it is seen from; sets off its effect and removes it when it is hit. */
 void func_L01_004D7F58(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
 
-    if (moby->f20 == 0) {
-        vars->f10 = rand_angle();
-        *(vu0_q *)vars = moby->f10;
+    if (moby->state == 0) {
+        vars->bob_phase = rand_angle();
+        *(vu0_q *)vars = moby->position;
         moby_set_state(moby, 1, -1);
     }
     if (moby->fBE & 4) {
-        if (vars->f1C != -1) {
-            moby_array[vars->f1C].fBE |= 4;
+        if (vars->linked_index != -1) {
+            moby_array[vars->linked_index].fBE |= 4;
         }
         sound_play_moby(0, 0, moby);
-        explosion_spawn(moby->f10, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0,
+        explosion_spawn(moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0,
                       0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                       0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
         moby_delete(moby);
@@ -87,11 +87,11 @@ void func_L01_004D7F58(Moby *moby) {
         f32 angle = ((f32)(game_frame_count % 60) / 60.0f * 2.0f - 1.0f) * 3.1415927f;
         s32 first = color_pulse(0x80202080, 0x20202040, angle);
         s32 second = color_pulse(0x80400000, 0x20000000, angle);
-        f32 facing = fabs_asm(dot(unit_of(vu0_sub_xyz(camera_position, moby->f10)), moby->fC0));
+        f32 facing = fabs_asm(dot(unit_of(vu0_sub_xyz(camera_position, moby->position)), moby->fC0));
 
         facing = facing * facing;
-        vars->f18 = facing;
-        moby->f60 = func_L00_0061E4C8(second, first, facing);
+        vars->facing_yaw = facing;
+        moby->tint_color = ui_player_set_mode_level(second, first, facing);
     }
-    func_L00_005EE7E8(moby, 0.1f, 0.08726647f, vu0_lane_z(vars->f0), &vars->f10, &vars->f14);
+    moby_position_sine_bob(moby, 0.1f, 0.08726647f, vu0_lane_z(vars->start_position), &vars->bob_phase, &vars->f14);
 }

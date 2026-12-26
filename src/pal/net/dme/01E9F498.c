@@ -2,15 +2,16 @@
 #include "common.h"
 #include "names/pal/core.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 typedef struct {int a,id,b[5],mode,key,c[34],len;u8 *data;void *ctx;} Msg;
 typedef struct {int flags,id;void (*cb)(Msg *);void *ctx;} Config;
 typedef struct {int key,pad[3];u32 tick;} Net;
-extern Net *D_00167F7C;
-extern Config D_00167F88;
+extern Net *dme_runtime_pal;
+extern Config dme_lan_reply_listener;
 extern void * libc_memset(void *,int,u32);
 extern void * libc_memcpy(void *,const void *,u32);
 extern s32 dme_read_le16(u8 *,u16 *);
-extern void func_01E9FCF8(Msg *,u8 *);
+extern void dme_fill_lan_server_record(Msg *,u8 *);
 /* Decodes the room details from a LAN reply, applies the application and version filters and
    passes it to the installed callback. Returns the packet length. */
 int func_01E9F498__pal(int a,int b,int c,u8 *packet){
@@ -21,7 +22,7 @@ int func_01E9F498__pal(int a,int b,int c,u8 *packet){
  u8 *p;
  int n;
  libc_memset(&reply,0,sizeof(reply));
- if(D_00167F88.cb){
+ if(dme_lan_reply_listener.cb){
  p=packet+2;
  while(p-packet<*(u16 *)packet){
  dme_read_le16(p,&chunk.type);p+=2;
@@ -32,17 +33,17 @@ int func_01E9F498__pal(int a,int b,int c,u8 *packet){
  n=chunk.len<sizeof(tmp)?chunk.len:sizeof(tmp);
  libc_memcpy(tmp,p,n);p+=n;
  if(n<chunk.len)p+=chunk.len-n;
- func_01E9FCF8(&reply,tmp);break;
+ dme_fill_lan_server_record(&reply,tmp);break;
  case 0x8002:
  libc_memcpy(data,p,chunk.len);
  reply.data=data;p+=chunk.len;reply.len=chunk.len;break;
  default:p+=chunk.len;
  }
  }
- if((D_00167F88.flags&1)&&reply.key!=D_00167F7C->key)return *(u16 *)packet;
- if((D_00167F88.flags&2)&&reply.mode!=1)return *(u16 *)packet;
- if(D_00167F88.id!=reply.id)return *(u16 *)packet;
- reply.ctx=D_00167F88.ctx;D_00167F88.cb(&reply);
+ if((dme_lan_reply_listener.flags&1)&&reply.key!=dme_runtime_pal->key)return *(u16 *)packet;
+ if((dme_lan_reply_listener.flags&2)&&reply.mode!=1)return *(u16 *)packet;
+ if(dme_lan_reply_listener.id!=reply.id)return *(u16 *)packet;
+ reply.ctx=dme_lan_reply_listener.ctx;dme_lan_reply_listener.cb(&reply);
  }
  return *(u16 *)packet;
 }

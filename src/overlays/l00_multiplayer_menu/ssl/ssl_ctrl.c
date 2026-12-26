@@ -5,18 +5,18 @@
 typedef struct Type1 Type1;
 typedef struct {
     char _p0[0x30];
-    s64 (*f30)(Type1 *, s32, s64, s32);
+    s64 (*ctrl)(Type1 *, s32, s64, s32);
 } V_004C3E28;
 struct Type1 {
     char _p0[0x8];
-    V_004C3E28 *f8;
+    V_004C3E28 *method;
     char _pC[0x58 - 0xC];
-    s32 f58;
+    s32 read_ahead;
     char _p5C[0xE0 - 0x5C];
     s32 fE0;
     char _pE4[0xFC - 0xE4];
     s32 fFC;
-    s64 f100;
+    s64 options;
     char _p108[0x110 - 0x108];
     s32 f110;
     s32 f114;
@@ -29,10 +29,10 @@ s64 SSL_ctrl(Type1 *ssl, s32 cmd, s64 larg, s32 parg) {
     s64 ret;
     switch (cmd) {
     case 0x28:
-        return ssl->f58;
+        return ssl->read_ahead;
     case 0x29:
-        ret = ssl->f58;
-        ssl->f58 = larg;
+        ret = ssl->read_ahead;
+        ssl->read_ahead = larg;
         return ret;
     case 0x2E:
         ret = 0;
@@ -60,7 +60,7 @@ s64 SSL_ctrl(Type1 *ssl, s32 cmd, s64 larg, s32 parg) {
         }
         return ret;
     case 0x20:
-        return ssl->f100 |= larg;
+        return ssl->options |= larg;
     case 0x33:
         return ssl->f110;
     case 0x32:
@@ -80,6 +80,6 @@ s64 SSL_ctrl(Type1 *ssl, s32 cmd, s64 larg, s32 parg) {
     case 0x37:
         return ssl->fFC;
     default:
-        return ssl->f8->f30(ssl, cmd, larg, parg);
+        return ssl->method->ctrl(ssl, cmd, larg, parg);
     }
 }

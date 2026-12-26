@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 u8 *guber_event_list = 0;
-extern void func_L00_006EC290(void *entry);
+extern void guber_event_free(void *entry);
 
 /* Unlinks the event from the event list and frees it. */
 void guber_event_remove(u8 *event) {
@@ -17,7 +17,7 @@ void guber_event_remove(u8 *event) {
                 *(u8 **)(prev + 0x58) = *(u8 **)(event + 0x58);
             }
             *(u8 **)(event + 0x58) = 0;
-            func_L00_006EC290(event);
+            guber_event_free(event);
             break;
         }
         prev = cursor;

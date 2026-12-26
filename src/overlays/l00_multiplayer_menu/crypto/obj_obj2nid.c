@@ -3,10 +3,10 @@
 #include "names/levels.h"
 
 extern s32 lh_retrieve(void *self, s32 *key);
-extern void **func_L00_0051CB60(void **a0, void *a1, s32 a2, s32 a3, void *a4);
+extern void **obj_bsearch(void **a0, void *a1, s32 a2, s32 a3, void *a4);
 extern void func_L00_0051CB18(void);
 extern void *obj_added_table[];
-extern u8 D_004A16F0[];
+extern u8 obj_sorted_object_list[];
 
 /* Returns the id of an object: its own id field, or the one found in the added table or the
    sorted built-in list. */
@@ -30,7 +30,7 @@ s32 obj_obj2nid(void *object) {
                 goto tail;
             }
         }
-        match = func_L00_0051CB60(&sp10, D_004A16F0, 0x65, 4, (u8 *)func_L00_0051CB18 + 8);
+        match = obj_bsearch(&sp10, obj_sorted_object_list, 0x65, 4, (u8 *)func_L00_0051CB18 + 8);
         if (match == NULL) {
             return 0;
         }

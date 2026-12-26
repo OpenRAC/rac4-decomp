@@ -4,11 +4,11 @@
 #include "names/levels.h"
 
 extern u8 *group_iterator_moby;
-extern s32 D_00222D60;
+extern s32 moby_group_last_index;
 extern s16 *group_iterator;
 extern s16 *moby_group_lists[];
 extern u8 *moby_array;
-extern u16 D_00222DE4;
+extern u16 group_iterator_index;
 extern s32 moby_group_get_next(u8 **out, u8 *start, s32 a2, s32 a3);
 
 /* Starts a walk over a moby group and returns its first member that passes the filter: by
@@ -21,7 +21,7 @@ s32 moby_group_get_first(u8 **out, s32 group, s32 include_dead, s32 dead_only)
   s32 index;
   s16 **new_var2;
   s32 dead;
-  if ((group < 0) || (D_00222D60 < group))
+  if ((group < 0) || (moby_group_last_index < group))
   {
     *out = 0;
     return -1;
@@ -40,7 +40,7 @@ s32 moby_group_get_first(u8 **out, s32 group, s32 include_dead, s32 dead_only)
   }
   new_var = (u16 *) entry;
   index = (*new_var) & 0x7FFF;
-  D_00222DE4 = index;
+  group_iterator_index = index;
   group_iterator_moby = moby_array + (index << 8);
   *out = group_iterator_moby;
   dead = ((s8) group_iterator_moby[32]) < 0;

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 /* An object: where it is and the axes it is turned by. */
 typedef struct {
@@ -43,7 +44,7 @@ extern vu0_q camera_position[];
 extern s32 D_002239D0[2];
 
 /* The textures of the effects, one entry a kind. */
-extern u8 *D_00298958[];
+extern u8 *particle_texture_table[];
 
 extern f32 math_atan2(f32, f32);
 extern f32 rand_range_signed(f32, f32);
@@ -51,7 +52,7 @@ extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern s32 rand_int(s32, s32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 
 /* The angle on the ground from one point to another. */
 static __inline__ f32 yaw_to(const vu0_q *from, vu0_q to) {
@@ -161,14 +162,14 @@ static __inline__ vu0_q drift(void) {
 
 /* FAKEMATCH: the disc saves $s7, which holds the word of the root of 2, with sq. The word is a 32-bit variable (daddu copies, its place in the
  * register order), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_004493D8(Moby *moby, f32 size) __attribute__((register_precision(s7, 128)));
+void platform_burst_smoke_spawn(Moby *moby, f32 size) __attribute__((register_precision(s7, 128)));
 
 /*
  * Throws four puffs of smoke from the sides of an object towards the camera.
  * place is read before it is set, as on the disc (lqc2 of its slot in front of
  * the first vaddx): each lane is put in by itself, and its w is what was there.
  */
-void func_L01_004493D8(Moby *moby, f32 size) {
+void platform_burst_smoke_spawn(Moby *moby, f32 size) {
     vu0_q center;
     vu0_q place, speed, away;
     s32 i;
@@ -197,7 +198,7 @@ void func_L01_004493D8(Moby *moby, f32 size) {
         speed = away;
         speed = vu0_add_xyz(speed, drift());
         turn = -turn;
-        smoke = func_00492368(&place, 0.0f, 1.0f, 1.01f, size * 0.5f * 210000.0f, turn, &speed, 0x307F7F7F, 0);
+        smoke = particle_spawn_drifting_smoke(&place, 0.0f, 1.0f, 1.01f, size * 0.5f * 210000.0f, turn, &speed, 0x307F7F7F, 0);
         if (smoke != 0) {
             SmokeData *data;
 
@@ -211,7 +212,7 @@ void func_L01_004493D8(Moby *moby, f32 size) {
             data->kind = 3;
             data->alpha = 0x7F;
             data->time = smoke->life;
-            smoke->texture = *D_00298958[0x5B];
+            smoke->texture = *particle_texture_table[0x5B];
         }
     }
 }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_41.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -26,13 +27,13 @@ typedef struct {
     u8 pad0[0x14];
     void *methods;
     u8 pad18[0x266D - 0x18];
-    u8 f266D;
+    u8 is_local;
 } Hero;
 
 typedef struct {
     u8 pad0[0x4C];
-    s32 (*f4C)(Hero *);
-} Methods;
+    s32 (*get_player_index)(Hero *);
+} HeroMethods;
 
 typedef struct {
     f32 ring;
@@ -49,13 +50,13 @@ typedef struct {
     Rows rows;
 } Moby;
 
-u32 D_00220EA0[2] = { 0x56141040, 0x50A00000 };
-extern f32 D_002224E0[2];
-extern Uv D_00380008[];
+u32 health_pad_quad_colors[2] = { 0x56141040, 0x50A00000 };
+extern f32 pad_view_flash_fades[2];
+extern Uv health_pad_uvs[];
 
-extern u64 func_00448F98(s32, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
 extern s32 color_mix(s32, s32, f32);
-extern void func_L41_004D5420(void *, s32, void *, s32, void *);
+extern void pad_ring_draw_quads(void *, s32, void *, s32, void *);
 
 /* One row of a matrix with 0 in w. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -148,7 +149,7 @@ void health_pad_draw(Moby *moby) {
     copy_rows(matrix, moby->rows.r);
     matrix[3] = moby->pos;
     for (k = 0; k < 4; k++) {
-        quads[k].a78 = func_00448F98(0x13, 1);
+        quads[k].a78 = texture_cache_get_tex0(0x13, 1);
         quads[k].a80 = 0xFF9000000260UL;
         quads[k].a70 = 0;
         quads[k].a88 = 0x8000000048UL;
@@ -163,10 +164,10 @@ void health_pad_draw(Moby *moby) {
 
         flare = 1.15f - vars->ring;
         flare = max_f(flare, 0.0f);
-        if (hero != 0 && hero->f266D != 0) {
+        if (hero != 0 && hero->is_local != 0) {
             f32 start = max_f(ratio(0.2f - vars->ring, 0.2f), 0.0f);
 
-            D_002224E0[((Methods *)hero->methods)->f4C(hero)] = start;
+            pad_view_flash_fades[((HeroMethods *)hero->methods)->get_player_index(hero)] = start;
         }
         flare += 0.15f;
     }
@@ -176,9 +177,9 @@ void health_pad_draw(Moby *moby) {
 
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                quads[i].uv[j].u = D_00380008[j].u;
-                quads[i].uv[j].v = D_00380008[j].v;
-                quads[i].col[j] = D_00220EA0[i != 0];
+                quads[i].uv[j].u = health_pad_uvs[j].u;
+                quads[i].uv[j].v = health_pad_uvs[j].v;
+                quads[i].col[j] = health_pad_quad_colors[i != 0];
                 quads[i].col[j] = color_mix(quads[i].col[j] & 0xFFFFFF, quads[i].col[j], fade);
                 vu0_store_axis(&quads[i].pos[j]);
                 {
@@ -244,5 +245,5 @@ void health_pad_draw(Moby *moby) {
 
     set_floats(rot, 0.0f, 0.0f, 0.19634954f, 0.0f);
     euler_basis(ring, rot);
-    func_L41_004D5420(quads, 4, ring, 0x20, matrix);
+    pad_ring_draw_quads(quads, 4, ring, 0x20, matrix);
 }

@@ -15,10 +15,10 @@ typedef struct {
     vu0_q pos;
     DampedVars motion;
 } Particle;
-extern u32 func_00454480(u32, u32, f32);
+extern u32 color_mix_pal(u32, u32, f32);
 extern f32 rand_range(f32, f32);
 /* The US symbol without the suffix is a different routine, mapped to PAL 0x004EFE10. */
-extern void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern void func_L00_0067FDF0(s32, s32, void *);
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
@@ -29,13 +29,13 @@ void particle_update_damped_puff(Particle *particle) {
     DampedVars *vars = &particle->motion;
     f32 fraction = (f32)particle->remaining / vars->duration;
     s32 alpha = (s32)(vars->alpha * fraction);
-    u32 color = func_00454480(0, vars->color, fraction * 0.5f);
+    u32 color = color_mix_pal(0, vars->color, fraction * 0.5f);
     particle->frame++;
     particle->angle += rand_range(0.004f, 0.012f) * 210000.0f;
     particle->pos = vu0_add_xyz(particle->pos, particle->motion.velocity);
     /* Apply 0.99 damping before transforming both vectors. */
     particle->motion.velocity = vu0_scale_xyz(particle->motion.velocity, vu0_scalar(0x3F7D70A4));
-    func_004EEDC8__pal(&particle->pos, &particle->pos, 0);
+    platform_carry_point(&particle->pos, &particle->pos, 0);
     func_L00_0067FDF0((s32)&vars->velocity, (s32)&vars->velocity, NULL);
     particle->color = color | ee_alpha(alpha);
     if (timer_tick_short(&particle->remaining))

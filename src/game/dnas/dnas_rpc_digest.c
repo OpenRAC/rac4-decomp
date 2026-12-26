@@ -21,7 +21,7 @@ static inline u8 menu_record_mask_byte(MenuRecordBank bank, s32 index)
 }
 
 /* Prepare three blocks, mask the trailing pair, then hash and overwrite the buffer. */
-extern void func_003F7890(u8 *data, s32 size, u8 *output);
+extern void dnas_sha1(u8 *data, s32 size, u8 *output);
 
 static inline void hash_masked_blocks(const u8 *first, const u8 *second, u8 *output, MenuRecordBank bank, s32 (*next_value)(void), void (*hash)(u8 *, s32, u8 *)) {
     u8 data[48];
@@ -68,5 +68,5 @@ static inline void hash_masked_blocks(const u8 *first, const u8 *second, u8 *out
    the chosen bank, hashes them into output and overwrites the work buffer with random bytes. */
 void dnas_rpc_digest(const u8 *first, const u8 *second, u8 *output)
 {
-    hash_masked_blocks(first, second, output, MENU_RECORD_BANK_FIRST, dnas_random, func_003F7890);
+    hash_masked_blocks(first, second, output, MENU_RECORD_BANK_FIRST, dnas_random, dnas_sha1);
 }

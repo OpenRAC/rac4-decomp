@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad000[0x1D4];
@@ -23,9 +24,9 @@ typedef struct {
 
 extern s32 moby_motion_update(u8 *);
 extern void moby_update_tint(u8 *, u8 *);
-extern void func_L00_0061E6E0(u8 *, s32, s32);
+extern void map_selection_cancel_level(u8 *, s32, s32);
 extern s32 func_L01_005B4EB0(void *, s32);
-extern s32 func_L01_00593D50(void *, f32, f32, f32);
+extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 
 /* Refresh the saved position only when the object is less than 30 units away. */
 s32 func_L01_004C3870(u8 *object)
@@ -40,7 +41,7 @@ s32 func_L01_004C3870(u8 *object)
     moby_motion_update(object);
     moby_update_tint(object, NULL);
     if ((self->flags ^ 1) & 1) {
-        func_L00_0061E6E0(object, 5, -1);
+        map_selection_cancel_level(object, 5, -1);
     }
     do {
         previous = vars->previous;
@@ -55,6 +56,6 @@ s32 func_L01_004C3870(u8 *object)
         vars->previous = self->position;
     }
     func_L01_005B4EB0(object, 0);
-    func_L01_00593D50(object, self->field32, vars->field1D4, 0.0f);
+    moby_set_far_drawing(object, self->field32, vars->field1D4, 0.0f);
     return 1;
 }

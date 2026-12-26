@@ -6,7 +6,7 @@ typedef struct {
     u32 f0;
     s32 f4;
     s32 f8;
-} PalMenuReadout;
+} Asn1Integer;
 
 typedef struct {
     s32 f0;
@@ -17,18 +17,18 @@ typedef struct {
 
 typedef struct {
     void *encodedValue;
-    PalMenuReadout *value;
+    Asn1Integer *value;
     u8 pad08[4];
     s32 f0C;
-} PalMenuReadoutSlot;
+} X509CertInfo;
 
 typedef struct {
     u8 pad00[4];
-    PalMenuReadoutSlot *slot;
+    X509CertInfo *slot;
 } PalMenuReadoutOwner;
 
 /* Returns the serial number of a certificate. */
-PalMenuReadout *x509_get_serial_number(PalMenuReadoutOwner *cert)
+Asn1Integer *x509_get_serial_number(PalMenuReadoutOwner *cert)
 {
     return cert->slot->value;
 }

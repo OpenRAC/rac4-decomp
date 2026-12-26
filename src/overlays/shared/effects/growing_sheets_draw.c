@@ -36,8 +36,8 @@ typedef struct {
 } Axes;
 
 /* The direction the sheets face. */
-extern vu0_q D_00221A00[];
-vu0_q *D_00221A10 = D_00221A00;
+extern vu0_q ground_sheet_normal[];
+vu0_q *ground_sheet_normal_ptr = ground_sheet_normal;
 
 /* The camera's place, the axes of every camera and the camera in use. */
 extern vu0_q camera_position[];
@@ -55,7 +55,7 @@ extern struct {
 } quad_colors;
 
 /* The corners of a unit square. */
-extern vu0_q D_003AC880[4];
+extern vu0_q unit_square_corners[4];
 
 /* The table of texture coordinates, 0x20 bytes an entry. */
 extern u8 strip_texcoord_sets[];
@@ -103,7 +103,7 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z) {
 
 /* A corner of the sheet, turned and moved by a matrix. */
 static __inline__ void put_corner(vu0_q *out, s32 i, vu0_q *point, const vu0_q *matrix) {
-    *point = vu0_turn4(D_003AC880[i], matrix);
+    *point = vu0_turn4(unit_square_corners[i], matrix);
     out[i] = *point;
 }
 
@@ -219,7 +219,7 @@ void growing_sheets_draw(Moby *moby, vu0_q place) {
                 color = 0xFFFF1F00;
             }
             D_00220438.n |= 1;
-            turn_sheet(up, turned, &place, D_00221A10, time * 5.0f, vars->angle);
+            turn_sheet(up, turned, &place, ground_sheet_normal_ptr, time * 5.0f, vars->angle);
             for (i = 0; i < 4; i++) {
                 put_corner(quad_corners, i, up, turned);
             }
@@ -237,7 +237,7 @@ void growing_sheets_draw(Moby *moby, vu0_q place) {
             for (j = 0; j < 4; j++) {
                 const vu0_q *m = matrix;
 
-                put_at(&quad_corners[j], &D_003AC880[j], m);
+                put_at(&quad_corners[j], &unit_square_corners[j], m);
             }
             finish(color);
         }

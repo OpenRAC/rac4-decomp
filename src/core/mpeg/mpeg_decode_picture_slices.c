@@ -2,31 +2,32 @@
 /* C adapted from rac3-decomp func_00131398 (NTSC-U func_00131398, commit 403f30a9) */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x13C];
-    int f13C;
-    int f140;
+    int mb_width;
+    int mb_height;
     u8 pad144[0x184 - 0x144];
-    int f184;
+    int picture_structure;
     u8 pad188[0x820 - 0x188];
-    int f820;
+    int current_buffer;
     int f824;
     u8 pad828[0x848 - 0x828];
-    int f848;
-    int f84C;
+    int next_bits;
+    int bits_valid;
     u8 pad850[0x868 - 0x850];
-    int f868;
+    int mpeg;
     u8 pad86C[0x878 - 0x86C];
-    int f878;
+    int aborted;
 } MpegDecoder;
-extern char D_00195248[];
-int func_0013DB18(void *s, int n);
-void func_0013EFD8(void *s);
-int func_00142308(int x);
+extern char str_skip_to_the_next_picture[];
+int mpeg_decode_slice(void *s, int n);
+void mpeg_bits_wait_ipu(void *s);
+int mpeg_request_input(int x);
 void mpeg_abort_ipu_dma(void);
-void func_00146570(void *s);
-void func_0013D6B8(void *s, int var1);
+void mpeg_recover_from_bdec_error(void *s);
+void mpeg_do_motion_compensation(void *s, int var1);
 extern s32 mpeg_error();
 
 static inline int var2(MpegDecoder *s)
@@ -38,20 +39,20 @@ static inline int var2(MpegDecoder *s)
     int k;
 
     ok = 1;
-    func_0013EFD8(s);
-    func_0013EFD8(s);
+    mpeg_bits_wait_ipu(s);
+    mpeg_bits_wait_ipu(s);
     while (*(volatile u32 *)0x1000B020 != 0 && !(*(volatile u32 *)0x10002010 & 0x4000)) {
         if (*(volatile u32 *)0x1000B420 == 0 && !(*(volatile u32 *)0x1000B400 & 0x100)) {
-            func_00142308(s->f868);
+            mpeg_request_input(s->mpeg);
         }
-        if (s->f878) {
+        if (s->aborted) {
             mpeg_abort_ipu_dma();
             return 0;
         }
     }
     bp = *(volatile u32 *)0x10002020;
     top = *(volatile long *)0x10002030;
-    s->f848 = top;
+    s->next_bits = top;
     if (top < 0) {
         t = bp & 0x1F;
         if (t) {
@@ -62,9 +63,9 @@ static inline int var2(MpegDecoder *s)
     } else {
         k = 0x20;
     }
-    s->f84C = k;
+    s->bits_valid = k;
     if (*(volatile u32 *)0x10002010 & 0x4000) {
-        func_00146570(s);
+        mpeg_recover_from_bdec_error(s);
         ok = 0;
     }
     return ok;
@@ -77,17 +78,17 @@ int mpeg_decode_picture_slices(MpegDecoder *decoder)
     int mb_count;
     int status;
 
-    decoder->f820 = 0;
+    decoder->current_buffer = 0;
     decoder->f824 = 0;
-    mb_count = decoder->f13C * decoder->f140;
-    if (decoder->f184 != 3) {
+    mb_count = decoder->mb_width * decoder->mb_height;
+    if (decoder->picture_structure != 3) {
         mb_count >>= 1;
     }
     do {
-        status = func_0013DB18(decoder, mb_count);
+        status = mpeg_decode_slice(decoder, mb_count);
     } while (status == 1 || status == 3);
     if (!var2(decoder)) {
-        if (decoder->f878) {
+        if (decoder->aborted) {
             return 4;
         }
         status = 2;
@@ -95,10 +96,10 @@ int mpeg_decode_picture_slices(MpegDecoder *decoder)
     while ((*(volatile u32 *)0x1000D400 >> 8) & 1) {
     }
     if (status == 0) {
-        func_0013D6B8(decoder, decoder->f820 == 0);
+        mpeg_do_motion_compensation(decoder, decoder->current_buffer == 0);
     }
     if ((u32)(status - 1) < 2) {
-        mpeg_error(decoder, D_00195248);
+        mpeg_error(decoder, str_skip_to_the_next_picture);
     }
     return status == 0;
 }

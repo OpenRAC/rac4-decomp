@@ -3,9 +3,9 @@
 #include "names/pal/game.h"
 
 typedef struct Entry {
-    s32 f00;
-    s32 f04;
-    s32 f08;
+    s32 block;
+    s32 size;
+    s32 release;
 } Entry;
 
 typedef struct EntryList {
@@ -15,7 +15,7 @@ typedef struct EntryList {
 } EntryList;
 
 extern void *lib_malloc(u32 length);
-extern void func_00403330(void *, const void *, u32);
+extern void mem_copy_checked(void *, const void *, u32);
 extern void lib_free(void *buffer);
 
 // Appends {a, b, c} to the list, growing it by 10 entries when full; returns 0x206 if the allocation fails, else 0.
@@ -28,13 +28,13 @@ s32 func_003FE9E8__pal(EntryList *list, s32 block, s32 size, s32 release)
         if (entries == NULL) {
             return 0x206;
         }
-        func_00403330(entries, list->entries, list->count * sizeof(Entry));
+        mem_copy_checked(entries, list->entries, list->count * sizeof(Entry));
         lib_free(list->entries);
         list->entries = entries;
         list->capacity = capacity;
     }
-    list->entries[list->count].f00 = block;
-    list->entries[list->count].f04 = size;
-    list->entries[list->count++].f08 = release;
+    list->entries[list->count].block = block;
+    list->entries[list->count].size = size;
+    list->entries[list->count++].release = release;
     return 0;
 }

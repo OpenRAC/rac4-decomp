@@ -20,7 +20,7 @@ typedef struct BufferedBio {
 
 extern u8 *libc_memcpy(u8 *, u8 *, s32);
 extern void bio_reset_retry_flags(BufferedBio *arg0);
-extern s32 func_L00_00516990(s32, u8 *, s32);
+extern s32 bio_read(s32, u8 *, s32);
 extern void bio_copy_next_retry(BufferedBio *);
 
 /* Reads up to size bytes through the input buffer, refilling it from the next object in the
@@ -61,7 +61,7 @@ loop:
         }
         if (state->ibuf_size < size) {
             for (;;) {
-                count = func_L00_00516990(bio->next_bio, out, size);
+                count = bio_read(bio->next_bio, out, size);
                 if (count <= 0) {
                     bio_copy_next_retry(bio);
                     if (count < 0) {
@@ -79,7 +79,7 @@ loop:
                 size -= count;
             }
         }
-        count = func_L00_00516990(bio->next_bio, state->ibuf, state->ibuf_size);
+        count = bio_read(bio->next_bio, state->ibuf, state->ibuf_size);
         if (count <= 0) {
             bio_copy_next_retry(bio);
             if (count < 0) {

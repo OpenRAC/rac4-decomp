@@ -23,6 +23,7 @@
 
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 #define P 53
 #define Exp_msk1 0x100000
@@ -58,15 +59,15 @@ typedef union {
         u32 lo;
         u32 hi;
     } w;
-} DU;
+} DoubleBits;
 
 #define word0(x) ((x).w.hi)
 #define word1(x) ((x).w.lo)
 
-extern const double D_00192110[];
-extern const double D_00192660[];
-extern const double D_00192728[];
-extern const double D_00192750[];
+extern const double libc_strtod_infinity[];
+extern const double libc_strtod_powers_of_ten[];
+extern const double libc_strtod_big_powers[];
+extern const double libc_strtod_tiny_powers[];
 
 extern void libc_memcpy(void *, void *, s32);
 extern Bigint *libc_balloc(s32 *, s32);
@@ -92,7 +93,7 @@ double libc_strtod_r(s32 *reent, const char *s00, char **se) {
     s64 L;
     u64 z;
     u32 y;
-    DU rv, rv0;
+    DoubleBits rv, rv0;
     Bigint *bb, *bb1, *bd, *bd0, *bs, *delta;
 
     sign = nz0 = nz = 0;
@@ -231,7 +232,7 @@ dig_done:
     k = nd < DBL_DIG + 1 ? nd : DBL_DIG + 1;
     rv.d = y;
     if (k > 9) {
-        rv.d = D_00192660[k - 9] * rv.d + z;
+        rv.d = libc_strtod_powers_of_ten[k - 9] * rv.d + z;
     }
     bd0 = 0;
     if (nd <= DBL_DIG) {
@@ -240,19 +241,19 @@ dig_done:
         }
         if (e > 0) {
             if (e <= Ten_pmax) {
-                rv.d *= D_00192660[e];
+                rv.d *= libc_strtod_powers_of_ten[e];
                 goto ret;
             }
             i = DBL_DIG - nd;
             if (e <= Ten_pmax + i) {
                 /* A fancier test would sometimes let us do this for larger i values. */
                 e -= i;
-                rv.d *= D_00192660[i];
-                rv.d *= D_00192660[e];
+                rv.d *= libc_strtod_powers_of_ten[i];
+                rv.d *= libc_strtod_powers_of_ten[e];
                 goto ret;
             }
         } else if (e >= -Ten_pmax) {
-            rv.d /= D_00192660[-e];
+            rv.d /= libc_strtod_powers_of_ten[-e];
             goto ret;
         }
     }
@@ -261,13 +262,13 @@ dig_done:
     /* Get starting approximation = rv.d * 10**e1 */
     if (e1 > 0) {
         if ((i = e1 & 15) != 0) {
-            rv.d *= D_00192660[i];
+            rv.d *= libc_strtod_powers_of_ten[i];
         }
         if (e1 &= ~15) {
             if (e1 > DBL_MAX_10_EXP) {
             ovfl:
                 *reent = ERANGE;
-                rv.d = D_00192110[0];
+                rv.d = libc_strtod_infinity[0];
                 if (bd0) {
                     goto retfree;
                 }
@@ -276,12 +277,12 @@ dig_done:
             if (e1 >>= 4) {
                 for (j = 0; e1 > 1; j++, e1 >>= 1) {
                     if (e1 & 1) {
-                        rv.d *= D_00192728[j];
+                        rv.d *= libc_strtod_big_powers[j];
                     }
                 }
                 /* The last multiplication could overflow. */
                 word0(rv) -= P * Exp_msk1;
-                rv.d *= D_00192728[j];
+                rv.d *= libc_strtod_big_powers[j];
                 if ((z = word0(rv) & Exp_mask) > Exp_msk1 * (DBL_MAX_EXP + Bias - P)) {
                     goto ovfl;
                 }
@@ -297,7 +298,7 @@ dig_done:
     } else if (e1 < 0) {
         e1 = -e1;
         if ((i = e1 & 15) != 0) {
-            rv.d /= D_00192660[i];
+            rv.d /= libc_strtod_powers_of_ten[i];
         }
         if (e1 &= ~15) {
             e1 >>= 4;
@@ -306,15 +307,15 @@ dig_done:
             }
             for (j = 0; e1 > 1; j++, e1 >>= 1) {
                 if (e1 & 1) {
-                    rv.d *= D_00192750[j];
+                    rv.d *= libc_strtod_tiny_powers[j];
                 }
             }
             /* The last multiplication could underflow. */
             rv0.d = rv.d;
-            rv.d *= D_00192750[j];
+            rv.d *= libc_strtod_tiny_powers[j];
             if (!rv.d) {
                 rv.d = 2. * rv0.d;
-                rv.d *= D_00192750[j];
+                rv.d *= libc_strtod_tiny_powers[j];
                 if (!rv.d) {
                 undfl:
                     rv.d = 0.;

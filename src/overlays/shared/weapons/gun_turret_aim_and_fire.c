@@ -5,12 +5,12 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-typedef struct { u8 pad0[0x10]; vu0_q f10; } Target;
+typedef struct { u8 pad0[0x10]; vu0_q f10; } AimedMoby;
 typedef struct {
     u8 pad0[8];
-    Target *(*f8)(void *, s32);
-    s32 (*fC)(void *, s32, vu0_q *);
-} Info;
+    AimedMoby *(*get_target_moby)(void *, s32);
+    s32 (*get_aim_position)(void *, s32, vu0_q *);
+} TargetClassOps;
 typedef struct {
     u8 pad0[0x50];
     f32 health;
@@ -32,26 +32,26 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Info *func_L01_004FA638(Moby *);
+extern TargetClassOps *turret_get_target_interface(Moby *);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern vu0_q func_L01_004FD458(Moby *);
+extern vu0_q turret_get_mount_point(Moby *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern f32 func_L01_0064EEA8(f32);
-extern s32 func_L01_004FC498(Moby *, s32, vu0_q, vu0_q);
+extern f32 difficulty_scale_value(f32);
+extern s32 turret_fire_shot(Moby *, s32, vu0_q, vu0_q);
 extern s32 game_frame_count;
 extern s32 D_002239D0;
 
 /* Aims the launcher and fires the next of its six barrels when it is ready. */
 void gun_turret_aim_and_fire(Moby *moby) {
     Vars *vars = moby->vars;
-    Info *class_ops = func_L01_004FA638(moby);
+    TargetClassOps *class_ops = turret_get_target_interface(moby);
     vu0_q pos;
     vu0_q muzzle;
     vu0_q forward;
     vu0_q origin;
     u8 state;
     s32 should_fire;
-    Target *target;
+    AimedMoby *target;
 
     if (vars->health <= 0.0f) {
         return;
@@ -75,11 +75,11 @@ void gun_turret_aim_and_fire(Moby *moby) {
         should_fire = game_frame_count >= vars->last_shot_time + interval;
     }
     forward = vector_from_angles(&D_002239D0, 1.0f, vars->heading, -vars->aim_pitch);
-    origin = func_L01_004FD458(moby);
-    target = class_ops->f8 != 0 ? class_ops->f8(vars->target, 0) : 0;
+    origin = turret_get_mount_point(moby);
+    target = class_ops->get_target_moby != 0 ? class_ops->get_target_moby(vars->target, 0) : 0;
     if (target != 0) {
         pos = target->f10;
-    } else if (class_ops->fC == 0 || !class_ops->fC(vars->target, 0, &pos)) {
+    } else if (class_ops->get_aim_position == 0 || !class_ops->get_aim_position(vars->target, 0, &pos)) {
         pos = vu0_add_xyz(origin, vu0_scale_xyz(forward, vu0_const_x(0x42200000)));
     }
     if (should_fire) {
@@ -87,8 +87,8 @@ void gun_turret_aim_and_fire(Moby *moby) {
 
         moby_joint_world_position(moby, vars->next_barrel + 4, &muzzle);
         dir = vu0_sub_xyz(pos, muzzle);
-        dir = vu0_resize_at(&dir, func_L01_0064EEA8(1.5000001f));
-        func_L01_004FC498(moby, vars->next_barrel + 4, muzzle, dir);
+        dir = vu0_resize_at(&dir, difficulty_scale_value(1.5000001f));
+        turret_fire_shot(moby, vars->next_barrel + 4, muzzle, dir);
         vars->next_barrel = (vars->next_barrel + 1) % 6;
         vars->last_shot_time = game_frame_count;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
 /* Ported from rac3-decomp's func_L01_0034B8A8 (src/us/levels/func_L01_0034B8A8.c, GPL-3.0), the same code in both games. */
@@ -16,7 +17,7 @@ typedef struct {
     s32 blue;
 } ViewFog;
 extern ViewFog view_fog;
-extern void func_00447BA8(void);
+extern void view_setup_projection(void);
 /* Starts a fog flash from a blast: stores the strength and a 30 frame timer in the given private
    data, sets the view fog to white with a distance that grows with the strength, and applies it. */
 void blast_fog_flash_start(u8 *vars, f32 strength) {
@@ -31,5 +32,5 @@ void blast_fog_flash_start(u8 *vars, f32 strength) {
     view_fog.red = 255;
     view_fog.green = 255;
     view_fog.blue = 255;
-    func_00447BA8();
+    view_setup_projection();
 }

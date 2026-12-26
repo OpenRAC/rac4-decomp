@@ -3,16 +3,16 @@
 typedef struct Moby634 Moby634;
 
 typedef struct {
-    s16 f0;
+    s16 marker_type;
     s32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    Moby634 *f14;
+    f32 position_x;
+    f32 position_y;
+    f32 heading;
+    Moby634 *moby;
     s16 f18;
-} Entry634;
+} MobyMarkerSlot;
 
-extern Entry634 D_0030E360[];
+extern MobyMarkerSlot D_0030E360[];
 
 // Returns the D_0030E360 index whose f14 is moby; else claims the first entry with f0 == -1 (f18 = 0, f14 = moby), or -1.
 s32 func_L00_00634BF8(Moby634 *moby) {
@@ -20,16 +20,16 @@ s32 func_L00_00634BF8(Moby634 *moby) {
     s32 slot = -1;
 
     for (i = 0; i < 64; i++) {
-        if (D_0030E360[i].f14 == moby) {
+        if (D_0030E360[i].moby == moby) {
             return i;
         }
-        if (slot < 0 && D_0030E360[i].f0 == -1) {
+        if (slot < 0 && D_0030E360[i].marker_type == -1) {
             slot = i;
         }
     }
     if (slot >= 0) {
         D_0030E360[slot].f18 = 0;
-        D_0030E360[slot].f14 = moby;
+        D_0030E360[slot].moby = moby;
     }
     return slot;
 }

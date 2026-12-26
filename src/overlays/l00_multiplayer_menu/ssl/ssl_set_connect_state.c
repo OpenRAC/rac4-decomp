@@ -6,22 +6,22 @@
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C4BD0). */
 typedef struct Type2 {
     char _p0[0x20];
-    void (*f20)(void);
-    s32 f24;
+    void (*handshake_func)(void);
+    s32 is_server;
     s32 _p28;
-    s32 f2C;
-    s32 f30;
+    s32 shutdown;
+    s32 state;
 } Type2;
 
 extern void D_004FFAC0(void);
-extern s32 func_L00_004FF4A8(Type2 *, s32);
+extern s32 SSL_clear(Type2 *, s32);
 
 /* Makes the connection a client: sets the connect handshake function and initial state, clears
    shutdown flags and resets the cipher contexts. */
 void ssl_set_connect_state(Type2 *ssl) {
-    ssl->f30 = 0x5000;
-    ssl->f20 = D_004FFAC0;
-    ssl->f24 = 0;
-    ssl->f2C = 0;
-    func_L00_004FF4A8(ssl, 0);
+    ssl->state = 0x5000;
+    ssl->handshake_func = D_004FFAC0;
+    ssl->is_server = 0;
+    ssl->shutdown = 0;
+    SSL_clear(ssl, 0);
 }

@@ -9,9 +9,9 @@ typedef struct {
     s32 type;
     u8 *data;
     long flags;
-} OS;
+} Asn1String;
 
-extern s32 i2d_ASN1_OCTET_STRING(OS *, u8 **);
+extern s32 i2d_ASN1_OCTET_STRING(Asn1String *, u8 **);
 extern s32 rsa_size(void *);
 extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
 extern void *crypto_malloc(s32);
@@ -22,7 +22,7 @@ extern void libc_memset(void *, s32, s32);
 /* Wraps the data as a DER octet string and signs it with the RSA private key. Returns 1 and the
    signature length, or 0 if the data is too long or memory runs out. */
 s32 RSA_sign_ASN1_OCTET_STRING(s32 type, u8 *data, u32 data_length, u8 *signature, u32 *signature_length, void *rsa) {
-    OS sig;
+    Asn1String sig;
     s32 i, j, ret = 0;
     u8 *cursor, *buffer;
 

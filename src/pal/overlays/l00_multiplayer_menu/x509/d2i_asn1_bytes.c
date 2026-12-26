@@ -6,7 +6,7 @@
 #include "names/pal/levels.h"
 
 extern void *libc_memcpy(void *, const void *, u32);
-extern void func_L00_004F89C8(s32 library, s32 function, s32 reason, const char *file, s32 line);
+extern void ERR_put_error_pal(s32 library, s32 function, s32 reason, const char *file, s32 line);
 extern s32 func_L00_00535C18(u8 **cursor, s64 *length, s32 *tag, s32 *klass, s64 limit);
 extern PalMenuEncodedData *ASN1_OCTET_STRING_new(void);
 extern s32 func_L00_005461D8(PalMenuEncodedData *value, PalParserContext *state);
@@ -60,7 +60,7 @@ PalMenuEncodedData *d2i_ASN1_bytes(PalMenuEncodedData **output, u8 **input, s64 
             if (value->data != NULL) {
                 crypto_free(value->data);
             }
-            buffer = func_L00_004FB1D8((s32)((u32)length + 1U));
+            buffer = crypto_malloc((s32)((u32)length + 1U));
             if (buffer == NULL) {
                 error = 0x21;
                 goto fail;
@@ -90,6 +90,6 @@ fail:
     if (value != NULL && (output == NULL || *output != value)) {
         ASN1_STRING_free(value);
     }
-    func_L00_004F89C8(0xD, 0x7E, error, 0, 0);
+    ERR_put_error_pal(0xD, 0x7E, error, 0, 0);
     return NULL;
 }

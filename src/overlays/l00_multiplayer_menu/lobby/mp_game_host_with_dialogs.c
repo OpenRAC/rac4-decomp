@@ -8,7 +8,7 @@ typedef struct {
     s32 pad000[0x50];
     u8 f140;
     u8 pad141[0x57];
-} Request;
+} HostGameRequest;
 
 typedef struct {
     char text[0x40];
@@ -35,7 +35,7 @@ typedef struct {
     u8 *flags;
     u8 pad64[4];
     u8 *server;
-} Session;
+} MultiplayerSession;
 
 typedef struct {
     u8 pad000[0x60];
@@ -70,38 +70,38 @@ extern s32 libc_strlen(u8 *);
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015B568(void);
-extern s32 func_00161128(void);
+extern void net_request_player_report(void);
+extern s32 net_game_get_world_id(void);
 extern s32 func_0070C410(s32);
 extern s32 func_L00_005C9F50(s32 arg0);
-extern void func_L00_0070AFF0(s32 arg0, s32 arg1);
-extern int *func_L00_0070C368(int *arg0);
-extern void func_L00_0070C3E0(int *arg0, int arg1);
-extern void func_L00_0070C528(s32 *a0, s32 a1, s32 a2);
-extern void func_L00_0070C9F8(s32, s32, s32);
-extern s32 func_L00_0070D508(void);
+extern void mp_clan_challenge_accept(s32 arg0, s32 arg1);
+extern int *mp_game_settings_construct(int *arg0);
+extern void mp_game_settings_destructor(int *arg0, int arg1);
+extern void mp_game_setting_value_set(s32 *a0, s32 a1, s32 a2);
+extern void mp_game_setting_pack(s32, s32, s32);
+extern s32 mp_lobby_count_players(void);
 extern void mp_lobby_set_game_destination(s32, s32, s32, u8 *);
 extern s32 mp_menu_show_message_box(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7);
-extern s32 func_L00_0076EDD8(u8 *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s32 func_L00_007700A8(s32 arg0, s32 arg1, char *arg2, s32 arg3, s32 arg4, s32 arg5, char *arg6);
-extern s32 func_L00_00777520(u8 *st, MenuRequestText *info, s32 *out);
-extern s32 func_L00_007777A8(u8 *, s32, const char *, s32);
+extern s32 mp_game_create(u8 *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s32 mp_room_slot_update(s32 arg0, s32 arg1, char *arg2, s32 arg3, s32 arg4, s32 arg5, char *arg6);
+extern s32 mp_channel_create(u8 *st, MenuRequestText *info, s32 *out);
+extern s32 mp_channel_join(u8 *, s32, const char *, s32);
 extern s32 mp_news_check_text(u8 *arg0, u8 *arg1, s32 arg2);
 
 extern u8 mp_chat_log_wrapped;
 extern s32 mp_chat_log_next;
-extern char D_00220AA0[];
-extern char D_00220AB0[];
-extern char D_00220AB8[];
-extern char D_00220AC0[];
+extern char mp_game_host_info_format[];
+extern char mp_game_dialog_blank_title[];
+extern char mp_game_host_guest_name_format[];
+extern char mp_game_host_long_guest_name_format[];
 extern u8 D_00220A60;
 extern Ui *mp_menu_manager;
-extern Session *mp_session;
+extern MultiplayerSession *mp_session;
 extern Slots *match_setup;
 extern Local mp_lobby_slots[];
-extern Config D_172160;
-s32 D_00220A94 = -1;
-s32 D_00220A98 = -1;
+extern Config online_session_state_short;
+s32 mp_current_game_world_id = -1;
+s32 mp_current_game_id = -1;
 
 static inline u8 is_local(s32 id) {
     Flag r;
@@ -111,7 +111,7 @@ static inline u8 is_local(s32 id) {
 }
 
 static inline Config *config(void) {
-    return &D_172160;
+    return &online_session_state_short;
 }
 
 static inline void request_text_init(MenuRequestText *t) {
@@ -123,13 +123,13 @@ static inline void request_text_init(MenuRequestText *t) {
    the game, registers the extra local players, then answers any pending clan challenge and moves
    the party into the game. Returns whether it succeeded. */
 /* Runs the request dialogs for a copied request, then registers the players and returns whether it succeeded. */
-s32 mp_game_host_with_dialogs(Request *request_in) {
+s32 mp_game_host_with_dialogs(HostGameRequest *request_in) {
     Ui *ui = mp_menu_manager;
-    Request request = *request_in;
+    HostGameRequest request = *request_in;
     MenuRequestText info;
     int object[0x119];
     char name[0x20];
-    Session *session = mp_session;
+    MultiplayerSession *session = mp_session;
     Player *player = session->player;
     s32 server = session->f48;
     u8 *flags = session->flags;
@@ -143,7 +143,7 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
     int *obj;
 
     if (is_local(player->id)) {
-        time = func_L00_0070D508() - count;
+        time = mp_lobby_count_players() - count;
         sel = player->id;
     }
     info.detail[0] = 0;
@@ -151,7 +151,7 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
     request_text_init(&info);
     info.length = 0x14;
     i = player->id;
-    libc_sprintf((s8 *)info.text, (s8 *)D_00220AA0, i, (s32)func_0012FEB0(timer_get_ticks(), 0x24000));
+    libc_sprintf((s8 *)info.text, (s8 *)mp_game_host_info_format, i, (s32)func_0012FEB0(timer_get_ticks(), 0x24000));
     result = mp_news_check_text(link, (u8 *)&request, 0);
     if (result == 0) {
         s32 e = mp_session->f10;
@@ -168,8 +168,8 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
     if (result != 0) {
         i = 0;
         do {
-            result = func_L00_00777520(flags, &info, &D_00220A94);
-            if (result != 0 || D_00220A94 != -1) {
+            result = mp_channel_create(flags, &info, &mp_current_game_world_id);
+            if (result != 0 || mp_current_game_world_id != -1) {
                 result = 1;
                 i = 1;
             } else {
@@ -184,7 +184,7 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
             mp_chat_log_wrapped = 0;
             mp_chat_log_next = 0;
             do {
-                result = func_L00_007777A8(flags, D_00220A94, D_00220AB0, 0);
+                result = mp_channel_join(flags, mp_current_game_world_id, mp_game_dialog_blank_title, 0);
                 i = 1;
                 if (result == 0) {
                     s32 title = func_L00_005C9F50(0x2ED6);
@@ -199,27 +199,27 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
                 do {
                     done = 0;
                 } while (0);
-                func_L00_0070C368(obj);
+                mp_game_settings_construct(obj);
                 {
-                    s32 handle = D_00220A94;
-                    func_L00_0070C528(obj, func_0070C410(7), handle);
+                    s32 handle = mp_current_game_world_id;
+                    mp_game_setting_value_set(obj, func_0070C410(7), handle);
                 }
-                func_L00_0070C9F8((s32)obj, 7, (s32)&request);
+                mp_game_setting_pack((s32)obj, 7, (s32)&request);
                 do {
-                    result = func_L00_0076EDD8((u8 *)server, &request, 0, time, sel);
+                    result = mp_game_create((u8 *)server, &request, 0, time, sel);
                     if (result != 0) {
-                        D_00220A98 = func_00161128();
+                        mp_current_game_id = net_game_get_world_id();
                         for (i = 1; i < count; i++) {
                             if ((u32)libc_strlen(player->name) < 10) {
-                                libc_sprintf((s8 *)name, (s8 *)D_00220AB8, player->name, i + 1);
+                                libc_sprintf((s8 *)name, (s8 *)mp_game_host_guest_name_format, player->name, i + 1);
                             } else {
-                                libc_sprintf((s8 *)name, (s8 *)D_00220AC0, player->name, i + 1);
+                                libc_sprintf((s8 *)name, (s8 *)mp_game_host_long_guest_name_format, player->name, i + 1);
                             }
-                            func_L00_007700A8(server, i, name, config()->f30, match_setup->team[i], 0, 0);
+                            mp_room_slot_update(server, i, name, config()->f30, match_setup->team[i], 0, 0);
                         }
                         config()->f182 = count >= 2;
                         done = 1;
-                        func_0015B568();
+                        net_request_player_report();
                     } else {
                         s32 e = session->f14;
 
@@ -237,16 +237,16 @@ s32 mp_game_host_with_dialogs(Request *request_in) {
                         }
                     }
                 } while (!done);
-                func_L00_0070C3E0(object, 2);
+                mp_game_settings_destructor(object, 2);
                 if (result != 0) {
                     if (D_00220A60 != 0) {
-                        func_L00_0070AFF0(D_00220A94, D_00220A98);
+                        mp_clan_challenge_accept(mp_current_game_world_id, mp_current_game_id);
                     }
                     if (is_local(mp_session->player->id)) {
                         if (request.f140 == 0) {
-                            mp_lobby_set_game_destination(D_00220A94, D_00220A98, 0, 0);
+                            mp_lobby_set_game_destination(mp_current_game_world_id, mp_current_game_id, 0, 0);
                         } else {
-                            mp_lobby_set_game_destination(D_00220A94, D_00220A98, 1, &request.f140);
+                            mp_lobby_set_game_destination(mp_current_game_world_id, mp_current_game_id, 1, &request.f140);
                         }
                     }
                     mp_menu_manager->f118 = 0x21;

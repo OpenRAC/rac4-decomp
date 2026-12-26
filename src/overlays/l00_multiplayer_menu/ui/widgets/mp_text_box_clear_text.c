@@ -1,22 +1,22 @@
 #include "common.h"
 #include "names/levels.h"
 
-// Clear +0xB78, +0xB7C and +0xF7C, then call func_L00_007162A0.
+// Clear +0xB78, +0xB7C and +0xF7C, then call `mp_text_box_wrap_lines`.
 
-typedef struct Type1 {
+typedef struct MpTextBox {
     char _p0[0xB78];
-    s32 fB78;
-    u8 fB7C;
+    s32 source_text;
+    u8 text;
     char _pB7D[0xF7C - 0xB7D];
-    s32 fF7C;
-} Type1;
+    s32 text_length;
+} MpTextBox;
 
-extern void func_L00_007162A0(Type1 *arg0);
+extern void mp_text_box_wrap_lines(MpTextBox *arg0);
 
 /* Drops the source pointer, empties the buffer and length and rewraps. */
-void mp_text_box_clear_text(Type1 *box) {
-    box->fB78 = 0;
-    box->fB7C = 0;
-    box->fF7C = 0;
-    func_L00_007162A0(box);
+void mp_text_box_clear_text(MpTextBox *box) {
+    box->source_text = 0;
+    box->text = 0;
+    box->text_length = 0;
+    mp_text_box_wrap_lines(box);
 }

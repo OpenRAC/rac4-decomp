@@ -2,11 +2,11 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { s32 f0, f4, f8, fC; } Blk;
-Blk *xml_pool_find_block(s32, u32);
+typedef struct { s32 f0, used, f8, last_offset; } XmlPoolBlock;
+XmlPoolBlock *xml_pool_find_block(s32, u32);
 /* Carves size bytes (rounded to 8) out of the pool and returns them, or null. */
 void *xml_pool_alloc(s32 pool, u32 size) {
-    Blk *block;
+    XmlPoolBlock *block;
     s32 offset;
     if (size < 8) {
         size = 8;
@@ -16,8 +16,8 @@ void *xml_pool_alloc(s32 pool, u32 size) {
     if (block == 0) {
         return 0;
     }
-    offset = block->f4;
-    block->fC = offset;
-    block->f4 = offset + size;
+    offset = block->used;
+    block->last_offset = offset;
+    block->used = offset + size;
     return (char *)block + offset + 0x14;
 }

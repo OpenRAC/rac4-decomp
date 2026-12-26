@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct VObj VObj;
 typedef struct {
@@ -34,17 +37,17 @@ typedef struct {
     u8 x270;
 } Obj;
 
-extern u8 D_00171E75[];
+extern u8 language_setting[];
 
-extern void func_L00_0071FC90(Obj *, s32, u32);
-extern void func_L00_0071FD20(void *, s32, s32, s32, u32);
-extern s32 func_00506000(s32, s32);
-extern void func_L00_0071F230(Obj *);
-extern s32 func_0045E850(s32);
+extern void mp_screen_setup_frame_pal(Obj *, s32, u32);
+extern void mp_screen_set_image(void *, s32, s32, s32, u32);
+extern s32 gui_element_set_visible(s32, s32);
+extern void mp_screen_start_widgets(Obj *);
+extern s32 text_get(s32);
 
 void func_L00_00720B48(Obj *p) {
-    func_L00_0071FC90(p, 0x14, 0xFFFFFFFF);
-    p->xB8->x58->xE8(p->xB8, (void *)func_0045E850(0x1014));
+    mp_screen_setup_frame_pal(p, 0x14, 0xFFFFFFFF);
+    p->xB8->x58->xE8(p->xB8, (void *)text_get(0x1014));
     p->xB8->x58->x54(p->xB8, 0);
     p->xB8->x58->x20(p->xB8, 2, 0);
     p->xBC->x58->x20(p->xBC, 2, 0);
@@ -58,17 +61,17 @@ void func_L00_00720B48(Obj *p) {
     p->xC8->x58->x20(p->xC8, 2, 0);
     p->xCC->x58->x54(p->xCC, 0);
     p->xCC->x58->x20(p->xCC, 2, 0);
-    if (D_00171E75[0] == 5) {
+    if (language_setting[0] == 5) {
         f32 s = 0.9f;
         p->xC8->x58->x48(p->xC8, s, s);
         p->xC4->x58->x48(p->xC4, s, s);
     }
-    func_00506000(p->x240 | 0x10, 0);
-    func_00506000(p->x240 | 0x11, 0);
-    func_00506000(p->x240 | 0xF, 0);
-    func_L00_0071FD20(p, 0, 1, 9, 0xA);
-    func_L00_0071FD20(p, 1, 2, 3, 0xFFFFFFFF);
-    func_L00_0071F230(p);
+    gui_element_set_visible(p->x240 | 0x10, 0);
+    gui_element_set_visible(p->x240 | 0x11, 0);
+    gui_element_set_visible(p->x240 | 0xF, 0);
+    mp_screen_set_image(p, 0, 1, 9, 0xA);
+    mp_screen_set_image(p, 1, 2, 3, 0xFFFFFFFF);
+    mp_screen_start_widgets(p);
     p->x260 = 1;
     p->x270 = 1;
 }

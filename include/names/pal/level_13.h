@@ -3,6 +3,17 @@
 #define NAMES_PAL_LEVEL_13_H
 
 #define throw_gravity_l01 D_00221020
+#define moby_array D_002214F4
+#define switch_box_completion_interface D_002217D8
+#define switch_box_draw_callbacks D_0022271C
+#define hero_spark_default_drift D_002227D0
+#define moby_group_max D_L13_002229E0
+#define level_cuboids D_00222A20
+#define level_cuboids_l13 D_L13_00222A20
+#define autoaim_table D_0023AC90
+#define moby_group_lists D_L13_00288DA0
+#define hero_list D_00362DB8
 #define announcer_comment_lines D_0039B348
+#define switch_scrolling_quad_uvs D_004B1210
 
 #endif

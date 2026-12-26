@@ -37,7 +37,7 @@ typedef struct {
     f32 u, v;
 } Place;
 
-extern GroupTable *D_00222C18;
+extern GroupTable *level_areas;
 extern Cuboid *level_cuboids;
 extern s32 draw_camera[2];
 extern vu0_q camera_position[];
@@ -46,20 +46,20 @@ extern vu0_q *quad_corners;
 extern s32 *quad_colors;
 extern f32 *quad_uvs;
 
-f32 D_002222C8 = 3.0f;
-f32 D_002222CC = 1.5f;
-f32 D_002222D0 = 8.0f;
-f32 D_002222D4 = -0.4f;
-f32 D_002222D8 = 0.4f;
-s32 D_002222DC = 0x78;
-s32 D_002222E0 = 0x20;
-s32 D_002222E4 = 0x40;
-f32 D_002222E8 = 52.0f;
-f32 D_002222EC = 64.0f;
+f32 capture_area_glow_rise_height = 3.0f;
+f32 capture_area_glow_drop_height = 1.5f;
+f32 capture_area_glow_side_texture_length = 8.0f;
+f32 capture_area_glow_rise_texture_span = -0.4f;
+f32 capture_area_glow_drop_texture_span = 0.4f;
+s32 capture_area_glow_scroll_frames = 0x78;
+s32 capture_area_glow_texture_id = 0x20;
+s32 capture_area_glow_max_alpha = 0x40;
+f32 capture_area_glow_fade_start_distance = 52.0f;
+f32 capture_area_glow_fade_end_distance = 64.0f;
 extern vu0_q D_003AB760[];
-vu0_q *D_002222F0 = D_003AB760;
+vu0_q *capture_area_glow_corners_ptr = D_003AB760;
 
-extern s32 func_00452D98(void *, vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern s32 lerp_int(s32, s32, f32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
@@ -107,11 +107,11 @@ static __inline__ vu0_q up_axis(vu0_q unit) {
 /* Draws a glow round the edge of a cuboid: a strip of four sides that fades out upwards and one that fades out downwards. It is
  * weaker far from the camera and its texture scrolls. */
 void func_L01_004DE318(Moby *moby) {
-    Cuboid *cuboid = &level_cuboids[D_00222C18->groups[moby->vars->group].cuboids[0]];
+    Cuboid *cuboid = &level_cuboids[level_areas->groups[moby->vars->group].cuboids[0]];
 
-    if (func_00452D98(draw_camera, &cuboid->position, D_002222EC,
+    if (effect_sphere_is_visible(draw_camera, &cuboid->position, capture_area_glow_fade_end_distance,
                       length(turned(pack(vu0_xy_const(0x3F800000, 0x3F800000), vu0_z_const(0x3F800000)), cuboid->axes))) != -1) {
-        f32 scroll = (f32)(game_frame_count % D_002222DC) / (f32)D_002222DC;
+        f32 scroll = (f32)(game_frame_count % capture_area_glow_scroll_frames) / (f32)capture_area_glow_scroll_frames;
         f32 distance = distance_of(vu0_sub_xyz(camera_position[0], cuboid->position));
         f32 fade;
         s32 color;
@@ -119,21 +119,21 @@ void func_L01_004DE318(Moby *moby) {
         f32 step;
         vu0_q unit;
 
-        if (distance < D_002222E8) {
+        if (distance < capture_area_glow_fade_start_distance) {
             fade = 1.0f;
         } else {
-            fade = (distance - D_002222E8) / (D_002222EC - D_002222E8);
+            fade = (distance - capture_area_glow_fade_start_distance) / (capture_area_glow_fade_end_distance - capture_area_glow_fade_start_distance);
             fade = fade > 1.0f ? 1.0f : fade;
             fade = fade < 0.0f ? 0.0f : fade;
             fade = 1.0f - fade;
         }
-        color = (lerp_int(0, D_002222E4, fade) << 24) | 0x2020C0;
-        gs_set_texture(&quad_corners, D_002222E0);
+        color = (lerp_int(0, capture_area_glow_max_alpha, fade) << 24) | 0x2020C0;
+        gs_set_texture(&quad_corners, capture_area_glow_texture_id);
         gs_set_blend_mode(&quad_corners, 0, 1, 1);
         n = 4;
-        step = D_002222D0;
+        step = capture_area_glow_side_texture_length;
         for (i = 0; i < 4; i++) {
-put_point(&quad_corners[i * 2], D_002222F0[i], cuboid);
+put_point(&quad_corners[i * 2], capture_area_glow_corners_ptr[i], cuboid);
             quad_colors[i * 2] = color;
             quad_uvs[i * 4] = step * (f32)i + -8.0f;
             quad_uvs[i * 4 + 1] = scroll;
@@ -147,11 +147,11 @@ put_point(&quad_corners[i * 2], D_002222F0[i], cuboid);
         for (i = 0; i < 4; i++) {
             vu0_q up = up_axis(unit);
 
-            up = vu0_scale_xyz(up, vu0_load_x(D_002222C8));
+            up = vu0_scale_xyz(up, vu0_load_x(capture_area_glow_rise_height));
             quad_corners[i * 2 + 1] = vu0_add_xyz(quad_corners[i * 2], up);
             quad_colors[i * 2 + 1] = color & 0xFFFFFF;
             quad_uvs[i * 4 + 2] = quad_uvs[i * 4];
-            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + D_002222D4;
+            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + capture_area_glow_rise_texture_span;
         }
         quad_corners[n * 2 + 1] = quad_corners[1];
         quad_colors[n * 2 + 1] = quad_colors[1];
@@ -162,11 +162,11 @@ put_point(&quad_corners[i * 2], D_002222F0[i], cuboid);
         for (i = 0; i < 4; i++) {
             vu0_q up = up_axis(unit);
 
-            up = vu0_scale_xyz(up, vu0_load_x(D_002222CC));
+            up = vu0_scale_xyz(up, vu0_load_x(capture_area_glow_drop_height));
             quad_corners[i * 2 + 1] = vu0_sub_xyz(quad_corners[i * 2], up);
             quad_colors[i * 2 + 1] = color & 0xFFFFFF;
             quad_uvs[i * 4 + 2] = quad_uvs[i * 4];
-            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + D_002222D8;
+            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + capture_area_glow_drop_texture_span;
         }
         quad_corners[n * 2 + 1] = quad_corners[1];
         quad_colors[n * 2 + 1] = quad_colors[1];

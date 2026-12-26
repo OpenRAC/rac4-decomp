@@ -3,16 +3,16 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-typedef struct { u8 pad[0x10]; char *name; } S;
+typedef struct { u8 pad[0x10]; char *name; } Asn1Item;
 extern void asn1_path_pop_component(char **);
 extern s32 lib_strlen(char *);
 extern char *lib_realloc(char *, s32);
-extern char *func_00403358(char *, char *, s32);
-extern char *func_00403330(char *, char *, s32);
+extern char *mem_move_checked(char *, char *, s32);
+extern char *mem_copy_checked(char *, char *, s32);
 
 /* Puts the member name of item in front of the dotted path, with "[index]" when index is not -1, and
    stores the new string in *out. Returns ret unchanged. */
-s32 asn1_path_append_index(s32 error, S *item, char *path, u32 index, char **out) {
+s32 asn1_path_append_index(s32 error, Asn1Item *item, char *path, u32 index, char **out) {
     char *buf;
     char *p;
     s32 digits;
@@ -45,12 +45,12 @@ s32 asn1_path_append_index(s32 error, S *item, char *path, u32 index, char **out
         }
         if (path_size != 0) {
             p = buf + (digits + name_length);
-            func_00403358(p + 1, buf, path_size + 1);
+            mem_move_checked(p + 1, buf, path_size + 1);
             *p = '.';
         } else {
             buf[name_length + digits] = 0;
         }
-        func_00403330(buf, item->name, name_length);
+        mem_copy_checked(buf, item->name, name_length);
         if (index != (u32)-1) {
             digits--;
             buf[name_length + digits] = ']';

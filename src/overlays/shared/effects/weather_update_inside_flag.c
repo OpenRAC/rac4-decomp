@@ -1,5 +1,6 @@
 /* cflags: -G8 */
 #include "common.h"
+#include "names/game.h"
 #include "names/level_01.h"
 #include "names/levels.h"
 
@@ -35,10 +36,10 @@ typedef struct {
     u8 data[0x470];
 } Player;
 
-Moby *D_00220B70 = 0;
+Moby *weather_controller_moby = 0;
 extern Player cameras[];
-extern ZoneTable *D_00222C18;
-extern s32 func_00472518(Player *, s32, void *);
+extern ZoneTable *level_areas;
+extern s32 cuboid_contains_point(Player *, s32, void *);
 
 /* Sets the manager's inside flag and level to 1 when the player is in a cuboid of the enter
    zone, and clears both when in one of the exit zone. */
@@ -50,15 +51,15 @@ void weather_update_inside_flag(s32 player)
     Zone *zone;
     s32 i;
 
-    if (D_00220B70 == 0) {
+    if (weather_controller_moby == 0) {
         return;
     }
-    state = D_00220B70->state;
+    state = weather_controller_moby->state;
     hero = &cameras[player];
     if (state->enter_zone != -1) {
-        zone = &D_00222C18->zones[state->enter_zone];
+        zone = &level_areas->zones[state->enter_zone];
         for (i = 0; i < zone->count; i++) {
-            if (func_00472518(hero, zone->items[i], buf)) {
+            if (cuboid_contains_point(hero, zone->items[i], buf)) {
                 state->inside = 1;
                 state->level = 1.0f;
                 return;
@@ -66,9 +67,9 @@ void weather_update_inside_flag(s32 player)
         }
     }
     if (state->exit_zone != -1) {
-        zone = &D_00222C18->zones[state->exit_zone];
+        zone = &level_areas->zones[state->exit_zone];
         for (i = 0; i < zone->count; i++) {
-            if (func_00472518(hero, zone->items[i], buf)) {
+            if (cuboid_contains_point(hero, zone->items[i], buf)) {
                 state->inside = 0;
                 *(s32 *)&state->level = 0;
                 return;

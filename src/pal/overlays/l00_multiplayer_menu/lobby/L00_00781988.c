@@ -1,6 +1,7 @@
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_006DE2D0. */
 #include "common.h"
 #include "pal/global_002234A4.h"
+#include "names/pal/level_00.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -21,7 +22,7 @@ typedef struct {
 
 void func_L00_00781988(const RequestData *data)
 {
-    const RequestContext *context = D_002234A4;
+    const RequestContext *context = mp_session_pal;
     RequestState *request = context->request;
 
     request->active = 0;

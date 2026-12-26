@@ -1,13 +1,14 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 
 typedef struct Obj Obj;
 extern void moby_delete(Obj *);
 extern f32 math_atan2(f32, f32);
 extern void moby_set_state(Obj *, u8, s32);
-extern u8 *D_00222694;
-extern u8 *D_002941C0[];
+extern u8 *moby_array;
+extern u8 *level_splines[];
 
 /* If both handles are live, initialize timing and set the heading from their positions. */
 void func_L15_0049FE88(u8 *obj)
@@ -43,8 +44,8 @@ void func_L15_0049FE88(u8 *obj)
     }
     which = *(s32 *)(state + 0x190);
     slot = *(s32 *)(state + 0x194);
-    there = D_002941C0[which];
-    here = (u8 *)((u32)D_00222694 + ((u32)slot << 8));
+    there = level_splines[which];
+    here = (u8 *)((u32)moby_array + ((u32)slot << 8));
     a = *(vu0_q *)(here + 0x10);
     b = *(vu0_q *)(there + 0x10);
     *(f32 *)(state + 0x198) = math_atan2(vec_x(b) - vec_x(a), vec_y(b) - vec_y(a));

@@ -12,13 +12,13 @@ typedef struct {
 } Moby;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 pad01[7];
     s32 flags;
-} Info;
+} TargetInfo;
 
-extern void func_00453630(void *, s32);
-extern Info *func_0048F440(Moby *);
+extern void mem_clear_quadword_pairs(void *, s32);
+extern TargetInfo *moby_get_target_info(Moby *);
 extern Moby *target_moby_list[];
 
 static __inline__ s32 is_set(vu0_q v) {
@@ -83,11 +83,11 @@ none:
         use_radius = 1;
         limit = radius * radius;
     }
-    func_00453630(out, max * 4);
+    mem_clear_quadword_pairs(out, max * 4);
     found = 0;
     *count = 0;
     for (i = 0; (moby = target_moby_list[i]) != 0; i++) {
-        Info *info = func_0048F440(moby);
+        TargetInfo *info = moby_get_target_info(moby);
 
         if (info == 0 || !(info->flags & flags) || *count >= max) {
             continue;
@@ -114,7 +114,7 @@ none:
             continue;
         }
         out[(*count)++] = moby;
-        if (info->f0 == 1) {
+        if (info->type == 1) {
             found = moby;
         }
     }

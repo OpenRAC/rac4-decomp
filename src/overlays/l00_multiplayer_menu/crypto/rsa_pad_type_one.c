@@ -6,25 +6,25 @@
 
 /* declared by functions of L39_004DF158.c, which this file was cut from */
 
-typedef struct N_004E3B68 {
+typedef struct Bignum {
     s32 f[8];
-} N_004E3B68;
+} Bignum;
 
-typedef struct V_004E3B68 {
+typedef struct RsaPaddingMethod {
     s32 _p0[3];
     s32 (*fC)(s32, s32 *, s32, s32, s32, s32);
-} V_004E3B68;
+} RsaPaddingMethod;
 
-typedef struct K_004E3B68 {
+typedef struct RsaKey {
     s32 f0;
     s32 f4[21];
-    V_004E3B68 *f58;
-} K_004E3B68;
+    RsaPaddingMethod *f58;
+} RsaKey;
 
-typedef struct S_004E3B68 {
+typedef struct RsaContext {
     s32 _p0[2];
-    K_004E3B68 *f8;
-} S_004E3B68;
+    RsaKey *f8;
+} RsaContext;
 
 typedef struct B_004E3CB8 {
     u8 _p0[0x10C];

@@ -12,14 +12,14 @@ typedef struct {
     Slot *key;
     char _p8[0x38];
     s32 *methods;
-} Object;
+} RsaCipher;
 
-extern s32 alg_try_descriptors_struct(Object *);
-extern s32 rsa_set_block_size(Object *, s32);
+extern s32 alg_try_descriptors_struct(RsaCipher *);
+extern s32 rsa_set_block_size(RsaCipher *, s32);
 
 /* Fetches the key for decryption, keeps any cached method value in its second slot and sizes the
    block buffer to the full modulus. */
-s32 rsa_setup_decrypt(Object *rsa)
+s32 rsa_setup_decrypt(RsaCipher *rsa)
 {
     s32 error;
 

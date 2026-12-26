@@ -7,14 +7,14 @@
 
 typedef struct {
     s32 f0;
-    u8 f4;
-    s32 f8;
-    s32 fC;
+    u8 has_headset;
+    s32 players_on_console;
+    s32 connection_index;
     char f10[0x10];
-    s32 f20;
-    s32 f24;
-    s32 f28;
-} Slot;
+    s32 is_waiting_reply;
+    s32 reply_time;
+    s32 tries_left;
+} LobbySlot;
 
 typedef struct {
     u8 pad0[0xA8];
@@ -34,18 +34,18 @@ typedef struct {
     u8 f1C;
     u8 f1D;
     char f1E[1];
-} Reply;
+} LobbyMessage;
 
 typedef s32 (*DialogPredicate)(void);
 
 extern ConfirmationContext *mp_menu_manager;
-extern Slot mp_lobby_slots[];
+extern LobbySlot mp_lobby_slots[];
 extern s32 mp_session;
-extern char D_00220B80[];
+extern char mp_lobby_state_reply_scan_format[];
 s32 mp_lobby_id __attribute__((weak)) = 0;
 
 extern void mp_lobby_host_time_stamp(void);
-extern s32 func_0011D9A8(void *, const char *, ...);
+extern s32 libc_sscanf(void *, const char *, ...);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
@@ -63,7 +63,7 @@ static __inline__ u8 same_id(s32 a, s32 b)
 
 /* Handles a member reply to the lobby state: on an accept stores the headset flag, player count
    and connection index in the slot; otherwise shows that the player refused and drops the slot. */
-s32 mp_lobby_on_state_reply(s32 event, Reply *reply)
+s32 mp_lobby_on_state_reply(s32 event, LobbyMessage *reply)
 {
     s32 result = 1;
     ConfirmationContext *ctx = mp_menu_manager;
@@ -91,25 +91,25 @@ s32 mp_lobby_on_state_reply(s32 event, Reply *reply)
             none = -1;
 
             if (kind == 'Y') {
-                if (slot != none && mp_lobby_slots[slot].f20 == 1) {
+                if (slot != none && mp_lobby_slots[slot].is_waiting_reply == 1) {
                     s32 key;
                     s32 value;
 
                     if (reply->f1C == '+')
-                        mp_lobby_slots[slot].f4 = 1;
+                        mp_lobby_slots[slot].has_headset = 1;
                     else if (reply->f1C == '-')
-                        mp_lobby_slots[slot].f4 = 0;
+                        mp_lobby_slots[slot].has_headset = 0;
                     if (reply->f1D == '1')
-                        mp_lobby_slots[slot].f8 = 1;
+                        mp_lobby_slots[slot].players_on_console = 1;
                     else if (reply->f1D == '2')
-                        mp_lobby_slots[slot].f8 = 2;
-                    if (func_0011D9A8(reply->f1E, D_00220B80, &key, &value) == 2 && key == mp_lobby_id)
-                        mp_lobby_slots[slot].fC = value;
+                        mp_lobby_slots[slot].players_on_console = 2;
+                    if (libc_sscanf(reply->f1E, mp_lobby_state_reply_scan_format, &key, &value) == 2 && key == mp_lobby_id)
+                        mp_lobby_slots[slot].connection_index = value;
                     {
                         s32 now = func_0012FEB0(timer_get_ticks(), 0x24000);
-                        mp_lobby_slots[slot].f20 = 0;
-                        mp_lobby_slots[slot].f24 = now;
-                        mp_lobby_slots[slot].f28 = 4;
+                        mp_lobby_slots[slot].is_waiting_reply = 0;
+                        mp_lobby_slots[slot].reply_time = now;
+                        mp_lobby_slots[slot].tries_left = 4;
                     }
                 }
                 result = 2;

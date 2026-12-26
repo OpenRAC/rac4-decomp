@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern s32 dnas_seed_from_clock_mp(void);
-extern s32 func_L00_0055B558(s32 index, u8 *output, u32 *size);
+extern s32 dnas_load_embedded_record_mp(s32 index, u8 *output, u32 *size);
 /* Level 00's second copy of func_L00_00564F60's code (the catalogue gives the first, at 0x00534BD8, that name). */
 extern s32 func_L00_00564F60(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u32 t1, s32 *t2);
 
@@ -28,7 +28,7 @@ s32 func_L00_0055B750(s32 handle, s32 slot, s32 *result, s32 arg)
     if ((u32)(slot - 0x46) >= 0x1E) {
         return -1;
     }
-    if (func_L00_0055B558(slot - 0x46, payload, &size) < 0) {
+    if (dnas_load_embedded_record_mp(slot - 0x46, payload, &size) < 0) {
         return -1;
     }
     ret = func_L00_00564F60(handle, 0x80, (s32)payload, size, arg, 0x80, result);

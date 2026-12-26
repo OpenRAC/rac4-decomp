@@ -6,17 +6,17 @@
 #include "names/game_data.h"
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void func_00404B10(s32, s32, s32, u32);
+extern void dnas_block_driver_chain_b(s32, s32, s32, u32);
 
 extern void dnas_prepare_rpc_nonce(u8 *nonce);
-extern void func_003F7890(u8 *, s32, u8 *);
+extern void dnas_sha1(u8 *, s32, u8 *);
 extern s32 dnas_random(void);
 extern u8 dnas_rpc_buffer[];
-extern u8 D_00355ED0[];
+extern u8 dnas_driver_query_token[];
 extern u8 dnas_rpc_client[];
-extern u8 D_003CA118[];
+extern u8 dnas_driver_query_secret[];
 extern s32 dnas_rpc_call(void *, s32, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_003F4C68(u8 *, u8 *, u32);
+extern s32 dnas_compare_bytes_game(u8 *, u8 *, u32);
 extern void dnas_rpc_digest(u8 *, u8 *, u8 *);
 extern void dnas_decode_rpc_data(u8 *, u8 *, u32);
 
@@ -51,15 +51,15 @@ s32 dnas_driver_query(u8 *destination, s32 size, s32 command) {
         }
     }
     {
-        u8 *d = D_00355ED0;
-        u8 *s = D_003CA118;
+        u8 *d = dnas_driver_query_token;
+        u8 *s = dnas_driver_query_secret;
 
         for (k = 0; k < 8; k++) {
             d[k] = s[k];
         }
     }
     for (k = 0; k < 8; k++) {
-        *(D_00355ED0 + k) ^= nonce[k];
+        *(dnas_driver_query_token + k) ^= nonce[k];
     }
     if (dnas_rpc_call(dnas_rpc_client, command, 0, (s32)dnas_rpc_buffer, 640, dnas_rpc_buffer, 640, 0, 0) < 0) {
         result = -1;
@@ -67,10 +67,10 @@ s32 dnas_driver_query(u8 *destination, s32 size, s32 command) {
         result = -1;
         dnas_rpc_digest(nonce, dnas_rpc_buffer, reply_key);
         dnas_decode_rpc_data(dnas_rpc_buffer + 16, reply_key, 0x270);
-        func_003F7890(dnas_rpc_buffer, reply_size + 16, reply_hash);
+        dnas_sha1(dnas_rpc_buffer, reply_size + 16, reply_hash);
         q = dnas_rpc_buffer + 16;
         /* Publish only a reply with a matching digest. */
-        if (func_003F4C68(reply_hash, q + reply_size, 20) == 0) {
+        if (dnas_compare_bytes_game(reply_hash, q + reply_size, 20) == 0) {
             for (j = 0; j < reply_size; j++) {
                 destination[j] = q[j];
             }

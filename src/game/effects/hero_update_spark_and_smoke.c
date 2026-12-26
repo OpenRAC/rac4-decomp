@@ -10,7 +10,7 @@ extern f32 D_00222010[];
 extern s32 timer_tick_short(s16 *);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern void func_00492538(vu0_q *, vu0_q *, s32, f32, f32);
+extern void particle_spawn_falling_drop(vu0_q *, vu0_q *, s32, f32, f32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
@@ -59,7 +59,7 @@ void hero_update_spark_and_smoke(u8 *hero) {
             velocity = vu0_set_xyz(velocity, v);
             velocity = vu0_set_w(velocity, vu0_w_float(w));
         }
-        func_00492538(first, &velocity, 0, -1.0f, 0.0f);
+        particle_spawn_falling_drop(first, &velocity, 0, -1.0f, 0.0f);
         *(s16 *)(hero + 0x1D8E) = rand_int(2, 3);
     }
     if (timer_tick_short((s16 *)(hero + 0x1D8C))) {

@@ -3,13 +3,13 @@
 
 typedef struct Obj Obj;
 struct Obj { char _p[4]; u32 flags; char _p8[4]; s32 anim_dirty; char _p10[0x22]; u8 jump_state; u8 action; char _p34; u8 blend_frames; char _p36[0x32]; f32 start_frame; void (*callback)(s32, s32); };
-Obj *func_004765F0(s32);
+Obj *moby_get_motion_vars(s32);
 void moby_stop_action(s32, s32, s32);
 /* Starts action `action` (below 33) on a moby: stops the current one, stores the update callback
    and start frame, and calls the callback with event 0. Returns 1 if the action runs, 0 if the
    moby is locked or has a nonzero jump state and no lock is asked for. */
 s32 moby_start_action(s32 moby, s32 action, void (*callback)(s32, s32), s32 lock, s32 call_every_frame, s32 skip_blend_wait, f32 start_frame) {
-    Obj *motion = func_004765F0(moby);
+    Obj *motion = moby_get_motion_vars(moby);
     if (motion == 0) {
         return 0;
     }

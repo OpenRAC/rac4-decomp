@@ -46,7 +46,7 @@ typedef struct {
 } Menu;
 
 extern u8 *mp_session;
-extern char D_00221300[];
+extern char mp_main_menu_blank_text[];
 f32 D_00221318 = 0.28f;
 extern s32 func_L00_005C9F50(s32);
 extern u8 *gui_element_find_level(u32);
@@ -124,7 +124,7 @@ void mp_main_menu_fill_buddy_list(Menu *screen) {
         ((void (*)(u8 *, s32))VCALL(screen->buddy_list, 0xA4))(screen->buddy_list, selected_row);
         ((s32 (*)(u8 *, s32, s32))VCALL(screen->buddy_list, 0x24))(screen->buddy_list, 2, 0);
     } else {
-        Pair list = { { D_00221300, (void *)func_L00_005C9F50(0x101A) } };
+        Pair list = { { mp_main_menu_blank_text, (void *)func_L00_005C9F50(0x101A) } };
 
         ((s32 (*)(u8 *, s32, s32))VCALL(screen->buddy_list, 0x24))(screen->buddy_list, 3, 0);
         ((void (*)(u8 *, s32, void **))VCALL(screen->buddy_list, 0x80))(screen->buddy_list, 2, list.s);

@@ -1,9 +1,10 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
-s32 func_004AB168();
+s32 map_selection_has_choice();
 
-/* Calls func_004AB168 and does nothing else. */
+/* Calls `map_selection_has_choice` and does nothing else. */
 void func_00496E58(void) {
-    func_004AB168();
+    map_selection_has_choice();
 }

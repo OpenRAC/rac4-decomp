@@ -1,8 +1,9 @@
 #include "common.h"
 #include "pal/texture_bank.h"
+#include "names/pal/level_06.h"
 #include "names/pal/levels.h"
 
-extern u64 D_L06_00266460[];
+extern u64 texture_registers_l06[];
 u8 D_L06_0021EA00[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
 /* Loads a texture bank from disc, uploads each of its images and their palettes to GS memory and
@@ -26,9 +27,9 @@ void texture_bank_load(s32 id, s32 which)
         TexImage *img = (TexImage *)((u8 *)bundle + *offp);
         u64 tex0 = upload_texture_bank_image(gs, img, tbp, &cbp, &offp);
         out[i] = tex0;
-        ((Regs *)D_L06_00266460)[i].tex0 = tex0;
-        D_L06_00266460[i * 3 + 1] = 0xFFA0000000E0;
-        D_L06_00266460[i * 3 + 2] = 0x40000400004000;
+        ((Regs *)texture_registers_l06)[i].tex0 = tex0;
+        texture_registers_l06[i * 3 + 1] = 0xFFA0000000E0;
+        texture_registers_l06[i * 3 + 2] = 0x40000400004000;
         tbp += img->width * img->height * 4;
         i++;
     }

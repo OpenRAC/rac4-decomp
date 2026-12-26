@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 typedef struct GuiElement GuiElement;
@@ -18,15 +19,15 @@ typedef struct {
 } GuiManager;
 extern GuiManager gui_manager_level[];
 extern u32 gui_element_type_level;
-extern GuiManager *func_005010E0(void);
-extern GuiElement *func_005005E8(void *, u32);
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, u32);
 /* Returns the GUI manager, initializing it first when it has no data. */
 static inline GuiManager *getManager(void)
 {
     GuiManager *manager = gui_manager_level;
     if (manager->table)
         return manager;
-    return func_005010E0();
+    return gui_manager_init();
 }
 /* Returns the element when it passes its type check, else 0. */
 static inline GuiElement *valid(GuiElement *element)
@@ -43,7 +44,7 @@ static inline GuiElement *getTyped(u32 id)
     void *page = 0;
     if (data)
         page = *(void **)(data + (*(s32 *)(data + 0x14) << 2));
-    return valid(func_005005E8(page, id));
+    return valid(gui_page_find_element(page, id));
 }
 /* Sets the y position (+0x18) of the element with this id. Returns 1 when there is such a plain
    element, else 0. */

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 const char *text_get(s32 id);
@@ -7,7 +8,7 @@ void moby_set_state(void *object, s32 state, s32 animation);
 void func_L01_005D74F0(s32 a0, s32 a1, s32 a2);
 
 s32 timer_tick(void *);
-extern s32 D_0021EBDC;
+extern s32 challenge_result;
 
 /* Update of a countdown: converts the duration in seconds to frames, then counts it down while
    showing text 0x255D, and sets a global to 2 when time runs out. Ends early if that global is
@@ -24,12 +25,12 @@ void countdown_timer_update(void *moby) {
         moby_set_state(moby, 1, -1);
         return;
     case 1:
-        if (D_0021EBDC != 0) {
+        if (challenge_result != 0) {
             moby_set_state(moby, 2, -1);
             return;
         }
         if (timer_tick(vars + 4) != 0) {
-            D_0021EBDC = 2;
+            challenge_result = 2;
             moby_set_state(moby, 2, -1);
         }
         func_L01_005D74F0(0, (s32)text_get(0x255D), (*(s32 *)((s8 *)(vars) + (4))));

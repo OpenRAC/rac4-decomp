@@ -35,7 +35,7 @@ s32 script_vm_load_program(PalRuntimeProgram *context, const u64 *program)
     s32 i;
 
     if (capacity == 0) {
-        targets = func_L00_004FB1D8(16);
+        targets = crypto_malloc(16);
         capacity = 4;
     } else {
         targets = context->targets;
@@ -68,7 +68,7 @@ s32 script_vm_load_program(PalRuntimeProgram *context, const u64 *program)
 
         if (target >= 0) {
             if (capacity < target + 1) {
-                targets = func_L00_004FB200(targets, (target + 5) * 4, capacity * 4);
+                targets = crypto_realloc(targets, (target + 5) * 4, capacity * 4);
                 capacity = target + 4;
                 context->targetCount = capacity;
                 for (i = used; i < capacity; ++i) {
@@ -99,7 +99,7 @@ s32 script_vm_load_program(PalRuntimeProgram *context, const u64 *program)
         if (context->operands != NULL) {
             crypto_free(context->operands);
         }
-        context->operands = func_L00_004FB1D8(largestOperand * 4);
+        context->operands = crypto_malloc(largestOperand * 4);
         libc_memset(context->operands, 0, largestOperand * 4);
     } else {
         context->operands = NULL;

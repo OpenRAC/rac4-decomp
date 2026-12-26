@@ -9,10 +9,10 @@
 typedef struct Connection Connection;
 
 typedef struct {
-    void (*f0)(Connection *);
+    void (*release)(Connection *);
     char _p4[4];
-    s32 (*f8)(Connection *, s32, s32, s32);
-    s32 (*fC)(Connection *, s32, s32, s32);
+    s32 (*load_encrypt_key)(Connection *, s32, s32, s32);
+    s32 (*load_decrypt_key)(Connection *, s32, s32, s32);
     s32 (*f10)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f14)(Connection *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(Connection *, s32, s32, s32, s32, s32);
@@ -21,8 +21,8 @@ typedef struct {
 
 struct Connection {
     char _p0[8];
-    Connection *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    Connection *reply; /* reply of the last operation: two words, read as s32 */
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -30,9 +30,9 @@ struct Connection {
 
 typedef struct {
     char _p0[0x14];
-    char f14[0x14];
-    Connection *f28;
-    s32 f2C;
+    char pool[0x14];
+    Connection *method;
+    s32 flags;
 } Channel;
 
 extern Channel *rsa_pad_object_new(s32, void *);
@@ -40,9 +40,9 @@ extern Channel *rsa_pad_object_new(s32, void *);
 /* Creates a padding object on the context pool and sets its flags to 0xF1. Returns it, or null. */
 Channel *alg_make_slot_flagged(s32 method, Channel *context)
 {
-    Channel *object = rsa_pad_object_new(0, context->f14);
+    Channel *object = rsa_pad_object_new(0, context->pool);
     if (object != NULL) {
-        object->f2C = 0xF1;
+        object->flags = 0xF1;
     }
     return object;
 }

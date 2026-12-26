@@ -14,14 +14,14 @@ typedef struct Chunk {
    allocation fails. */
 void *libc_calloc_r(void *reent, u32 n, u32 elem_size)
 {
-    extern void *func_00124F98();
+    extern void *libc_malloc_r();
     extern void *libc_memset();
     Chunk *p;
     u32 csz;
     u32 sz = n * elem_size;
     void *mem;
 
-    mem = func_00124F98(reent, sz);
+    mem = libc_malloc_r(reent, sz);
 
     if (mem == 0) {
         return 0;

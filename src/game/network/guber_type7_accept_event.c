@@ -13,7 +13,7 @@ typedef struct {
     u8 gap[8];
     u8 sequence;
 } Guber;
-extern s32 func_00511000(s32);
+extern s32 net_state_contains_id(s32);
 /* Returns whether a control event should be taken: it comes from a different, valid deciding
    client (which is then stored), or from the same one with a newer sequence number, allowing for
    wrap-around. */
@@ -23,7 +23,7 @@ s32 guber_type7_accept_event(Guber *guber, u8 sequence, u8 decider)
     s32 same = 1;
     if (decider != guber->team.byte) {
         same = 0;
-        if (func_00511000(decider) != 0) {
+        if (net_state_contains_id(decider) != 0) {
             guber->team.word = decider;
             changed = 1;
         }

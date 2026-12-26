@@ -37,7 +37,7 @@ typedef struct {
     SwirlPathVars swirl;
 } Particle;
 
-extern f32 func_00453BA0(f32);
+extern f32 angle_wrap_floor(f32);
 extern s32 color_mix(s32, s32, f32);
 extern s32 lerp_int(s32, s32, f32);
 extern f32 lerp_float(f32, f32, f32);
@@ -103,7 +103,7 @@ void particle_update_swirl(Particle *p)
     vars->place_z = (s32)(vu0_lane_z(p->position) * 128.0f);
     radius = lerp_float(sixteenth(vars->first_radius), sixteenth(vars->last_radius), t);
     first = (f32)vars->angle * 1.40625f * 0.017453292f;
-    angle = func_00453BA0(lerp_float(-3.1415927f, 3.1415927f, (f32)vars->turns * 0.0625f * t) + first);
+    angle = angle_wrap_floor(lerp_float(-3.1415927f, 3.1415927f, (f32)vars->turns * 0.0625f * t) + first);
     at = &side;
     side = vu0_set_xyz(side, vector(radius * ((f32)vars->side_x * 0.0078125f), radius * ((f32)vars->side_y * 0.0078125f), radius * ((f32)vars->side_z * 0.0078125f)));
     held = side;

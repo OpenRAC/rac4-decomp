@@ -4,15 +4,15 @@
 
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 pool;
     char _p8[8];
-    s32 f10;
-    s32 f14;
-    void *f18;
-    char f1C[0xC];
+    s32 provider;
+    s32 provider_argument;
+    void *run;
+    char state_buffer[0xC];
 } Obj;
 void *lib_malloc(s32);
-extern void func_00403210(void *);
+extern void alg_buffer_record_init(void *);
 extern void alg_key_slot_run(void);
 /* Sets up a key slot, allocating it when o is null, with the given provider and the key slot
    runner as its method. Returns the slot, or null when allocation fails. */
@@ -23,11 +23,11 @@ Obj *alg_key_slot_init(Obj *slot, s32 pool, s32 provider, s32 provider_argument)
             return 0;
         }
     }
-    slot->f4 = pool;
+    slot->pool = pool;
     slot->f0 = 0;
-    func_00403210(slot->f1C);
-    slot->f18 = alg_key_slot_run;
-    slot->f10 = provider;
-    slot->f14 = provider_argument;
+    alg_buffer_record_init(slot->state_buffer);
+    slot->run = alg_key_slot_run;
+    slot->provider = provider;
+    slot->provider_argument = provider_argument;
     return slot;
 }

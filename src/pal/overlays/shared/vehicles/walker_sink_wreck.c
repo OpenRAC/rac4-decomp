@@ -2,17 +2,18 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
-    s32 f00;
+    s32 sink_frames;
     u8 pad04[0x24];
     s32 f28;
 } Sinking;
 
 typedef struct {
     u8 pad00[0x250];
-    vu0_q f250;
+    vu0_q velocity;
     u8 pad260[0x2C8 - 0x260];
     Sinking sinking;
 } Vehicle;
@@ -45,16 +46,16 @@ typedef struct Moby {
     f32 angle[4];
 } Moby;
 
-extern s32 func_00453CE8(void *);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_004E2EF0(s32, s32, void *);
-extern void func_L01_004F2A38(Moby *, vu0_q *, s32, s32, s32);
+extern s32 timer_tick_pal(void *);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern s32 sound_play_moby_pal(s32, s32, void *);
+extern void walker_spawn_water_splash(Moby *, vu0_q *, s32, s32, s32);
 extern void walker_physics_step(Moby *, Vars *, s32);
-extern f32 func_L01_004F5008(vu0_q, s32 *, f32);
-extern s32 func_L01_004F5108(Vars *, s32, s32 *);
-extern void func_L01_006B8778(void *);
-extern void func_L01_006B8838(void *);
+extern f32 walker_ground_height(vu0_q, s32 *, f32);
+extern s32 walker_foot_above_deep_surface(Vars *, s32, s32 *);
+extern void squad_mobys_hide_collision(void *);
+extern void squad_mobys_restore_collision(void *);
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
@@ -100,34 +101,34 @@ void walker_sink_wreck(Moby *moby) {
     Vehicle *vehicle = vars->vehicle_ops->get(moby->owner);
     s32 i;
 
-    func_L01_006B8778(moby->owner);
-    if (vehicle->sinking.f00 == 0x96) {
-        func_004E2EF0(4, 0, moby->owner);
-        func_004E2EF0(4, 0, moby);
+    squad_mobys_hide_collision(moby->owner);
+    if (vehicle->sinking.sink_frames == 0x96) {
+        sound_play_moby_pal(4, 0, moby->owner);
+        sound_play_moby_pal(4, 0, moby);
     }
-    if (vehicle->sinking.f00 >= 0x65 && vehicle->sinking.f00 % 5 == 0) {
+    if (vehicle->sinking.sink_frames >= 0x65 && vehicle->sinking.sink_frames % 5 == 0) {
         vu0_q *basis = moby->basis;
 
         side = basis[0];
-        scale_by(&side, func_00472EB8(-1.5f, 1.5f));
+        scale_by(&side, rand_range_pal(-1.5f, 1.5f));
         front = basis[1];
-        scale_by(&front, func_00472EB8(-1.5f, 1.5f));
+        scale_by(&front, rand_range_pal(-1.5f, 1.5f));
         up = basis[2];
         move_by(&side, front);
-        scale_by(&up, func_00472EB8(-3.0f, -2.0f));
+        scale_by(&up, rand_range_pal(-3.0f, -2.0f));
         move_by(&side, up);
         point = side;
-        func_L01_004F2A38(moby, &point, 3, func_00472E70(5, 10), 2);
+        walker_spawn_water_splash(moby, &point, 3, rand_int_pal(5, 10), 2);
     }
     moby->angle[0] += 0.002792527f;
     moby->angle[1] += 0.0020943952f;
     euler_basis(moby, moby->angle);
     moby->position = vu0_sub_z(moby->position, vu0_const_x(0x3CF5C290));
     vehicle->sinking.f28 = 0;
-    qzero_r(&vehicle->f250);
-    func_00453CE8(&vehicle->sinking);
+    qzero_r(&vehicle->velocity);
+    timer_tick_pal(&vehicle->sinking);
     for (i = 0; i < 4; i++) {
-        if (func_L01_004F5108(vars, i, 0)) {
+        if (walker_foot_above_deep_surface(vars, i, 0)) {
             vars->feet[i] = vu0_sub_z(vars->feet[i], vu0_float_x(rate + rate));
         } else if (vars->foot_planted[i] == 0) {
             u8 hit;
@@ -135,16 +136,16 @@ void walker_sink_wreck(Moby *moby) {
 
             vars->feet[i] = vu0_sub_z(vars->feet[i], vu0_lit_x(0.16000001f));
             ground = &vars->foot_height[i];
-            *ground = func_L01_004F5008(vars->feet[i], &surface, 1.5f);
+            *ground = walker_ground_height(vars->feet[i], &surface, 1.5f);
             hit = near_ground(vu0_lane_z(vars->feet[i]), *ground, 0.001f);
             if (hit) {
                 vars->foot_planted[i] = 1;
                 vars->surface[i] = surface;
-            } else if (func_L01_004F5108(vars, i, &surface)) {
+            } else if (walker_foot_above_deep_surface(vars, i, &surface)) {
                 vars->surface[i] = surface;
             }
         }
     }
     walker_physics_step(moby, vars, 0);
-    func_L01_006B8838(moby->owner);
+    squad_mobys_restore_collision(moby->owner);
 }

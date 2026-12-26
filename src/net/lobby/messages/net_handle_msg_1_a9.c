@@ -4,8 +4,8 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 typedef void (*LCallback)(void *reply, void *context);
-extern LCallback D_001BCBC8[];
-extern void *D_001BC9D0[];
+extern LCallback net_msg_1_a9_callback[];
+extern void *net_msg_1_a9_context[];
 typedef enum { VS_OK } VStatus;
 typedef struct {
     s32 offset;
@@ -25,8 +25,8 @@ typedef struct {
     u8 pad1F9[3];
 } VMessage;
 extern s32 net_lobby_state;
-extern s32 D_0021D994;
-extern s32 D_0021D998;
+extern s32 net_upload_source_address;
+extern s32 net_upload_total_length;
 extern void *libc_memcpy(void *, const void *, u32);
 extern s32 net_send_message(s32, s32, s32, void *);
 
@@ -45,18 +45,18 @@ s32 net_handle_msg_1_a9(void *connection, s32 index, s32 client, void *request) 
     response.status = reply->status;
     libc_memcpy(response.name, reply->name, sizeof(response.name));
     if (response.more != 0) {
-        length = D_0021D998 - response.offset;
+        length = net_upload_total_length - response.offset;
         if (length > 0x1D0) {
             length = 0x1D0;
         }
         response.length = length;
-        libc_memcpy(response.data, (void *)(D_0021D994 + response.offset), length);
+        libc_memcpy(response.data, (void *)(net_upload_source_address + response.offset), length);
     }
     if (net_lobby_state != 1) {
         response.status = -0x3C6;
     }
-    if (D_001BCBC8[0]) {
-        D_001BCBC8[0](&response, D_001BC9D0[0]);
+    if (net_msg_1_a9_callback[0]) {
+        net_msg_1_a9_callback[0](&response, net_msg_1_a9_context[0]);
     }
     net_send_message(1, 0xA8, sizeof(response), &response);
     return 0x28;

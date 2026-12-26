@@ -5,48 +5,48 @@
 #include "names/levels.h"
 
 
-typedef struct C_004BF3A0 {
+typedef struct BufMem {
     s32 pad0;
     u8 *buf;
-} C_004BF3A0;
+} BufMem;
 
-typedef struct D_004BF3A0 {
+typedef struct SslContext {
     u8 pad0[0x80];
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
-} D_004BF3A0;
+} SslContext;
 
-typedef struct R_004BF3A0 {
+typedef struct Ssl3State {
     u8 pad0[0x64];
     u8 client_random[32];
-} R_004BF3A0;
+} Ssl3State;
 
-typedef struct S_004BF3A0 {
+typedef struct SslConnection {
     u8 pad0[0x30];
     s32 state;
     u8 pad34[0x3C - 0x34];
-    C_004BF3A0 *c;
-    s32 f40;
-    s32 f44;
+    BufMem *c;
+    s32 init_num;
+    s32 init_off;
     u8 pad48[0x54 - 0x48];
-    R_004BF3A0 *f54;
+    Ssl3State *s3;
     u8 pad58[0xC4 - 0x58];
     s32 (*cb)(void *, s32, s32, s32);
     s32 arg;
     u8 padCC[0xDC - 0xCC];
-    D_004BF3A0 *fDC;
+    SslContext *ctx;
     u8 padE0[0x100 - 0xE0];
     unsigned long flags;
     u8 pad108[0x10C - 0x108];
-    s32 f10C;
-} S_004BF3A0;
+    s32 client_version;
+} SslConnection;
 
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 extern void *libc_memcpy(void *, void *, s32);
 
 /* OpenSSL's ssl23_get_server_hello (s23_clnt.c) */
-typedef struct S2_004BF630 {
+typedef struct Ssl2State {
     u8 pad0[0xC];
     s32 ssl2_rollback;
     u8 pad10[0x28 - 0x10];
@@ -58,7 +58,7 @@ typedef struct S2_004BF630 {
     u8 challenge[32];
     u8 pad90[0xE0 - 0x90];
     unsigned long write_sequence;
-} S2_004BF630;
+} Ssl2State;
 typedef struct S3_004BF630 {
     u8 pad0[0x64];
     u8 client_random[32];
@@ -90,7 +90,7 @@ typedef struct S_004BF630 {
     u8 pad44[0x48 - 0x44];
     u8 *packet;
     s32 packet_length;
-    S2_004BF630 *s2;
+    Ssl2State *s2;
     S3_004BF630 *s3;
     u8 pad58[0xC0 - 0x58];
     void (*info_callback)(void *, s32, s32);
@@ -103,17 +103,17 @@ typedef struct S_004BF630 {
     s32 first_packet;
 } S_004BF630;
 extern s32 ssl23_read_bytes(S_004BF630 *, s32);
-extern s32 func_L00_004FDA60(S_004BF630 *);
-extern void func_L00_004FDB38(S_004BF630 *);
+extern s32 ssl2_new(S_004BF630 *);
+extern void ssl2_clear(S_004BF630 *);
 extern void ssl3_free(S_004BF630 *);
-extern s32 func_L00_00516FC0(void *, s32);
+extern s32 buf_mem_grow(void *, s32);
 extern s32 ssl2_setup_buffers(void *);
 extern int ssl2_grow_read_buffer(void *, int);
-extern void *func_L00_004FBD90(void);
+extern void *sslv2_client_method(void);
 extern s32 SSL_connect(void *);
 extern s32 ssl_init_buffering(S_004BF630 *, s32);
-extern void *func_L00_00502050(void);
-extern void *func_L00_005083B8(void);
+extern void *sslv3_client_method(void);
+extern void *tlsv1_client_method(void);
 extern s32 ssl_get_new_session(S_004BF630 *, s32);
 
 /* Reads the first bytes of the server reply, picks SSLv2, SSLv3 or TLS from them and switches
@@ -151,11 +151,11 @@ s32 ssl23_get_server_hello(S_004BF630 *s) {
             goto err;
         }
         if (s->s2 == 0) {
-            if (!func_L00_004FDA60(s)) {
+            if (!ssl2_new(s)) {
                 goto err;
             }
         } else {
-            func_L00_004FDB38(s);
+            ssl2_clear(s);
         }
         if (s->options & 2) {
             challenge_length = 16;
@@ -168,7 +168,7 @@ s32 ssl23_get_server_hello(S_004BF630 *s) {
         if (s->s3 != 0) {
             ssl3_free(s);
         }
-        if (!func_L00_00516FC0(s->init_buf, 0x800)) {
+        if (!buf_mem_grow(s->init_buf, 0x800)) {
             if (cb) {
                 cb(s, 0x4004, 0, arg);
             }
@@ -190,7 +190,7 @@ s32 ssl23_get_server_hello(S_004BF630 *s) {
         s->s2->rbuf_left = read_count;
         s->s2->rbuf_offs = 0;
         s->s2->write_sequence = 1;
-        s->method = func_L00_004FBD90();
+        s->method = sslv2_client_method();
         s->handshake_func = SSL_connect;
     } else if (packet[0] == 0x16 && packet[1] == 3 && (packet[2] == 0 || packet[2] == 1) && packet[5] == 2) {
         if (!ssl_init_buffering(s, 1)) {
@@ -205,10 +205,10 @@ s32 ssl23_get_server_hello(S_004BF630 *s) {
         s->s3->rbuf_offset = 0;
         if (packet[2] == 0 && !(s->options & 0x2000000)) {
             s->version = 0x300;
-            s->method = func_L00_00502050();
+            s->method = sslv3_client_method();
         } else if (packet[2] == 1 && !(s->options & 0x4000000)) {
             s->version = 0x301;
-            s->method = func_L00_005083B8();
+            s->method = tlsv1_client_method();
         } else {
             if (cb) {
                 cb(s, 0x4004, 0, arg);

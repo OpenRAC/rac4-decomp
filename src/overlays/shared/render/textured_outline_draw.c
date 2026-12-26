@@ -53,7 +53,7 @@ typedef struct {
 
 extern s32 game_frame_count;
 extern s32 D_00220438[1];
-f32 D_00221AC0[4] = {4.0f, 5.0f, 2.0f, 3.0f};
+f32 textured_outline_layer_sizes[4] = {4.0f, 5.0f, 2.0f, 3.0f};
 extern DrawContext quad_corners;
 /* The clear list of the draw context, by its own address. */
 extern struct { u32 *list; } D_00222B1C;
@@ -63,7 +63,7 @@ extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
 extern void draw_arrays_submit(void *, s32, const void *, const void *, const void *, s32, s32);
 extern void gs_set_register_cached(void *, s32, u64, s32);
-extern void func_00453630(void *, s32);
+extern void mem_clear_quadword_pairs(void *, s32);
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
 extern u32 color_mix(u32, u32, f32);
@@ -148,7 +148,7 @@ void textured_outline_draw(Moby *moby) {
         }
     }
     }
-    func_00453630(quad_corners.coords, outline->count * 8);
+    mem_clear_quadword_pairs(quad_corners.coords, outline->count * 8);
     draw_buffers_submit(&quad_corners, outline->count, 1, 1);
     if (vars->spin_period != 0.0f) {
         f32 angle = (f32)(game_frame_count % (s32)vars->spin_period) / vars->spin_period * 2.0f * 3.14159274f - 3.14159274f;
@@ -211,7 +211,7 @@ void textured_outline_draw(Moby *moby) {
         if (vars->cover_alpha == 0 && layer == 3) {
             gs_set_register_cached(&quad_corners, 0x47, 0x51001, 0);
         }
-        scale = *(f32 *)(at + (u32)D_00221AC0) / size;
+        scale = *(f32 *)(at + (u32)textured_outline_layer_sizes) / size;
         offset = pcpyld_asm(0, vu0_load_xy(vars->layer_offsets[layer].u, vars->layer_offsets[layer].v));
         if (vars->spin_period != still) {
             for (i = 0; i < outline->count; i++) {

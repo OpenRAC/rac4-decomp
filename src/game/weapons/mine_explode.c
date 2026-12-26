@@ -16,25 +16,25 @@ typedef struct {
 
 struct Hero {
     u8 pad0[0x14];
-    HeroMethods *f14;
+    HeroMethods *methods;
     u8 pad18[0x266D - 0x18];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x26E4 - 0x266E];
-    u8 *f26E4;
+    u8 *inventory;
     u8 pad26E8[0x2CD0 - 0x26E8];
-    vu0_q f2CD0;
+    vu0_q view_camera_position;
     u8 pad2CE0[0x2F10 - 0x2CE0];
-    s32 f2F10;
-    s32 f2F14;
+    s32 player_index;
+    s32 team;
 };
 
 typedef struct {
     u8 pad0[0x30];
     s32 f30;
     u8 pad34[0x40 - 0x34];
-    vu0_q f40;
+    vu0_q velocity;
     u8 pad50[0x60 - 0x50];
-    vu0_q f60;
+    vu0_q up;
     u8 pad70[4];
     s32 f74;
     u8 pad78[0x82 - 0x78];
@@ -43,53 +43,53 @@ typedef struct {
     u8 f94;
     u8 f95;
     u8 pad96[0xC0 - 0x96];
-    s16 fC0;
+    s16 owner_index;
     s16 fC2;
     u8 padC4;
     u8 fC5;
     s16 fC6;
     u8 padC8[0xD4 - 0xC8];
-    f32 fD4;
-    f32 fD8;
+    f32 damage;
+    f32 splash_damage;
     u8 padDC[0xE0 - 0xDC];
-    s32 fE0;
+    s32 damage_flags;
     u8 padE4[0x1FC - 0xE4];
     s32 f1FC;
-    s32 f200;
-} Vars;
+    s32 child_depth;
+} MineVars;
 
 struct Moby {
     u8 pad0[0x10];
     vu0_q position;
     u8 f20;
     u8 pad21[2];
-    u8 f23;
+    u8 alpha;
     u8 pad24[0x34 - 0x24];
-    u16 f34;
+    u16 mode_flags;
     u16 f36;
     u8 pad38[0x67 - 0x38];
     u8 f67;
     u8 pad68[0x70 - 0x68];
-    f32 f70;
+    f32 scale;
     u8 pad74[0xAC - 0x74];
-    Vars *vars;
+    MineVars *vars;
     u8 padB0[0xB8 - 0xB0];
-    Moby *fB8;
-    u16 fBC;
+    Moby *parent;
+    u16 class_id;
 };
 
 typedef struct {
     vu0_q direction;
-    Moby *f10;
+    Moby *source_moby;
     s32 f14;
     u8 f18;
     u8 f19;
     u16 f1A;
-    f32 f1C;
+    f32 amount;
     s32 f20;
     u8 pad24[4];
     s32 f28;
-} Damage;
+} DamageRecord;
 
 typedef struct {
     u8 pad0[0x18];
@@ -143,7 +143,7 @@ typedef struct {
     s32 f10;
     s32 f14;
     u8 f18;
-} Packet;
+} MineExplodeMessage;
 
 typedef struct {
     s16 indices[64];
@@ -151,38 +151,38 @@ typedef struct {
 
 extern Session online_session_state;
 extern Stats hero_stats[];
-extern s32 D_002120FC[];
+extern s32 mine_dme_message_type[];
 extern s32 is_online_game;
-extern s32 D_00220B98;
-extern f32 D_00220ED8;
+extern s32 object_id_none;
+extern f32 mine_damage_scale_per_extra;
 extern s32 D_002213F0;
 extern Camera cameras[];
 extern Moby *found_mobys[];
 extern List mine_lists[];
 
-extern void func_00415B88(Moby *, vu0_q, vu0_q);
-extern void func_00415EC8(Moby *);
-extern void func_0041A4A0(vu0_q *, Moby *, vu0_q *);
-extern Moby *func_0041A7A8(Moby *, Hero *, vu0_q *, vu0_q *, s32, u32);
-extern s32 func_0041ACF0(Moby *, vu0_q *, vu0_q *);
+extern void mine_spawn_explosion_debris(Moby *, vu0_q, vu0_q);
+extern void mine_delete(Moby *);
+extern void mine_throw(vu0_q *, Moby *, vu0_q *);
+extern Moby *mine_spawn(Moby *, Hero *, vu0_q *, vu0_q *, s32, u32);
+extern s32 mine_find_ground_point(Moby *, vu0_q *, vu0_q *);
 extern void mine_water_burst(Moby *);
-extern Moby *func_0041FB10(vu0_q, vu0_q, vu0_q, Hero *, s32, f32, s32);
-extern void func_00422130(Moby *, Vars *, s16, s32, s32);
-extern u8 *func_00429D18(Moby *, Hero *, Vars *, s32, s32);
-extern void func_0042BAB8(Moby *, s32, vu0_q, s32, s32, s32, s32, f32, f32);
-extern s32 func_00443A38(vu0_q *, f32, s32, Moby *, s32);
+extern Moby *effect_ricochet_spawn(vu0_q, vu0_q, vu0_q, Hero *, s32, f32, s32);
+extern void moby_timed_attachment_update(Moby *, MineVars *, s16, s32, s32);
+extern u8 *func_00429D18(Moby *, Hero *, MineVars *, s32, s32);
+extern void volley_fire(Moby *, s32, vu0_q, s32, s32, s32, s32, f32, f32);
+extern s32 coll_sphere_mobys(vu0_q *, f32, s32, Moby *, s32);
 extern f32 rand_range(f32, f32);
-extern void moby_damage_queue(Moby *, Damage *);
-extern void func_00477B10(Moby *, s16 *);
-extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void moby_damage_queue(Moby *, DamageRecord *);
+extern void moby_index_list_remove(Moby *, s16 *);
+extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
 extern s32 weapon_get_level(u8 *, s32);
 extern f32 func_00548398(s32, s32, s32, s32);
 extern LevelInfo *weapon_def_get(s32, s32);
-extern WeaponInfo *func_00549AE8(s32);
-extern WeaponInfo *func_00549B00(s32);
+extern WeaponInfo *alpha_mod_def_get(s32);
+extern WeaponInfo *omega_mod_def_get(s32);
 extern s32 alpha_mod_installed_count(u8 *, s32, s32);
 extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 
@@ -220,7 +220,7 @@ static __inline__ f32 distance_flat(vu0_q from, vu0_q to) {
 }
 
 static __inline__ void count_hit(Hero *hero, s32 weapon) {
-    s32 idx = hero->f2F10;
+    s32 idx = hero->player_index;
 
     if (idx < 2) {
         hero_stats[idx].f104[weapon]++;
@@ -228,7 +228,7 @@ static __inline__ void count_hit(Hero *hero, s32 weapon) {
 }
 
 static __inline__ void count_miss(Hero *hero, s32 weapon) {
-    s32 idx = hero->f2F10;
+    s32 idx = hero->player_index;
 
     if (idx < 2) {
         hero_stats[idx].f154[weapon]++;
@@ -275,22 +275,22 @@ static __inline__ void push4(vu0_q *out, vu0_q up, vu0_q forward) {
 }
 
 /* Hurts everything near the explosion, harder the closer it is to the middle. */
-static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
-    Damage damage;
+static __inline__ void hurt_near(Moby *moby, Hero *hero, MineVars *vars) {
+    DamageRecord damage;
     vu0_q forward;
     f32 radius, power;
     s32 level, extra, count, i;
 
-    power = vars->fD4;
+    power = vars->damage;
     if (hero) {
         level = weapon_def_get(6, 0)->f2F;
     } else {
         power = func_00548398(6, 0, 0, 1);
         level = 0;
     }
-    damage.f10 = moby;
-    damage.f14 = vars->fE0 | 0x80801;
-    damage.f1C = power;
+    damage.source_moby = moby;
+    damage.f14 = vars->damage_flags | 0x80801;
+    damage.amount = power;
     damage.f20 = 1;
     damage.f18 = 4;
     damage.f19 = level;
@@ -298,26 +298,26 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
         damage.f19 = 3;
     }
     damage.f28 = -1;
-    damage.f1A = moby->fBC;
+    damage.f1A = moby->class_id;
     if (vars->f82 == -1) {
-        forward = vars->f60;
+        forward = vars->up;
         forward = unit_of(forward);
     } else {
         forward = up_axis();
     }
     radius = 6.0f;
     if (hero) {
-        s32 wide = alpha_mod_installed_count(hero->f26E4, 6, 5);
+        s32 wide = alpha_mod_installed_count(hero->inventory, 6, 5);
 
         if (wide > 0) {
-            WeaponInfo info = *func_00549AE8(5);
+            WeaponInfo info = *alpha_mod_def_get(5);
 
             radius += info.f18 * (f32)wide;
         }
         if (is_online_game == 1) {
-            func_004EE000(hero->f2F14);
+            func_004EE000(hero->team);
         }
-        extra = alpha_mod_installed_count(hero->f26E4, 6, 4);
+        extra = alpha_mod_installed_count(hero->inventory, 6, 4);
     } else {
         extra = 0;
     }
@@ -328,7 +328,7 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
     if (vars->fC5 != 0) {
         radius = part_of(radius, 5);
     }
-    count = func_00443A38(&moby->position, radius, 0x1000, moby, 0);
+    count = coll_sphere_mobys(&moby->position, radius, 0x1000, moby, 0);
 
     for (i = 0; i < count; i++) {
         vu0_q away, side;
@@ -338,7 +338,7 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
         away = unit_of(over(&forward, side));
         push4(&damage.direction, away, forward);
         damage.direction = vu0_set_w(damage.direction, vu0_w_bits(0x45AFDF66));
-        damage.direction = vu0_scale_xyz(damage.direction, vu0_float_x((f32)extra * D_00220ED8 + 1.0f));
+        damage.direction = vu0_scale_xyz(damage.direction, vu0_float_x((f32)extra * mine_damage_scale_per_extra + 1.0f));
         if (is_online_game == 1) {
             if (hero) {
                 f32 from = 3.0f;
@@ -350,12 +350,12 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
                 if (far < 0.0f) {
                     far = 0.0f;
                 }
-                damage.f1C = vars->fD8 + (reach - far) / reach * (vars->fD4 - vars->fD8);
+                damage.amount = vars->splash_damage + (reach - far) / reach * (vars->damage - vars->splash_damage);
             } else {
-                damage.f1C = func_00548398(6, 0, 0, 1);
+                damage.amount = func_00548398(6, 0, 0, 1);
             }
         }
-        if (damage.f1C > 0.0f) {
+        if (damage.amount > 0.0f) {
             moby_damage_queue(found_mobys[i], &damage);
         }
     }
@@ -370,14 +370,14 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, Vars *vars) {
 
 /* The camera of a hero. */
 static __inline__ Camera *camera_of(Hero *hero) {
-    return &cameras[hero->f14->f4C(hero)];
+    return &cameras[hero->methods->f4C(hero)];
 }
 
 /* Shakes the camera of the hero who threw it, when he is near. */
 static __inline__ void shake(Moby *moby, Hero *hero) {
-    f32 far = distance_flat(hero->f2CD0, moby->position);
+    f32 far = distance_flat(hero->view_camera_position, moby->position);
 
-    if (far <= 20.0f && hero->f266D) {
+    if (far <= 20.0f && hero->is_local) {
         camera_of(hero)->f20 = far < 8.0f ? 0.55f - far * 0.0225f : 0.100000024f;
         camera_of(hero)->f28 = 0x41;
         camera_of(hero)->f2C = 0.0f;
@@ -392,18 +392,18 @@ static __inline__ s32 is_held(void) {
 /* Sends a message to every other player. */
 static __inline__ void broadcast(const void *packet, s32 size) {
     if (!is_held()) {
-        dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, D_002120FC[0], size, (void *)packet);
+        dme_send_app(online_session_state.f7F8 | 0x40, online_session_state.f8, -1, mine_dme_message_type[0], size, (void *)packet);
     }
 }
 
 /* Tells the other players about the explosion. */
-static __inline__ void send(Moby *moby, Hero *hero, Vars *vars, u8 mode) {
-    Packet packet;
+static __inline__ void send(Moby *moby, Hero *hero, MineVars *vars, u8 mode) {
+    MineExplodeMessage packet;
     vu0_q position;
     s32 x, y, z;
 
     packet.f18 = 0xE;
-    packet.f14 = (hero->f2F10 << 16) | vars->fC2;
+    packet.f14 = (hero->player_index << 16) | vars->fC2;
     packet.fC = 0x10;
     if (mode == 1) {
         packet.fC = 0x50;
@@ -412,7 +412,7 @@ static __inline__ void send(Moby *moby, Hero *hero, Vars *vars, u8 mode) {
     x = packed(vec_x(position));
     y = packed(vec_y(position));
     z = packed(vec_z(position));
-    packet.f10 = D_00220B98;
+    packet.f10 = object_id_none;
     packet.f8 = online_session_state.f218;
     packet.f0 = x;
     packet.f2 = y;
@@ -424,10 +424,10 @@ static __inline__ void send(Moby *moby, Hero *hero, Vars *vars, u8 mode) {
    the flash or the water splash, the extra shots of its kind, the camera shake and, unless mode
    is 2, the message to the other players. */
 void mine_explode(Moby *moby, Hero *hero, u8 mode) {
-    Vars *vars = moby->vars;
+    MineVars *vars = moby->vars;
     vu0_q ground, up, forward;
 
-    if (mode == 0 && vars->f1FC != 0 && vars->f200 < 2 && D_002213F0 >= 0x15) {
+    if (mode == 0 && vars->f1FC != 0 && vars->child_depth < 2 && D_002213F0 >= 0x15) {
         vu0_q velocity;
         Moby *child;
         f32 x = rand_range(-8.0f, 8.0f) * 0.016666668f;
@@ -435,23 +435,23 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
         f32 z = rand_range(3.0f, 8.0f) * 0.016666668f;
 
         velocity = vu0_pack(vu0_xy_floats(x, y), vu0_z_float(z));
-        child = func_0041A7A8(moby->fB8, hero, &moby->position, &velocity, 1, 0xFFFFFFFF);
+        child = mine_spawn(moby->parent, hero, &moby->position, &velocity, 1, 0xFFFFFFFF);
         if (child != 0) {
-            Vars *child_vars = child->vars;
+            MineVars *child_vars = child->vars;
 
-            if (vars->f200 != 0) {
-                child_vars->f200 = vars->f200 + 1;
+            if (vars->child_depth != 0) {
+                child_vars->child_depth = vars->child_depth + 1;
             } else {
-                child_vars->f200 = 1;
+                child_vars->child_depth = 1;
             }
-            child_vars->fC0 = vars->fC0;
+            child_vars->owner_index = vars->owner_index;
             child_vars->fC6 = vars->fC6;
-            child->f23 = 0x30;
-            child->f70 *= 2.0f - (f32)vars->f200 * 0.5f;
-            child->f34 |= 0x200;
+            child->alpha = 0x30;
+            child->scale *= 2.0f - (f32)vars->child_depth * 0.5f;
+            child->mode_flags |= 0x200;
             child->f36 |= 8;
             child_vars->f1FC = 1;
-            func_0041A4A0(&moby->position, child, &velocity);
+            mine_throw(&moby->position, child, &velocity);
         }
     }
     if (vars->f94 == 0) {
@@ -462,12 +462,12 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
     if (is_online_game == 1) {
         func_004EE150();
     }
-    func_0041ACF0(moby, &ground, &moby->position);
+    mine_find_ground_point(moby, &ground, &moby->position);
     if (vars->f94 != 0) {
         mine_water_burst(moby);
     } else {
         if (vars->f82 == -1) {
-            forward = unit_of(vars->f60);
+            forward = unit_of(vars->up);
         }
         {
             u64 xy = vu0_pair_const(0, 0);
@@ -476,8 +476,8 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
             up = vu0_pack(xy, zw);
         }
         if (hero && vars->fC6 == 0x10) {
-            WeaponInfo info = *func_00549B00(4);
-            s32 level = weapon_get_level(hero->f26E4, 6);
+            WeaponInfo info = *omega_mod_def_get(4);
+            s32 level = weapon_get_level(hero->inventory, 6);
             f32 power;
 
             if (level < 10) {
@@ -485,10 +485,10 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
             } else {
                 power = info.f2C * 10.0f + (f32)(level - 9) * info.f2C * 0.111111f;
             }
-            func_0042BAB8(moby, info.f28, 0, 0x800, info.f26 - (info.f26 >> 2), info.f26 + (info.f26 >> 2), 6, 0.16666667f, power);
+            volley_fire(moby, info.f28, 0, 0x800, info.f26 - (info.f26 >> 2), info.f26 + (info.f26 >> 2), 6, 0.16666667f, power);
         }
         if (hero && vars->fC6 == 2) {
-            s32 level = weapon_get_level(hero->f26E4, 6);
+            s32 level = weapon_get_level(hero->inventory, 6);
             f32 power;
 
             if (level < 10) {
@@ -499,14 +499,14 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
             if (is_online_game == 1) {
                 power = 10.0f;
             }
-            func_0041FB10(moby->position, vars->f40, vars->f60, hero, vars->f74, power, 6);
+            effect_ricochet_spawn(moby->position, vars->velocity, vars->up, hero, vars->f74, power, 6);
         } else if (hero && vars->fC6 == 4) {
-            func_00422130(moby, vars, -1, 0x10, 0);
+            moby_timed_attachment_update(moby, vars, -1, 0x10, 0);
             func_00429D18(moby, hero, vars, 6, vars->f30 != 0);
         } else if (fabsf(vu0_lane_z(moby->position) - vu0_lane_z(ground)) < 2.0f) {
-            func_00415B88(moby, 0, up);
+            mine_spawn_explosion_debris(moby, 0, up);
         } else if (vars->f95 == 0) {
-            func_00415B88(moby, 0, up);
+            mine_spawn_explosion_debris(moby, 0, up);
         }
     }
     moby->f67 = 0;
@@ -517,12 +517,12 @@ void mine_explode(Moby *moby, Hero *hero, u8 mode) {
     if (mode != 2 && hero) {
         send(moby, hero, vars, mode);
     }
-    moby->f70 *= 1.75f;
-    func_0047B320(moby, 3, 0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
+    moby->scale *= 1.75f;
+    moby_break_into_pieces(moby, 3, 0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
     if (hero) {
-        func_00477B10(moby, mine_lists[hero->f2F10].indices);
-    } else if (vars->fC0 >= 0 && vars->fC0 < 10) {
-        func_00477B10(moby, mine_lists[vars->fC0].indices);
+        moby_index_list_remove(moby, mine_lists[hero->player_index].indices);
+    } else if (vars->owner_index >= 0 && vars->owner_index < 10) {
+        moby_index_list_remove(moby, mine_lists[vars->owner_index].indices);
     }
-    func_00415EC8(moby);
+    mine_delete(moby);
 }

@@ -7,8 +7,8 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 pad21[0x32 - 0x21];
     s16 f32_;
 } Moby;
@@ -31,17 +31,17 @@ typedef struct {
     u8 padBA[0xC0 - 0xBA];
 } Wheel;
 
-extern s32 D_002225A8;
+extern s32 draw_camera;
 extern Wheel hoverbike_ground_probes[];
 extern s32 D_0039AEB8[];
 
-extern s32 func_00452D98(void *, const vu0_q *, f32, f32);
+extern s32 effect_sphere_is_visible(void *, const vu0_q *, f32, f32);
 extern s32 func_004F86B8(void);
 extern f32 rand_angle(void);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern u32 color_mix(u32, u32, f32);
-extern void func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 typedef struct {
     vu0_q q;
@@ -100,10 +100,10 @@ void hoverbike_spawn_dust(Moby *moby, Car *vehicle) {
     f32 strength;
     s32 i;
 
-    if (moby->f20 != 4 || D_0039AEB8[0] == 0) {
+    if (moby->state != 4 || D_0039AEB8[0] == 0) {
         return;
     }
-    if (func_00452D98(&D_002225A8, &moby->f10, moby->f32_, 3.0f) == -1) {
+    if (effect_sphere_is_visible(&draw_camera, &moby->position, moby->f32_, 3.0f) == -1) {
         return;
     }
     vehicle = vehicle->vehicle;
@@ -157,7 +157,7 @@ void hoverbike_spawn_dust(Moby *moby, Car *vehicle) {
             color = color_mix((color & 0xFFFFFF) | 0xF, color, load);
             set_w(&velocity, vu0_w_bits(0x3F000000));
             set_w(&change, vu0_w_bits(0x3F800000));
-            func_L00_006093E8(&position.q, &velocity.q, &change.q, color, (color & 0xFFFFFF) | 0xF, 2, rand_int(30, 40), 0,
+            particle_spawn_type2(&position.q, &velocity.q, &change.q, color, (color & 0xFFFFFF) | 0xF, 2, rand_int(30, 40), 0,
                               -1);
         }
     }

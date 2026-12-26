@@ -1,14 +1,15 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 extern void *local_hero_get(s32);
 typedef struct {
     u8 pad[0x5F0];
-    u8 f5F0[10];
-} Type1;
-extern Type1 D_354630[];
+    u8 captured_count[10];
+} MatchStats;
+extern MatchStats match_stats_short[];
 
-// Returns byte f5F0[idx] of D_354630 for idx = the word at 0x2F14 of `local_hero_get`'s object, or 0 when null or idx >= 10.
+// Returns byte f5F0[idx] of `match_stats_short` for idx = the word at 0x2F14 of `local_hero_get`'s object, or 0 when null or idx >= 10.
 u8 func_0047EC78(s32 player) {
     u8 value;
     void *hero;
@@ -21,7 +22,7 @@ u8 func_0047EC78(s32 player) {
     }
     index = *(u32 *)((u8 *)hero + 0x2F14);
     if (index < 0xA) {
-        value = D_354630[0].f5F0[index];
+        value = match_stats_short[0].captured_count[index];
     }
     return value;
 }

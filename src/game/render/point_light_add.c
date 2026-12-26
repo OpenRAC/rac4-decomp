@@ -18,8 +18,8 @@ extern s32 *hero_count_ptr;
 __asm__(".extern D_0021DDA4, 16");
 extern PointLightSlot point_light_slots[];
 extern PointLight point_lights[];
-extern char D_0023FB00[][0x400];
-extern void func_00453630(void *, s32);
+extern char point_light_index_lists[][0x400];
+extern void mem_clear_quadword_pairs(void *, s32);
 /* Adds a point light at pos with the given radius and colour; returns its index or -1. */
 s32 point_light_add(vu0_q *pos, f32 radius, f32 intensity, f32 r, f32 g, f32 b)
 {
@@ -46,8 +46,8 @@ s32 point_light_add(vu0_q *pos, f32 radius, f32 intensity, f32 r, f32 g, f32 b)
         light->color = vu0_join(lo, hi);
         light->sphere = sphere;
     }
-    func_00453630(slot, 0x30);
+    mem_clear_quadword_pairs(slot, 0x30);
     slot->active = 1;
-    slot->indices = D_0023FB00[i];
+    slot->indices = point_light_index_lists[i];
     return i;
 }

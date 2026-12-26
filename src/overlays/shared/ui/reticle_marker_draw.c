@@ -10,7 +10,7 @@ typedef struct {
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
 extern void screen_picture_draw_rotated(f32, f32, f32, f32, f32, s32, s32, long, s32, s32, s32, s32, f32, f32);
-extern long func_00448F98(s32, s32);
+extern long texture_cache_get_tex0(s32, s32);
 
 /* from rac3-decomp's func_00385778 */
 void reticle_marker_draw(S_3810C0 *marker, f32 x, f32 y) {
@@ -21,7 +21,7 @@ void reticle_marker_draw(S_3810C0 *marker, f32 x, f32 y) {
     if (marker == 0) return;
     width = marker->width;
     height = marker->height;
-    texture = func_00448F98(marker->texture_id, 1);
+    texture = texture_cache_get_tex0(marker->texture_id, 1);
     angle = marker->angle;
     switch (marker->mode) {
     case 0:

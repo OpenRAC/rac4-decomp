@@ -39,13 +39,13 @@ extern DmeNode *dme_find_key_node(s32);
 extern DmeEntry *rt_find_key_entry(DmeNode *, u32);
 extern void rt_append_key_entry(DmeNode *, DmeEntry *);
 extern s32 rt_set_entry_key(s32, u32, const void *);
-extern void func_01EAE2C0(void *, const void *);
+extern void rt_stream_cipher_init(void *, const void *);
 extern s32 dme_key_empty(const u32 *);
 extern s32 dme_heap_alloc(void *, s64);
 extern void rt_sha1(const void *, u32, void *, u32);
-extern void func_01EB4A28(DmeBlock64 *, DmeBlock64 *);
-extern void func_01EAE360(void *, const u8 *, u32);
-extern void func_01EAE460(void *, u8 *, u32);
+extern void rt_get_shared_key_blocks(DmeBlock64 *, DmeBlock64 *);
+extern void rt_seeded_rc4_init(void *, const u8 *, u32);
+extern void rt_stream_cipher_encrypt(void *, u8 *, u32);
 extern void rt_public_transform(const void *, const void *, void *, u32);
 extern void *libc_memcpy(void *, const void *, u32);
 extern void *libc_memset(void *, s32, u32);
@@ -128,8 +128,8 @@ s32 rt_set_entry_cipher(s32 id, u32 address, const void *key) {
         dme_heap_alloc(&entry->secondary, 0x10C);
     }
     libc_memcpy(entry->control, key, 0x40);
-    func_01EAE2C0(entry->primary, key);
-    func_01EAE2C0(entry->secondary, key);
+    rt_stream_cipher_init(entry->primary, key);
+    rt_stream_cipher_init(entry->secondary, key);
     return 0;
 }
 
@@ -218,13 +218,13 @@ u32 rt_encode_packet(s32 id, u32 address, u8 *data, u32 size) {
     if (address == 0xFFFE && rt_key_bytes_empty(node->config) == 0) {
         header = (hash & 0x1FFFFFFF) | 0x20000000;
         if (size != 0) {
-            func_01EAE360(node->primary, node->config, header);
-            func_01EAE460(node->primary, data, size);
+            rt_seeded_rc4_init(node->primary, node->config, header);
+            rt_stream_cipher_encrypt(node->primary, data, size);
         }
         return header;
     }
     if (address == 0xFFFD) {
-        func_01EB4A28(&serverKey, &serverUnused);
+        rt_get_shared_key_blocks(&serverKey, &serverUnused);
         if (dme_key_empty(serverKey.words) == 0) {
             header = (hash & 0x1FFFFFFF) | 0x80000000;
             if (size != 0) {
@@ -241,16 +241,16 @@ u32 rt_encode_packet(s32 id, u32 address, u8 *data, u32 size) {
     } else if (entry != 0 && rt_key_bytes_empty(entry->control) == 0) {
         header = (hash & 0x1FFFFFFF) | 0x60000000;
         if (size != 0) {
-            func_01EAE360(entry->primary, entry->control, header);
-            func_01EAE460(entry->primary, data, size);
+            rt_seeded_rc4_init(entry->primary, entry->control, header);
+            rt_stream_cipher_encrypt(entry->primary, data, size);
         }
     } else if (rt_key_bytes_empty(node->config) == 0
                && (address == 0xFFFF || node->value != 0xFFFF || entry == 0
                    || dme_key_empty(entry->data) != 0)) {
         header = (hash & 0x1FFFFFFF) | 0x20000000;
         if (size != 0) {
-            func_01EAE360(node->primary, node->config, header);
-            func_01EAE460(node->primary, data, size);
+            rt_seeded_rc4_init(node->primary, node->config, header);
+            rt_stream_cipher_encrypt(node->primary, data, size);
         }
     } else if (entry != 0 && dme_key_empty(entry->data) == 0
                && (node->value == 0xFFFF || rt_key_bytes_empty(entry->control) != 0)) {
@@ -260,7 +260,7 @@ u32 rt_encode_packet(s32 id, u32 address, u8 *data, u32 size) {
         }
     } else if (address != 0xFFFF && dme_key_empty(node->first) == 0 && node->value != 0xFFFF
                && (node->id == -1 || !(node->id & 0x80000000))) {
-        func_01EB4A28(&key, &unused);
+        rt_get_shared_key_blocks(&key, &unused);
         if (dme_key_empty(key.words) == 0) {
             header = (hash & 0x1FFFFFFF) | 0x80000000;
             if (size != 0) {
@@ -292,15 +292,15 @@ u32 rt_encode_entry_packet(DmeNode *node, DmeEntry *entry, u8 *data, u32 size) {
     if (entry != 0 && rt_key_bytes_empty(entry->control) == 0) {
         header = (hash & 0x1FFFFFFF) | 0x60000000;
         if (size != 0) {
-            func_01EAE360(entry->primary, entry->control, header);
-            func_01EAE460(entry->primary, data, size);
+            rt_seeded_rc4_init(entry->primary, entry->control, header);
+            rt_stream_cipher_encrypt(entry->primary, data, size);
         }
     } else if (rt_key_bytes_empty(node->config) == 0
                && (node->value != 0xFFFF || entry == 0 || dme_key_empty(entry->data) != 0)) {
         header = (hash & 0x1FFFFFFF) | 0x20000000;
         if (size != 0) {
-            func_01EAE360(node->primary, node->config, header);
-            func_01EAE460(node->primary, data, size);
+            rt_seeded_rc4_init(node->primary, node->config, header);
+            rt_stream_cipher_encrypt(node->primary, data, size);
         }
     } else if (entry != 0 && dme_key_empty(entry->data) == 0
                && (node->value == 0xFFFF || rt_key_bytes_empty(entry->control) != 0)) {
@@ -310,7 +310,7 @@ u32 rt_encode_entry_packet(DmeNode *node, DmeEntry *entry, u8 *data, u32 size) {
         }
     } else if (entry->address != 0xFFFF && dme_key_empty(node->first) == 0 && node->value != 0xFFFF
                && (node->id == -1 || !(node->id & 0x80000000))) {
-        func_01EB4A28(&key, &unused);
+        rt_get_shared_key_blocks(&key, &unused);
         if (dme_key_empty(key.words) == 0) {
             header = (hash & 0x1FFFFFFF) | 0x80000000;
             if (size != 0) {

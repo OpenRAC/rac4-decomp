@@ -5,15 +5,15 @@
 #include "names/pal/levels.h"
 
 extern PalEffectQuad zero_vector;
-extern s64 func_L05_004F4FB0(u8 *);
-extern f32 func_00488A58(void *);
+extern s64 flying_rider_is_destroyed(u8 *);
+extern f32 moby_motion_pick_anim_by_masks(void *);
 extern void func_L00_005E85D0(u8 *, f32, s32, s32, PalEffectQuad);
 extern s32 moby_handle_hit(void *);
 extern void moby_update_tint(u8 *, u8 *);
 extern s32 sound_play_class_on_moby(s32, s32, u8 *, s32);
-extern void func_L05_004F4230(u8 *);
+extern void flying_rider_destroy(u8 *);
 extern void func_L01_005AC970(u8 *, s32, s32);
-extern s32 func_L01_005A5EB0(void *);
+extern s32 target_list_update(void *);
 extern PalEffectQuad vector_lerp(PalEffectQuad, PalEffectQuad, f32);
 
 void func_L05_004F3F58(u8 *p)
@@ -21,11 +21,11 @@ void func_L05_004F3F58(u8 *p)
     u8 *s, *other;
     u64 state;
 
-    if (func_L05_004F4FB0(p))
+    if (flying_rider_is_destroyed(p))
         return;
 
     s = *(u8 **)(p + 0xAC);
-    if (func_00488A58(p) == 0.0f)
+    if (moby_motion_pick_anim_by_masks(p) == 0.0f)
         func_L00_005E85D0(p, (f32)*(s32 *)(s + 0x284), *(s32 *)(s + 0x298), 0x800, (PalEffectQuad)0);
     moby_handle_hit(p);
     moby_update_tint(p, NULL);
@@ -38,10 +38,10 @@ void func_L05_004F3F58(u8 *p)
         PalEffectQuad origin = *(PalEffectQuad *)(*(u8 **)(s + 0x450) + 0x10);
         explosion_spawn(origin, PAL_COLORED_EFFECT_ARGS(1.0f), zero_vector);
         sound_play_class_on_moby(2, 0, p, 0x2125);
-        func_L05_004F4230(p);
+        flying_rider_destroy(p);
     } else {
         func_L01_005AC970(p, 5, -1);
-        func_L01_005A5EB0(p);
+        target_list_update(p);
         if (!s[0x47D]) {
             other = *(u8 **)(s + 0x470);
             if (other) {

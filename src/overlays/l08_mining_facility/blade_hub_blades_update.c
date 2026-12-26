@@ -15,7 +15,7 @@ typedef struct Moby {
     vu0_q position;
     u8 state;
     u8 pad21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 pad28[0x70 - 0x28];
     f32 scale;
     u8 pad74[0xAC - 0x74];
@@ -57,8 +57,8 @@ extern s32 rand_int(s32, s32);
 extern s32 timer_tick(s32 *);
 extern f32 angle_add(f32, f32);
 extern f32 rand_angle(void);
-extern void func_L08_004B7C78(Moby *, vu0_q *);
-extern void func_L08_004B7DB8(Moby *, vu0_q *, vu0_q *, s32);
+extern void blade_hub_spawn_explosion(Moby *, vu0_q *);
+extern void blade_hub_throw_debris_l08(Moby *, vu0_q *, vu0_q *, s32);
 extern void joint_layer_update(Moby *, Joint *, s32, f32, f32);
 extern Moby *moby_list;
 
@@ -163,11 +163,11 @@ void blade_hub_blades_update(Moby *moby) {
                     vu0_q point;
 
                     set_level(&direction, angle, 1.0f);
-                    set_level(&point, angle, part->scale / part->f24->scale * 10.0f);
+                    set_level(&point, angle, part->scale / part->class_data->scale * 10.0f);
                     move_by(&point, &part->position);
-                    raise(&point, rand_range(-4.0f, 4.0f) * (part->scale / part->f24->scale));
-                    func_L08_004B7C78(part, &point);
-                    func_L08_004B7DB8(part, &point, &direction, rand_int(0xA, 0x14));
+                    raise(&point, rand_range(-4.0f, 4.0f) * (part->scale / part->class_data->scale));
+                    blade_hub_spawn_explosion(part, &point);
+                    blade_hub_throw_debris_l08(part, &point, &direction, rand_int(0xA, 0x14));
                 }
             }
             break;
@@ -188,11 +188,11 @@ void blade_hub_blades_update(Moby *moby) {
                     vu0_q point;
 
                     set_level(&direction, angle, 1.0f);
-                    set_level(&point, angle, part->scale / part->f24->scale * 10.0f);
+                    set_level(&point, angle, part->scale / part->class_data->scale * 10.0f);
                     move_by(&point, &part->position);
-                    raise(&point, rand_range(-4.0f, 4.0f) * (part->scale / part->f24->scale));
-                    func_L08_004B7C78(part, &point);
-                    func_L08_004B7DB8(part, &point, &direction, rand_int(3, 5));
+                    raise(&point, rand_range(-4.0f, 4.0f) * (part->scale / part->class_data->scale));
+                    blade_hub_spawn_explosion(part, &point);
+                    blade_hub_throw_debris_l08(part, &point, &direction, rand_int(3, 5));
                 }
             } else {
                 turn((Arm *)((u8 *)hub + (i << 7)), blade->speed);

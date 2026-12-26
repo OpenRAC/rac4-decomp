@@ -5,9 +5,9 @@
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
-extern f32 D_0021DE74;
+extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 static __inline__ f32 length_xyz(vu0_q v) {
@@ -61,7 +61,7 @@ void hero_push_off_contact(u8 *hero) {
             vu0_q point = *(vu0_q *)(hero + 0x1E0);
             f32 pair[2];
 
-            yaw = func_00454208(vec_x(pos) - vec_x(point), vec_y(pos) - vec_y(point));
+            yaw = math_atan2_pal(vec_x(pos) - vec_x(point), vec_y(pos) - vec_y(point));
             if (distance < *(f32 *)(hero + 0x204) * 0.05f) {
                 yaw = *(f32 *)(hero + 0xB8);
             }
@@ -69,8 +69,8 @@ void hero_push_off_contact(u8 *hero) {
             {
                 f32 size = *(f32 *)(hero + 0x25C4);
 
-                game_spring(&overlap, (f32 *)(hero + 0x214), 0.0f, D_0021DE74 * 0.03f * size,
-                              D_0021DE74 * 0.3f * size, seconds_per_frame * 2.8f * size);
+                game_spring(&overlap, (f32 *)(hero + 0x214), 0.0f, hero_motion_rate_scale * 0.03f * size,
+                              hero_motion_rate_scale * 0.3f * size, seconds_per_frame * 2.8f * size);
             }
             vu0_sin_cos(yaw, pair, vf15);
             *(vu0_q *)(hero + 0x140) = vu0_set_xyz(*(vu0_q *)(hero + 0x140),

@@ -1,9 +1,10 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
 extern s32 game_frame_count;
-extern u8 *D_3660F8[];
+extern u8 *hero_pointers_short[];
 
 /* Raises each active slot to its bound and checks for a value above it. */
 s32 func_L01_004AE5F8(u8 *obj)
@@ -16,7 +17,7 @@ s32 func_L01_004AE5F8(u8 *obj)
     if (game_frame_count < 60)
         return 0;
     slot = (f32 *)(data + 0x6C);
-    entry = D_3660F8;
+    entry = hero_pointers_short;
     p = *entry;
     i = 0;
     do {

@@ -17,9 +17,9 @@ typedef struct {
 } Quad;
 
 extern s32 mark_count;
-extern Quad D_00222250;
-extern u8 D_004B1210[];
-extern vu0_q D_004C4930[];
+extern Quad quad_draw_context_full;
+extern u8 quad_texcoord_sets[];
+extern vu0_q mark_square_corner_offsets[];
 extern Mark map_marks[];
 
 extern void gs_set_texture(void *context, s32 texture);
@@ -38,10 +38,10 @@ static __inline__ vu0_q vu0_scale_w(vu0_q v, vu0_q w) {
 }
 
 static __inline__ void set_color(s32 color) {
-    D_00222250.colors[0] = color;
-    D_00222250.colors[1] = color;
-    D_00222250.colors[2] = color;
-    D_00222250.colors[3] = color;
+    quad_draw_context_full.colors[0] = color;
+    quad_draw_context_full.colors[1] = color;
+    quad_draw_context_full.colors[2] = color;
+    quad_draw_context_full.colors[3] = color;
 }
 
 /* A copy of a vector that is read by its address. */
@@ -56,10 +56,10 @@ void mark_squares_draw(void) {
     vu0_q *unit_corners;
 
     if (mark_count != 0) {
-        gs_set_texture(&D_00222250, 0);
-        gs_set_blend_mode(&D_00222250, 2, 2, 1);
-        copy_aligned(D_00222250.tex, entry(D_004B1210, 3), 0x20);
-        unit_corners = D_004C4930;
+        gs_set_texture(&quad_draw_context_full, 0);
+        gs_set_blend_mode(&quad_draw_context_full, 2, 2, 1);
+        copy_aligned(quad_draw_context_full.tex, entry(quad_texcoord_sets, 3), 0x20);
+        unit_corners = mark_square_corner_offsets;
         set_color(0x40808080);
         for (i = 0; i < mark_count; i++) {
             vu0_q normal = (&map_marks[0].normal)[i * 2];
@@ -72,9 +72,9 @@ void mark_squares_draw(void) {
             for (j = 0; j < 4; j++) {
                 vu0_q corner = vu0_set_z(unit_corners[j], zero);
 
-                D_00222250.corners[j] = vu0_add_xyz(position, vu0_scale_w(vu0_cross_xyz(normal, corner, normal), mark));
+                quad_draw_context_full.corners[j] = vu0_add_xyz(position, vu0_scale_w(vu0_cross_xyz(normal, corner, normal), mark));
             }
-            draw_buffers_submit_quad(&D_00222250, 1);
+            draw_buffers_submit_quad(&quad_draw_context_full, 1);
         }
     }
 }

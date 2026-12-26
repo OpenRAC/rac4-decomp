@@ -20,8 +20,8 @@ typedef struct {
     HttpConnection *transport;
 } WebPage;
 
-extern void func_01EE66B0(s32, s32);
-extern void func_01EE9B40(s32);
+extern void web_page_reset(s32, s32);
+extern void web_page_release_element_lists(s32);
 extern s32 ssl_shutdown(void);
 
 /* Shuts a page down: resets it, frees its attached document and releases its transport. */
@@ -30,12 +30,12 @@ void func_01EE676C__pal(WebPage *page)
     NetworkReleaseObject *attachment;
     HttpConnection *transport;
 
-    func_01EE66B0((s32)page, 0);
-    func_01EE9B40((s32)page);
+    web_page_reset((s32)page, 0);
+    web_page_release_element_lists((s32)page);
 
     attachment = page->attachment;
     if (attachment != NULL) {
-        func_01EE4D48(attachment);
+        xml_document_free(attachment);
         page->attachment = NULL;
     }
 

@@ -1,14 +1,15 @@
 #include "common.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
-extern u8 D_0024F220[];
+extern u8 tactical_cells[];
 
 /* Brush handler of kind 1: writes the source's offset from the cell, the mark radius and the
    level into the first of the two marks at +0 that is weaker, when the hit is off the cell's
    center. */
 void tactical_cell_add_mark_a(void *descriptor, void *sample)
 {
-    u8 *slot = D_0024F220;
+    u8 *slot = tactical_cells;
     s32 i;
 
     for (i = 0; i < 2; i++, slot += 4) {

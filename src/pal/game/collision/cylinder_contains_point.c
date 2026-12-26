@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     u8 pad00[0x30];
@@ -9,7 +10,7 @@ typedef struct {
     vu0_q turn[4];
 } Shape;
 
-extern Shape *D_00221594__pal;
+extern Shape *level_cylinders;
 
 static __inline__ vu0_q length_xy(vu0_q v) {
     vu0_q saved[2];
@@ -28,7 +29,7 @@ s32 cylinder_contains_point(vu0_q point, s32 cylinder_index, vu0_q *local_out) {
     if (cylinder_index < 0) {
         return 0;
     }
-    shape = &D_00221594__pal[cylinder_index];
+    shape = &level_cylinders[cylinder_index];
     local = vu0_turn(vu0_set_w(vu0_sub_xyz(point, shape->position), vu0_w_bits(0)), shape->turn);
     point = local;
     temp = point;

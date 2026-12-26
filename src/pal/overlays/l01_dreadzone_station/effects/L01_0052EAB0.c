@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 /* The frames until the effect starts again. */
 s32 D_0021E2F8 = 0;
@@ -10,10 +12,10 @@ extern s32 D_00223AD0[2];
 extern u8 D_003B3AD0[];
 
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_00453CE8(s32 *);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern s32 timer_tick_pal(s32 *);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Copies a vector. */
@@ -108,23 +110,23 @@ static __inline__ void turn_about_y(vu0_q *out, vu0_q v, f32 angle) {
 
 /* FAKEMATCH: the disc saves $s1, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_0052EAB0(vu0_q place, f32 scale) __attribute__((register_precision(s1, 128)));
+void scene_glow_spark_ring_draw(vu0_q place, f32 scale) __attribute__((register_precision(s1, 128)));
 
 /* Draws a glow at a place. In every fourth frame it also throws 20 sparks around it and draws a strip across it.
  * rim is read before it is set, as on the disc (the lqc2 from sp+0x60): only its w is left. */
-void func_L01_0052EAB0(vu0_q place, f32 scale) {
+void scene_glow_spark_ring_draw(vu0_q place, f32 scale) {
     vu0_q step, point, rim;
     s32 i, j;
 
     step = vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0));
-    if (func_00453CE8(&D_0021E2F8)) {
+    if (timer_tick_pal(&D_0021E2F8)) {
         D_0021E2F8 = 0x12C;
     }
     if (D_0021E2F8 == D_0021E2F8 / 4 * 4) {
         for (i = 0; i < 20; i++) {
-            f32 yaw = func_00472E70(0, 0x168) * 0.017453292f;
-            f32 pitch = func_00472E70(0, 0x168) * 0.017453292f;
-            vu0_q offset = func_004FF8C0(D_00223AD0, scale * 0.43f, yaw, pitch);
+            f32 yaw = rand_int_pal(0, 0x168) * 0.017453292f;
+            f32 pitch = rand_int_pal(0, 0x168) * 0.017453292f;
+            vu0_q offset = vector_from_angles_pal(D_00223AD0, scale * 0.43f, yaw, pitch);
 
             start_spark(&step, &point, offset, place);
             func_L00_0061AB40(&point, &step, 8, 0x80404020, 0x23, 0x60, 0, scale * 0.3f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 6);
@@ -133,7 +135,7 @@ void func_L01_0052EAB0(vu0_q place, f32 scale) {
             f32 pair[2];
             s32 vf15;
             f32 radius = scale * 0.2f;
-            vu0_q lanes = vu0_call_c60(func_00472EB8(0.0f, 360.0f) * 0.017453292f, vf15);
+            vu0_q lanes = vu0_call_c60(rand_range_pal(0.0f, 360.0f) * 0.017453292f, vf15);
             f32 x, y;
 
             pair[0] = vec_x(lanes);
@@ -141,7 +143,7 @@ void func_L01_0052EAB0(vu0_q place, f32 scale) {
             y = pair[0] * radius;
             x = pair[1] * radius;
             rim = vu0_set_xyz(rim, vu0_join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)));
-            turn_about_y(&rim, rim, func_00472EB8(0.0f, 360.0f) * 0.017453292f);
+            turn_about_y(&rim, rim, rand_range_pal(0.0f, 360.0f) * 0.017453292f);
         }
         turn_about_y(&point, rim, 3.1415927f);
         {

@@ -2,7 +2,7 @@
 #include "names/pal/game_data.h"
 
 extern u32 moby_array;
-extern u32 D_00221510;
+extern u32 moby_list_end;
 extern s32 is_online_game;
 extern s32 func_00477FF0(s32);
 
@@ -14,7 +14,7 @@ s32 func_00478000(void *arg0)
     if (arg0 == NULL)
         return 0;
     if ((u32)arg0 >= moby_array &&
-        (u32)arg0 <= D_00221510) {
+        (u32)arg0 <= moby_list_end) {
         if (is_online_game == 1) {
             payload = *(u8 **)((u8 *)arg0 + 0x24);
             if (payload != NULL && payload[0x46] == 9)

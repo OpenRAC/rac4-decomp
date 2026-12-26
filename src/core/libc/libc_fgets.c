@@ -27,7 +27,7 @@ typedef struct {
     s32 r;
 } FILE_;
 
-extern u8 *func_0011A1F0(u8 *, s32, s32);
+extern u8 *libc_memchr(u8 *, s32, s32);
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern s32 libc_srefill(FILE_ *);
 
@@ -56,7 +56,7 @@ u8 *libc_fgets(u8 *buf, s32 n, FILE_ *fp) {
         if (len > n) {
             len = n;
         }
-        t = func_0011A1F0(p, '\n', len);
+        t = libc_memchr(p, '\n', len);
         if (t != 0) {
             len = ++t - p;
             fp->r -= len;

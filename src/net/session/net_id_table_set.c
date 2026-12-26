@@ -2,23 +2,23 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct { u16 id; u16 f2; } IdEntry;
-typedef struct { s32 f0; u32 n; IdEntry *ids; } IdTable;
+typedef struct { u16 id; u16 f2; } NetIdEntry;
+typedef struct { s32 f0; u32 n; NetIdEntry *ids; } NetIdTable;
 extern s32 net_id_table_create(void **arg0);
-extern s32 func_01EAC9A8(u32 arg0, IdTable *arg1);
-extern s32 func_01EACA50(s32 arg0, s32 *arg1);
+extern s32 net_id_table_allocate(u32 arg0, NetIdTable *arg1);
+extern s32 net_id_table_grow(s32 arg0, s32 *arg1);
 extern void net_id_table_store(s32 arg0, s32 arg1, s32 *arg2);
 extern void net_id_table_erase(s32 idx, void *p);
 
 /* Sets the entry at index arg0 to id arg1, growing the table as needed; id 0xFFFF erases the
    entry. Returns 0 or 0xDAC4. */
-s32 net_id_table_set(u32 index, u32 id, IdTable *table) {
+s32 net_id_table_set(u32 index, u32 id, NetIdTable *table) {
     if (table == 0) {
         net_id_table_create((void **)&table);
     }
     if (table->n == 0) {
         if (id != 0xFFFF) {
-            if (func_01EAC9A8(index, table) != 0) {
+            if (net_id_table_allocate(index, table) != 0) {
                 return 0xDAC4;
             }
             net_id_table_store(index, id, (s32 *)table);
@@ -28,7 +28,7 @@ s32 net_id_table_set(u32 index, u32 id, IdTable *table) {
     }
     if (index >= table->n) {
         if (id != 0xFFFF) {
-            if (func_01EACA50(index, (s32 *)table) != 0) {
+            if (net_id_table_grow(index, (s32 *)table) != 0) {
                 return 0xDAC4;
             }
             net_id_table_store(index, id, (s32 *)table);

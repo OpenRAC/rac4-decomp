@@ -11,10 +11,10 @@ typedef struct {
     void *tex;
 } Square;
 
-extern Square D_00222250;
+extern Square quad_draw_context_full;
 extern vu0_q camera_basis[];
-extern vu0_q D_004B11D0[];
-extern u8 D_004B1210[];
+extern vu0_q facing_square_corners[];
+extern u8 quad_texcoord_sets[];
 extern void gs_set_texture(void *, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
@@ -52,7 +52,7 @@ static __inline__ vu0_q moved(const vu0_q *at, vu0_q way, f32 length) {
 
 /* Corner i of the square. */
 static __inline__ vu0_q corner(s32 i) {
-    return D_004B11D0[i];
+    return facing_square_corners[i];
 }
 
 /* A point through a matrix. */
@@ -73,9 +73,9 @@ void draw_camera_facing_squares(s32 count, vu0_q *positions, s32 *colors, f32 *s
     s32 last = -1;
     s32 i;
 
-    gs_set_texture(&D_00222250, 0xB);
-    gs_set_blend_mode(&D_00222250, 0, 1, 1);
-    copy_aligned(D_00222250.tex, entry(D_004B1210, 3), 0x20);
+    gs_set_texture(&quad_draw_context_full, 0xB);
+    gs_set_blend_mode(&quad_draw_context_full, 0, 1, 1);
+    copy_aligned(quad_draw_context_full.tex, entry(quad_texcoord_sets, 3), 0x20);
     for (i = 0; i < count; i++) {
         vu0_q m[4];
         s32 j;
@@ -84,17 +84,17 @@ void draw_camera_facing_squares(s32 count, vu0_q *positions, s32 *colors, f32 *s
 
         color = colors[i];
         if (color != last) {
-            D_00222250.colors[0] = color;
-            D_00222250.colors[1] = color;
-            D_00222250.colors[2] = color;
-            D_00222250.colors[3] = color;
+            quad_draw_context_full.colors[0] = color;
+            quad_draw_context_full.colors[1] = color;
+            quad_draw_context_full.colors[2] = color;
+            quad_draw_context_full.colors[3] = color;
             last = colors[i];
         }
         size = vu0_load_x(sizes[i]);
         place_square2(m, camera_basis[0], camera_basis[1], camera_basis[2], size, &positions[i], -depths[i]);
         for (j = 0; j < 4; j++) {
-            turn(&D_00222250.corners[j], corner(j), m);
+            turn(&quad_draw_context_full.corners[j], corner(j), m);
         }
-        draw_buffers_submit_quad(&D_00222250, 1);
+        draw_buffers_submit_quad(&quad_draw_context_full, 1);
     }
 }

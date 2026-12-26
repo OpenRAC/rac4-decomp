@@ -2,57 +2,58 @@
 /* C adapted from rac3-decomp func_00131ED0 (NTSC-U func_00131ED0, commit 403f30a9) */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct {
-    s32 f0;
+    s32 destination;
     u8 pad4[0x138 - 4];
-    s32 f138;
+    s32 not_coded;
     u8 pad13C[0x140 - 0x13C];
 } MacroblockState;
 
 typedef struct {
     u8 pad0[0x12C];
-    s32 f12C;
+    s32 error;
     u8 pad130[0x160 - 0x130];
-    s32 f160;
-    s32 f164;
-    s32 f168;
-    s32 f16C;
-    s32 f170;
-    s32 f174;
-    s32 f178;
-    s32 f17C;
-    s32 f180;
-    s32 f184;
-    s32 f188;
-    s32 f18C;
-    s32 f190;
+    s32 coding_type;
+    s32 full_pel_forward;
+    s32 forward_f_code;
+    s32 full_pel_backward;
+    s32 backward_f_code;
+    s32 forward_horizontal_f_code;
+    s32 forward_vertical_f_code;
+    s32 backward_horizontal_f_code;
+    s32 backward_vertical_f_code;
+    s32 picture_structure;
+    s32 top_field_first;
+    s32 frame_pred_frame_dct;
+    s32 concealment_vectors;
     u8 pad194[0x1C0 - 0x194];
-    s32 f1C0;
-    s32 f1C4;
+    s32 reset_dc;
+    s32 quantizer_scale_code;
     u8 pad1C8[0x5A4 - 0x1C8];
     MacroblockState blk[1];
     u8 pad6E4[0x820 - 0x6E4];
-    s32 f820;
+    s32 current_buffer;
     s32 f824;
-    s32 f828;
-    s32 f82C;
+    s32 refill_needed;
+    s32 last_command;
     u8 pad830[0x848 - 0x830];
-    s32 f848;
-    s32 f84C;
+    s32 next_bits;
+    s32 bits_valid;
     u8 pad850[0x858 - 0x850];
-    s32 f858;
+    s32 is_mpeg2;
 } MpegDecoder;
 
-extern void func_0013EFD8();
+extern void mpeg_bits_wait_ipu();
 extern long mpeg_ipu_wait_result();
 extern s32 mpeg_error();
 extern s32 mpeg_get_bits();
 extern void mpeg_read_motion_vectors();
 extern void mpeg_decode_motion_vector();
-extern void func_0013F010();
+extern void mpeg_macroblock_skip_bits();
 extern void mpeg_start_ipu_output_dma();
-extern char D_001952B8[];
+extern char str_invalid_macroblock_type_code_0[];
 
 static __inline__ void var1(MpegDecoder *p, u32 cmd)
 {
@@ -60,11 +61,11 @@ static __inline__ void var1(MpegDecoder *p, u32 cmd)
 
     *(volatile u32 *)0x10002000 = cmd;
     m = cmd & 0xF0000000;
-    p->f82C = m;
+    p->last_command = m;
     if (m == 0x20000000 || m == 0x30000000 || m == 0x40000000) {
-        p->f828 = 0;
+        p->refill_needed = 0;
     } else {
-        p->f828 = 1;
+        p->refill_needed = 1;
     }
 }
 
@@ -83,38 +84,38 @@ s32 mpeg_decode_macroblock(MpegDecoder *decoder, s32 *mb_type, s32 *motion_type,
     s32 var3;
     s32 v;
 
-    *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xF8FFFFFF) | (decoder->f160 << 24);
-    func_0013EFD8(decoder);
+    *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xF8FFFFFF) | (decoder->coding_type << 24);
+    mpeg_bits_wait_ipu(decoder);
     var1(decoder, 0x34000000);
     r = mpeg_ipu_wait_result(decoder);
     bp = *(volatile u32 *)0x10002020;
     top = *(volatile long *)0x10002030;
-    decoder->f848 = top;
+    decoder->next_bits = top;
     if (top < 0) {
-        decoder->f84C = -(bp & 0x1F) & 0x1F;
+        decoder->bits_valid = -(bp & 0x1F) & 0x1F;
     } else {
-        decoder->f84C = 0x20;
+        decoder->bits_valid = 0x20;
     }
-    decoder->f12C = (s32)r == 0;
+    decoder->error = (s32)r == 0;
     s = (s16)r;
     *mb_type = s;
     if (s == 0) {
-        mpeg_error(decoder, D_001952B8);
-        decoder->f12C = 1;
+        mpeg_error(decoder, str_invalid_macroblock_type_code_0);
+        decoder->error = 1;
         return 0;
     }
     if (s & 0xC) {
-        if (decoder->f184 == 3 && decoder->f18C != 0) {
+        if (decoder->picture_structure == 3 && decoder->frame_pred_frame_dct != 0) {
             *motion_type = 2;
         } else {
             *motion_type = mpeg_get_bits(decoder, 2);
         }
     } else if (s & 1) {
-        if (decoder->f190 != 0) {
-            *motion_type = (decoder->f184 == 3) ? 2 : 1;
+        if (decoder->concealment_vectors != 0) {
+            *motion_type = (decoder->picture_structure == 3) ? 2 : 1;
         }
     }
-    if (decoder->f184 == 3) {
+    if (decoder->picture_structure == 3) {
         fwd = (*motion_type == 1) ? 2 : 1;
         bwd = (*motion_type == 2);
     } else {
@@ -124,50 +125,50 @@ s32 mpeg_decode_macroblock(MpegDecoder *decoder, s32 *mb_type, s32 *motion_type,
     var2 = (*motion_type == 3);
     var3 = 0;
     if (!bwd) {
-        var3 = (decoder->f184 == 3);
+        var3 = (decoder->picture_structure == 3);
     }
-    *dct_type = (decoder->f184 == 3 && decoder->f18C == 0 && (*mb_type & 3)) ? mpeg_get_bits(decoder, 1) : 0;
+    *dct_type = (decoder->picture_structure == 3 && decoder->frame_pred_frame_dct == 0 && (*mb_type & 3)) ? mpeg_get_bits(decoder, 1) : 0;
     if (*mb_type & 0x10) {
-        decoder->f1C4 = mpeg_get_bits(decoder, 5);
+        decoder->quantizer_scale_code = mpeg_get_bits(decoder, 5);
     }
-    if ((*mb_type & 8) || ((*mb_type & 1) && decoder->f190 != 0)) {
-        if (decoder->f858 != 0) {
-            mpeg_read_motion_vectors(decoder, motion_vectors, dmvector, field_selects, 0, fwd, bwd, decoder->f174 - 1, decoder->f178 - 1, var2, var3);
+    if ((*mb_type & 8) || ((*mb_type & 1) && decoder->concealment_vectors != 0)) {
+        if (decoder->is_mpeg2 != 0) {
+            mpeg_read_motion_vectors(decoder, motion_vectors, dmvector, field_selects, 0, fwd, bwd, decoder->forward_horizontal_f_code - 1, decoder->forward_vertical_f_code - 1, var2, var3);
         } else {
-            mpeg_decode_motion_vector(decoder, motion_vectors, dmvector, decoder->f168 - 1, decoder->f168 - 1, 0, 0, decoder->f164);
+            mpeg_decode_motion_vector(decoder, motion_vectors, dmvector, decoder->forward_f_code - 1, decoder->forward_f_code - 1, 0, 0, decoder->full_pel_forward);
         }
     }
-    if (decoder->f12C != 0) {
+    if (decoder->error != 0) {
         return 0;
     }
     if (*mb_type & 4) {
-        if (decoder->f858 != 0) {
-            mpeg_read_motion_vectors(decoder, motion_vectors, dmvector, field_selects, 1, fwd, bwd, decoder->f17C - 1, decoder->f180 - 1, 0, var3);
+        if (decoder->is_mpeg2 != 0) {
+            mpeg_read_motion_vectors(decoder, motion_vectors, dmvector, field_selects, 1, fwd, bwd, decoder->backward_horizontal_f_code - 1, decoder->backward_vertical_f_code - 1, 0, var3);
         } else {
-            mpeg_decode_motion_vector(decoder, motion_vectors + 2, dmvector, decoder->f170 - 1, decoder->f170 - 1, 0, 0, decoder->f16C);
+            mpeg_decode_motion_vector(decoder, motion_vectors + 2, dmvector, decoder->backward_f_code - 1, decoder->backward_f_code - 1, 0, 0, decoder->full_pel_backward);
         }
     }
-    if (decoder->f12C != 0) {
+    if (decoder->error != 0) {
         return 0;
     }
-    if ((*mb_type & 1) && decoder->f190 != 0) {
-        func_0013F010(decoder, 1);
+    if ((*mb_type & 1) && decoder->concealment_vectors != 0) {
+        mpeg_macroblock_skip_bits(decoder, 1);
     }
     if (*mb_type & 3) {
-        mpeg_start_ipu_output_dma(decoder->blk[decoder->f820].f0, 0x300);
-        func_0013EFD8(decoder);
-        var1(decoder, ((*mb_type & 1) << 27) | (((*dct_type << 25) | (decoder->f1C0 << 26)) | ((decoder->f1C4 << 16) | 0x20000000)));
+        mpeg_start_ipu_output_dma(decoder->blk[decoder->current_buffer].destination, 0x300);
+        mpeg_bits_wait_ipu(decoder);
+        var1(decoder, ((*mb_type & 1) << 27) | (((*dct_type << 25) | (decoder->reset_dc << 26)) | ((decoder->quantizer_scale_code << 16) | 0x20000000)));
     } else {
-        decoder->blk[decoder->f820].f138 = 1;
+        decoder->blk[decoder->current_buffer].not_coded = 1;
     }
-    decoder->f1C0 = 0;
-    if (decoder->f12C != 0) {
+    decoder->reset_dc = 0;
+    if (decoder->error != 0) {
         return 0;
     }
     if (!(*mb_type & 1)) {
-        decoder->f1C0 = 1;
+        decoder->reset_dc = 1;
     }
-    if ((*mb_type & 1) && decoder->f190 == 0) {
+    if ((*mb_type & 1) && decoder->concealment_vectors == 0) {
         motion_vectors[5] = 0;
         motion_vectors[4] = 0;
         motion_vectors[1] = 0;
@@ -177,16 +178,16 @@ s32 mpeg_decode_macroblock(MpegDecoder *decoder, s32 *mb_type, s32 *motion_type,
         motion_vectors[3] = 0;
         motion_vectors[2] = 0;
     }
-    if (decoder->f160 == 2 && !(*mb_type & 9)) {
+    if (decoder->coding_type == 2 && !(*mb_type & 9)) {
         motion_vectors[5] = 0;
         motion_vectors[4] = 0;
         motion_vectors[1] = 0;
         motion_vectors[0] = 0;
-        if (decoder->f184 == 3) {
+        if (decoder->picture_structure == 3) {
             *motion_type = 2;
         } else {
             *motion_type = 1;
-            *field_selects = (decoder->f184 == 2);
+            *field_selects = (decoder->picture_structure == 2);
         }
     }
     return 1;

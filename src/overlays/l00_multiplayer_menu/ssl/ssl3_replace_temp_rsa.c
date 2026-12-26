@@ -5,13 +5,13 @@
 
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
-extern s32 func_L00_00526938(s32);
+extern s32 rsa_dup(s32);
 extern void rsa_free(s32);
 
 /* Duplicates the RSA key and stores it in the slot in place of the old one. Returns 1, or 0
    after reporting an error. */
 s32 ssl3_replace_temp_rsa(s32 *slot, s32 rsa) {
-    s32 copy = func_L00_00526938(rsa);
+    s32 copy = rsa_dup(rsa);
     if (copy == 0) {
         ERR_put_error(0x14, 0xD7, 0x804, 0, 0);
         return 0;

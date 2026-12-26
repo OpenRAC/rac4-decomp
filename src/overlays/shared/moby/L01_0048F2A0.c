@@ -8,21 +8,21 @@ typedef struct Type3 {
     f32 f18;
 } Type3;
 
-typedef struct Type2 {
+typedef struct RigVars {
     char _p0[0x54];
     s32 f54;
     u8 f58;
-} Type2;
+} RigVars;
 
-typedef struct Type1 {
+typedef struct MobyView {
     char _p0[0xAC];
-    Type2 *fAC;
-} Type1;
+    RigVars *pvars;
+} MobyView;
 
 /* Overrides two fields of a parameter block with the moby's own settings: the word at pvars
    +0x54 when at least 2, and the byte at +0x58 as a float when set. */
-void func_L01_0048F2A0(Type1 *moby, Type3 *params) {
-    Type2 *pvars = moby->fAC;
+void func_L01_0048F2A0(MobyView *moby, Type3 *params) {
+    RigVars *pvars = moby->pvars;
 
     if (pvars->f54 >= 2) {
         params->f0 = pvars->f54;

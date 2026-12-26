@@ -3,9 +3,9 @@
 #include "names/game_data.h"
 
 s32 guber_type7_channel = 0;
-extern s32 D_00220B98;
+extern s32 object_id_none;
 extern u32 guber_make_next_id(s32 index, s32 id);
-extern void *func_0053C920(int *arg0, int arg1, int arg2, int arg3);
+extern void *guber_event_create(int *arg0, int arg1, int arg2, int arg3);
 extern void guber_event_write(u8 *arg0, s32 arg1, s32 arg2);
 
 /* Announces a new spawned type-7 guber: reserves a UID and queues event 0 carrying it, the moby
@@ -20,8 +20,8 @@ s32 guber_type7_spawn_event(s16 class_id, s16 flags, s32 *event_out, s32 *parent
     s32 parent_value;
 
     uid = guber_make_next_id(6, -1);
-    event = func_0053C920((int *)guber_type7_channel, 0, 0, 0xFA);
-    parent = D_00220B98;
+    event = guber_event_create((int *)guber_type7_channel, 0, 0, 0xFA);
+    parent = object_id_none;
     if (parent_uid != 0) {
         parent = *parent_uid;
     }

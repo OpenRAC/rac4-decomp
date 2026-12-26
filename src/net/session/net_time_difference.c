@@ -3,8 +3,8 @@
 #include "names/net.h"
 
 typedef struct {
-    u32 f0;
-    u32 f4;
+    u32 seconds;
+    u32 microseconds;
 } NetTime;
 
 /* Stores in out the difference end - start of two (seconds, microseconds) timestamps, or zero
@@ -19,25 +19,25 @@ s32 net_time_difference(NetTime *start, NetTime *end, NetTime *out) {
     if (out == 0) {
         return 2;
     }
-    if (start->f0 == end->f0) {
-        if (start->f4 > end->f4) {
-            out->f0 = 0;
-            out->f4 = 0;
+    if (start->seconds == end->seconds) {
+        if (start->microseconds > end->microseconds) {
+            out->seconds = 0;
+            out->microseconds = 0;
             return 0;
         }
-        out->f0 = 0;
-        out->f4 = end->f4 - start->f4;
-    } else if (start->f0 < end->f0) {
-        if (end->f4 < start->f4) {
-            out->f0 = end->f0 - start->f0 - 1;
-            out->f4 = 1000000 - (start->f4 - end->f4);
+        out->seconds = 0;
+        out->microseconds = end->microseconds - start->microseconds;
+    } else if (start->seconds < end->seconds) {
+        if (end->microseconds < start->microseconds) {
+            out->seconds = end->seconds - start->seconds - 1;
+            out->microseconds = 1000000 - (start->microseconds - end->microseconds);
         } else {
-            out->f0 = end->f0 - start->f0;
-            out->f4 = end->f4 - start->f4;
+            out->seconds = end->seconds - start->seconds;
+            out->microseconds = end->microseconds - start->microseconds;
         }
     } else {
-        out->f0 = 0;
-        out->f4 = 0;
+        out->seconds = 0;
+        out->microseconds = 0;
         return 0;
     }
     return 0;

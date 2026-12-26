@@ -2,16 +2,17 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 
 typedef struct {
     s32 f0;
     u8 pad4[0xC];
-} StreakInfo;
+} StreakKind;
 
-extern u8 *func_00491450(s32);
+extern u8 *particle_alloc(s32);
 extern u8 *D_L01_00298BD4[];
-extern StreakInfo D_003D8D20[];
+extern StreakKind particle_streak_kinds[];
 
 static __inline__ vu0_q one_w(vu0_q v) {
     __asm__("vmove.w %0, $vf0" : "+j"(v));
@@ -20,7 +21,7 @@ static __inline__ vu0_q one_w(vu0_q v) {
 
 /* Spawns a streak particle at a point, trailing half a unit behind it along the given direction. */
 u8 *particle_spawn_streak(vu0_q *position, vu0_q *velocity, u8 life, s32 color, u8 rotation, f32 size) {
-    u8 *particle = func_00491450(0x1D);
+    u8 *particle = particle_alloc(0x1D);
     vu0_q tail;
     s32 base_color;
 
@@ -41,7 +42,7 @@ u8 *particle_spawn_streak(vu0_q *position, vu0_q *velocity, u8 life, s32 color, 
     *(vu0_q *)(particle + 0x20) = vu0_sub_xyz(*position, tail);
     particle[8] = rotation;
     *(s16 *)(particle + 0xA) = ((life - 4) << 8) | life;
-    *(vu0_q *)(particle + 0x10) = vu0_set_w(*(vu0_q *)(particle + 0x10), vu0_load_w(D_003D8D20[particle[8]].f0));
+    *(vu0_q *)(particle + 0x10) = vu0_set_w(*(vu0_q *)(particle + 0x10), vu0_load_w(particle_streak_kinds[particle[8]].f0));
     *(vu0_q *)(particle + 0x20) = one_w(*(vu0_q *)(particle + 0x20));
     return particle;
 }

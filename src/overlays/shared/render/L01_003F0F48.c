@@ -29,8 +29,8 @@ extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
 extern void gs_set_register_cached(void *, s32, u64, s32);
-extern void func_L01_00549EE0(vu0_q, f32 *, f32 *);
-extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
+extern void world_point_to_screen(vu0_q, f32 *, f32 *);
+extern void quad_set_texture_state(Quad *, s32, s32, s32);
 
 /*
  * A row of a matrix from its three numbers.
@@ -106,7 +106,7 @@ void refraction_quad_draw(vu0_q *position, s32 texture, f32 size, f32 view_offse
 
     for (n = 3; n != -1; n--) {
     }
-    func_L01_0055B1C0(&quad, texture, 1, 0x80);
+    quad_set_texture_state(&quad, texture, 1, 0x80);
     quad.tag = 0x800000004AUL;
     quad.color[3] = 0x80808080;
     quad.color[2] = 0x80808080;
@@ -162,7 +162,7 @@ void refraction_quad_draw(vu0_q *position, s32 texture, f32 size, f32 view_offse
 
             place = vu0_scale_xyz(place, vu0_const_x(0x3F4CCCCD));
             place = vu0_add_xyz(middle, place);
-            func_L01_00549EE0(place, &quad.uv[k][0], &quad.uv[k][1]);
+            world_point_to_screen(place, &quad.uv[k][0], &quad.uv[k][1]);
             if (jitter > 0.0f && rand_below(1) == 0) {
                 f32 low = -jitter;
 
@@ -174,7 +174,7 @@ void refraction_quad_draw(vu0_q *position, s32 texture, f32 size, f32 view_offse
         }
     } else {
         for (l = 0; l < 4; l++) {
-            func_L01_00549EE0(quad.v[l], &quad.uv[l][0], &quad.uv[l][1]);
+            world_point_to_screen(quad.v[l], &quad.uv[l][0], &quad.uv[l][1]);
             if (rand_below(1) == 0) {
                 f32 low = -jitter;
 
@@ -185,7 +185,7 @@ void refraction_quad_draw(vu0_q *position, s32 texture, f32 size, f32 view_offse
             quad.uv[l][1] = clamp(quad.uv[l][1]);
         }
     }
-    func_L01_0055B1C0(&quad, -1, 1, 0x80);
+    quad_set_texture_state(&quad, -1, 1, 0x80);
     quad.tag = 0x8000000054UL;
     gs_set_register_cached(quad_corners, 0x47, 0x53001, 0);
     gfx_draw_textured_quad(quad_corners, &quad, 0, 0);

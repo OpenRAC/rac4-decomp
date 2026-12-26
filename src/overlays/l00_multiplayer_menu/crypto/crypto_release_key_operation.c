@@ -2,8 +2,8 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
+typedef struct KeyOperation KeyOperation;
+struct KeyOperation {
     char _p0[0x1C];
     s32 context;
 };
@@ -11,7 +11,7 @@ struct Type1 {
 s32 crypto_method_ctx_free(s32);
 
 /* Frees the operation's public key context if it has one and returns 0. */
-s32 crypto_release_key_operation(Type1 *operation) {
+s32 crypto_release_key_operation(KeyOperation *operation) {
     s32 context;
 
     context = operation->context;

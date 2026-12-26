@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-extern void func_L01_004E3640(void *);
+extern void cannon_boss_update_targeting(void *);
 
-/* Calls func_L01_004E3640 on the object, then reports whether its state's +0x334 word is negative when inverted. */
+/* Calls `cannon_boss_update_targeting` on the object, then reports whether its state's +0x334 word is negative when inverted. */
 s32 func_L01_004E3690(u8 *arg0) {
     u8 *obj;
     u8 *state;
@@ -10,7 +11,7 @@ s32 func_L01_004E3690(u8 *arg0) {
 
     obj = arg0;
     state = *(u8 **)(obj + 0xAC);
-    func_L01_004E3640(obj);
+    cannon_boss_update_targeting(obj);
     zero = 0;
     return ~*(s32 *)(state + 0x334) < zero;
 }

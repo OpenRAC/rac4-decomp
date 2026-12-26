@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-typedef struct Dh { s32 f0; s32 attributes; s32 f8; s32 context; s32 f10; s32 flags; } Dh;
+typedef struct Dh { s32 f0; s32 attributes; s32 f8; s32 context; s32 references; s32 flags; } Dh;
 extern s32 func_0051ED70(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern s32 crypto_method_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 

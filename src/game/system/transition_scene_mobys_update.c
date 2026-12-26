@@ -19,7 +19,7 @@ typedef struct Moby {
     u8 pad36[0xE];
     f32 blend;
     u8 pad48[0xE];
-    u8 f56;
+    u8 bounds_anim_id;
     u8 pad57[0xD];
     u8 f64;
     u8 pad65[0x43];
@@ -41,7 +41,7 @@ typedef struct {
 extern Scene level_load_state;
 extern void moby_update_pose(Moby *);
 extern void moby_update_bounds(Moby *);
-extern void func_004F4A78(Moby *);
+extern void transition_scene_glow_update(Moby *);
 
 /* The point between two keys. */
 static __inline__ vu0_q blend(const vu0_q *keys, f32 t) {
@@ -78,10 +78,10 @@ void transition_scene_mobys_update(void) {
         if (moby->state >= 0 && moby->update != NULL && !(moby->flags & 2)) {
             moby->update(moby);
         }
-        moby->f56 = 0xFF;
+        moby->bounds_anim_id = 0xFF;
         moby_update_bounds(moby);
         if (moby->classId == 10) {
-            func_004F4A78(moby);
+            transition_scene_glow_update(moby);
         }
     }
 }

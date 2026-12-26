@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 pad0[0xE4];
-    f32 fE4;
+    f32 height;
 } Ground;
 
 typedef struct {
@@ -22,15 +22,15 @@ typedef struct {
     f32 radius;
     vu0_q position;
     u8 pad20[0x34 - 0x20];
-    u16 f34;
+    u16 mode_bits;
     u16 f36;
     u8 pad38[0x78 - 0x38];
     f32 ground_offset;
     f32 shadow_size;
     u8 pad80[0xAC - 0x80];
-    Vars *fAC;
+    Vars *pvars;
     u8 padB0[0x10];
-    vu0_q fC0[3];
+    vu0_q axes[3];
 } Object;
 
 typedef struct {
@@ -62,8 +62,8 @@ s32 moby_update_ground_shadow(Object *moby) {
     Vec bottom[1], top[1], start[1], end[1];
 
     if (!(moby->f36 & 0x40)) {
-        if (moby->fAC != 0 && (moby->f34 & 0x20) && moby->fAC->f1C != 0) {
-            f32 ground = moby->fAC->f1C->fE4;
+        if (moby->pvars != 0 && (moby->mode_bits & 0x20) && moby->pvars->f1C != 0) {
+            f32 ground = moby->pvars->f1C->height;
 
             if (ground != 0.0f) {
                 moby->ground_offset = ground - vu0_lane_z(moby->position);
@@ -87,7 +87,7 @@ s32 moby_update_ground_shadow(Object *moby) {
         moby->ground_offset = vu0_lane_z(coll_hit_point[0]) - vu0_lane_z(moby->position);
         moby->shadow_size = larger(moby->radius * 0.000244140625f, 0.2f);
     } else {
-        u32 axes = (u32)moby->fC0;
+        u32 axes = (u32)moby->axes;
         vu0_q sum;
 
         start->q = vu0_scale(*(vu0_q *)moby, vu0_const_x(0x3A800000));

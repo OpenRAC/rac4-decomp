@@ -1,11 +1,12 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_14.h"
 #include "names/levels.h"
 
-extern u16 **D_0021E6F4;
-extern s32 D_0021E6F8;
-extern char *D_00223190;
+extern u16 **tie_group_members;
+extern s32 tie_group_count;
+extern char *level_ties;
 
 static __inline__ f32 distance(vu0_q *point, vu0_q *from) {
     vu0_q saved[2];
@@ -24,9 +25,9 @@ s32 group_find_nearest_any_group(u8 *object, s32 group) {
 
     if (group != -1) {
         best_distance = 9999.0f;
-        entry = D_0021E6F4[group];
-        while (entry != 0 && (((s16 *)entry)[-1] >= 0 || entry == D_0021E6F4[group])
-               && (point = D_00223190 + (*entry & 0x7FFF) * 64) != 0) {
+        entry = tie_group_members[group];
+        while (entry != 0 && (((s16 *)entry)[-1] >= 0 || entry == tie_group_members[group])
+               && (point = level_ties + (*entry & 0x7FFF) * 64) != 0) {
             f32 d = distance((vu0_q *)(point + 0x30), (vu0_q *)(object + 0x10));
             if (d < best_distance) {
                 best_distance = d;
@@ -37,11 +38,11 @@ s32 group_find_nearest_any_group(u8 *object, s32 group) {
     }
     if (best == -1) {
         best_distance = 9999.0f;
-        for (i = 0; i < D_0021E6F8; i++) {
-            u16 *e = D_0021E6F4[i];
+        for (i = 0; i < tie_group_count; i++) {
+            u16 *e = tie_group_members[i];
             char *p;
-            while (e != 0 && (((s16 *)e)[-1] >= 0 || e == D_0021E6F4[i])
-                   && (p = D_00223190 + (*e & 0x7FFF) * 64) != 0) {
+            while (e != 0 && (((s16 *)e)[-1] >= 0 || e == tie_group_members[i])
+                   && (p = level_ties + (*e & 0x7FFF) * 64) != 0) {
                 f32 d = distance((vu0_q *)(p + 0x30), (vu0_q *)(object + 0x10));
                 if (d < best_distance) {
                     best_distance = d;

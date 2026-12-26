@@ -37,14 +37,14 @@ struct Type1 {
     s32 f10C;
 };
 
-extern void *func_L00_00520E90(void);
-extern s32 func_L00_005212C8(void *object, s32 bufferAddress, s32 length);
+extern void *crypto_random_get_method(void);
+extern s32 crypto_random_bytes(void *object, s32 bufferAddress, s32 length);
 extern s32 func_L00_004FFF68(Type1 *connection);
 extern s32 ssl_encode_cipher_list(Type1 *connection, void *records, u8 *destination);
 extern void *libc_memset(void *dest, s32 value, u32 size);
 extern void *libc_memcpy(void *dest, const void *source, u32 size);
-extern void func_L00_004FE6F8(Type1 *connection, const u8 *buffer, u32 length);
-extern s32 func_L00_004FBC20(Type1 *connection);
+extern void ssl3_update_finished_digests(Type1 *connection, const u8 *buffer, u32 length);
+extern s32 ssl23_write_bytes(Type1 *connection);
 extern s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line);
 
 /* Builds the version-negotiating client hello, offering TLS 1.0, SSLv3 or SSLv2 as the options
@@ -72,7 +72,7 @@ s32 ssl23_client_hello(Type1 *connection)
     record = connection->f3C->f04;
     if (connection->f30 == 0x1210) {
         p = connection->f54 + 0x64;
-        func_L00_005212C8(func_L00_00520E90(), (s32)p, 0x20);
+        crypto_random_bytes(crypto_random_get_method(), (s32)p, 0x20);
 
         d = &record[2];
         p = d + 9;
@@ -128,7 +128,7 @@ s32 ssl23_client_hello(Type1 *connection)
         d[0] = i >> 8;
         d[1] = i;
         libc_memset(connection->f54 + 0x64, 0, 0x20);
-        func_L00_005212C8(func_L00_00520E90(), (s32)(connection->f54 + 0x84 - i), i);
+        crypto_random_bytes(crypto_random_get_method(), (s32)(connection->f54 + 0x84 - i), i);
         libc_memcpy(p, connection->f54 + 0x84 - i, i);
         p += i;
 
@@ -138,7 +138,7 @@ s32 ssl23_client_hello(Type1 *connection)
         connection->f30 = 0x1211;
         connection->f40 = i + 2;
         connection->f44 = 0;
-        func_L00_004FE6F8(connection, &record[2], i);
+        ssl3_update_finished_digests(connection, &record[2], i);
     }
-    return func_L00_004FBC20(connection);
+    return ssl23_write_bytes(connection);
 }

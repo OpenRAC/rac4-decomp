@@ -16,10 +16,10 @@ typedef struct {
     s16 f2A;
     f32 f2C;
     f32 f30;
-    s16 f34;
+    s16 flash_frames;
     s16 f36;
     f32 f38;
-    f32 f3C;
+    f32 flash_rate;
     s32 f40;
     f32 f44;
     u8 pad48[8];
@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xF];
     u8 alpha;
     u8 pad31;
@@ -45,11 +45,11 @@ typedef struct {
 } Row;
 
 extern vu0_q cameras[];
-extern Moby *func_0046C1F0(s32, s32);
-extern vu0_q func_0047B5F8(vu0_q, s32);
-extern f32 func_00472F70(void);
+extern Moby *moby_spawn_pal(s32, s32);
+extern vu0_q gravity_get_direction(vu0_q, s32);
+extern f32 rand_angle_pal(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern s32 func_0047C6F8(vu0_q, f32, f32 *);
+extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern void big_blast_burst_spawn(Moby *, vu0_q *, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -92,7 +92,7 @@ static __inline__ s32 far_below(vu0_q position, f32 ground) {
 /* Spawns a large blast moby (class 0xD4E) at a point facing a direction, sets its timers
    according to visibility and fires the opening burst. Returns the moby. */
 Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_level, s32 flash, f32 ground_height) {
-    Moby *moby = func_0046C1F0(0xD4E, 0x80);
+    Moby *moby = moby_spawn_pal(0xD4E, 0x80);
 
     if (moby != 0) {
         Vars *pvars = moby->vars;
@@ -100,9 +100,9 @@ Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_le
 
         moby->alpha = 0xFF;
         moby->range = 0xFF;
-        moby->f20 = 0;
+        moby->state = 0;
         moby->position = as_point(position);
-        up = func_0047B5F8(moby->position, 1);
+        up = gravity_get_direction(moby->position, 1);
         vu0_normalize(&direction);
         look(moby->axes, direction, up);
         ((Row *)moby->axes)[0].w = 0.0f;
@@ -114,12 +114,12 @@ Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_le
             ground_height = 0.0f;
         }
         pvars->ground_height = ground_height;
-        pvars->angle[0] = func_00472F70();
-        pvars->angle[1] = func_00472F70();
-        pvars->angle[2] = func_00472F70();
-        pvars->angle[3] = func_00472F70();
-        pvars->angle[4] = func_00472F70();
-        pvars->angle[5] = func_00472F70();
+        pvars->angle[0] = rand_angle_pal();
+        pvars->angle[1] = rand_angle_pal();
+        pvars->angle[2] = rand_angle_pal();
+        pvars->angle[3] = rand_angle_pal();
+        pvars->angle[4] = rand_angle_pal();
+        pvars->angle[5] = rand_angle_pal();
         pvars->core_frames = 17;
         pvars->life_frames = 50;
         pvars->f20 = 0.05882353f;
@@ -133,13 +133,13 @@ Moby *big_blast_spawn(s32 unused, vu0_q position, vu0_q direction, s32 detail_le
         } else {
             pvars->f36 = 13;
             pvars->f38 = 0.07692308f;
-            if (func_0047C6F8(as_point(moby->position), 128.0f, 0) == 1) {
-                pvars->f34 = flash != 0 ? 3 : 0;
-                pvars->f3C = 1.0f / (f32)pvars->f34;
+            if (camera_test_sphere(as_point(moby->position), 128.0f, 0) == 1) {
+                pvars->flash_frames = flash != 0 ? 3 : 0;
+                pvars->flash_rate = 1.0f / (f32)pvars->flash_frames;
                 pvars->f40 = 13;
                 pvars->f44 = 0.083333336f;
             } else {
-                pvars->f34 = 0;
+                pvars->flash_frames = 0;
                 pvars->f40 = 0;
             }
         }

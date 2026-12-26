@@ -1,6 +1,8 @@
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_006DE548. */
 #include "common.h"
 #include "pal/global_002234A4.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x1C];
@@ -39,9 +41,9 @@ typedef struct {
 
 /* Returns how an account relates to the local player: bit 1 for a member of the first list, bit
    0 for the second, both if in both or if it is the local account without being listed. */
-s32 func_L00_00781BF8(s32 id)
+s32 mp_lobby_relationship(s32 id)
 {
-    const MenuState *state = D_002234A4;
+    const MenuState *state = mp_session_pal;
     const Profile *profile = state->profile;
     const OtherProfile *other = state->other;
     const s32 *own_id = state->own_id;

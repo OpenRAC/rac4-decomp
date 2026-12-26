@@ -38,11 +38,11 @@ typedef struct {
     u8 pad23;
 } Message; /* 0x24 */
 
-extern void func_01EB9880__pal(void *, s32 *, u16 *);
+extern void net_session_find_joined_peer(void *, s32 *, u16 *);
 extern void *libc_memset(void *, s32, u32);
 extern s32 net_make_message_header(s32, s32);
-extern s32 func_01EB7220(s32 *, s32, s32, s32);
-extern s32 func_01EB7160(Context *, s32, s32, Address *, s32 *);
+extern s32 net_peer_group_get_endpoint_address(s32 *, s32, s32, s32);
+extern s32 net_peer_get_address(Context *, s32, s32, Address *, s32 *);
 
 /* Fills the announcement of peer index with both endpoints and their port numbers: the own ones when the peer
  * is the selected one, else those of its record. Returns the error of the lookup that failed. */
@@ -57,7 +57,7 @@ s32 net_session_make_peer_info(Context *context, u16 index, Message *out)
     s32 result;
     Peer *peer;
 
-    func_01EB9880__pal(context, &status, &selected);
+    net_session_find_joined_peer(context, &status, &selected);
     libc_memset(out, 0, sizeof(*out));
     out->type = net_make_message_header(0, sizeof(*out));
     peer = (Peer *)(index * sizeof(Peer) + (u32)context->peers);
@@ -67,20 +67,20 @@ s32 net_session_make_peer_info(Context *context, u16 index, Message *out)
     out->value = peer->value;
     out->mode = context->mode;
     if (index == selected) {
-        result = func_01EB7220((s32 *)context, 0, (s32)&first, (s32)&firstPort);
+        result = net_peer_group_get_endpoint_address((s32 *)context, 0, (s32)&first, (s32)&firstPort);
         if (result) {
             return result;
         }
-        result = func_01EB7220((s32 *)context, 1, (s32)&second, (s32)&secondPort);
+        result = net_peer_group_get_endpoint_address((s32 *)context, 1, (s32)&second, (s32)&secondPort);
         if (result) {
             return result;
         }
     } else {
-        result = func_01EB7160(context, index, 0, &first, &firstPort);
+        result = net_peer_get_address(context, index, 0, &first, &firstPort);
         if (result) {
             return result;
         }
-        result = func_01EB7160(context, index, 1, &second, &secondPort);
+        result = net_peer_get_address(context, index, 1, &second, &secondPort);
         if (result) {
             return result;
         }

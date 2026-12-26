@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
     u8 pad00[4];
     s32 color;
-    u8 f08;
+    u8 angle;
     u8 pad09[3];
     f32 range;
     vu0_q position;
@@ -32,14 +32,14 @@ typedef struct {
     u8 pad00[0x1C];
     s32 f1C;
     Particle *particles[8];
-} Vars;
+} RepairDroneVars;
 
 struct Moby {
     u8 pad00[0x10];
     vu0_q position;
     u8 state;
     u8 pad21[0x8B];
-    Vars *vars;
+    RepairDroneVars *vars;
     u8 padB0[8];
     Moby *parent;
 };
@@ -62,10 +62,10 @@ extern s32 D_00222A98;
 
 extern s32 rand_below(s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
-extern void func_00478568(Moby *, s32, vu0_q *, vu0_q *);
+extern void platform_get_point_delta(Moby *, s32, vu0_q *, vu0_q *);
 extern void repair_drone_get_orbit_position(Moby *, vu0_q *, s32);
 extern void repair_drone_draw(Moby *);
-extern Particle *func_L01_005CA0A0(vu0_q *, s32, s32, s32);
+extern Particle *particle_type_62_spawn(vu0_q *, s32, s32, s32);
 
 /* The square of the distance between two points, seen from above. */
 static __inline__ f32 distance2_xy(vu0_q a, vu0_q b) {
@@ -128,12 +128,12 @@ static __inline__ Moby *owner_of(Moby *moby) {
 }
 
 /* The push that a moby gets: from its parent while it is in one state, else from another moby if there is one. */
-static __inline__ void get_push(Moby *moby, Vars *vars, vu0_q *push) {
+static __inline__ void get_push(Moby *moby, RepairDroneVars *vars, vu0_q *push) {
     *push = 0;
     if (moby->state == 1) {
-        func_00478568(moby, (s32)moby->parent, &moby->position, push);
+        platform_get_point_delta(moby, (s32)moby->parent, &moby->position, push);
     } else if (vars->f1C != 0) {
-        func_00478568(moby, vars->f1C, &moby->position, push);
+        platform_get_point_delta(moby, vars->f1C, &moby->position, push);
     }
 }
 
@@ -151,7 +151,7 @@ static __inline__ void start(Particle *p, Moby *moby) {
 /* Moves the eight particles that circle a moby and leaves a trail behind each, longer the closer the camera is. Far from
    every player they wait at the moby. */
 void repair_drone_update_particles(Moby *moby) {
-    Vars *vars = moby->vars;
+    RepairDroneVars *vars = moby->vars;
     s32 near = 1;
 
     if (nearest_player(moby) < 1024.0f) {
@@ -166,7 +166,7 @@ void repair_drone_update_particles(Moby *moby) {
             get_push(moby, vars, &offset);
             place = vu0_add_xyz(place, offset);
             if (*slot == NULL) {
-                *slot = func_L01_005CA0A0(&place, 0, 1, 0);
+                *slot = particle_type_62_spawn(&place, 0, 1, 0);
                 if (*slot != NULL) {
                     (*slot)->f3E = 0;
                     (*slot)->range = 60000.0f;
@@ -175,7 +175,7 @@ void repair_drone_update_particles(Moby *moby) {
             } else {
                 vec_unpack((*slot)->velocity, vu0_sub_apart_xyz(place, (*slot)->position));
                 (*slot)->position = place;
-                (*slot)->f08 += 5;
+                (*slot)->angle += 5;
             }
         }
     } else {
@@ -203,7 +203,7 @@ void repair_drone_update_particles(Moby *moby) {
                 continue;
             }
             at = vars->particles[i]->position;
-            p = func_L01_005CA0A0(&at, count, 2, 0);
+            p = particle_type_62_spawn(&at, count, 2, 0);
             if (p != NULL) {
                 start(p, moby);
             }
@@ -211,7 +211,7 @@ void repair_drone_update_particles(Moby *moby) {
                 const f32 *v = vars->particles[i]->velocity;
 
                 move_back(&at, vu0_scale_lit(vu0_join(vu0_load_pair(v[0], v[1]), vu0_load_pair(v[2], 0)), -0.5f));
-                p = func_L01_005CA0A0(&at, count - rand_below(2), 2, 0);
+                p = particle_type_62_spawn(&at, count - rand_below(2), 2, 0);
                 if (p != NULL) {
                     start(p, moby);
                 }

@@ -7,28 +7,28 @@ typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
 typedef struct { u8 pad[2]; u8 idx; u8 pad3; } Head;
 typedef struct { u8 pad[0x50]; } Rec;
 typedef struct {
-    Rec **f0;
+    Rec **member_peers;
     u8 pad4[0xC];
-    s32 f10;
+    s32 member_count;
     u8 pad14[4];
 } Entry;
 typedef struct {
     u8 pad0[0x184];
-    Rec *f184;
-    Entry *f188;
+    Rec *peers;
+    Entry *groups;
     u8 pad18C[0x10];
-    u16 f19C;
+    u16 peer_capacity;
     u8 pad19E[6];
-    u16 f1A4;
-} Type1;
+    u16 local_index;
+} NetSession;
 
 extern u16 net_make_message_header(s32 arg0, s32 arg1);
-extern s32 func_01EBC2E8(Type1 *, Entry *, s32);
-extern s32 net_session_send_to_peer(Type1 *, void *, s32, IovList *);
+extern s32 net_relay_get_forward_links(NetSession *, Entry *, s32);
+extern s32 net_session_send_to_peer(NetSession *, void *, s32, IovList *);
 
 /* Adds peer slot to the group named by the message when the local peer is a member, recomputes
    the relay links and answers the newcomer. Returns 0 or the error. */
-s32 net_group_on_member_joined(Type1 *session, u16 peer_index, Head *message)
+s32 net_group_on_member_joined(NetSession *session, u16 peer_index, Head *message)
 {
     Head h;
     struct { u16 f0; u8 f2; u8 f3; } msg;
@@ -44,19 +44,19 @@ s32 net_group_on_member_joined(Type1 *session, u16 peer_index, Head *message)
     if (session == NULL) {
         return 2;
     }
-    local_index = session->f1A4;
-    if (local_index >= session->f19C) {
+    local_index = session->local_index;
+    if (local_index >= session->peer_capacity) {
         return 0;
     }
     h = *message;
-    if (session->f188 != NULL) {
-        members = session->f188[h.idx].f0;
+    if (session->groups != NULL) {
+        members = session->groups[h.idx].member_peers;
         if (members[local_index] != NULL) {
-            group = &session->f188[h.idx];
-            peer = &session->f184[peer_index];
-            group->f0[peer_index] = peer;
-            group->f10++;
-            result = func_01EBC2E8(session, group, local_index);
+            group = &session->groups[h.idx];
+            peer = &session->peers[peer_index];
+            group->member_peers[peer_index] = peer;
+            group->member_count++;
+            result = net_relay_get_forward_links(session, group, local_index);
             if (result != 0) {
                 return result;
             }
@@ -68,7 +68,7 @@ s32 net_group_on_member_joined(Type1 *session, u16 peer_index, Head *message)
             l.v[l.count].n = 4;
             l.total += 4;
             l.count++;
-            result = net_session_send_to_peer(session, &session->f184[peer_index], 0xF000, &l);
+            result = net_session_send_to_peer(session, &session->peers[peer_index], 0xF000, &l);
             if (result != 0) {
                 return result;
             }

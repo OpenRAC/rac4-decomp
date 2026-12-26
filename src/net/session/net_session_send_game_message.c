@@ -2,10 +2,10 @@
 #include "pal/net_peers.h"
 #include "names/net.h"
 
-extern s32 func_01EACCF8(void *arg0, u32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6, void *arg7, u32 arg_sp0);
+extern s32 net_data_message_pack(void *arg0, u32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, void *arg6, void *arg7, u32 arg_sp0);
 extern s32 dme_write_le16(u8 *arg0, s32 arg1);
 
-/* Packs a game message with func_01EACCF8 behind a type-14 header and sends it to peer peer_index.
+/* Packs a game message with `net_data_message_pack` behind a type-14 header and sends it to peer peer_index.
    Returns 0xD4E6 for an index out of range or the local peer. */
 s32 net_session_send_game_message(PalNetPeerState *session, s32 arg1, u8 arg2, void *arg3, s32 arg4, void *arg5, u32 arg6, u16 peer_index) {
     PalNetSpans spans;
@@ -26,7 +26,7 @@ s32 net_session_send_game_message(PalNetPeerState *session, s32 arg1, u8 arg2, v
     if (peer_index == session->f1A4) {
         return 0xD4E6;
     }
-    result = func_01EACCF8(packet + 2, 0x1FE, (s32 *)&length, arg4 & 0xFF, arg1, arg2, arg3, arg5, arg6);
+    result = net_data_message_pack(packet + 2, 0x1FE, (s32 *)&length, arg4 & 0xFF, arg1, arg2, arg3, arg5, arg6);
     if (result != 0) {
         return result;
     }

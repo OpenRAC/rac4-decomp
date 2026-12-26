@@ -3,14 +3,14 @@
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
-typedef struct G {
+typedef struct MatchResults {
     u8 pad0[8];
-    s32 x8;
+    s32 game_mode;
     u8 padC[0x1C - 0xC];
-    s32 x1C;
-    s32 x20;
+    s32 winning_team;
+    s32 winning_slot;
     u8 pad24[0x500 - 0x24];
-    s32 x500[10];
+    s32 team[10];
     s16 h528[10][9];
     s16 h5DC[10][9];
     s16 h690[10];
@@ -24,19 +24,19 @@ typedef struct G {
     u8 pad7A8[0x860 - 0x7A8];
     s16 h860[10];
     s16 h874[10];
-} G;
+} MatchResults;
 
-typedef struct Prof {
+typedef struct OnlineSession {
     u8 pad0[0x164];
     s32 x164[5];
     s32 x178;
-} Prof;
+} OnlineSession;
 
-extern G match_results;
-extern Prof D_001721E0;
+extern MatchResults match_results;
+extern OnlineSession online_session_state_pal;
 extern s32 mp_stats_mode_block_index(s32);
-extern s32 func_L00_0077FF00(s32);
-extern s32 func_L00_00780170(s32 *);
+extern s32 mp_skill_slot_in_use(s32);
+extern s32 mp_skill_average_rating(s32 *);
 
 /* Folds the finished match into a player's lifetime, mode and weapon stats and the clan totals,
    then caches the mode ratings and overall rating in the net state. stats[5] becomes the
@@ -52,18 +52,18 @@ void mp_skill_update_player(s32 *stats, s32 *clan_stats, s32 slot, f32 rating) {
     s32 *q;
     f32 disconnect_pct;
 
-    my_team = match_results.x500[slot];
+    my_team = match_results.team[slot];
     won = 0;
     lost = 0;
-    if (match_results.x1C != -1) {
-        if (match_results.x1C == my_team) {
+    if (match_results.winning_team != -1) {
+        if (match_results.winning_team == my_team) {
             won = 1;
         } else {
             lost = 1;
         }
     }
-    if (match_results.x20 != -1) {
-        if (match_results.x20 == slot) {
+    if (match_results.winning_slot != -1) {
+        if (match_results.winning_slot == slot) {
             won = 1;
         } else {
             lost = 1;
@@ -86,11 +86,11 @@ void mp_skill_update_player(s32 *stats, s32 *clan_stats, s32 slot, f32 rating) {
     } else {
         stats[5] = 0;
     }
-    mode_index = mp_stats_mode_block_index(match_results.x8);
+    mode_index = mp_stats_mode_block_index(match_results.game_mode);
     clan_stats[2] += won;
     clan_stats[3] += lost;
     for (j = 0; j < 10; j++) {
-        if (func_L00_0077FF00(j) != 0 && match_results.x500[j] == my_team) {
+        if (mp_skill_slot_in_use(j) != 0 && match_results.team[j] == my_team) {
             clan_stats[0] += match_results.h6A4[j];
             clan_stats[1] += match_results.h6B8[j];
         }
@@ -102,7 +102,7 @@ void mp_skill_update_player(s32 *stats, s32 *clan_stats, s32 slot, f32 rating) {
     p[3]++;
     p[4] += match_results.h6A4[slot];
     p[5] += match_results.h6B8[slot];
-    switch (match_results.x8) {
+    switch (match_results.game_mode) {
     case 0:
         stats[0x17] += match_results.b71C[slot];
         break;
@@ -127,9 +127,9 @@ void mp_skill_update_player(s32 *stats, s32 *clan_stats, s32 slot, f32 rating) {
     stats[0x49] += match_results.h528[slot][8];
     stats[0x4A] += match_results.h5DC[slot][8];
     stats[0x46] += match_results.h690[slot];
-    stats[2] = func_L00_00780170(stats);
+    stats[2] = mp_skill_average_rating(stats);
     for (j = 0; j < 5; j++) {
-        D_001721E0.x164[j] = stats[mp_stats_mode_block_index(j)];
+        online_session_state_pal.x164[j] = stats[mp_stats_mode_block_index(j)];
     }
-    D_001721E0.x178 = stats[2];
+    online_session_state_pal.x178 = stats[2];
 }

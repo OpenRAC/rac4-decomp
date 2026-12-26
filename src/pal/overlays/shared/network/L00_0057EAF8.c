@@ -16,7 +16,7 @@ typedef struct {
     Moby *target;
     s16 f9C;
     s16 f9E;
-} Vars;
+} ShotNetVars;
 
 typedef struct {
     Moby *held;
@@ -65,9 +65,9 @@ typedef struct {
 } Event;
 
 extern Player *hero_by_player[];
-extern Moby *func_0041ACB8(u32, u32);
+extern Moby *mine_find_by_id(u32, u32);
 extern Handle *guber_find_by_id(s32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q from, vu0_q to)
@@ -83,7 +83,7 @@ void func_L00_0057EAF8(Event *event)
     u32 player = event->id >> 16;
     u32 index = event->id & 0xFFFF;
     Moby *moby;
-    Vars *vars;
+    ShotNetVars *vars;
     Moby *target;
     Handle *handle;
     Player *hero;
@@ -109,7 +109,7 @@ void func_L00_0057EAF8(Event *event)
         }
         return;
     }
-    moby = func_0041ACB8(player, index);
+    moby = mine_find_by_id(player, index);
     if (moby == 0) {
         return;
     }
@@ -146,7 +146,7 @@ void func_L00_0057EAF8(Event *event)
             vars->f9C = 0x1F4;
         } else {
             moby->state |= 0x10;
-            func_004E2EF0(0, 0, moby);
+            sound_play_moby_pal(0, 0, moby);
             vars->f84 = 0;
             vars->target = target;
             vars->f9C = 0x1F4;

@@ -14,7 +14,7 @@ struct Type2 {
 };
 struct Hero {
     char _p0[0x2EFC];
-    Type2 *f2EFC;
+    Type2 *view_camera;
 };
 
 s32 func_00420988(s32);
@@ -22,5 +22,5 @@ s32 func_00420988(s32);
 /* Returns 1 when the table entry indexed by the value at 0x94 of the record at 0x50 of the
    hero's 0x2EFC object is nonzero. */
 s32 func_00527430(Hero *hero) {
-    return func_00420988(hero->f2EFC->f50->f94) != 0;
+    return func_00420988(hero->view_camera->f50->f94) != 0;
 }

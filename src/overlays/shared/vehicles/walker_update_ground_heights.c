@@ -5,10 +5,10 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 extern f32 angle_sub(f32, f32);
 extern void walker_raise_body(u8 *, u8 *, f32);
-extern s32 func_L01_004F3220(s32);
+extern s32 walker_surface_is_safe(s32);
 
 typedef struct {
     f32 x, y, z, w;
@@ -26,9 +26,9 @@ typedef struct {
     char pad2C[0x9C];
     s16 foot_surface[4];
     char padD0[0x110];
-    Vec f1E0[4];
+    Vec hip_offsets[4];
     char pad220[0x50];
-    Vec f270[4];
+    Vec foot_points[4];
     u8 foot_planted[4];
     char pad2B4[0x10];
     s8 f2C4[4];
@@ -78,7 +78,7 @@ void walker_update_ground_heights(u8 *moby, Legs *legs) {
 
     contact_sum = vu0_zero_r();
     for (i = 0; i < 4; i++) {
-        vu0_q point = *(vu0_q *)&legs->f270[i];
+        vu0_q point = *(vu0_q *)&legs->foot_points[i];
         vu0_q hip;
         vu0_q away;
         f32 distance;
@@ -86,15 +86,15 @@ void walker_update_ground_heights(u8 *moby, Legs *legs) {
         if (legs->f2C8[i] != 0.0f) {
             foot_sum = vu0_sub_z(foot_sum, vu0_float_x(legs->fC - third_side(legs->f4, legs->f8, legs->f28 - legs->f2C8[i])));
         }
-        hip = vu0_turn_point(*(vu0_q *)&legs->f1E0[i], (vu0_q *)(moby + 0xC0), *(vu0_q *)(moby + 0x10));
+        hip = vu0_turn_point(*(vu0_q *)&legs->hip_offsets[i], (vu0_q *)(moby + 0xC0), *(vu0_q *)(moby + 0x10));
         point = vu0_sub_xyz(point, hip);
         away = vu0_copy(point);
         distance = length_xyz(away);
         if (distance < 1.6f) {
             s32 vf15;
-            f32 drop = vec_z(hip) - vu0_lane_z(*(vu0_q *)&legs->f270[i]);
+            f32 drop = vec_z(hip) - vu0_lane_z(*(vu0_q *)&legs->foot_points[i]);
             f32 reach = 1.6f;
-            f32 angle = angle_sub(1.5707964f, func_00453958(length_xy(away) / reach));
+            f32 angle = angle_sub(1.5707964f, fast_asin(length_xy(away) / reach));
             f32 near;
             f32 span;
             f32 height;
@@ -110,9 +110,9 @@ void walker_update_ground_heights(u8 *moby, Legs *legs) {
             }
         }
         if (legs->foot_planted[i] != 0 || legs->f2C4[i] >= 0) {
-            if (func_L01_004F3220(legs->foot_surface[i]) != 0) {
+            if (walker_surface_is_safe(legs->foot_surface[i]) != 0) {
                 count++;
-                contact_sum = vu0_add_xyz(contact_sum, *(vu0_q *)&legs->f270[i]);
+                contact_sum = vu0_add_xyz(contact_sum, *(vu0_q *)&legs->foot_points[i]);
             }
         }
     }

@@ -9,7 +9,7 @@ s32 hero_action_history_has(const PlayerActionHistory *history, s32 id, s32 max_
     return player_action_history_has_action(history, id, max_age, 0);
 }
 
-s32 func_L00_006CDCC0(const PlayerActionHistory *history, s32 id, s32 maxAge)
+s32 hero_action_history_has_secondary(const PlayerActionHistory *history, s32 id, s32 maxAge)
 {
     return player_action_history_has_action(history, id, maxAge, 1);
 }

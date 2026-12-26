@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
 #include "names/core.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
@@ -77,11 +78,11 @@ struct Ssl {
     SslContext *fDC;
 };
 
-extern s32 func_L00_004FDFE0(void *);
+extern s32 ssl3_setup_buffers(void *);
 extern s32 ssl3_get_record(void *);
-extern void func_L00_004FEF98(void *);
+extern void ssl3_request_renegotiation(void *);
 extern s32 ssl3_check_renegotiation(void *);
-extern s32 func_L00_00505C08(void *);
+extern s32 ssl3_finish_mac(void *);
 extern void ssl_ctx_remove_session(void *, void *);
 extern void *ssl_get_rbio(void *);
 extern void bio_reset_retry_flags(void *);
@@ -90,7 +91,7 @@ extern void err_add_error_data(s32, ...);
 extern s32 libc_sprintf(u8 *, u8 *, ...);
 extern void *libc_memcpy(void *, const void *, unsigned int);
 extern u8 D_004ACBC0[];
-extern u8 D_004ACBC8[];
+extern u8 str_ssl_alert_number[];
 extern s32 ssl3_send_alert(void *, s32, s32);
 
 /* Returns up to len bytes of the requested record type from the connection, handling alerts,
@@ -112,7 +113,7 @@ s32 ssl3_read_bytes(Ssl *ssl, s32 type, s32 buf, s32 len)
     u32 n;
 
     if (ssl->f54->f94 == 0) {
-        if (func_L00_004FDFE0(ssl) == 0) {
+        if (ssl3_setup_buffers(ssl) == 0) {
             return -1;
         }
     }
@@ -166,7 +167,7 @@ start:
             ssl->f30 = save;
         }
         if (SSL_state((Type2 *)ssl) == 3 && !(ssl->f54->flags & 1) && ssl->f54->f114 == 0) {
-            func_L00_004FEF98(ssl);
+            ssl3_request_renegotiation(ssl);
             if (ssl3_check_renegotiation(ssl) != 0) {
                 j = ssl->f20(ssl);
                 if (j < 0) {
@@ -223,7 +224,7 @@ start:
                 ssl->f54->f108 = j;
                 ERR_put_error(0x14, 0x95, j + 0x3E8, 0, 0);
                 libc_sprintf(tmp, D_004ACBC0, j);
-                err_add_error_data(2, D_004ACBC8, tmp);
+                err_add_error_data(2, str_ssl_alert_number, tmp);
                 ssl->f2C |= 2;
                 ssl_ctx_remove_session(ssl->fDC, ssl->fB0);
                 return 0;
@@ -244,7 +245,7 @@ start:
             }
             record->length = 0;
             ssl->f54->f100 = 1;
-            if (func_L00_00505C08(ssl) == 0) {
+            if (ssl3_finish_mac(ssl) == 0) {
                 goto err;
             }
             goto start;
@@ -330,7 +331,7 @@ start:
             record->off = 0;
         }
         if (type == 0x16) {
-            func_L00_004FE1F8((Type2 *)ssl, buf, n);
+            ssl3_update_finished_digests((Type2 *)ssl, buf, n);
         }
         return n;
     }

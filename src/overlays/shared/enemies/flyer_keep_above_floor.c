@@ -27,9 +27,9 @@ typedef struct {
 } PositionObject;
 extern s32 moby_motion_update(u8 *);
 extern void moby_update_tint(u8 *, u8 *);
-extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern s32 func_L01_005B4EB0(void *, s32);
-extern s32 func_L01_00593D50(void *, f32, f32, f32);
+extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 
 static __inline__ s32 below(f32 a, f32 b) {
     s32 r = 1;
@@ -55,7 +55,7 @@ s32 flyer_keep_above_floor(u8 *moby)
     }
     moby_update_tint(moby, NULL);
     if ((self->flags ^ 1) & 1) {
-        func_L00_0061E5D0(moby, 5, -1);
+        recent_weapons_try_add_level(moby, 5, -1);
     }
     do {
         previous = vars->previous;
@@ -70,7 +70,7 @@ s32 flyer_keep_above_floor(u8 *moby)
         vars->previous = self->position;
     }
     func_L01_005B4EB0(moby, 0);
-    func_L01_00593D50(moby, self->field32, vars->field1D4, 0.0f);
+    moby_set_far_drawing(moby, self->field32, vars->field1D4, 0.0f);
     floor = vars->field1D4 + 1.0f;
     if (below(vec_z(self->position), floor)) {
         self->position = vu0_set_z(self->position, vu0_float_x(floor));

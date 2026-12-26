@@ -1,9 +1,10 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce */
 #include "pal/l00_big_integer.h"
+#include "names/pal/levels.h"
 
 /* Signed comparison of two bignums, returning -1, 0 or 1. A null pointer compares as greater
    than a number. */
-s32 func_L00_00538CE0(const PalBigInteger *left, const PalBigInteger *right)
+s32 bn_cmp(const PalBigInteger *left, const PalBigInteger *right)
 {
     s32 greater;
     s32 less;

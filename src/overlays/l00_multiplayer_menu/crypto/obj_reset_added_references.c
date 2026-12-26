@@ -3,20 +3,20 @@
 
 // Clear +0x8 and set bits 0xD of +0x14 in the object at +0x4.
 
-typedef struct Type2 {
+typedef struct AddedObject {
     char _p0[0x8];
-    s32 f8;
+    s32 reference_count;
     char _pC[0x14 - 0xC];
-    s32 f14;
-} Type2;
+    s32 free_flags;
+} AddedObject;
 
-typedef struct Type1 {
+typedef struct AddedObjectEntry {
     char _p0[0x4];
-    Type2 * f4;
-} Type1;
+    AddedObject * f4;
+} AddedObjectEntry;
 
 /* Clears the added object's reference count and marks its strings and data for freeing. */
-void obj_reset_added_references(Type1 *added) {
-    added->f4->f8 = 0;
-    added->f4->f14 |= 0xD;
+void obj_reset_added_references(AddedObjectEntry *added) {
+    added->f4->reference_count = 0;
+    added->f4->free_flags |= 0xD;
 }

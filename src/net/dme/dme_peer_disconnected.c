@@ -7,8 +7,8 @@
 extern void libc_memset(void *, s32, s32);
 extern void dme_reset_client(void *, u32);
 extern s32 dme_count_clients(s32 *arg0, void **arg1);
-extern s32 func_01EA47E8(s32 *table, u32 index);
-extern void *D_00167F30[];
+extern s32 dme_get_client(s32 *table, u32 index);
+extern void *dme_stream_api[];
 extern void *net_object_context[];
 typedef struct { NetAddressWords v; } U64U;
 
@@ -39,7 +39,7 @@ s32 dme_peer_disconnected(void *connection, u32 client) {
         return 0x17;
     }
     {
-        entry = func_01EA47E8((s32 *)connection, client);
+        entry = dme_get_client((s32 *)connection, client);
         local_client = *(void **)((u8 *)connection + 0x400);
         if (entry == 0) {
             pending = *(s32 *)((u8 *)connection + 0x45C);
@@ -63,7 +63,7 @@ s32 dme_peer_disconnected(void *connection, u32 client) {
                             ((void (*)(void *))*(s32 *)((u8 *)connection + 0x448))(blk0);
                         }
                     }
-                    s0 = D_00167F30;
+                    s0 = dme_stream_api;
                     if (s0[0] != NULL && ((s32 (*)(void *))*(void **)((u8 *)s0[0] + 0x18))(connection) != 0 &&
                         *(s32 *)((u8 *)connection + 0x468) != 2) {
                         v = sp44;
@@ -76,7 +76,7 @@ s32 dme_peer_disconnected(void *connection, u32 client) {
                 ((void (*)(void *, u32))*(void **)((u8 *)net_object_context[0] + 0x8))(connection, client);
             }
             if (*(s32 *)((u8 *)local_client + 0x20) != 0 && *(void **)((u8 *)connection + 0x440) != NULL) {
-                func_01EA8C38((u8 *)&sp10[0], ((U64U *)entry)->v);
+                rt_address_format((u8 *)&sp10[0], ((U64U *)entry)->v);
                 libc_memset(blk20, 0, 0x18);
                 k = *(s32 *)((u8 *)entry + 0xC);
                 blk20[2] = (s32)&sp10[0];
@@ -87,7 +87,7 @@ s32 dme_peer_disconnected(void *connection, u32 client) {
                 ((void (*)(void *))*(s32 *)((u8 *)connection + 0x440))(blk20);
             }
             dme_reset_client(connection, client);
-            s0 = D_00167F30;
+            s0 = dme_stream_api;
             if (s0[0] != NULL && ((s32 (*)(void *))*(void **)((u8 *)s0[0] + 0x18))(connection) != 0) {
                 sp48 = 0;
                 dme_count_clients(&sp48, (void **)connection);
@@ -118,7 +118,7 @@ s32 dme_peer_disconnected(void *connection, u32 client) {
                             ((void (*)(void *))*(s32 *)((u8 *)connection + 0x448))(blk0);
                         }
                     }
-                    s0 = D_00167F30;
+                    s0 = dme_stream_api;
                     if (s0[0] != NULL && ((s32 (*)(void *))*(void **)((u8 *)s0[0] + 0x18))(connection) != 0 &&
                         *(s32 *)((u8 *)connection + 0x468) != 2) {
                         v = sp4C;

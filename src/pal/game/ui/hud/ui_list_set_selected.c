@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 unknown0[12];
@@ -19,11 +20,11 @@ typedef struct {
     u32 flags;
 } List;
 
-extern void func_004A2048(List *);
+extern void ui_list_select_next(List *);
 
 /* Selects a row, clamped to the row count, marking the old and new rows for redraw, then
    validates the selection. */
-void func_004A1F78(List *list, s32 index)
+void ui_list_set_selected(List *list, s32 index)
 {
     s32 last;
 
@@ -43,7 +44,7 @@ void func_004A1F78(List *list, s32 index)
         }
         if (list->selected >= 0 && list->validate != 0 &&
             list->validate(list->selected) == 0) {
-            func_004A2048(list);
+            ui_list_select_next(list);
         }
     }
 }

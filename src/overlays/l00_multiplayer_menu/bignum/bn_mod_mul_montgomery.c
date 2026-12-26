@@ -4,7 +4,7 @@
 
 extern void bn_fix_top(void *p);
 extern int bn_expand(int a1, int a2);
-extern void func_L00_00538F08(s64 *dst, s64 *a, s32 na, s64 *b, s32 nb);
+extern void bn_mul_normal(s64 *dst, s64 *a, s32 na, s64 *b, s32 nb);
 extern void bn_sqr_normal(u64 *r, u64 *a, s32 n, u64 *t);
 extern void bn_mont_reduce_words(u64 *r, u64 *a, u64 *m, s32 n, u64 n0);
 
@@ -40,7 +40,7 @@ s32 BN_mod_mul_montgomery(void *result, void *a, void *b, void *mont, s32 *ctx) 
         }
         bn_sqr_normal(*(u64 **)product, *(u64 **)a, ((s32 *)a)[1], *(u64 **)scratch);
     } else {
-        func_L00_00538F08(*(s64 **)product, *(s64 **)a, ((s32 *)a)[1], *(s64 **)b, ((s32 *)b)[1]);
+        bn_mul_normal(*(s64 **)product, *(s64 **)a, ((s32 *)a)[1], *(s64 **)b, ((s32 *)b)[1]);
     }
     for (var = ((s32 *)a)[1] + ((s32 *)b)[1]; var < words * 2; var++) {
         (*(u64 **)product)[var] = 0;

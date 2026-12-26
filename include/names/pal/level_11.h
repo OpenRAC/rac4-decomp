@@ -2,7 +2,29 @@
 #ifndef NAMES_PAL_LEVEL_11_H
 #define NAMES_PAL_LEVEL_11_H
 
+#define cup_list_saved_selection D_0021F2A4
 #define meteor_list_head D_00220F50
+#define meteor_queue_last_frame D_00220F54
 #define throw_gravity_l01 D_002211A0
+#define draw_callbacks D_0022251C
+#define quad_corners D_00222590
+#define quad_colors D_00222594__pal
+#define quad_colors_l11 D_L11_00222594
+#define zero_vector D_002225D0
+#define cup_list_widgets D_00222C20
+#define camera_view_axes D_0022CD20
+#define texture_bank_gs_registers D_L11_002664E0
+#define cup_list_menus D_0032FDD8
+#define cup_list_entries D_00330030
+#define hero_list_l11 D_L11_00362B38
+#define score_state_block D_L11_0038B500
+#define score_ready_row_points D_L11_0038BB4C
+#define meteor_trail_style D_0039C8A8
+#define meteor_trail_style_l11 D_L11_0039C8A8
+#define lightning_rod_arc_style D_0039C990
+#define sweeping_arc_style D_0039C9F0
+#define billboard_corner_offsets D_003A4CB0
+#define quad_texcoord_sets D_003A4CF0
+#define meteor_impact_trail_template D_003A6320
 
 #endif

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_004E0638();                                  /* extern */
+void sound_system_init();                                  /* extern */
 
-/* Calls func_004E0638 and returns 1. */
+/* Calls `sound_system_init` and returns 1. */
 s32 func_00460158(void) {
-    func_004E0638();
+    sound_system_init();
     return 1;
 }

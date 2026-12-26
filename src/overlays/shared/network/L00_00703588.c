@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/net.h"
 #include "names/resident_data.h"
@@ -10,7 +11,7 @@ typedef struct {
     u8 x250;
     u8 pad251[0x258 - 0x251];
     s32 x258;
-} Profile;
+} OnlineSessionState;
 
 typedef struct {
     s32 x0;
@@ -19,27 +20,27 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2F28];
-    Link *x2F28;
+    Link *net_player;
 } Player;
 
 typedef struct {
     u8 b[0xC0];
 } Rec;
 
-extern Profile online_session_state;
+extern OnlineSessionState online_session_state;
 extern s32 *hero_count_ptr;
 extern u8 *match_setup;
 extern s32 D_0021E734;
-extern u8 D_00171D38[];
-extern Rec D_002121A0[];
-extern u8 D_002124F0[];
+extern u8 game_settings[];
+extern Rec local_player_create_requests[];
+extern u8 local_match_setup[];
 
 extern void copy_aligned(void *, const void *, s32);
 extern Player *local_hero_get(s32);
-extern void func_0015C750(s32);
-extern void func_0015B370(void);
+extern void net_retained_client_set(s32);
+extern void net_leave_game(void);
 extern void dme_update(void);
-extern void func_0015C760(void);
+extern void net_retained_client_clear(void);
 
 /* If the message names the local client (`online_session_state` +0x10), copies each player record and the
    session settings into local buffers, runs a short sequence of network calls and points the
@@ -62,24 +63,24 @@ s32 func_L00_00703588(s32 a0, s32 a1, s32 a2, void *message) {
     }
     if (client_index == online_session_state.f10) {
         D_0021E734 = 1;
-        D_00171D38[5] = 0;
+        game_settings[5] = 0;
         for (j = 0; j < *hero_count_ptr; j++) {
             p = local_hero_get(j);
-            if (p != 0 && (l = p->x2F28) != 0 && l->x4 != 0) {
-                copy_aligned(&D_002121A0[j], l->x4, 0xC0);
+            if (p != 0 && (l = p->net_player) != 0 && l->x4 != 0) {
+                copy_aligned(&local_player_create_requests[j], l->x4, 0xC0);
             }
         }
-        copy_aligned(D_002124F0, match_setup, 0x1C4);
-        match_setup = D_002124F0;
-        func_0015C750(online_session_state.f10);
-        func_0015B370();
+        copy_aligned(local_match_setup, match_setup, 0x1C4);
+        match_setup = local_match_setup;
+        net_retained_client_set(online_session_state.f10);
+        net_leave_game();
         dme_update();
-        func_0015C760();
+        net_retained_client_clear();
         online_session_state.x250 = online_session_state.x258 = 1;
         for (i = 0; i < *hero_count_ptr; i++) {
             p = local_hero_get(i);
-            if (p != 0 && (l = p->x2F28) != 0) {
-                l->x4 = &D_002121A0[i];
+            if (p != 0 && (l = p->net_player) != 0) {
+                l->x4 = &local_player_create_requests[i];
             }
         }
     }

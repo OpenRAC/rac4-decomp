@@ -3,25 +3,26 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q tail_position;
     vu0_q f10;
-    vu0_q f20;
+    vu0_q direction;
     u8 p30[4];
-    f32 f34;
-    f32 f38;
-    f32 f3C;
-} Vars;
+    f32 length;
+    f32 age_frames;
+    f32 damage;
+} PulseShotVars;
 
 typedef struct Moby {
     u8 p0[0x10];
     vu0_q pos;
     u8 p20[0xAC - 0x20];
-    Vars *vars;
+    PulseShotVars *vars;
     u8 pB0[0xB8 - 0xB0];
     struct Moby *owner;
-    s16 fBC;
+    s16 class_id;
     u8 fBE;
 } Moby;
 
@@ -34,7 +35,7 @@ typedef struct {
     s16 f1A;
     f32 f1C;
     s32 f20[4];
-} Damage;
+} DamageRecord;
 
 typedef struct {
     u8 p0[0x18];
@@ -48,13 +49,13 @@ extern s32 D_00222B50;
 extern s32 draw_callbacks;
 
 extern f32 rand_angle(void);
-extern u8 *func_00492EC8(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern void func_004742B0(Damage *, Moby *, s32, f32, vu0_q);
-extern void func_00436A38(Moby *, Damage *);
+extern u8 *particle_spawn_fading_ember(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern void damage_record_init(DamageRecord *, Moby *, s32, f32, vu0_q);
+extern void weapon_mod_add_damage_flags(Moby *, DamageRecord *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void callback_list_append(void *, void (*)(void *), void *);
-extern void func_L01_0041F700(vu0_q *, s32);
-extern void func_L01_0041F1A8(void *);
+extern void pulse_hit_effect_spawn(vu0_q *, s32);
+extern void pulse_beam_draw_callback(void *);
 extern void func_L00_005D5EB0(vu0_q *);
 extern void moby_delete(void *);
 
@@ -69,35 +70,35 @@ static inline f32 distance_xy(vu0_q a, vu0_q b) {
    catches up, the damage fades from frame 32, and at frame 38 it is removed.
    The second pair of braces round each record lets the later slots of the stack reuse its place. */
 void func_L01_0041EB38(Moby *pulse) {
-    Vars *vars = pulse->vars;
-    f32 damage = vars->f3C;
+    PulseShotVars *vars = pulse->vars;
+    f32 damage = vars->damage;
     vu0_q previous, velocity, step;
 
-    vars->f38 += 1.0f;
-    if (vars->f38 > 32.0f) {
-        damage *= 1.0f - (vars->f38 - 32.0f) / 6.0f;
+    vars->age_frames += 1.0f;
+    if (vars->age_frames > 32.0f) {
+        damage *= 1.0f - (vars->age_frames - 32.0f) / 6.0f;
     }
-    if (vars->f38 > 2.0f) {
+    if (vars->age_frames > 2.0f) {
         previous = vars->f10;
     } else {
-        previous = vars->f0;
+        previous = vars->tail_position;
     }
-    func_00492EC8(&vars->f10, &D_00222B50, 4, 0x60, 0xFF1010, (s32)rand_angle(), 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
-    if (vars->f38 < 15.0f) {
-        vars->f34 += 0.41666669f;
-        vars->f10 = vu0_resize_at(&vars->f20, vars->f34);
-        velocity = vu0_resize_at(&vars->f20, 0.06666667f);
+    particle_spawn_fading_ember(&vars->f10, &D_00222B50, 4, 0x60, 0xFF1010, (s32)rand_angle(), 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+    if (vars->age_frames < 15.0f) {
+        vars->length += 0.41666669f;
+        vars->f10 = vu0_resize_at(&vars->direction, vars->length);
+        velocity = vu0_resize_at(&vars->direction, 0.06666667f);
         {
             {
-                Damage record;
+                DamageRecord record;
 
-                func_004742B0(&record, pulse, 0x800, damage, velocity);
+                damage_record_init(&record, pulse, 0x800, damage, velocity);
                 record.f10 = pulse;
-                record.f1A = pulse->fBC;
-                func_00436A38(pulse, &record);
-                vars->f10 = vu0_add_xyz(vars->f0, vars->f10);
+                record.f1A = pulse->class_id;
+                weapon_mod_add_damage_flags(pulse, &record);
+                vars->f10 = vu0_add_xyz(vars->tail_position, vars->f10);
                 /* A point behind the head, which nothing reads. */
-                vu0_resize_at(&vars->f20, -0.41666669f);
+                vu0_resize_at(&vars->direction, -0.41666669f);
                 if (coll_test_line(&vars->f10, &previous, 0x1000, pulse->owner, &record)) {
                     Hit *hit = &trace_result;
 
@@ -106,7 +107,7 @@ void func_L01_0041EB38(Moby *pulse) {
 
                         vars->f10 = *point;
                         if (!(pulse->fBE & 4)) {
-                            func_L01_0041F700(point, 0x14);
+                            pulse_hit_effect_spawn(point, 0x14);
                             pulse->fBE |= 4;
                         }
                         moby_delete(pulse);
@@ -115,42 +116,42 @@ void func_L01_0041EB38(Moby *pulse) {
                 }
             }
         }
-        callback_list_append(&draw_callbacks, func_L01_0041F1A8, pulse);
-    } else if (vars->f38 < 38.0f) {
-        if (0.41666669f < distance_xy(vars->f10, vars->f0)) {
-            vars->f34 += 0.41666669f;
-            vars->f10 = vu0_resize_at(&vars->f20, vars->f34);
-            velocity = vu0_resize_at(&vars->f20, 0.06666667f);
+        callback_list_append(&draw_callbacks, pulse_beam_draw_callback, pulse);
+    } else if (vars->age_frames < 38.0f) {
+        if (0.41666669f < distance_xy(vars->f10, vars->tail_position)) {
+            vars->length += 0.41666669f;
+            vars->f10 = vu0_resize_at(&vars->direction, vars->length);
+            velocity = vu0_resize_at(&vars->direction, 0.06666667f);
             {
                 {
-                    Damage record;
+                    DamageRecord record;
 
-                    func_004742B0(&record, pulse, 0x800, damage, velocity);
-                    record.f1A = pulse->fBC;
-                    func_00436A38(pulse, &record);
-                    vars->f10 = vu0_add_xyz(vars->f0, vars->f10);
+                    damage_record_init(&record, pulse, 0x800, damage, velocity);
+                    record.f1A = pulse->class_id;
+                    weapon_mod_add_damage_flags(pulse, &record);
+                    vars->f10 = vu0_add_xyz(vars->tail_position, vars->f10);
                     /* A point behind the head, which nothing reads. */
-                    vu0_resize_at(&vars->f20, -0.41666669f);
+                    vu0_resize_at(&vars->direction, -0.41666669f);
                     if (coll_test_line(&vars->f10, &previous, 0x1000, pulse, &record)) {
                         Hit *hit = &trace_result;
 
-                        if (hit->f18 != pulse->owner && (hit->f18 == 0 || hit->f18->fBC != 0x1625)) {
+                        if (hit->f18 != pulse->owner && (hit->f18 == 0 || hit->f18->class_id != 0x1625)) {
                             vu0_q *point = &hit->f20;
 
                             vars->f10 = *point;
                             if (!(pulse->fBE & 4)) {
-                                func_L01_0041F700(point, 0x14);
+                                pulse_hit_effect_spawn(point, 0x14);
                                 pulse->fBE |= 4;
                             }
                             moby_delete(pulse);
                             return;
                         }
                     }
-                    step = vu0_resize_at(&vars->f20, 0.8333334f);
-                    vars->f0 = vu0_add_xyz(vars->f0, step);
+                    step = vu0_resize_at(&vars->direction, 0.8333334f);
+                    vars->tail_position = vu0_add_xyz(vars->tail_position, step);
                 }
             }
-            callback_list_append(&draw_callbacks, func_L01_0041F1A8, pulse);
+            callback_list_append(&draw_callbacks, pulse_beam_draw_callback, pulse);
         }
     } else {
         func_L00_005D5EB0(&vars->f10);

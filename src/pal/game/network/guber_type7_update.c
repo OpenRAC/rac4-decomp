@@ -1,10 +1,11 @@
 #include "common.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
 #include "names/pal/resident_data.h"
 
-extern u8 D_001721E0[];
+extern u8 online_session_state_pal[];
 s32 D_00220E80 = 0;
-f32 D_00220E84 = 0;
+f32 guber_control_hand_over_distance = 0;
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count;
 
@@ -16,7 +17,7 @@ extern void guber_type7_send_hand_over(u8 *, s32, s32, s32);
 
 /* Per-frame update of a type-7 guber: runs its class callback and, on the deciding client, asks
    for the closest player and sends a grant, hand-over or release of control. */
-void func_005412B0(u8 *guber) {
+void guber_type7_update(u8 *guber) {
     f32 distances[2];
     s32 closest;
     s32 ok;
@@ -31,7 +32,7 @@ void func_005412B0(u8 *guber) {
     if (guber[0x2C] == 0 || *(s32 *)(guber + 8) == 2) {
         return;
     }
-    net = D_001721E0;
+    net = online_session_state_pal;
     if (D_00220E80 + 3000 >= *(s32 *)(net + 0x218)) {
         return;
     }
@@ -71,9 +72,9 @@ void func_005412B0(u8 *guber) {
     if (*(s32 *)(guber + 0x48) == closest || *(s32 *)(guber + 0x48) == -1 || closest == -1) {
         return;
     }
-    if (distances[1] > D_00220E84) {
-        if (distances[0] < D_00220E84 || distances[0] < distances[1] * 0.5f) {
-            guber_type7_send_hand_over(guber, closest, guber[0x51], D_001721E0[0x10]);
+    if (distances[1] > guber_control_hand_over_distance) {
+        if (distances[0] < guber_control_hand_over_distance || distances[0] < distances[1] * 0.5f) {
+            guber_type7_send_hand_over(guber, closest, guber[0x51], online_session_state_pal[0x10]);
             *(s32 *)(guber + 0x4C) = *(s32 *)(guber + 0x48);
             *(s32 *)(guber + 0x48) = closest;
             guber[0x51]++;

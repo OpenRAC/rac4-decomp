@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/level_00.h"
 
 void func_L00_00764D88();
-extern s32 D_00221748[];
+extern s32 str_err_bad_weapon[];
 s32 D_00221758 = 0;
 
-/* returns entry arg0 of the table at D_00221758 when arg0 is below 8, else the address of D_00221748 */
+/* returns entry arg0 of the table at D_00221758 when arg0 is below 8, else the address of `str_err_bad_weapon` */
 s32 func_L00_00764DD8(s32 arg0) {
     s32 result;
 
@@ -14,7 +15,7 @@ s32 func_L00_00764DD8(s32 arg0) {
     if (arg0 < 8) {
         result = *(s32 *)((arg0 * 4) + (u32)&D_00221758);
     } else {
-        result = (s32)D_00221748;
+        result = (s32)str_err_bad_weapon;
     }
     return result;
 }

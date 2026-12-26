@@ -4,17 +4,17 @@
 #include "names/pal/levels.h"
 
 typedef struct { s32 f0; void *f4; s32 f8; s32 fC; s32 f10; } Type1;
-extern Type1 *func_L00_00508528__pal(s32);
-extern void *func_L00_004FB200(void *, s32, s32);
+extern Type1 *sk_new(s32);
+extern void *crypto_realloc(void *, s32, s32);
 extern void libc_memcpy(void *, void *, s32);
 
 /* Clones a word list: allocates a new header, resizes its buffer, copies the words and the remaining fields. */
 Type1 *sk_dup(Type1 *stack) {
-    Type1 *dst = func_L00_00508528__pal(stack->f10);
+    Type1 *dst = sk_new(stack->f10);
     void *buf;
 
     if (dst != 0) {
-        buf = func_L00_004FB200(dst->f4, stack->fC << 2, 0);
+        buf = crypto_realloc(dst->f4, stack->fC << 2, 0);
         if (buf != 0) {
             dst->f4 = buf;
             dst->f0 = stack->f0;

@@ -22,8 +22,8 @@ typedef struct {
 
 extern Manager gui_manager[];
 u32 gui_element_type = 1;
-extern Manager *func_005010E0(void);
-extern Object *func_005005E8(void *, u32);
+extern Manager *gui_manager_init(void);
+extern Object *gui_page_find_element(void *, u32);
 extern s32 gui_group_insert_at(Container *, u32, s32);
 
 static inline Manager *manager(void)
@@ -31,7 +31,7 @@ static inline Manager *manager(void)
     Manager *p = gui_manager;
     if (p->table)
         return p;
-    return func_005010E0();
+    return gui_manager_init();
 }
 static inline Object *valid(Object *p)
 {
@@ -46,7 +46,7 @@ static inline Object *lookup(u32 id)
     void *table = NULL;
     if (state)
         table = *(void **)((u32)state + ((u32) * (s32 *)(state + 0x14) << 2));
-    return valid(func_005005E8(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 
 /* Finds the element with the third key among a group's children and inserts the child key at its

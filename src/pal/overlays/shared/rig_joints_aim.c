@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef union {
@@ -69,14 +70,14 @@ typedef struct {
     vu0_q muzzle;
 } Vars;
 
-extern s32 func_00453CE8(s32 *);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern void func_0046D258(Moby *, s32, vu0_q *);
-extern void func_00477680__pal(vu0_q *, f32 *);
+extern s32 timer_tick_pal(s32 *);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
+extern void matrix_get_euler_angles_pal(vu0_q *, f32 *);
 extern void rig_joint_angles_clamp(Moby *, Vars *, Gun *, f32 *);
-extern s32 func_L01_0056E308(void *);
-extern void func_L01_00595F38(Moby *, s32);
+extern s32 spawn_wave_is_finished(void *);
+extern void moby_set_mode_level(Moby *, s32);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern s32 func_L01_005A72B8(Moby *, vu0_q *);
 
@@ -167,7 +168,7 @@ static __inline__ void turn_rows(vu0_q *out, const vu0_q *in, const vu0_q *by) {
 
 /* Lets the time between two shots run, but not below the delay. */
 static __inline__ void hold_fire(Vars *vars, Config *config) {
-    func_00453CE8(&vars->wait);
+    timer_tick_pal(&vars->wait);
     if (vars->wait < config->delay) {
         vars->wait = config->delay;
     }
@@ -188,7 +189,7 @@ void rig_joints_aim(Moby *moby, Vars *vars) {
     if (config->count == 0) {
         return;
     }
-    forward = direction_of(func_00454328(moby->angle[2], config->heading));
+    forward = direction_of(angle_add_pal(moby->angle[2], config->heading));
     {
         vu0_q diff, toward, spot;
         f32 dist, offset, lift;
@@ -212,9 +213,9 @@ void rig_joints_aim(Moby *moby, Vars *vars) {
         }
         if (moby->substate == 3) {
             hold_fire(vars, config);
-        } else if (func_00453CE8(&vars->wait) && moby->substate != 2) {
-            if (vars->f17C == 0 || vars->f1D0 == NULL || func_L01_0056E308(vars->f1D0) || moby->state == 4) {
-                func_L01_00595F38(moby, 2);
+        } else if (timer_tick_pal(&vars->wait) && moby->substate != 2) {
+            if (vars->f17C == 0 || vars->f1D0 == NULL || spawn_wave_is_finished(vars->f1D0) || moby->state == 4) {
+                moby_set_mode_level(moby, 2);
             }
         }
         dist = length_xy(diff);
@@ -238,13 +239,13 @@ void rig_joints_aim(Moby *moby, Vars *vars) {
             vu0_q way;
 
             slot = &vars->slots[gun->slot];
-            func_0046D258(vars->rider, gun->joint, &point);
+            moby_joint_world_position_pal(vars->rider, gun->joint, &point);
             way = vu0_sub_xyz(spot, point);
-            angle.f[1] = -func_00454208(length_xy(way), vec_z(way));
-            angle.f[2] = func_00454208(vec_x(way), vec_y(way));
+            angle.f[1] = -math_atan2_pal(length_xy(way), vec_z(way));
+            angle.f[2] = math_atan2_pal(vec_x(way), vec_y(way));
             euler_basis(rows, angle.f);
             turn_rows(turned, rows, inverse);
-            func_00477680__pal(turned, slot->angle.f);
+            matrix_get_euler_angles_pal(turned, slot->angle.f);
             rig_joint_angles_clamp(moby, vars, gun, slot->angle.f);
             joint_layer_update(vars->rider, slot, gun->joint, 0.0432f, 0.43200004f);
         }

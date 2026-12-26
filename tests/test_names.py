@@ -9,6 +9,7 @@ import gen_bytematch_names
 import layout
 import names
 
+PARTS_OF = names.parts.__wrapped__
 PARTS = {"us": {"game": {"func_00400000": "hero_update"}, "game_data": {"D_00220000": "hero_health"},
                 "level_01": {"D_00220000": "sky_color"}, "resident_data": {"D_00170000": "save_state"}},
          "pal": {"pal/game": {"func_00400100__pal": "hero_update"}}}
@@ -49,6 +50,18 @@ class NamesTest(unittest.TestCase):
         text = TEXT.replace("func_00400000(\"", "func_00400100__pal(\"")
         self.assertIn('#include "names/pal/game.h"\n', names.named("src/pal/game/00500000.c", text))
         self.assertNotIn("names/", names.named("src/pal/game/00500000.c", TEXT))
+
+    def test_an_overlay_has_data_where_the_game_has_code(self):
+        text = TEXT.replace("extern s32 D_00220000;", "extern s32 D_00220000;\nextern s32 func_00400000[4];")
+        self.assertIn("extern s32 func_00400000[4];", names.named("src/overlays/shared/L01_00500000.c", text))
+        self.assertIn("extern s32 hero_update[4];", names.named("src/game/00500000.c", text))
+
+    def test_a_function_of_the_pal_disc_alone(self):
+        row = dict(symbol="func_00400100__pal", name="hero_reset", tier="descriptive", program="", source="", evidence="")
+        tie = dict(symbol="func_00400100", program="", us_symbol="func_00400100__pal", us_program="")
+        with patch.object(names, "table", lambda: [row]), patch.object(names, "pal_table", lambda: [tie]):
+            self.assertEqual(PARTS_OF("us"), {})
+            self.assertEqual(PARTS_OF("pal"), {"pal/game": {"func_00400100": "hero_reset"}})
 
     def test_an_address_of_another_game(self):
         text = TEXT.replace("Heals.", "From rac3-decomp's func_00400000.")

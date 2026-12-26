@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 /* a texture coordinate */
@@ -41,8 +42,8 @@ typedef struct {
 
 extern Buf quad_corners;
 extern s32 game_frame_count;
-extern vu0_q D_00221B90;
-vu0_q *D_00221BA0 = &D_00221B90;
+extern vu0_q owner_jet_strips_offset;
+vu0_q *owner_jet_strips_offset_ptr = &owner_jet_strips_offset;
 
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern f32 rand_range(f32, f32);
@@ -283,13 +284,13 @@ static __inline__ s32 lesser(s32 a, s32 b) {
 
 /* FAKEMATCH: the disc saves $s4, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its upper half waits
  * in a 4-byte stack slot), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_0048C618(Moby *moby) __attribute__((register_precision(s4, 128)));
+void owner_jet_strips_draw(Moby *moby) __attribute__((register_precision(s4, 128)));
 
 /*
  * Draws four textured strips on the owner's bones (two short ones and two rings). Every second corner is drawn out by a random factor
  * and fades to black. ({ }) around a corner's new value: its address is taken before the value, as on the disc.
  */
-void func_L01_0048C618(Moby *moby) {
+void owner_jet_strips_draw(Moby *moby) {
     Vars *vars = moby->vars;
     vu0_q m0[4];
     vu0_q m1[4];
@@ -319,7 +320,7 @@ void func_L01_0048C618(Moby *moby) {
             quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
             place(&quad_corners.pos[i], m0);
             quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m0[3]);
-            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *owner_jet_strips_offset_ptr);
         }
         gs_set_blend_mode(&quad_corners, 1, 1, 1);
         gs_set_texture(&quad_corners, 0xD);
@@ -342,7 +343,7 @@ void func_L01_0048C618(Moby *moby) {
             quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
             place(&quad_corners.pos[i], m1);
             quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m1[3]);
-            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *owner_jet_strips_offset_ptr);
         }
         gs_set_blend_mode(&quad_corners, 1, 1, 1);
         gs_set_texture(&quad_corners, 0xD);
@@ -370,7 +371,7 @@ void func_L01_0048C618(Moby *moby) {
                 quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
                 place(&quad_corners.pos[i], m2);
                 quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m2[3]);
-                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *owner_jet_strips_offset_ptr);
             }
             gs_set_blend_mode(&quad_corners, 1, 1, 1);
             gs_set_texture(&quad_corners, 0xD);
@@ -396,7 +397,7 @@ void func_L01_0048C618(Moby *moby) {
                 quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
                 place(&quad_corners.pos[i], m2);
                 quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m2[3]);
-                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *owner_jet_strips_offset_ptr);
             }
             gs_set_blend_mode(&quad_corners, 1, 1, 1);
             gs_set_texture(&quad_corners, 0xD);

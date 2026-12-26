@@ -20,7 +20,7 @@ extern void *current_view;
 extern u8 D_L01_00222C10;
 extern struct { u8 pad[0x150]; s16 width, height; } display_settings;
 extern void gs_set_register_cached(u8 *, int, int, int);
-extern void func_0044A540(int, int, int, int, u64);
+extern void draw_screen_rect_pal(int, int, int, int, u64);
 
 /* Draws a full-screen white flash in the current view when the hero of that view is within 15
    units of the moby. */
@@ -38,7 +38,7 @@ void blast_screen_flash_draw(vu0_q *moby_vectors)
             scratch[1] = vu0_sqrt_x(&scratch[0], vu0_reduce_xyz(offset, ones));
             if (vu0_read_x(scratch[1]) < 15.0f) {
                 gs_set_register_cached(&D_L01_00222C10, 0x42, 0x48, 0);
-                func_0044A540(0, display_settings.height, 0, display_settings.width, (s32)(ee_rgb(128, 128, 128) | ee_alpha(128)));
+                draw_screen_rect_pal(0, display_settings.height, 0, display_settings.width, (s32)(ee_rgb(128, 128, 128) | ee_alpha(128)));
             }
         }
     }

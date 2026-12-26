@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/pal/level_00.h"
+#include "names/pal/resident_data.h"
 
 typedef struct NetState {
     u8 pad0[0x10];
@@ -17,7 +18,7 @@ typedef struct Claim {
     s32 time;
 } Claim;
 
-extern NetState D_001721E0;
+extern NetState online_session_state_pal;
 extern Row D_003DE970[];
 extern Claim entry_claims[];
 
@@ -25,7 +26,7 @@ extern Claim entry_claims[];
    in the last 2000 time units, records the claim in one of eight slots and returns its index, or
    -1. */
 s32 func_L00_00571068(void) {
-    s32 *row = D_003DE970[D_001721E0.row_index].v;
+    s32 *row = D_003DE970[online_session_state_pal.row_index].v;
     s32 i;
     s32 j;
 
@@ -35,7 +36,7 @@ s32 func_L00_00571068(void) {
         }
         for (j = 0; j < 8; j++) {
             if (entry_claims[j].entry == i) {
-                if (D_001721E0.time - 2000 < entry_claims[j].time) {
+                if (online_session_state_pal.time - 2000 < entry_claims[j].time) {
                     break;
                 }
                 entry_claims[j].entry = -1;
@@ -47,7 +48,7 @@ s32 func_L00_00571068(void) {
         for (j = 0; j < 8; j++) {
             if (entry_claims[j].entry == -1) {
                 entry_claims[j].entry = i;
-                entry_claims[j].time = D_001721E0.time;
+                entry_claims[j].time = online_session_state_pal.time;
                 break;
             }
         }

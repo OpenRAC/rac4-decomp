@@ -4,7 +4,7 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-typedef struct { s32 f0; s32 f4; } Type1;
+typedef struct { s32 ip; s32 f4; } PlatformOpenAddress;
 
 typedef enum { KIND_0, KIND_1, KIND_2, KIND_3 } Kind;
 typedef struct {
@@ -17,33 +17,33 @@ typedef struct {
 typedef struct {
     s64 f0;
     s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 f14[0x10];
-    s32 f24;
+    s32 socket_type;
+    s32 local_port;
+    u8 remote_address[0x10];
+    s32 remote_port;
     s32 f28[10];
-} Type3;
+} RtSocketCreateRequest;
 
 typedef struct {
     s32 f0[8];
-    s32 f20;
+    s32 local_port;
     s32 f24[10];
-} Type4;
+} RtSocketInfo;
 
 extern s32 rt_network_started[];
-extern u32 D_0016950C[];
+extern u32 rt_random_port_word[];
 extern s32 rt_network_rpc_client[];
 extern s32 rt_network_rpc_packet[];
 extern void *libc_memset(void *, s32, s32);
-extern s32 net_queue_socket_create(void *, void *, s32 *, Type3 *);
+extern s32 net_queue_socket_create(void *, void *, s32 *, RtSocketCreateRequest *);
 extern s32 net_queue_socket_open(void *, void *, s32, s32);
 extern s32 net_queue_socket_close(void *, void *, s32, s32);
 extern s32 net_socket_control(void *, void *, s32, s32, void *, s32);
 extern u32 dme_random_word(void);
-extern void func_01EB4D28(u8 *, u32);
+extern void rt_socket_address_set_ipv4(u8 *, u32);
 
 static __inline__ s32 random_port(void) {
-    u32 *next = &D_0016950C[0];
+    u32 *next = &rt_random_port_word[0];
     *next = dme_random_word();
     return *next % 0xEC77 + 5000;
 }
@@ -55,14 +55,14 @@ static __inline__ s32 wait_time(Type2 *options, s32 timeout) {
 /* Opens a connection of the kind the options name (0 datagram, 1 listening, 2 outgoing, 3 raw) and starts it. The
    ports of datagram connections are random: five are tried. Sets *ready to whether the caller has to wait, *id to the
    connection and *port, for a listening one, to the port it got. Returns 0 or an error code. */
-s32 rt_open_platform_socket(s32 *id, Type1 address, s32 *port, Type2 *options, s32 *ready) {
-    Type3 request;
-    Type4 info;
+s32 rt_open_platform_socket(s32 *id, PlatformOpenAddress address, s32 *port, Type2 *options, s32 *ready) {
+    RtSocketCreateRequest request;
+    RtSocketInfo info;
     s32 connection = 0;
     s32 on;
     s32 n = -1;
     register s32 timeout __asm__("$23") = 10000; /* FAKEMATCH: a pin; global-alloc ranks it one reference behind the address of request, which would get $s7. */
-    s32 host = address.f0;
+    s32 host = address.ip;
     s32 i;
 
     *id = 0;
@@ -79,11 +79,11 @@ s32 rt_open_platform_socket(s32 *id, Type1 address, s32 *port, Type2 *options, s
         if (*port == 0) {
             return 2;
         }
-        request.f10 = random_port();
-        request.fC = 1;
-        request.f24 = *port;
+        request.local_port = random_port();
+        request.socket_type = 1;
+        request.remote_port = *port;
         
-        func_01EB4D28(request.f14, host);
+        rt_socket_address_set_ipv4(request.remote_address, host);
         timeout = wait_time(options, timeout);
     } else if (options->f0 == 1) {
         if (options->f4 <= 0) {
@@ -92,20 +92,20 @@ s32 rt_open_platform_socket(s32 *id, Type1 address, s32 *port, Type2 *options, s
         if (*port != 0) {
             n = *port;
         }
-        request.f10 = n;
+        request.local_port = n;
         request.f0 = options->f4;
-        request.f24 = 0;
-        request.fC = 0;
+        request.remote_port = 0;
+        request.socket_type = 0;
     } else if (options->f0 == 3) {
-        request.f10 = 1;
-        request.fC = 3;
-        request.f24 = 0;
-        func_01EB4D28(request.f14, host);
+        request.local_port = 1;
+        request.socket_type = 3;
+        request.remote_port = 0;
+        rt_socket_address_set_ipv4(request.remote_address, host);
     } else if (options->f0 == 2) {
-        request.fC = 2;
-        request.f10 = *port;
-        request.f24 = 0;
-        func_01EB4D28(request.f14, host);
+        request.socket_type = 2;
+        request.local_port = *port;
+        request.remote_port = 0;
+        rt_socket_address_set_ipv4(request.remote_address, host);
         timeout = 0;
     } else {
         return 4;
@@ -117,7 +117,7 @@ s32 rt_open_platform_socket(s32 *id, Type1 address, s32 *port, Type2 *options, s
         i = 0;
         do {
             i++;
-            request.f10 = random_port();
+            request.local_port = random_port();
             if (net_queue_socket_create(rt_network_rpc_client, rt_network_rpc_packet, &connection, &request) == 0) {
                 goto opened;
             }
@@ -142,7 +142,7 @@ failed:
         if (net_socket_control(rt_network_rpc_client, rt_network_rpc_packet, connection, 1, &info, sizeof(info)) < 0) {
             return 0xC350;
         }
-        *port = info.f20;
+        *port = info.local_port;
     }
     if (options->f0 == 0 && options->f8 == 1) {
         *ready = 0;

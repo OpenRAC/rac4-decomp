@@ -18,7 +18,7 @@ s32 ssl23_read_bytes(PalMenuConnection *connection, u32 length)
         do {
         read:
             connection->f18 = 3;
-            count = func_L00_00516E90__pal(connection->f0C, destination + offset, length - offset);
+            count = bio_read(connection->f0C, destination + offset, length - offset);
             if (count <= 0) {
                 goto error;
             }

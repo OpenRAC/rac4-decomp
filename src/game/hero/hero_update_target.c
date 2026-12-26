@@ -14,7 +14,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     vu0_q pos;
-    u8 f20;
+    u8 state;
     u8 pad21[0xF];
     union {
         u64 mode;
@@ -39,8 +39,8 @@ typedef struct {
 } Hero;
 
 extern s32 current_level;
-extern StatRecord D_001F76C8[];
-extern u32 D_0021DA70;
+extern StatRecord player_action_records[];
+extern u32 play_time_frames;
 
 static __inline__ f32 distance_between(vu0_q from, const vu0_q *to) {
     vu0_q saved[2];
@@ -67,16 +67,16 @@ void hero_update_target(Hero *hero) {
         }
         target = hero->target;
         if (target != 0) {
-            if ((target->f30.mode & (((u64)0x8010) << 29)) != (((u64)0x8000) << 29) || target->f20 == 0xFE ||
-                target->f20 == 0xFD || target->f30.bytes[1] == 0) {
-                StatRecord *records = D_001F76C8;
+            if ((target->f30.mode & (((u64)0x8010) << 29)) != (((u64)0x8000) << 29) || target->state == 0xFE ||
+                target->state == 0xFD || target->f30.bytes[1] == 0) {
+                StatRecord *records = player_action_records;
                 hero->target = 0;
                 record = &records[10];
                 if (records[10].count < 0xFFFF) {
                     records[10].count++;
                 }
-                if (D_0021DA70 > record->best) {
-                    record->best = D_0021DA70;
+                if (play_time_frames > record->best) {
+                    record->best = play_time_frames;
                 }
                 record->flags = record->flags | (1 << ((current_level - 1) % 20)) | 0x80000000;
             }

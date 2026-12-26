@@ -5,7 +5,7 @@
 
 extern f32 *voice_cosine_table;
 extern void voice_find_peak(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
-extern f32 func_00147DE0(f32 value);
+extern f32 voice_fast_log2(f32 value);
 
 /* Boosts or cuts bins 1 through 63 of a log spectrum toward a five-point envelope derived from
    the predictor terms in arg1, then shifts it so that the peak level is unchanged. */
@@ -33,11 +33,11 @@ void voice_adjust_spectrum(f32 *spectrum, f32 *coeff, f32 gain)
     for (i = 0; i < 11; i++) {
         prod *= 1.0f - coeff[i + 1] * coeff[i + 1];
     }
-    base = gain - func_00147DE0(prod) * 0.5f;
+    base = gain - voice_fast_log2(prod) * 0.5f;
     sq = coeff[0] * coeff[0] + 1.0f;
     lin = coeff[0] * -2.0f;
     for (i = 0, j = 0; i < 5; j += 32, i++) {
-        env[i] = base - func_00147DE0(sq + lin * voice_cosine_table[j]) * 0.5f;
+        env[i] = base - voice_fast_log2(sq + lin * voice_cosine_table[j]) * 0.5f;
     }
     for (k = 1; k < 0x40; k++) {
         fraction = (k & 15) * 0.0625f;

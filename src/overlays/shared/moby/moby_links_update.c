@@ -10,7 +10,7 @@ typedef struct Moby {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[4];
-    void *f24;
+    void *class_data;
     u8 pad28[0xC0 - 0x28];
     vu0_q basis[3];
     f32 angle[4];
@@ -53,19 +53,19 @@ typedef struct Link {
     u8 phase;
 } Link;
 
-extern void func_004537D0(void *, const void *, s32);
+extern void mem_copy_quadword_pairs(void *, const void *, s32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern void link_pose_combine(Link *, vu0_q *, vu0_q *);
 extern void matrix_get_euler_angles(vu0_q *, f32 *);
 extern void link_world_position(vu0_q *, Link *, vu0_q *, vu0_q *, vu0_q *);
 extern void moby_update_bounds(Moby *);
-extern void func_L01_0062A428(s32, s32);
+extern void tie_bounds_update(s32, s32);
 extern Moby *moby_array;
-extern Tie *D_00223690;
+extern Tie *level_tie_matrices;
 extern Shrub *D_00223604;
-extern Bounds *D_002235FC;
+extern Bounds *level_shrub_bounds;
 extern s32 game_frame_count;
-extern vu0_q *D_0034BBA0[];
+extern vu0_q *moby_link_bounds_offsets[];
 
 static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
     f32 sc[2];
@@ -167,7 +167,7 @@ void moby_links_update(Moby *source, Link *links) {
         return;
     }
     if (links->copy != 0) {
-        func_004537D0(basis, source->basis, sizeof(basis));
+        mem_copy_quadword_pairs(basis, source->basis, sizeof(basis));
     } else {
         euler_basis(basis, source->angle);
     }
@@ -182,17 +182,17 @@ void moby_links_update(Moby *source, Link *links) {
         case 0: {
             Moby *moby = &moby_array[link->index];
 
-            if (moby->f24 == 0) {
+            if (moby->class_data == 0) {
                 euler_moby(moby, moby->angle);
             }
             link_pose_combine(link, basis, moby->basis);
-            if (moby->f24 == 0) {
+            if (moby->class_data == 0) {
                 angles_of(moby->basis, moby->angle);
             }
             break;
         }
         case 1:
-            link_pose_combine(link, basis, D_00223690[link->index].basis);
+            link_pose_combine(link, basis, level_tie_matrices[link->index].basis);
             break;
         case 2: {
             Shrub *shrub = (Shrub *)(link->index * sizeof(Shrub) + (u32)D_00223604);
@@ -211,7 +211,7 @@ void moby_links_update(Moby *source, Link *links) {
             break;
         }
         case 1: {
-            Tie *tie = &D_00223690[link->index];
+            Tie *tie = &level_tie_matrices[link->index];
 
             link_world_position(&tie->position, link, &position, basis, tie->basis);
             break;
@@ -227,7 +227,7 @@ void moby_links_update(Moby *source, Link *links) {
         case 0: {
             Moby *moby = (Moby *)(link->index * sizeof(Moby) + (u32)moby_array);
 
-            if (moby->f24 != 0) {
+            if (moby->class_data != 0) {
                 moby_update_bounds(moby);
             }
             break;
@@ -244,12 +244,12 @@ void moby_links_update(Moby *source, Link *links) {
             } else {
                 active = 0;
             }
-            func_L01_0062A428(link->index, active);
+            tie_bounds_update(link->index, active);
             break;
         }
         case 2: {
             Shrub *shrub = &D_00223604[link->index];
-            Bounds *bounds = &D_002235FC[link->index];
+            Bounds *bounds = &level_shrub_bounds[link->index];
             f32 scale;
             s32 x, y;
 
@@ -265,7 +265,7 @@ void moby_links_update(Moby *source, Link *links) {
                 y = 0x10000;
             }
             shrub->word.size = y | (x << 16);
-            bounds->center = vu0_turn(*D_0034BBA0[bounds->kind], shrub->basis);
+            bounds->center = vu0_turn(*moby_link_bounds_offsets[bounds->kind], shrub->basis);
             bounds->center = vu0_scale(bounds->center, vu0_float_x(shrub->word.scale));
             bounds->center = vu0_add_xyz(bounds->center, shrub->basis[3]);
             break;

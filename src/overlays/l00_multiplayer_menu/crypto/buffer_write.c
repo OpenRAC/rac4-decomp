@@ -20,29 +20,29 @@ s32 buffer_write(void *bio, u8 *data, s32 len) {
     if (data == 0 || len <= 0) {
         return 0;
     }
-    state = buffered->f20;
-    if (state == 0 || buffered->f24 == 0) {
+    state = buffered->buffer_state;
+    if (state == 0 || buffered->next == 0) {
         return 0;
     }
     bio_reset_retry_flags(buffered);
 loop:
     {
-        space = state->f4 - (state->f18 + state->f1C);
+        space = state->output_size - (state->output_length + state->output_offset);
         if (space >= len) {
-            libc_memcpy(state->f14 + state->f18, data, len);
-            state->f18 += len;
+            libc_memcpy(state->output_data + state->output_length, data, len);
+            state->output_length += len;
             return total + len;
         }
-        if (state->f18 != 0) {
+        if (state->output_length != 0) {
             if (space > 0) {
-                libc_memcpy(state->f14 + state->f18, data, space);
+                libc_memcpy(state->output_data + state->output_length, data, space);
                 data += space;
                 len -= space;
                 total += space;
-                state->f18 += space;
+                state->output_length += space;
             }
             do {
-                written = bio_write(buffered->f24, state->f14 + state->f1C, state->f18);
+                written = bio_write(buffered->next, state->output_data + state->output_offset, state->output_length);
                 if (written <= 0) {
                     bio_copy_next_retry(buffered);
                     if (written < 0) {
@@ -52,16 +52,16 @@ loop:
                         return total;
                     }
                 }
-                state->f1C += written;
-                state->f18 -= written;
-            } while (state->f18 != 0);
+                state->output_offset += written;
+                state->output_length -= written;
+            } while (state->output_length != 0);
         }
-        state->f1C = 0;
-        if (len < state->f4) {
+        state->output_offset = 0;
+        if (len < state->output_size) {
             goto loop;
         }
         do {
-            written = bio_write(buffered->f24, data, len);
+            written = bio_write(buffered->next, data, len);
             if (written <= 0) {
                 bio_copy_next_retry(buffered);
                 if (written < 0) {
@@ -77,7 +77,7 @@ loop:
             if (len == 0) {
                 return total;
             }
-        } while (len >= state->f4);
+        } while (len >= state->output_size);
         goto loop;
     }
 }

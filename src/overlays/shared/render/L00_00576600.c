@@ -3,20 +3,22 @@
 #include "common.h"
 
 #include "pal/render_context.h"
+#include "names/game.h"
+#include "names/level_00.h"
 
 extern PalDrawContext D_00222268;
 
 typedef struct {
-    u32 f00;
-    u32 f04;
+    u32 first_word;
+    u32 second_word;
     u8 f08;
     u8 pad09[3];
     u32 f0C;
     u8 pad10[0x30];
 } PalDrawRecord;
 
-extern void func_004512D0(s32, s32 *, s32, s32, s32);
-extern PalDrawParameters D_L00_004AB3F0;
+extern void effect_pieces_randomize_motion(s32, s32 *, s32, s32, s32);
+extern PalDrawParameters draw_record_pair_preset;
 extern PalDrawParameters D_L01_003A52C8;
 extern PalDrawParameters D_003A6458;
 /* Level 06 and 13 bind different presets from the existing D_003A96F0 symbol. */
@@ -30,18 +32,18 @@ static inline void init_draw_pair(PalDrawRecord *records, const u32 *first, cons
 {
     s32 i;
 
-    func_004512D0((s32)&D_00222268, (s32 *)records, 2, (s32)parameters, 1);
+    effect_pieces_randomize_motion((s32)&D_00222268, (s32 *)records, 2, (s32)parameters, 1);
     for (i = 0; i < 2; i++) {
         records[i].f08 = 0;
         records[i].f0C = 0;
-        records[i].f00 = first[i];
-        records[i].f04 = second[i];
+        records[i].first_word = first[i];
+        records[i].second_word = second[i];
     }
 }
 
-/* Builds a pair of render records from the preset at D_L00_004AB3F0 and stores in each the
+/* Builds a pair of render records from the preset at `draw_record_pair_preset` and stores in each the
    matching word of first and second. */
 void func_L00_00576600(void *records, void *first_words, void *second_words)
 {
-    init_draw_pair(records, first_words, second_words, &D_L00_004AB3F0);
+    init_draw_pair(records, first_words, second_words, &draw_record_pair_preset);
 }

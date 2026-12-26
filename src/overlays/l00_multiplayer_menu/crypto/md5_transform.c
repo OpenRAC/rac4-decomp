@@ -5,7 +5,7 @@
 
 extern unsigned int md5_round_constants[];
 extern unsigned char md5_word_order[];
-extern int D_004AD3F8[];
+extern int md5_endian_probe[];
 
 /* Runs the four MD5 rounds on one 64-byte block and adds the result to the four state words.
    Swaps the block's bytes first if the endianness probe calls for it. */
@@ -23,7 +23,7 @@ void md5_transform(unsigned int *state, unsigned int *block)
     b = state[1];
     c = state[2];
     d = state[3];
-    if (D_004AD3F8[0] != *(unsigned char *)D_004AD3F8) {
+    if (md5_endian_probe[0] != *(unsigned char *)md5_endian_probe) {
         p = block;
         for (i = 0; i < 16; i++) {
             v = *p;

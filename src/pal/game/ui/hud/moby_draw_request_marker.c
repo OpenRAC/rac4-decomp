@@ -13,7 +13,7 @@ typedef struct {
     u8 fA;
     u8 padB;
     s32 place;
-} Request;
+} CommandRequest;
 
 typedef struct {
     s32 texture;
@@ -34,16 +34,16 @@ extern struct {
 } D_L00_00222354;
 extern Place *D_L01_00222EA0;
 extern s32 game_frame_count;
-extern vu0_q D_00229CE0[3];
+extern vu0_q camera_view_axes[3];
 extern Info notice_types[];
-extern vu0_q D_003CFFF0[];
-extern u8 D_003D0030[];
-extern Request *func_0047C950(Moby *);
+extern vu0_q billboard_corner_offsets[];
+extern u8 billboard_texture_coords[];
+extern CommandRequest *moby_get_command_request(Moby *);
 extern f32 math_sin(f32);
-extern void func_0044DC78(void *, s32, s32);
+extern void gs_set_texture_by_lookup(void *, s32, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
-extern void func_0044E158(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 
 /* An entry of a table of texture coordinates. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -68,9 +68,9 @@ static __inline__ void put_at(vu0_q *out, const vu0_q *v, const vu0_q *m) {
 
 /* Makes the matrix of a sprite in the plane of the screen. */
 static __inline__ void place_flat(const vu0_q *at, f32 size, f32 depth, vu0_q *m) {
-    vu0_q view = D_00229CE0[0];
-    vu0_q side = D_00229CE0[1];
-    vu0_q up = D_00229CE0[2];
+    vu0_q view = camera_view_axes[0];
+    vu0_q side = camera_view_axes[1];
+    vu0_q up = camera_view_axes[2];
     vu0_q base;
 
     side = vu0_scale_xyz(side, vu0_float_x(size));
@@ -88,7 +88,7 @@ static __inline__ void raise(vu0_q *point) {
 
 /* Draws the pulsing mark over the place that a moby is asked to go to. */
 void moby_draw_request_marker(Moby *moby) {
-    Request *request = func_0047C950(moby);
+    CommandRequest *request = moby_get_command_request(moby);
     s32 texture, color;
     f32 alpha;
     vu0_q point;
@@ -107,16 +107,16 @@ void moby_draw_request_marker(Moby *moby) {
     color = (color & 0xFFFFFF) | ((s32)alpha << 24);
     point = D_L01_00222EA0[request->place].position;
     raise(&point);
-    func_0044DC78(&D_00221370, texture, 0);
+    gs_set_texture_by_lookup(&D_00221370, texture, 0);
     gs_set_blend_mode(&D_00221370, 0, 1, 1);
     D_L00_00222354.colors[0] = color;
     D_L00_00222354.colors[1] = color;
     D_L00_00222354.colors[2] = color;
     D_L00_00222354.colors[3] = color;
-    copy_aligned(D_L00_00222354.texcoords, entry(D_003D0030, 3), 0x20);
+    copy_aligned(D_L00_00222354.texcoords, entry(billboard_texture_coords, 3), 0x20);
     place_flat(&point, 1.0f, -0.5f, m);
     for (i = 0; i < 4; i++) {
-        put_at(&D_00221370[i], &D_003CFFF0[i], m);
+        put_at(&D_00221370[i], &billboard_corner_offsets[i], m);
     }
-    func_0044E158(&D_00221370, 1);
+    draw_buffers_submit_quad_pal(&D_00221370, 1);
 }

@@ -32,12 +32,12 @@ struct Ctx {
 extern u8 func_L00_0052E194[];
 s32 func_0052D4A0(Item *);
 s32 func_0052D728(Item *);
-s32 func_L00_00508600(Item *);
+s32 x509_get_subject_name(Item *);
 s32 x509_name_cmp(s32, s32);
 s32 x509_get_pubkey(Item *);
-s32 func_L00_0052D718(Item *);
+s32 x509_get_not_before(Item *);
 s32 X509_verify(Item *, s32);
-s32 func_L00_00541F08(s32);
+s32 x509_cmp_current_time(s32);
 
 /* Walks the certificate chain from the top down, checking each signature and validity period and
    calling the verify callback with each result. Returns 1, or 0 once the callback rejects. */
@@ -59,7 +59,7 @@ s32 internal_verify(Ctx *ctx) {
     idx = list->count;
     idx = ctx->idx = idx - 1;
     issuer = ((Item **)list->items)[idx];
-    a = func_L00_00508600(issuer);
+    a = x509_get_subject_name(issuer);
     a = x509_name_cmp(a, func_0052D4A0(issuer));
     if (!a) {
         subject = issuer;
@@ -93,7 +93,7 @@ s32 internal_verify(Ctx *ctx) {
                     goto out;
                 }
             }
-            r = func_L00_00541F08(func_L00_0052D718(subject));
+            r = x509_cmp_current_time(x509_get_not_before(subject));
             if (r == 0) {
                 ctx->item = subject;
                 ctx->code = 0xD;
@@ -112,7 +112,7 @@ s32 internal_verify(Ctx *ctx) {
             }
             subject->done = 1;
         }
-        r = func_L00_00541F08(func_0052D728(subject));
+        r = x509_cmp_current_time(func_0052D728(subject));
         if (r == 0) {
             ctx->item = subject;
             ctx->code = 0xE;

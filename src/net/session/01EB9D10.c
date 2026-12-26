@@ -50,14 +50,14 @@ typedef struct {
     Conn *owner;
 } Request;
 
-extern void func_01EB9880(void *, s32 *, u16 *);
+extern void net_session_find_joined_peer(void *, s32 *, u16 *);
 extern void net_session_clear_peer(void *, void *);
 extern void net_connection_set_user_data(s32 *, s32);
 extern void net_session_on_link_event(void *, void *, u32, s32, void **);
 extern void net_session_dispatch_bundle(s32, s32, u8 *, s32, s32, s32, s32 *);
 extern s32 net_session_take_pending_link(Conn *, Request *, PalNetTransportPeer **);
 extern s32 net_connection_accept(s32, s32 *);
-extern s32 func_01EBE248(void *, void *, void **);
+extern s32 net_endpoint_open_connection(void *, void *, void **);
 extern s32 net_endpoint_connect(void *, Request *, PalNetTransportPeer **);
 
 /* Update the selected peer slot and try each of its two addresses. */
@@ -82,7 +82,7 @@ s32 func_01EB9D10(Conn *c, u16 src, u8 *pkt)
     slot->order = data.order;
     if (c->maxOrder < data.order)
         c->maxOrder = data.order;
-    func_01EB9880(c, &status, &index);
+    net_session_find_joined_peer(c, &status, &index);
     if (status == 0 || status == 7 || status == 8) {
         if (c->target != data.target) {
             local = slot->local;
@@ -119,7 +119,7 @@ s32 func_01EB9D10(Conn *c, u16 src, u8 *pkt)
         i = 2;
         peer = &slot->first;
         do {
-            if (!func_01EA8BA0(req.address) && req.id) {
+            if (!rt_address_is_empty(req.address) && req.id) {
                 error = net_session_take_pending_link(c, &req, peer);
                 if (error)
                     return error;
@@ -127,7 +127,7 @@ s32 func_01EB9D10(Conn *c, u16 src, u8 *pkt)
                     net_connection_set_user_data((s32 *)*peer, data.index);
                     result = net_connection_accept((s32)c->transport, (s32 *)*peer);
                 } else if (data.order < data.last) {
-                    result = func_01EBE248(c->transport, &req, (void **)peer);
+                    result = net_endpoint_open_connection(c->transport, &req, (void **)peer);
                 } else if (data.order > data.last) {
                     result = net_endpoint_connect(c->transport, &req, peer);
                 }

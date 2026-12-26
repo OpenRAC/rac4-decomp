@@ -28,9 +28,9 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x8C];
-    Blast *fAC;
+    Blast *pvars;
     u8 padB0[0x10];
     vu0_q fC0;
 } Moby;
@@ -40,7 +40,7 @@ typedef struct {
     s32 f4;
     u8 pad08[0x2];
     u8 fA;
-    u8 fB;
+    u8 life_frames;
 } SmokeData;
 
 typedef struct {
@@ -48,10 +48,10 @@ typedef struct {
     u8 f9;
     s16 fA;
     u8 pad0C[0x14];
-    SmokeData f20;
+    SmokeData extra_record;
 } Smoke;
 
-s32 D_0021EE54 = 0;
+s32 multiplayer_match_mode = 0;
 extern s32 D_0021EE58;
 extern void *D_00222BA4[2];
 extern void *draw_callbacks[2];
@@ -59,65 +59,65 @@ extern vu0_q cameras[];
 extern u8 D_00223220[8];
 extern u8 D_L00_00222390[8];
 
-void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
+void platform_carry_point(vu0_q *, vu0_q *, s32);
 void blast_fog_flash_update(Blast *);
-f32 func_00454328(f32, f32);
+f32 angle_add_pal(f32, f32);
 s32 timer_tick_short(s16 *);
-s32 func_00453CE8(s32 *);
-void func_0046C6B0(void *);
-void func_00449A28(void *, void (*)(void *), void *);
+s32 timer_tick_pal(s32 *);
+void moby_delete_pal(void *);
+void callback_list_append_pal(void *, void (*)(void *), void *);
 void big_blast_draw(void *);
-s32 func_00472E70(s32, s32);
-void func_00473078(vu0_q *, f32, f32);
-void func_L01_005D2EA0(vu0_q *, vu0_q *, s32, f32);
-f32 func_00454208(f32, f32);
-f32 func_00472F10(f32, f32);
-f32 func_00472EB8(f32, f32);
+s32 rand_int_pal(s32, s32);
+void vector_random_speed_pal(vu0_q *, f32, f32);
+void particle_spawn_white_streak(vu0_q *, vu0_q *, s32, f32);
+f32 math_atan2_pal(f32, f32);
+f32 rand_range_signed_pal(f32, f32);
+f32 rand_range_pal(f32, f32);
 void particle_spawn_trail_type_77(f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32, f32, f32);
-f32 func_00472F70(void);
-vu0_q func_004FF8C0(void *, f32, f32, f32);
-vu0_q func_L00_005EEBD0(f32, f32);
-void func_L01_0063FCB8(vu0_q *, vu0_q *, vu0_q *, s32);
-s32 func_00472E40(s32);
-Smoke *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, void *, u32, s32);
+f32 rand_angle_pal(void);
+vu0_q vector_from_angles_pal(void *, f32, f32, f32);
+vu0_q vector_random_components_in_range(f32, f32);
+void big_blast_carry_point(vu0_q *, vu0_q *, vu0_q *, s32);
+s32 rand_below_pal(s32);
+Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, void *, u32, s32);
 
 
 
 static __inline__ f32 yaw_to(vu0_q from, vu0_q to) {
-    return func_00454208(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2_pal(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* Per-frame update of the large blast: turns its six angles, counts its timers, queues its draw
    and removes it when done. Early on it throws streaks, then a glow trail and smoke along the
    ground. */
 void big_blast_update(Moby *moby) {
-    Blast *pvars = moby->fAC;
+    Blast *pvars = moby->pvars;
     vu0_q streak, direction, velocity, place, smoke, step;
     f32 pair[2];
     s32 n, vf15;
 
-    func_004EEDC8__pal(&moby->f10, &moby->f10, 0);
+    platform_carry_point(&moby->position, &moby->position, 0);
     blast_fog_flash_update(pvars);
-    pvars->f0 = func_00454328(pvars->f0, 0.05235988f);
-    pvars->f4 = func_00454328(pvars->f4, 0.0034906585f);
-    pvars->f8 = func_00454328(pvars->f8, 0.004363323f);
-    pvars->fC = func_00454328(pvars->fC, -0.004363323f);
-    pvars->f10 = func_00454328(pvars->f10, 0.006981317f);
-    pvars->f14 = func_00454328(pvars->f14, -0.006981317f);
+    pvars->f0 = angle_add_pal(pvars->f0, 0.05235988f);
+    pvars->f4 = angle_add_pal(pvars->f4, 0.0034906585f);
+    pvars->f8 = angle_add_pal(pvars->f8, 0.004363323f);
+    pvars->fC = angle_add_pal(pvars->fC, -0.004363323f);
+    pvars->f10 = angle_add_pal(pvars->f10, 0.006981317f);
+    pvars->f14 = angle_add_pal(pvars->f14, -0.006981317f);
     timer_tick_short(&pvars->life_frames);
     timer_tick_short(&pvars->f34);
-    func_00453CE8(&pvars->f40);
+    timer_tick_pal(&pvars->f40);
     if (timer_tick_short(&pvars->core_frames) != 0) {
         if (pvars->life_frames == 0) {
-            if (pvars->keep_alive == 0) func_0046C6B0(moby);
+            if (pvars->keep_alive == 0) moby_delete_pal(moby);
             return;
         }
     }
     if (pvars->detail_level < 4) {
-        if (D_0021EE54 != 0 || D_0021EE58 != 0) {
-            func_00449A28(D_00222BA4, big_blast_draw, moby);
+        if (multiplayer_match_mode != 0 || D_0021EE58 != 0) {
+            callback_list_append_pal(D_00222BA4, big_blast_draw, moby);
         } else {
-            func_00449A28(draw_callbacks, big_blast_draw, moby);
+            callback_list_append_pal(draw_callbacks, big_blast_draw, moby);
         }
     }
 
@@ -139,25 +139,25 @@ void big_blast_update(Moby *moby) {
             break;
         }
         for (j = 0; j < streaks; j++) {
-            s32 life = (func_00472E70(0x14, 0x28) * 5 + 2) / 6;
+            s32 life = (rand_int_pal(0x14, 0x28) * 5 + 2) / 6;
 
-            func_00473078(&streak, 0.32000002f, 0.64000005f);
-            func_L01_005D2EA0(&moby->f10, &streak, life, 0.00584f);
+            vector_random_speed_pal(&streak, 0.32000002f, 0.64000005f);
+            particle_spawn_white_streak(&moby->position, &streak, life, 0.00584f);
         }
-        yaw = yaw_to(moby->f10, cameras[0]);
+        yaw = yaw_to(moby->position, cameras[0]);
         for (k = 0; k < 2; k++) {
-            f32 angle = func_00454328(yaw, func_00472F10(0.0f, 2.268928f));
-            f32 speed = func_00472EB8(18.0f, 27.0f) * 0.020000001f;
+            f32 angle = angle_add_pal(yaw, rand_range_signed_pal(0.0f, 2.268928f));
+            f32 speed = rand_range_pal(18.0f, 27.0f) * 0.020000001f;
             f32 lift, size;
             s32 life;
 
             vu0_sin_cos(angle, pair, vf15);
             direction = vu0_set_xyz(direction, vu0_join(vu0_quad_floats(pair[1] * speed, pair[0] * speed), vu0_pair_const_q(0, 0)));
-            lift = func_00472EB8(0.0f, 14.0f) * 0.020000001f;
+            lift = rand_range_pal(0.0f, 14.0f) * 0.020000001f;
             direction = vu0_set_z(direction, vu0_float_x(lift));
-            size = func_00472EB8(0.8f, 1.2f);
-            life = (func_00472E70(0x19, 0x23) * 5 + 2) / 6;
-            particle_spawn_trail_type_77(0.04f, size, &moby->f10, &direction, 0x19, 0x3F8080FF, 0x8080FF, life, 0, 2.7f, 2.5f);
+            size = rand_range_pal(0.8f, 1.2f);
+            life = (rand_int_pal(0x19, 0x23) * 5 + 2) / 6;
+            particle_spawn_trail_type_77(0.04f, size, &moby->position, &direction, 0x19, 0x3F8080FF, 0x8080FF, life, 0, 2.7f, 2.5f);
         }
     }
 
@@ -165,19 +165,19 @@ void big_blast_update(Moby *moby) {
         f32 pitch, turn, force;
         vu0_q behind;
 
-        pitch = func_00472EB8(-0.9599311f, -1.3962634f);
-        turn = func_00472F70();
-        force = func_00472EB8(0.0f, 0.5f);
-        velocity = func_004FF8C0(D_00223220, force * 0.020000001f, turn, pitch);
-        behind = vu0_add_xyz(moby->f10, vu0_scale_xyz(moby->fC0, vu0_const_x(0xBEE66666)));
-        place = vu0_add_xyz(behind, func_L00_005EEBD0(0.0f, 0.25f));
-        func_L01_0063FCB8(&velocity, &velocity, &place, 0);
+        pitch = rand_range_pal(-0.9599311f, -1.3962634f);
+        turn = rand_angle_pal();
+        force = rand_range_pal(0.0f, 0.5f);
+        velocity = vector_from_angles_pal(D_00223220, force * 0.020000001f, turn, pitch);
+        behind = vu0_add_xyz(moby->position, vu0_scale_xyz(moby->fC0, vu0_const_x(0xBEE66666)));
+        place = vu0_add_xyz(behind, vector_random_components_in_range(0.0f, 0.25f));
+        big_blast_carry_point(&velocity, &velocity, &place, 0);
     }
 
     {
         f32 limit = ((f32)pvars->life_frames * pvars->f24 * -3.0f + 4.0f) * 1.5f;
         f32 ground = pvars->ground_height;
-        f32 height = vu0_lane_z(moby->f10) - ground;
+        f32 height = vu0_lane_z(moby->position) - ground;
 
         if (0.0f < height && height < limit && pvars->life_frames >= 0x16) {
             f32 part = height / limit;
@@ -194,7 +194,7 @@ void big_blast_update(Moby *moby) {
             side = vu0_cross_xyz(up, moby->fC0, up);
             side = vu0_resize_at(&side, limit * reach);
             count = (f32)n;
-            base = vu0_set_z(moby->f10, vu0_float_x(ground + 0.25f));
+            base = vu0_set_z(moby->position, vu0_float_x(ground + 0.25f));
             smoke = vu0_add_xyz(base, side);
             step = vu0_sub_xyz(vu0_sub_xyz(base, side), smoke);
             step = vu0_scale_xyz(step, vu0_float_x(1.0f / count));
@@ -210,23 +210,23 @@ void big_blast_update(Moby *moby) {
                 break;
             }
             for (i = 0; i < n; i++) {
-                s32 turn = func_00472E40(0x10);
+                s32 turn = rand_below_pal(0x10);
                 f32 size;
                 Smoke *puff;
 
-                if (func_00472E40(2) != 0) turn = -turn;
-                size = func_00472EB8(0.2f, 1.5f) * 210000.0f;
-                puff = func_00492E68(&smoke, 0.3f, 1.0f, 0.9f, size, turn, D_L00_00222390, 0x7F204080, 1);
+                if (rand_below_pal(2) != 0) turn = -turn;
+                size = rand_range_pal(0.2f, 1.5f) * 210000.0f;
+                puff = particle_spawn_drifting_smoke(&smoke, 0.3f, 1.0f, 0.9f, size, turn, D_L00_00222390, 0x7F204080, 1);
                 smoke = vu0_add_xyz(smoke, step);
                 if (puff != 0) {
                     SmokeData *data;
 
-                    puff->fA = (func_00472E70(8, 0x19) * 5 + 2) / 6;
+                    puff->fA = (rand_int_pal(8, 0x19) * 5 + 2) / 6;
                     puff->f9 = 0x44;
-                    data = &puff->f20;
+                    data = &puff->extra_record;
                     data->f4 = 2;
-                    data->fA = func_00472E70(0x50, 0x7F);
-                    data->fB = puff->fA;
+                    data->fA = rand_int_pal(0x50, 0x7F);
+                    data->life_frames = puff->fA;
                 }
             }
         }

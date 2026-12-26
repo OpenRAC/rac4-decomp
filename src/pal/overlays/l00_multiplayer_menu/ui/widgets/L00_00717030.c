@@ -1,8 +1,0 @@
-/* cflags: @ee29 */
-#include "common.h"
-/* Returns the child widget at the index, or 0 when past the count. */
-s32 func_L00_00717030(const u8 *menu,s32 index)
-{
-    if(index>=*(const s32 *)(menu+0x120))return 0;
-    return *(const s32 *)((u32)menu+((u32)index<<2)+0x124U);
-}

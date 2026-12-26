@@ -24,34 +24,34 @@ s32 buffer_read(BufferedMenuIo *io, u8 *destination, s32 length) {
     if (destination == NULL) {
         return 0;
     }
-    buffer = io->f20;
+    buffer = io->buffer_state;
     if (buffer == NULL) {
         return 0;
     }
-    if (io->f24 == 0) {
+    if (io->next == 0) {
         return 0;
     }
     bio_reset_retry_flags(io);
 loop:
     {
-        count = buffer->fC;
+        count = buffer->input_length;
         if (count != 0) {
             if (length < count) {
                 count = length;
             }
             total += count;
-            libc_memcpy(destination, buffer->f8 + buffer->f10, count);
-            buffer->f10 += count;
-            buffer->fC -= count;
+            libc_memcpy(destination, buffer->input_data + buffer->input_offset, count);
+            buffer->input_offset += count;
+            buffer->input_length -= count;
             if (length == count) {
                 return total;
             }
             length -= count;
             destination += count;
         }
-        if (buffer->f0 < length) {
+        if (buffer->input_size < length) {
             for (;;) {
-                count = func_L00_00516E90__pal(io->f24, destination, length);
+                count = bio_read(io->next, destination, length);
                 if (count <= 0) {
                     bio_copy_next_retry(io);
                     if (count < 0) {
@@ -69,7 +69,7 @@ loop:
                 length -= count;
             }
         }
-        count = func_L00_00516E90__pal(io->f24, buffer->f8, buffer->f0);
+        count = bio_read(io->next, buffer->input_data, buffer->input_size);
         if (count <= 0) {
             bio_copy_next_retry(io);
             if (count < 0) {
@@ -79,8 +79,8 @@ loop:
                 return total;
             }
         }
-        buffer->fC = count;
-        buffer->f10 = 0;
+        buffer->input_length = count;
+        buffer->input_offset = 0;
         goto loop;
     }
 }

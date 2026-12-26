@@ -12,12 +12,12 @@ typedef struct Moby {
     u8 f30;
     u8 f31;
     u16 f32;
-    u16 f34;
+    u16 mode_flags;
     u16 f36;
     u8 pad38[0x36];
     s16 f6E;
     u8 pad70[0x3C];
-    void *fAC;
+    void *pvars;
 } Moby;
 
 typedef struct Target {
@@ -33,7 +33,7 @@ typedef struct Vars {
     Moby *f60;
 } Vars;
 
-extern void *func_0046C1F0(s32 classId, s32 privateSize);
+extern void *moby_spawn_pal(s32 classId, s32 privateSize);
 extern void moby_update_bounds(void *object);
 extern void moby_set_state(Obj *obj, u8 mode, s32 arg);
 
@@ -41,17 +41,17 @@ extern void moby_set_state(Obj *obj, u8 mode, s32 arg);
 // vars+0x60, sets vars+0x54 to 6.25 and bit 8 of vars+0x58, sets +0x6E to -1 and bit 0x10 of +0x36, then calls
 // `moby_set_state`(moby, 1, -1).
 void func_L06_00409538(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     Moby *spawn;
     Target *target;
 
-    spawn = func_0046C1F0(0x2083, 0);
+    spawn = moby_spawn_pal(0x2083, 0);
     if (spawn != NULL) {
         spawn->f10 = moby->f10;
         spawn->f32 = moby->f32;
         spawn->f30 = moby->f30;
         spawn->f31 = 1;
-        spawn->f34 = (spawn->f34 & ~3) | 0x800;
+        spawn->mode_flags = (spawn->mode_flags & ~3) | 0x800;
         moby_update_bounds(spawn);
     }
     vars->f60 = spawn;

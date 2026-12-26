@@ -5,11 +5,11 @@
 
 extern s32 disable_interrupts();
 extern s32 enable_interrupts();
-extern s32 func_0012E5A0(s32);
+extern s32 timer_start_locked(s32);
 /* Starts a timer counter with interrupts disabled. */
 int start_counter(int id) {
     s32 interrupts_were_on = disable_interrupts();
-    s32 result = func_0012E5A0(id);
+    s32 result = timer_start_locked(id);
     if (interrupts_were_on) {
         enable_interrupts();
     }

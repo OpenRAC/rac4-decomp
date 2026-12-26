@@ -6,36 +6,36 @@
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
-} Kind;
+    s32 collision;
+} MobyClass;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[4];
-    Kind *f24;
+    MobyClass *class_data;
     u8 pad28[0x70];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x24];
-    vu0_q fC0[4];
+    vu0_q basis[4];
 } Moby;
 
 typedef struct {
     u8 pad0[0x2F1];
     u8 target_slots;
     u8 pad2F2[0x32];
-    f32 f324;
-    f32 f328;
+    f32 aim_yaw;
+    f32 aim_pitch;
     u8 pad32C[0x4C];
     Moby *targets[6];
-} Vars;
+} WalkerGunVars;
 
 typedef struct Hero Hero;
 
 extern s32 D_002239D0[2];
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern void func_L01_004E7980(Moby *, s32);
-extern Moby *func_L01_0068E5D8(Hero *, vu0_q *, vu0_q *, s32, Moby **, f32, f32, f32, f32, f32);
+extern void ridden_vehicle_set_collision(Moby *, s32);
+extern Moby *weapon_target_get(Hero *, vu0_q *, vu0_q *, s32, Moby **, f32, f32, f32, f32, f32);
 
 /* The third row of a basis scaled by 1. */
 static __inline__ vu0_q ahead(const vu0_q *m) {
@@ -43,7 +43,7 @@ static __inline__ vu0_q ahead(const vu0_q *m) {
 }
 /* Finds what the turret aims at, first without the objects it is held by (their collision is taken away for the
  * search), then with all of them. Leaves the way it looks. */
-Moby *walker_find_aim_target(Moby *moby, Vars *vars, Hero *hero, vu0_q *out) {
+Moby *walker_find_aim_target(Moby *moby, WalkerGunVars *vars, Hero *hero, vu0_q *out) {
     Moby *ignored[8];
     u8 collision_removed[8];
     vu0_q origin, direction;
@@ -52,7 +52,7 @@ Moby *walker_find_aim_target(Moby *moby, Vars *vars, Hero *hero, vu0_q *out) {
 
     if (vars->target_slots == 0) {
         if (out != 0) {
-            *out = vector_from_angles(D_002239D0, 1.0f, vars->f324, -vars->f328);
+            *out = vector_from_angles(D_002239D0, 1.0f, vars->aim_yaw, -vars->aim_pitch);
         }
         return 0;
     }
@@ -65,8 +65,8 @@ Moby *walker_find_aim_target(Moby *moby, Vars *vars, Hero *hero, vu0_q *out) {
             }
             if (j >= count) {
                 ignored[count] = other;
-                if (other->f98 != 0) {
-                    other->f98 = 0;
+                if (other->collision != 0) {
+                    other->collision = 0;
                     collision_removed[count] = 1;
                 } else {
                     collision_removed[count] = 0;
@@ -76,19 +76,19 @@ Moby *walker_find_aim_target(Moby *moby, Vars *vars, Hero *hero, vu0_q *out) {
         }
     }
     ignored[count] = 0;
-    direction = vector_from_angles(D_002239D0, 1.0f, vars->f324, -vars->f328);
-    origin = vu0_add_xyz(moby->f10, ahead(moby->fC0));
-    func_L01_004E7980(moby, 0);
-    found = func_L01_0068E5D8(hero, &origin, &direction, 0, ignored, 0.08726646f, 0.17453292f, 64.0f, 0.6981317f, 0.7853982f);
+    direction = vector_from_angles(D_002239D0, 1.0f, vars->aim_yaw, -vars->aim_pitch);
+    origin = vu0_add_xyz(moby->position, ahead(moby->basis));
+    ridden_vehicle_set_collision(moby, 0);
+    found = weapon_target_get(hero, &origin, &direction, 0, ignored, 0.08726646f, 0.17453292f, 64.0f, 0.6981317f, 0.7853982f);
     for (j = 0; j < count; j++) {
         if (collision_removed[j] != 0) {
-            ignored[j]->f98 = ignored[j]->f24->f10;
+            ignored[j]->collision = ignored[j]->class_data->collision;
         }
     }
     if (found == 0) {
-        found = func_L01_0068E5D8(hero, &origin, &direction, 0, 0, 0.08726646f, 0.17453292f, 64.0f, 0.6981317f, 0.7853982f);
+        found = weapon_target_get(hero, &origin, &direction, 0, 0, 0.08726646f, 0.17453292f, 64.0f, 0.6981317f, 0.7853982f);
     }
-    func_L01_004E7980(moby, 1);
+    ridden_vehicle_set_collision(moby, 1);
     if (out != 0) {
         *out = direction;
     }

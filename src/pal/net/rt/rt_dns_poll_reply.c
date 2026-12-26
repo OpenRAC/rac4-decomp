@@ -54,8 +54,8 @@ typedef struct {
 } PendingQuery;
 
 extern NetApi *rt_socket_api;
-extern u8 D_001B1F40[0x200];
-extern QueryResponse D_001B2140;
+extern u8 rt_dns_reply_packet[0x200];
+extern QueryResponse rt_dns_query_response;
 s32 rt_dns_read_header(PendingQuery *, u8 *, u32, u32 *, u32 *);
 s32 rt_dns_read_answer(PendingQuery *, u8 *, u32, u32 *, QueryAddress *, u32 *);
 extern void *libc_memset(void *, s32, u32);
@@ -77,9 +77,9 @@ s32 rt_dns_poll_reply(void *state) {
     if (query->callback != 0) {
         rt_socket_api->clear(&address);
         port = 0;
-        rt_socket_receive_from(query->handle, &address, &port, D_001B1F40, sizeof(D_001B1F40), &received);
+        rt_socket_receive_from(query->handle, &address, &port, rt_dns_reply_packet, sizeof(rt_dns_reply_packet), &received);
         if (received != 0) {
-            libc_memset(&D_001B2140, 0, sizeof(D_001B2140));
+            libc_memset(&rt_dns_query_response, 0, sizeof(rt_dns_query_response));
             if (!rt_socket_api->equal(address, query->destination)) {
                 return 0;
             }
@@ -89,27 +89,27 @@ s32 rt_dns_poll_reply(void *state) {
             if (received < 12) {
                 return 0;
             }
-            result = rt_dns_read_header(query, D_001B1F40, received, &pos, &answers);
+            result = rt_dns_read_header(query, rt_dns_reply_packet, received, &pos, &answers);
             if (result != 0) {
-                D_001B2140.status = result;
-                query->callback(&D_001B2140);
+                rt_dns_query_response.status = result;
+                query->callback(&rt_dns_query_response);
                 rt_socket_close(query->handle);
                 libc_memset(query, 0, sizeof(*query));
                 return 0;
             }
             for (i = 0; i < answers; i++) {
-                result = rt_dns_read_answer(query, D_001B1F40, received, &pos,
-                                       &D_001B2140.addresses[D_001B2140.count], &D_001B2140.count);
+                result = rt_dns_read_answer(query, rt_dns_reply_packet, received, &pos,
+                                       &rt_dns_query_response.addresses[rt_dns_query_response.count], &rt_dns_query_response.count);
                 if (result != 0) {
-                    D_001B2140.status = result;
-                    query->callback(&D_001B2140);
+                    rt_dns_query_response.status = result;
+                    query->callback(&rt_dns_query_response);
                     rt_socket_close(query->handle);
                     libc_memset(query, 0, sizeof(*query));
                     return 0;
                 }
             }
-            D_001B2140.status = result;
-            query->callback(&D_001B2140);
+            rt_dns_query_response.status = result;
+            query->callback(&rt_dns_query_response);
             rt_socket_close(query->handle);
             libc_memset(query, 0, sizeof(*query));
         }

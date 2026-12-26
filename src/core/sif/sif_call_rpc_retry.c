@@ -6,7 +6,7 @@ extern s32 sce_sif_call_rpc(void *client, s32 command, u32 mode,
                          const void *send, s32 sendSize,
                          void *receive, s32 receiveSize,
                          void (*complete)(void *), void *argument);
-extern s32 func_00127A08(s32 microseconds);
+extern s32 kernel_delay_thread(s32 microseconds);
 
 /* Calls an IOP RPC function, retrying with a growing delay (up to 101 tries) while the call
    fails, unless failFast is set. Returns 1 if it still failed. */
@@ -23,7 +23,7 @@ s32 sif_call_rpc_retry(void *client, s32 command, u32 mode, const void *send, s3
         if (!failed || fail_fast) {
             break;
         }
-        func_00127A08(delay * 1000);
+        kernel_delay_thread(delay * 1000);
         if (delay < 127) {
             delay *= 2;
         }

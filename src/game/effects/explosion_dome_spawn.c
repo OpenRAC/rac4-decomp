@@ -31,7 +31,7 @@ typedef struct {
 
 extern Moby *moby_spawn(s32, s32);
 extern f32 rand_range(f32, f32);
-extern void func_004700B0(Moby *, s32, s32, s32);
+extern void moby_set_rgb(Moby *, s32, s32, s32);
 extern void moby_update_bounds(Moby *);
 
 /* Spawns an explosion's dome: turned at random on all three axes, tinted, for life ticks. */
@@ -54,7 +54,7 @@ Moby *explosion_dome_spawn(f32 scale_factor, s32 owner, vu0_q *place, vu0_q *ori
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
         moby->drawn = 1;
-        func_004700B0(moby, r, g, b);
+        moby_set_rgb(moby, r, g, b);
         vars->scale = moby->scale * scale_factor;
         moby->scale = 0.0f;
         vars->owner = owner;

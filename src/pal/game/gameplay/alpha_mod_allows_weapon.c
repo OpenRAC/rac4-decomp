@@ -9,7 +9,7 @@ s32 alpha_mod_allows_weapon(s32 weapon, s32 mod)
     PalModeDefinition definition;
     s32 i;
 
-    definition = *func_0054B050(mod);
+    definition = *alpha_mod_def_get(mod);
     for (i = 0; i < 10; i++) {
         if (definition.allowed[i] == weapon) {
             return 1;

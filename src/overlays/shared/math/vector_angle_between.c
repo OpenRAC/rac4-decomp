@@ -1,9 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 
 /* The length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -36,5 +37,5 @@ f32 vector_angle_between(void *owner, vu0_q a, vu0_q b, s32 unit_vectors) {
         }
         cosine /= size;
     }
-    return 1.5707964f - func_00453958(cosine);
+    return 1.5707964f - fast_asin(cosine);
 }

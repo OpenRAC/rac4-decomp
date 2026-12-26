@@ -2,16 +2,18 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
 typedef struct {
     u8 p0[0x20];
-    u8 f20;
+    u8 state;
     u8 p21[0xB2 - 0x21];
     s16 fB2;
     u8 pB4[0xC0 - 0xB4];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 typedef struct {
@@ -22,7 +24,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 p0[0x170];
+    u8 net_id[0x170];
     Vars *vehicle;
     u8 p174[0x1CC - 0x174];
     u8 jump_timer;
@@ -54,20 +56,20 @@ typedef struct {
 
 typedef struct {
     u8 p0[0x48];
-    s32 f48;
-    f32 f4C;
+    s32 contact_count;
+    f32 contact_ratio;
     u8 f50;
 } Contact;
 
 extern s32 game_frame_count[1];
 extern s32 D_00223220[2];
-extern Probe D_L02_0039AC30[3];
-extern Contact D_L02_0039AE70;
-extern s32 func_00453D80(void *);
-extern f32 func_00475FB0(f32, f32, f32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_L00_00670CB8(s32, s32);
-extern f32 func_L00_00699790(s32 *, s32, f32);
+extern Probe hoverbike_ground_probes_l02[3];
+extern Contact hoverbike_work_l02;
+extern s32 timer_tick_byte(void *);
+extern f32 lerp_float_pal(f32, f32, f32);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
+extern void sound_set_volume(s32, s32);
+extern f32 cyclic_curve_sample_table(s32 *, s32, f32);
 
 s32 D_L02_0022225C = 0x180;
 
@@ -130,16 +132,16 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
     jump_held = buttons != 0;
     vars = bike_vars->vehicle;
 
-    if (D_L02_0039AE70.f48 >= 2 && !bike_vars->no_jump && ((jump_held && bike_vars->jump_timer == 0) || bike_vars->jump_timer >= 0x1A)) {
+    if (hoverbike_work_l02.contact_count >= 2 && !bike_vars->no_jump && ((jump_held && bike_vars->jump_timer == 0) || bike_vars->jump_timer >= 0x1A)) {
         s32 rows;
         f32 limit = 0.20000002f;
         f32 speed;
 
-        rows = (s32)moby->fC0;
+        rows = (s32)moby->basis;
         speed = dot(vars->velocity, ((vu0_q *)rows)[2]);
         if (bike_vars->jump_timer == 0) {
             bike_vars->jump_timer = 0x1D;
-            func_L00_00670CB8(func_004E2EF0(0xB, 0, moby), D_L02_0022225C);
+            sound_set_volume(sound_play_moby_pal(0xB, 0, moby), D_L02_0022225C);
         }
         if (speed < limit) {
             vars->velocity = vu0_add_xyz(vars->velocity, vu0_mul_xyz(((vu0_q *)rows)[2], climb()));
@@ -148,7 +150,7 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
                 vars->velocity = vu0_sub_apart_xyz(vars->velocity, vu0_scale_xyz(((vu0_q *)rows)[2], vu0_float_x(speed - limit)));
                 bike_vars->jump_timer = 0x19;
             } else {
-                func_00453D80(&bike_vars->jump_timer);
+                timer_tick_byte(&bike_vars->jump_timer);
             }
         } else {
             bike_vars->jump_timer = 0x19;
@@ -156,7 +158,7 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
     } else {
         bike_vars->jump_timer = bike_vars->jump_timer < 0x1A ? bike_vars->jump_timer : 0x19;
         if (bike_vars->jump_timer >= 2 || (!jump_held && !vars->airborne)) {
-            func_00453D80(&bike_vars->jump_timer);
+            timer_tick_byte(&bike_vars->jump_timer);
         }
     }
     {
@@ -169,16 +171,16 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
         Probe *probe;
         s32 i;
 
-        pull = func_00475FB0(0.008f, 0.010000001f, D_L02_0039AE70.f4C);
+        pull = lerp_float_pal(0.008f, 0.010000001f, hoverbike_work_l02.contact_ratio);
         vars->velocity = vu0_sub_apart_xyz(vars->velocity, scaled(up, vu0_float_x(pull)));
-        pull = func_L00_00699790(D_00223220, moby->fB2 + 0x100, part_of(game_frame_count[0] % 8333, 8333.0f)) * 0.00072f + 0.006f;
-        if (D_L02_0039AE70.f48 == 0 || moby->f20 == 3 || moby->f20 == 5) {
+        pull = cyclic_curve_sample_table(D_00223220, moby->fB2 + 0x100, part_of(game_frame_count[0] % 8333, 8333.0f)) * 0.00072f + 0.006f;
+        if (hoverbike_work_l02.contact_count == 0 || moby->state == 3 || moby->state == 5) {
             return;
         }
         qzero_r(&total);
         push = vu0_zero_r();
-        basis = moby->fC0;
-        for (i = 0, probe = D_L02_0039AC30; i < 3; i++, probe++) {
+        basis = moby->basis;
+        for (i = 0, probe = hoverbike_ground_probes_l02; i < 3; i++, probe++) {
             f32 part;
             f32 room;
             f32 force;
@@ -208,11 +210,11 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
             f32 speed = dot(total, vars->velocity);
 
             if (speed <= 0.0f) {
-                vars->velocity = vu0_sub_apart_xyz(vars->velocity, vu0_scale_xyz(total, vu0_float_x(speed * D_L02_0039AE70.f4C * 0.071686104f)));
+                vars->velocity = vu0_sub_apart_xyz(vars->velocity, vu0_scale_xyz(total, vu0_float_x(speed * hoverbike_work_l02.contact_ratio * 0.071686104f)));
             } else if (bike_vars->jump_timer < 0x15) {
-                vu0_q way = vu0_scale_xyz(total, vu0_float_x(speed * D_L02_0039AE70.f4C));
+                vu0_q way = vu0_scale_xyz(total, vu0_float_x(speed * hoverbike_work_l02.contact_ratio));
 
-                if (D_L02_0039AE70.f50) {
+                if (hoverbike_work_l02.f50) {
                     way = vu0_scale_xyz(way, vu0_const_x(0x3D92D02A));
                 } else {
                     way = vu0_scale_xyz(way, vu0_const_x(0x3C8C5167));
@@ -221,8 +223,8 @@ void hoverbike_apply_hover_forces(Moby *moby, Vehicle *bike_vars, s32 buttons) {
             }
         }
         vars->velocity = vu0_add_xyz(vars->velocity, push);
-        if (D_L02_0039AE70.f50) {
-            for (i = 0, probe = D_L02_0039AC30; i < 3; i++, probe++) {
+        if (hoverbike_work_l02.f50) {
+            for (i = 0, probe = hoverbike_ground_probes_l02; i < 3; i++, probe++) {
                 if (probe->slippery) {
                     vu0_q step;
 

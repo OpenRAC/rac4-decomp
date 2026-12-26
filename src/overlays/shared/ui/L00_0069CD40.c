@@ -1,5 +1,7 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
+#include "names/levels.h"
 typedef struct GuiElement GuiElement;
 typedef struct GuiElementVtable {
     void *unused[3];
@@ -16,9 +18,9 @@ typedef struct {
     void *context;
 } GuiManager;
 extern GuiManager gui_manager_level[];
-extern GuiManager *func_005010E0(void);
-extern GuiElement *func_005005E8(void *, s32);
-extern u32 D_002203D0;
+extern GuiManager *gui_manager_init(void);
+extern GuiElement *gui_page_find_element(void *, s32);
+extern u32 gui_element_type_key;
 /* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
 static inline GuiElement *resolve(s32 handle)
 {
@@ -28,19 +30,19 @@ static inline GuiElement *resolve(s32 handle)
     if (gui_manager_level[0].context)
         manager = gui_manager_level;
     else
-        manager = func_005010E0();
+        manager = gui_manager_init();
     page = 0;
     if (manager->context)
         page = *(void **)((u32)manager->context + ((u32) * (s32 *)((char *)manager->context + 0x14) << 2));
-    element = func_005005E8(page, handle);
-    if (element && element->vtable->supports(element, D_002203D0))
+    element = gui_page_find_element(page, handle);
+    if (element && element->vtable->supports(element, gui_element_type_key))
         return element;
     return 0;
 }
 typedef s32 (*Callback)(GuiElement *, float *, float *);
-extern char D_00343BC0[];
-extern Callback func_L00_006A0230(void *, u32);
-/* Passes two arguments to the handler registered in the table at D_00343BC0 for the type of the
+extern char gui_get_alignment_handlers_level[];
+extern Callback gui_handlers_find_out_flag_level(void *, u32);
+/* Passes two arguments to the handler registered in the table at `gui_get_alignment_handlers_level` for the type of the
    element with this id. Returns its result, or 0. */
 s32 func_L00_0069CD40(s32 element_id, float *a, float *b)
 {
@@ -48,7 +50,7 @@ s32 func_L00_0069CD40(s32 element_id, float *a, float *b)
     GuiElement *element = resolve(element_id);
     if (element) {
         u32 type = element->vtable->type(element);
-        Callback callback = func_L00_006A0230(D_00343BC0, type);
+        Callback callback = gui_handlers_find_out_flag_level(gui_get_alignment_handlers_level, type);
         if (callback)
             result = callback(element, a, b);
     }

@@ -30,7 +30,7 @@ typedef struct {
     s32 fC8;
     s32 fCC;
     s32 fD0;
-    u8 fD4[0x88];
+    u8 voice_params[0x88];
     s32 f15C;
     s32 f160;
 } OpenRequest;
@@ -44,38 +44,38 @@ typedef struct {
     s32 f1C;
     u8 pad20[0xC];
     s32 f2C;
-    u8 f30[0x90];
+    u8 voice_params[0x90];
 } ListenRequest;
 
 typedef struct {
     s32 f0;
     s32 f4;
-    s32 f8;
+    s32 connection;
     s32 fC;
 } Reply;
 
 typedef struct {
-    s32 f0;
+    s32 connection_stage;
     u8 pad4[4];
-    s32 f8;
+    s32 connection;
     u8 padC[0x24C];
-    s32 f258;
+    s32 local_match;
     u8 pad25C[0x1425];
     u8 f1681;
 } Connection;
 
 extern void libc_memset(void *, s32, s32);
-extern void func_0015A028(void);
-extern void func_0015A050(void);
+extern void net_run_wait_begin_callback(void);
+extern void net_run_wait_update_callback(void);
 extern void func_0015B298(void);
 extern void func_0015B2B8(void);
-extern void func_00162698(void *);
+extern void voice_stream_params_init(void *);
 extern s32 dme_connect(OpenRequest *, Reply *);
-extern s32 func_01E9E428(ListenRequest *, Reply *);
+extern s32 dme_open_session(ListenRequest *, Reply *);
 extern s32 dme_connect_status(s32 *, s32);
 extern s32 dme_update(void);
-extern s32 func_01EA2750(OpenRequest *);
-extern s32 func_01EA3348(ListenRequest *);
+extern s32 dme_default_connect_settings(OpenRequest *);
+extern s32 dme_default_host_options(ListenRequest *);
 
 extern Connection online_session_state;
 
@@ -91,18 +91,18 @@ s32 func_0015A538(const Address *address) {
     s32 error;
 
     online_session_state.f1681 = 0;
-    if (online_session_state.f258 == 1) {
-        online_session_state.f8 = 0;
-        online_session_state.f0 = 7;
+    if (online_session_state.local_match == 1) {
+        online_session_state.connection = 0;
+        online_session_state.connection_stage = 7;
         return 0;
     }
-    if (online_session_state.f0 >= 10) {
+    if (online_session_state.connection_stage >= 10) {
         return 0;
     }
     waits = address == NULL;
     if (!waits) {
         libc_memset(&open, 0, sizeof(open));
-        func_01EA2750(&open);
+        dme_default_connect_settings(&open);
         open.address = *address;
         open.f8 = 2;
         open.fA4 = func_0015B298;
@@ -114,43 +114,43 @@ s32 func_0015A538(const Address *address) {
         open.fC8 = 0;
         open.f15C = 0x8000;
         open.f160 = 0x8000;
-        func_00162698(open.fD4);
+        voice_stream_params_init(open.voice_params);
     }
     if (waits) {
         libc_memset(&listen, 0, sizeof(listen));
-        func_01EA3348(&listen);
+        dme_default_host_options(&listen);
         listen.f2C = 0x10;
         listen.f4 = func_0015B298;
         listen.f14 = 0;
         listen.f1C = 0;
-        func_00162698(listen.f30);
-        error = func_01E9E428(&listen, &listened);
+        voice_stream_params_init(listen.voice_params);
+        error = dme_open_session(&listen, &listened);
     } else {
         error = dme_connect(&open, &opened);
     }
     if (error != 0) {
         return 1;
     }
-    online_session_state.f8 = waits ? listened.f8 : opened.f8;
-    func_0015A028();
+    online_session_state.connection = waits ? listened.connection : opened.connection;
+    net_run_wait_begin_callback();
     state = 2;
-    online_session_state.f0 = 6;
+    online_session_state.connection_stage = 6;
     do {
-        func_0015A050();
+        net_run_wait_update_callback();
         error = dme_update();
         if (error != 0 && error != 12) {
-            online_session_state.f0 = 8;
+            online_session_state.connection_stage = 8;
             return 1;
         }
-        if (dme_connect_status(&state, online_session_state.f8) != 0) {
-            online_session_state.f0 = 8;
+        if (dme_connect_status(&state, online_session_state.connection) != 0) {
+            online_session_state.connection_stage = 8;
             return 1;
         }
     } while (state == 2);
     if (state != 1) {
-        online_session_state.f0 = 8;
+        online_session_state.connection_stage = 8;
         return 1;
     }
-    online_session_state.f0 = 7;
+    online_session_state.connection_stage = 7;
     return 0;
 }

@@ -1,16 +1,16 @@
 #include "common.h"
 
-typedef struct Type1 {
-    float f0, f4, f8, fC, f10, f14;
-} Type1;
+typedef struct GuiTransform {
+    float offset_x, offset_y, scale_x, scale_y, f10, f14;
+} GuiTransform;
 /* Reset the pointed rectangle parameters. */
-void func_004FFE28(Type1 **p)
+void func_004FFE28(GuiTransform **p)
 {
-    Type1 s;
-    s.f0 = 0.0f;
-    s.f4 = 0.0f;
-    s.f8 = 1.0f;
-    s.fC = 1.0f;
+    GuiTransform s;
+    s.offset_x = 0.0f;
+    s.offset_y = 0.0f;
+    s.scale_x = 1.0f;
+    s.scale_y = 1.0f;
     s.f10 = 0.0f;
     s.f14 = 0.0f;
     **p = s;

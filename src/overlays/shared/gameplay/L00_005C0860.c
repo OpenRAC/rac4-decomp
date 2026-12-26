@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_00454780();                                  /* extern */
+void font_string_width();                                  /* extern */
 
-/* Forwards to func_00454780. */
+/* Forwards to `font_string_width`. */
 void func_L00_005C0860(void) {
-    func_00454780();
+    font_string_width();
 }

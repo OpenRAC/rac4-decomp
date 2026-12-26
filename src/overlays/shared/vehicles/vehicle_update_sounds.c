@@ -6,21 +6,21 @@
 
 typedef struct Pad {
     char _p0[0x10C];
-    f32 f10C;
+    f32 left_stick_y;
     char _p110[0x90];
-    s32 f1A0;
+    s32 buttons;
 } Pad;
 typedef struct Player {
     char _p0[0x370];
-    s32 f370;
+    s32 state_frames;
     char _p374[0x46];
-    s16 f3BA;
+    s16 input_lock_timer;
     char _p3BC[0x2210];
-    s32 f25CC;
+    s32 state;
     char _p25D0[0x9D];
-    u8 f266D;
+    u8 is_local;
     char _p266E[0x892];
-    Pad *f2F00;
+    Pad *pad;
 } Player;
 typedef struct Seats {
     char _p0[0x2B8];
@@ -48,7 +48,7 @@ typedef struct Moby {
     char _p0[0x67];
     u8 f67;
     char _p68[0x44];
-    Vars *fAC;
+    Vars *pvars;
 } Moby;
 typedef struct Voice {
     char _p0[0x19];
@@ -56,19 +56,19 @@ typedef struct Voice {
 } Voice;
 typedef struct Sound {
     char _p0[4];
-    Voice *f4;
+    Voice *voice;
     char _p8[8];
-    u8 f10;
+    u8 is_playing;
     char _p11[0xB];
-    Moby *f1C;
+    Moby *moby;
 } Sound;
 
 extern Sound *sound_from_handle(s16);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void sound_stop_handle(s16);
 extern s32 vehicle_has_driver(Moby *);
-extern s32 func_L00_0066D6B0(s16, s32);
-extern s32 func_L01_00627218(s16, s32);
+extern s32 sound_set_volume(s16, s32);
+extern s32 sound_set_pitch(s16, s32);
 extern f32 angle_add(f32, f32);
 extern f32 math_sin(f32);
 extern s32 lerp_int(s32, s32, f32);
@@ -76,8 +76,8 @@ extern s32 lerp_int(s32, s32, f32);
 static inline s32 sound_alive(Moby *moby, s16 handle) {
     s32 alive = 0;
     Sound *sound = sound_from_handle(handle);
-    if (sound != 0 && moby == sound->f1C) {
-        if (sound->f10) {
+    if (sound != 0 && moby == sound->moby) {
+        if (sound->is_playing) {
             alive = 1;
         }
     }
@@ -92,15 +92,15 @@ static inline f32 length_of(const vu0_q *v) {
 /* Updates a vehicle's sounds by state: an idle loop while nobody drives it, and engine, turning,
    thrust and button-held loops while it has a driver. Stops them in moby states 7, 8 and 10. */
 void vehicle_update_sounds(Moby *moby) {
-    Vars *vars = moby->fAC;
+    Vars *vars = moby->pvars;
     Player *player = vars->body->driver;
     Pad *pad = 0;
 
     if (player != 0) {
-        if (player->f3BA == 0) {
-            pad = player->f2F00;
+        if (player->input_lock_timer == 0) {
+            pad = player->pad;
         }
-        if (player->f25CC == 0x31 && player->f370 == 0) {
+        if (player->state == 0x31 && player->state_frames == 0) {
             sound_play_moby(1, 0, moby);
         }
     }
@@ -133,7 +133,7 @@ void vehicle_update_sounds(Moby *moby) {
             if (!sound_alive(moby, vars->idle_sound)) {
                 vars->idle_sound = sound_play_moby(3, 4, moby);
             }
-            func_L00_0066D6B0(vars->idle_sound, 0x300);
+            sound_set_volume(vars->idle_sound, 0x300);
         }
         break;
     case 0:
@@ -161,8 +161,8 @@ void vehicle_update_sounds(Moby *moby) {
             vars->wobble_angle = angle_add(vars->wobble_angle, 0.07853982f);
             wobble_offset = math_sin(vars->wobble_angle);
             pitch = lerp_int(-0x17D, 0x477, speed);
-            func_L01_00627218(vars->engine_sound, pitch + (s32)(wobble_offset * 40.0f));
-            func_L00_0066D6B0(vars->engine_sound, 0x300);
+            sound_set_pitch(vars->engine_sound, pitch + (s32)(wobble_offset * 40.0f));
+            sound_set_volume(vars->engine_sound, 0x300);
             turn_amount = fabs_asm(vars->turn_rate);
             if (turn_amount > 0.00001f) {
                 if (!sound_alive(moby, vars->turn_sound)) {
@@ -172,15 +172,15 @@ void vehicle_update_sounds(Moby *moby) {
                 turn_amount = turn_amount < 1.0f ? turn_amount : 1.0f;
                 turn_amount = turn_amount > 0.0f ? turn_amount : 0.0f;
                 volume = lerp_int(0x258, 0x2EE, turn_amount);
-                func_L00_0066D6B0(vars->turn_sound, volume);
+                sound_set_volume(vars->turn_sound, volume);
                 pitch = lerp_int(0, 0x2FA, turn_amount);
-                func_L01_00627218(vars->turn_sound, pitch);
+                sound_set_pitch(vars->turn_sound, pitch);
             } else {
                 sound_stop_handle(vars->turn_sound);
             }
             thrust_amount = 0.0f;
             if (pad != 0) {
-                thrust_amount = pad->f10C;
+                thrust_amount = pad->left_stick_y;
             }
             if (thrust_amount > 0.0001f) {
                 if (!sound_alive(moby, vars->thrust_sound)) {
@@ -188,19 +188,19 @@ void vehicle_update_sounds(Moby *moby) {
                 }
                 volume = lerp_int(0, 0x200, thrust_amount);
                 pitch = lerp_int(-0xFE, 0xFE, thrust_amount);
-                func_L00_0066D6B0(vars->thrust_sound, volume);
-                func_L01_00627218(vars->thrust_sound, pitch);
+                sound_set_volume(vars->thrust_sound, volume);
+                sound_set_pitch(vars->thrust_sound, pitch);
             } else {
                 sound_stop_handle(vars->thrust_sound);
             }
-            if (pad != 0 && (pad->f1A0 & 0x200)) {
+            if (pad != 0 && (pad->buttons & 0x200)) {
                 if (!sound_alive(moby, vars->button_sound)) {
-                    if (vars->body->driver->f266D != 0) {
+                    if (vars->body->driver->is_local != 0) {
                         Sound *sound;
                         vars->button_sound = sound_play_moby(0xB, 0x24, moby);
                         sound = sound_from_handle(vars->button_sound);
-                        if (sound != 0 && sound->f4 != 0) {
-                            sound->f4->f19 |= 0x10;
+                        if (sound != 0 && sound->voice != 0) {
+                            sound->voice->f19 |= 0x10;
                         }
                     } else {
                         vars->button_sound = sound_play_moby(0xB, 4, moby);

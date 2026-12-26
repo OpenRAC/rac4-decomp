@@ -1,9 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-extern f32 func_00453958(f32);
+extern f32 fast_asin(f32);
 
 static __inline__ f32 length(vu0_q v) {
     vu0_q saved[2];
@@ -45,7 +46,7 @@ vu0_q quaternion_half_turn_between(void *context, vu0_q from, vu0_q to, s32 unit
         }
         cosine = cosine / size;
     }
-    half = (1.5707964f - func_00453958(cosine)) * 0.5f;
+    half = (1.5707964f - fast_asin(cosine)) * 0.5f;
     half_turn(&axis, half);
     return axis;
 }

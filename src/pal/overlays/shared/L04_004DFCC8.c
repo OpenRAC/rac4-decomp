@@ -45,9 +45,9 @@ extern Type1 *D_00222490;
 extern Ent D_0022CE80[];
 
 extern void *local_hero_get(s32 player);
-extern void func_0043A710(s32, s32, s32, f32, f32, f32, f32);
+extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 
-// Unless the player of moby->f94 has 0x2EF4 set and 0x2F18 == 5, clears fields of its D_0022CE80 entry and slot, then calls func_0043A710(idx, 0x1E, 3, ...).
+// Unless the player of moby->f94 has 0x2EF4 set and 0x2F18 == 5, clears fields of its D_0022CE80 entry and slot, then calls `camera_set_fov`(idx, 0x1E, 3, ...).
 void func_L04_004DFCC8(Moby *moby)
 {
     s32 idx;
@@ -69,5 +69,5 @@ void func_L04_004DFCC8(Moby *moby)
     e->f2C8 = 0.018f;
     player->f2DDC = 0;
     slots->f20[idx] = 0;
-    func_0043A710(idx, 0x1E, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+    camera_set_fov(idx, 0x1E, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
 }

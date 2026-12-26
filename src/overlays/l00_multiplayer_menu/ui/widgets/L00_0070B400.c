@@ -6,11 +6,11 @@ typedef struct Ent Ent;
 typedef struct EntVt EntVt;
 struct EntVt {
     char _p0[0x144];
-    s32 (*f144)(Ent *, EntVt *);
+    s32 (*get_screen_kind)(Ent *, EntVt *);
 };
 struct Ent {
     char _p0[0x58];
-    EntVt *f58;
+    EntVt *vtable;
 };
 
 extern s32 func_L00_005C9F50(s32);
@@ -40,7 +40,7 @@ s32 func_L00_0070B400(s32 event) {
             result = 2;
             mp_menu_show_message_box(owner, D_00220A78, func_L00_005C9F50(0x1732), 4, 0, 0, 0, 0.6f);
             screen = *(Ent **)(mp_menu_manager + 0x108);
-            kind = screen->f58->f144(screen, screen->f58);
+            kind = screen->vtable->get_screen_kind(screen, screen->vtable);
             if (kind == 5) {
                 *((u8 *)screen + 0x390) = 1;
             } else if (kind == 6) {

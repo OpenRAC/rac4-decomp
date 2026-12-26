@@ -17,14 +17,14 @@ s32 net_clock_since_start(void *out) {
 
     error = 2;
     if (out != NULL) {
-        if (D_00168BA0 == 0) {
+        if (net_clock_started_full == 0) {
             error = net_clock_start();
             if (error == 0) {
                 goto block_4;
             }
         } else {
 block_4:
-            error = net_clock_since((s32) &D_1B23E0, out);
+            error = net_clock_since((s32) &net_clock_origin_short, out);
         }
     }
     return error;

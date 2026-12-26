@@ -1,17 +1,19 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x170];
     u8 *x170;
-} PalParticleTable;
+} ParticleTextureTable;
 
-extern PalParticleTable D_00298A58;
-extern s32 func_00472E40(s32);
-extern f32 func_00472F10(f32, f32);
-extern u8 *func_00493A18(void *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern ParticleTextureTable particle_texture_table;
+extern s32 rand_below_pal(s32);
+extern f32 rand_range_signed_pal(f32, f32);
+extern u8 *particle_spawn_fading_ember(void *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 static __inline__ void vec_set_x(vu0_q *v, vu0_q x) {
     __asm__("vaddx.x %0, $vf0, %1x" : "+j"(*v) : "j"(x));
@@ -33,29 +35,29 @@ void particle_spawn_sparks(f32 size, vu0_q *pos, vu0_q *vel, s32 color)
 
     dir = vu0_scale_xyz(*vel, vu0_const_x(0x3F666666));
     size *= 210000.0f;
-    if (func_00472E40(2)) {
+    if (rand_below_pal(2)) {
         s32 c = color & 0xF8F8F8;
-        s32 spin = (s32)func_00472F10(1.0f, -1.0f);
-        p = func_00493A18(pos, &dir, 8, 6, c, spin, size * 6.0f, -500.0f, 1.0f, 0.0f, 0.0f);
+        s32 spin = (s32)rand_range_signed_pal(1.0f, -1.0f);
+        p = particle_spawn_fading_ember(pos, &dir, 8, 6, c, spin, size * 6.0f, -500.0f, 1.0f, 0.0f, 0.0f);
         if (p != NULL) {
-            p[2] = D_00298A58.x170[1];
+            p[2] = particle_texture_table.x170[1];
         }
     }
     x = vu0_lane_x(*pos);
-    x += func_00472F10(0.0f, 0.04f);
+    x += rand_range_signed_pal(0.0f, 0.04f);
     vec_set_x(&point, vu0_float_x(x));
     y = vu0_lane_y(*pos);
-    y += func_00472F10(0.0f, 0.04f);
+    y += rand_range_signed_pal(0.0f, 0.04f);
     vec_set_y(&point, vu0_float_x(y));
     z = vu0_lane_z(*pos);
-    z += func_00472F10(0.0f, 0.04f);
+    z += rand_range_signed_pal(0.0f, 0.04f);
     vec_set_z(&point, vu0_float_x(z));
-    if (func_00472E40(2)) {
-        s32 spin = (s32)func_00472F10(1.0f, -1.0f);
-        p = func_00493A18(&point, &dir, 8, 0x40, color, spin, size * 2.4f, -500.0f, 1.0f, 0.0f, 0.0f);
+    if (rand_below_pal(2)) {
+        s32 spin = (s32)rand_range_signed_pal(1.0f, -1.0f);
+        p = particle_spawn_fading_ember(&point, &dir, 8, 0x40, color, spin, size * 2.4f, -500.0f, 1.0f, 0.0f, 0.0f);
         if (p != NULL) {
-            p[3] = func_00472E40(2) ? 0x48 : 0x44;
-            p[2] = D_00298A58.x170[0];
+            p[3] = rand_below_pal(2) ? 0x48 : 0x44;
+            p[2] = particle_texture_table.x170[0];
         }
     }
 }

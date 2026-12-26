@@ -51,28 +51,28 @@ extern NetHooks_1EC5A10 *net_callbacks;
 extern void dme_read_le32(u8 *, u32 *);
 extern void dme_read_le16(u8 *, void *);
 extern void net_sync_reset(void);
-extern s32 func_01EC5618(void *, s32, s32, void *, u32, s32);
-extern void func_01EA8C68(void *, u8 *);
+extern s32 net_link_queue_message(void *, s32, s32, void *, u32, s32);
+extern void rt_address_parse(void *, u8 *);
 extern s32 net_session_is_index_valid(s32);
-extern s32 func_01EC6770(Session_1EC5A10 *, s32, u8 *, s32);
+extern s32 net_session_handle_memory_query(Session_1EC5A10 *, s32, u8 *, s32);
 extern s32 net_link_echo_message(Session_1EC5A10 *, s32, u8 *, s32);
-s32 func_01EC5D90(Peer_1EC5A10 *, s32, u8 *, u32);
-s32 func_01EC6008(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC6150(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC61F0(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC63C0(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC64C8(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC6588(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC6650(Peer_1EC5A10 *, s32, u8 *, u32);
+s32 net_session_handle_join_reply(Peer_1EC5A10 *, s32, u8 *, u32);
+s32 net_session_handle_peer_verify(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_connect_complete(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_peer_joined(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_app_message(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_notice(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_key_message(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_redirect(Peer_1EC5A10 *, s32, u8 *, u32);
 extern s32 func_01EC6728(Peer_1EC5A10 *, s32, u8 *, u32);
 extern s32 net_session_handle_memory_write(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC7DC0(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC7E20(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC8290(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC85B8(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC8930(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC8AA8(Peer_1EC5A10 *, s32, u8 *, u32);
-extern s32 func_01EC8BA8(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_ping_reply(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_sync_update(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_info_query(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_notification(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_server_hello(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_peer_query(Peer_1EC5A10 *, s32, u8 *, u32);
+extern s32 net_session_handle_peer_query_list(Peer_1EC5A10 *, s32, u8 *, u32);
 
 /* Handles one received message: passes tagged payloads to the game's receive hook, then
    dispatches by message type. Returns 0 or an error code. */
@@ -123,42 +123,42 @@ s32 net_session_handle_message(Peer_1EC5A10 *session, Session_1EC5A10 *link, s32
     handler = 0;
     switch (message_type) {
         case 26:
-            handler = func_01EC6150;
+            handler = net_session_handle_connect_complete;
             break;
         case 5:
             link->pending--;
             break;
         case 6:
         case 7:
-            handler = func_01EC5D90;
+            handler = net_session_handle_join_reply;
             break;
         case 8:
         case 9:
-            handler = func_01EC61F0;
+            handler = net_session_handle_peer_joined;
             break;
         case 17:
-            handler = func_01EC64C8;
+            handler = net_session_handle_notice;
             break;
         case 20:
             net_callbacks->recvRaw(session->id & 0x7FFFFFFF, session->id, data);
             break;
         case 24:
-            handler = func_01EC6650;
+            handler = net_session_handle_redirect;
             break;
         case 25:
             if (session->type == 6) {
-                handler = func_01EC6008;
+                handler = net_session_handle_peer_verify;
             }
             break;
         case 19:
         case 27:
-            handler = func_01EC6588;
+            handler = net_session_handle_key_message;
             break;
         case 28:
             handler = func_01EC6728;
             break;
         case 29:
-            result = func_01EC6770(link, message_type, data, size);
+            result = net_session_handle_memory_query(link, message_type, data, size);
             break;
         case 30:
             handler = net_session_handle_memory_write;
@@ -167,27 +167,27 @@ s32 net_session_handle_message(Peer_1EC5A10 *session, Session_1EC5A10 *link, s32
             result = net_link_echo_message(link, message_type, data, size);
             break;
         case 34:
-            handler = func_01EC8290;
+            handler = net_session_handle_info_query;
             break;
         case 37:
-            handler = func_01EC8930;
+            handler = net_session_handle_server_hello;
             break;
         case 38:
-            handler = func_01EC7E20;
+            handler = net_session_handle_sync_update;
             break;
         case 40:
-            handler = func_01EC8AA8;
+            handler = net_session_handle_peer_query;
             break;
         case 42:
-            handler = func_01EC8BA8;
+            handler = net_session_handle_peer_query_list;
             break;
         case 44:
             break;
         case 46:
-            handler = func_01EC7DC0;
+            handler = net_session_handle_ping_reply;
             break;
         case 48:
-            handler = func_01EC85B8;
+            handler = net_session_handle_notification;
             break;
         default:
             result = 4;
@@ -200,7 +200,7 @@ s32 net_session_handle_message(Peer_1EC5A10 *session, Session_1EC5A10 *link, s32
         case 51:
         case 52:
             if (session->type == 8) {
-                handler = func_01EC63C0;
+                handler = net_session_handle_app_message;
             }
             break;
     }
@@ -212,7 +212,7 @@ s32 net_session_handle_message(Peer_1EC5A10 *session, Session_1EC5A10 *link, s32
 
 /* Handles the answer to a join request. Type 7 accepts and records the assigned index, key and
    address; type 6 rejects with a reason code that is passed to the connect callback. */
-s32 func_01EC5D90(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
+s32 net_session_handle_join_reply(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
     u16 remote;
     u16 port;
     u8 options[2];
@@ -238,7 +238,7 @@ s32 func_01EC5D90(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
         if (session->caps1 & 4) {
             net_sync_reset();
         }
-        result = func_01EC5618(session->dst, 0x21, 0xFFFF, options, 2, 0xC0);
+        result = net_link_queue_message(session->dst, 0x21, 0xFFFF, options, 2, 0xC0);
         if (result != 0) {
             return result;
         }
@@ -292,7 +292,7 @@ s32 func_01EC5D90(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
     if (size < offset + 0x10) {
         return 0xCB20;
     }
-    func_01EA8C68(session->addr, data);
+    rt_address_parse(session->addr, data);
     if (type == 7) {
         session->remotePort = remote;
         if (session->hasPort == 0) {
@@ -324,7 +324,7 @@ s32 func_01EC5D90(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
 
 /* In state 6, checks the index and key in the message, records the new address and port, replies
    with type 0x17 and moves to state 7. */
-s32 func_01EC6008(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
+s32 net_session_handle_peer_verify(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
     u32 value;
     u32 key;
     u32 offset;
@@ -367,7 +367,7 @@ s32 func_01EC6008(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
     if (size < offset + 0x10) {
         return 0xCB20;
     }
-    func_01EA8C68(session->addr, data);
+    rt_address_parse(session->addr, data);
     data += 0x10;
     offset += 0x10;
     if (!(offset + 1 < size)) {
@@ -375,7 +375,7 @@ s32 func_01EC6008(Peer_1EC5A10 *session, s32 type, u8 *data, u32 size) {
     }
     dme_read_le16(data, &value);
     session->port2 = (u16)value;
-    result = func_01EC5618(session->dst, 0x17, 0xFFFF, 0, 0, 0xC0);
+    result = net_link_queue_message(session->dst, 0x17, 0xFFFF, 0, 0, 0xC0);
     if (result != 0) {
         return result;
     }

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -9,12 +11,12 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern f32 func_00472F70(void);
-extern f32 func_00472EB8(f32, f32);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00472E40(s32);
-extern s32 func_00454480(s32, s32, f32);
-extern void func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
+extern f32 rand_angle_pal(void);
+extern f32 rand_range_pal(f32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern s32 rand_below_pal(s32);
+extern s32 color_mix_pal(s32, s32, f32);
+extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
 static __inline__ vu0_q pack(vu0_q xy, vu0_q zw) {
     return vu0_join(xy, zw);
@@ -60,7 +62,7 @@ static __inline__ void scale(vu0_q *out, const vu0_q *v, vu0_q by) {
 
 /* Throws ten puffs of smoke below a moby, spread over a disc in its own frame. position and velocity are read before they are
  * set, as on the disc: only the w of position is left, and the w of velocity is set last. */
-void func_L01_004AFB88(Moby *moby) {
+void moby_spawn_tumble_smoke(Moby *moby) {
     vu0_q position;
     vu0_q velocity;
     vu0_q drag;
@@ -71,27 +73,27 @@ void func_L01_004AFB88(Moby *moby) {
     turn(&centre, moby->basis);
     centre = vu0_add_xyz(centre, moby->position);
     for (i = 0; i < 10; i++) {
-        s32 first = (func_00472E70(1, 1) * 5 + 2) / 6;
-        s32 life = (func_00472E70(15, 25) * 5 + 2) / 6;
-        s32 fade = (func_00472E70(5, 8) * 5 + 2) / 6;
+        s32 first = (rand_int_pal(1, 1) * 5 + 2) / 6;
+        s32 life = (rand_int_pal(15, 25) * 5 + 2) / 6;
+        s32 fade = (rand_int_pal(5, 8) * 5 + 2) / 6;
         f32 angle;
         s32 color;
 
-        angle = func_00472F70();
-        flat_direction(&position, angle, func_00472EB8(0.0f, 1.0f));
+        angle = rand_angle_pal();
+        flat_direction(&position, angle, rand_range_pal(0.0f, 1.0f));
         turn(&position, moby->basis);
         position = vu0_add_xyz(position, centre);
-        angle = func_00472F70();
-        flat_direction(&velocity, angle, func_00472EB8(0.0f, 0.120000005f));
-        set_height(&velocity, -func_00472EB8(0.120000005f, 0.36f));
+        angle = rand_angle_pal();
+        flat_direction(&velocity, angle, rand_range_pal(0.0f, 0.120000005f));
+        set_height(&velocity, -rand_range_pal(0.120000005f, 0.36f));
         turn(&velocity, moby->basis);
-        set_time(&velocity, func_00472EB8(0.0f, 0.1f) + 2.0f);
+        set_time(&velocity, rand_range_pal(0.0f, 0.1f) + 2.0f);
         scale(&drag, &velocity, vu0_const_x(0x40000000));
         turn(&drag, moby->basis);
-        set_time(&drag, func_00472EB8(0.0f, 0.1f) + 2.0f);
-        color = func_00454480(0x60606060, 0x50404040, func_00472EB8(0.0f, 1.0f));
-        func_L00_0060C1A0(&position, &velocity, &drag, color, 0x202020, first, life, fade,
-                          func_00472E40(6) == 0 ? 0x10017 : 0x17);
+        set_time(&drag, rand_range_pal(0.0f, 0.1f) + 2.0f);
+        color = color_mix_pal(0x60606060, 0x50404040, rand_range_pal(0.0f, 1.0f));
+        particle_spawn_type2(&position, &velocity, &drag, color, 0x202020, first, life, fade,
+                          rand_below_pal(6) == 0 ? 0x10017 : 0x17);
     }
 }
 

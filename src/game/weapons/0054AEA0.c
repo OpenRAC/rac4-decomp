@@ -1,13 +1,16 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 f0;
 } Type1;
 
-extern void *func_00510C58(u32 id);
-extern s32 D_00220B98[];
-extern s32 D_21DB4C[];
+extern void *hero_find_by_uid(u32 id);
+extern s32 object_id_none[];
+extern s32 net_id_scramble_key_short[];
 
 /* When the object's linked record is live, look up the keyed owner and copy its +0x2EF0 into +0x1848. */
 void func_0054AEA0(u8 *arg0) {
@@ -25,11 +28,11 @@ void func_0054AEA0(u8 *arg0) {
     if (*(u8 *)(arg0 + 0x266D) != 0) {
         return;
     }
-    id = *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x2F28) + 4) + 0x50) ^ D_21DB4C[0];
-    if (id == D_00220B98[0]) {
+    id = *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x2F28) + 4) + 0x50) ^ net_id_scramble_key_short[0];
+    if (id == object_id_none[0]) {
         return;
     }
-    r = func_00510C58(id);
+    r = hero_find_by_uid(id);
     if (r == 0) {
         return;
     }

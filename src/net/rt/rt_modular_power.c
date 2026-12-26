@@ -6,16 +6,16 @@
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern void rt_integer_init(s32 *p, s32 x);
 extern s32 rt_integer_zero(s32 *arg0);
-extern void func_01EACF60(u32 *p, u32 add);
-extern void func_01EACFC0(void *out,const void *in,s32 x);
-extern void func_01EAD020(u8 *arg0, u8 *arg1, s32 *arg2, u8 *arg3);
-extern u32 func_01EAD5D8(void *);
-extern void func_01EAD714(void *, s32);
-extern void func_01EAD840(void *, s32);
-extern void func_01EADA00(void *, void *);
-extern void func_01EADA78(void *,s32);
-extern void func_01EADE5C(void *, void *, void *);
-extern void func_01EADF8C(void *, void *, void *, void *);
+extern void rt_integer_add_word(u32 *p, u32 add);
+extern void rt_integer_modulo_copy(void *out,const void *in,s32 x);
+extern void rt_integer_divide(u8 *arg0, u8 *arg1, s32 *arg2, u8 *arg3);
+extern u32 rt_integer_bit_count(void *);
+extern void rt_integer_shift_right(void *, s32);
+extern void rt_integer_shift_left(void *, s32);
+extern void rt_integer_subtract(void *, void *);
+extern void rt_integer_modulo(void *,s32);
+extern void rt_integer_multiply(void *, void *, void *);
+extern void rt_integer_multiply_modulo(void *, void *, void *, void *);
 
 /* Computes base to the power exp modulo mod on 512-byte integers, reducing with a precomputed
    quotient of mod. A zero modulus just copies mod to out. */
@@ -29,20 +29,20 @@ void rt_modular_power(u8 *out, u8 *base, u32 *exp, u8 *mod) {
     u32 bit = 1;
     u32 w;
 
-    n = func_01EAD5D8(exp);
-    shift = func_01EAD5D8(mod);
+    n = rt_integer_bit_count(exp);
+    shift = rt_integer_bit_count(mod);
     if (rt_integer_zero((s32 *)mod) != 0) {
         libc_memcpy(out, mod, 0x200);
         return;
     }
     rt_integer_init((s32 *)t, 1);
     n--;
-    func_01EAD840(t, shift);
-    func_01EAD840(t, shift);
-    func_01EADA00(t, mod);
-    func_01EAD020(t, mod, (s32 *)t, r);
-    func_01EACF60((u32 *)t, 1);
-    func_01EACFC0(r, base, (s32)mod);
+    rt_integer_shift_left(t, shift);
+    rt_integer_shift_left(t, shift);
+    rt_integer_subtract(t, mod);
+    rt_integer_divide(t, mod, (s32 *)t, r);
+    rt_integer_add_word((u32 *)t, 1);
+    rt_integer_modulo_copy(r, base, (s32)mod);
     bit <<= n & 31;
     i = n;
     w = i >> 5;
@@ -54,16 +54,16 @@ void rt_modular_power(u8 *out, u8 *base, u32 *exp, u8 *mod) {
                 bit = 0x80000000;
                 p--;
             }
-            func_01EADE5C(u, r, r);
+            rt_integer_multiply(u, r, r);
             libc_memcpy(r, u, 0x200);
-            func_01EAD714(u, shift);
-            func_01EADE5C(u, u, t);
-            func_01EAD714(u, shift);
-            func_01EADE5C(u, u, mod);
-            func_01EADA00(r, u);
-            func_01EADA78(r, (s32)mod);
+            rt_integer_shift_right(u, shift);
+            rt_integer_multiply(u, u, t);
+            rt_integer_shift_right(u, shift);
+            rt_integer_multiply(u, u, mod);
+            rt_integer_subtract(r, u);
+            rt_integer_modulo(r, (s32)mod);
             if (bit & *p) {
-                func_01EADF8C(r, r, base, mod);
+                rt_integer_multiply_modulo(r, r, base, mod);
             }
         } while (--i != 0);
     }

@@ -1,6 +1,7 @@
 /* cflags: -fno-opt-stack */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 *base;
@@ -44,12 +45,12 @@ typedef struct {
     Buffer *buffer;
 } Context;
 
-extern const s32 D_001A3B58[];
+extern const s32 voice_param_bit_widths[];
 extern void voice_read_bits(Reader *, u8 *, s32);
 extern void voice_decode_parameters(Channel *, s32 *, void *, f32 *);
-extern void func_0014EEB8(f32, f32 *, f32 *, f32, s32, s32, s32, s32);
+extern void voice_build_spectral_envelope(f32, f32 *, f32 *, f32, s32, s32, s32, s32);
 extern void voice_advance_synth(Channel *, f32 *, void *, s32 *, f32 *, s32 *);
-extern void func_001481C0(void *, const void *, u32);
+extern void voice_copy_memory(void *, const void *, u32);
 
 void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0, void *out0, s32 a, s32 b, s32 c,
                    void *level1, void *out1, s32 d, s32 e, s32 f, void *level2, void *out2, s32 g, s32 h, s32 j)
@@ -136,11 +137,11 @@ void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0,
     reader2.base = base2;
     reader2.bitp = bit2;
     for (i = 0; i < 17; i++) {
-        voice_read_bits(&reader0, &byte0, D_001A3B58[i]);
+        voice_read_bits(&reader0, &byte0, voice_param_bit_widths[i]);
         bits0[i] = byte0;
-        voice_read_bits(&reader1, &byte1, D_001A3B58[i]);
+        voice_read_bits(&reader1, &byte1, voice_param_bit_widths[i]);
         bits1[i] = byte1;
-        voice_read_bits(&reader2, &byte2, D_001A3B58[i]);
+        voice_read_bits(&reader2, &byte2, voice_param_bit_widths[i]);
         bits2[i] = byte2;
     }
     voice_decode_parameters(ch0, bits0, data0, sel0);
@@ -150,11 +151,11 @@ void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0,
     for (sample = 0; sample < 80; sample++)
         output0[sample] = (s16)(data0[sample] + 0.5f);
     if (ch0->phase == 1)
-        func_0014EEB8(sel0[4], sel0 + 5, ch0->data, ch0->scale, ch0->low, ch0->high, 0, 0);
+        voice_build_spectral_envelope(sel0[4], sel0 + 5, ch0->data, ch0->scale, ch0->low, ch0->high, 0, 0);
     if (ch1->phase == 1)
-        func_0014EEB8(sel1[4], sel1 + 5, ch1->data, ch1->scale, ch1->low, ch1->high, 0, 0);
+        voice_build_spectral_envelope(sel1[4], sel1 + 5, ch1->data, ch1->scale, ch1->low, ch1->high, 0, 0);
     if (ch2->phase == 1)
-        func_0014EEB8(sel2[4], sel2 + 5, ch2->data, ch2->scale, ch2->low, ch2->high, 0, 0);
+        voice_build_spectral_envelope(sel2[4], sel2 + 5, ch2->data, ch2->scale, ch2->low, ch2->high, 0, 0);
     voice_advance_synth(ch0, sel0, output0, &pos, level0, out0);
     voice_advance_synth(ch1, sel1, output1, &pos, level1, out1);
     voice_advance_synth(ch2, sel2, output2, &pos, level2, out2);
@@ -163,7 +164,7 @@ void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0,
     *length2 = 80;
     if (ch0->phase == 0) {
         ch0->phase = 1;
-        func_001481C0(ch0->history, sel0 + 2, 8);
+        voice_copy_memory(ch0->history, sel0 + 2, 8);
     } else {
         ch0->phase = 0;
         *position0 = savedPos0;
@@ -171,7 +172,7 @@ void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0,
     }
     if (ch1->phase == 0) {
         ch1->phase = 1;
-        func_001481C0(ch1->history, sel1 + 2, 8);
+        voice_copy_memory(ch1->history, sel1 + 2, 8);
     } else {
         ch1->phase = 0;
         *position1 = savedPos1;
@@ -179,16 +180,16 @@ void voice_decode_three_frames(void *arg0, void *arg1, void *arg2, void *level0,
     }
     if (ch2->phase == 0) {
         ch2->phase = 1;
-        func_001481C0(ch2->history, sel2 + 2, 8);
+        voice_copy_memory(ch2->history, sel2 + 2, 8);
     } else {
         ch2->phase = 0;
         *position2 = savedPos2;
         *bit2 = savedBit2;
     }
-    func_001481C0(ch0->first, data0 + 514, 0x104);
-    func_001481C0(ch0->second, data0 + 579, 0x104);
-    func_001481C0(ch1->first, data1 + 514, 0x104);
-    func_001481C0(ch1->second, data1 + 579, 0x104);
-    func_001481C0(ch2->first, data2 + 514, 0x104);
-    func_001481C0(ch2->second, data2 + 579, 0x104);
+    voice_copy_memory(ch0->first, data0 + 514, 0x104);
+    voice_copy_memory(ch0->second, data0 + 579, 0x104);
+    voice_copy_memory(ch1->first, data1 + 514, 0x104);
+    voice_copy_memory(ch1->second, data1 + 579, 0x104);
+    voice_copy_memory(ch2->first, data2 + 514, 0x104);
+    voice_copy_memory(ch2->second, data2 + 579, 0x104);
 }

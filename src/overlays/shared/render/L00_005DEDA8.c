@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/level_00.h"
 
 extern void *func_L00_005DEBD0(s32, s32, s32);
-extern s16 D_00249070[];
+extern s16 moby_class_slot_ids[];
 extern s16 D_00249250[];
 
 // Reset the two fields of every callback registered in the two id tables.
@@ -10,7 +11,7 @@ void func_L00_005DEDA8(void) {
     s16 *p;
     s32 *cb;
 
-    p = D_00249070;
+    p = moby_class_slot_ids;
     for (i = 0xEF; i >= 0; i--) {
         if (*p > 0) {
             cb = func_L00_005DEBD0(*p, 0xF, 0x10);

@@ -2,10 +2,11 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 /* The frames until the effect starts again. */
-s32 D_0021E278 = 0;
+s32 scene_glow_spark_timer = 0;
 
 extern s32 D_00222B20[2];
 extern s32 D_002239D0[2];
@@ -112,19 +113,19 @@ static __inline__ void start_spark(vu0_q *step, vu0_q *point, vu0_q offset, vu0_
 
 /* FAKEMATCH: the disc saves $s1, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L01_0052C5F0(vu0_q place, f32 scale) __attribute__((register_precision(s1, 128)));
+void scene_glow_spark_ring_draw(vu0_q place, f32 scale) __attribute__((register_precision(s1, 128)));
 
 /* Draws a glow at a place. In every fourth frame it also throws 20 sparks around it and draws a strip across it.
  * rim is read before it is set, as on the disc (the lqc2 from sp+0x60): only its w is left. */
-void func_L01_0052C5F0(vu0_q place, f32 scale) {
+void scene_glow_spark_ring_draw(vu0_q place, f32 scale) {
     vu0_q step, point, rim;
     s32 i, j;
 
     step = vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0));
-    if (timer_tick(&D_0021E278)) {
-        D_0021E278 = 0x168;
+    if (timer_tick(&scene_glow_spark_timer)) {
+        scene_glow_spark_timer = 0x168;
     }
-    if (D_0021E278 == D_0021E278 / 4 * 4) {
+    if (scene_glow_spark_timer == scene_glow_spark_timer / 4 * 4) {
         for (i = 0; i < 20; i++) {
             f32 yaw = rand_int(0, 0x168) * 0.017453292f;
             f32 pitch = rand_int(0, 0x168) * 0.017453292f;

@@ -2,19 +2,19 @@
 #include "common.h"
 #include "names/net.h"
 
-extern s32 func_01EA7538(void);
+extern s32 rt_socket_update(void);
 extern void net_clock_elapsed_ms(void *arg0, void *arg1);
-extern s32 func_01EC49F0(void);
-extern s32 func_01EC4AB8(void *arg0, void *arg1);
+extern s32 net_session_check_connected(void);
+extern s32 net_session_update_link(void *arg0, void *arg1);
 extern s32 net_link_process_received(void *arg0, void *arg1);
-extern s32 func_01EC7140(void *arg0);
+extern s32 net_link_receive(void *arg0);
 
 typedef struct {
     u8 pad0[8];
-    s32 unk8;
+    s32 state;
     u8 padC[0x88];
-    void *unk94[2];
-    void *unk9C;
+    void *links[2];
+    void *main_link;
 } S1;
 
 typedef struct {
@@ -38,33 +38,33 @@ s32 net_session_tick(S1 *session, s32 process_incoming) {
     s32 result;
     u32 elapsed;
 
-    state = session->unk8;
+    state = session->state;
     if (state == 2) {
-        result = func_01EC49F0();
+        result = net_session_check_connected();
         if (result != 0) {
             return result;
         }
-        if (session->unk8 == state) {
+        if (session->state == state) {
             return 0;
         }
     }
 
     for (i = 0; i < 2; i++) {
-        link = session->unk94[i];
+        link = session->links[i];
         if (link != 0 && link->unk4 != 0) {
-            result = func_01EC4AB8(session, link);
+            result = net_session_update_link(session, link);
             if (result != 0) {
                 return result;
             }
         }
     }
 
-    func_01EA7538();
+    rt_socket_update();
 
     for (i = 0; i < 2; i++) {
-        link = session->unk94[i];
+        link = session->links[i];
         if (link != 0 && link->unk4 != 0) {
-            result = func_01EC7140(link);
+            result = net_link_receive(link);
             if (result != 0) {
                 return result;
             }
@@ -77,8 +77,8 @@ s32 net_session_tick(S1 *session, s32 process_incoming) {
         }
     }
 
-    if (session->unk8 == 8) {
-        main_link = session->unk9C;
+    if (session->state == 8) {
+        main_link = session->main_link;
         if (main_link->unk30 != 0) {
             elapsed = 0;
             net_clock_elapsed_ms((u8 *)main_link + 0x28, &elapsed);

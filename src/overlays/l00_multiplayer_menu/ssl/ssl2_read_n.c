@@ -22,29 +22,29 @@ typedef struct {
     u8 *pad_data;           /* 0x60 */
     u8 pad64[0x74];
     u64 read_sequence;      /* 0xD8 */
-} Type2;
+} Ssl2State;
 typedef struct {
     u8 pad0[0x88];
     void (*cb)(void *, s32, void *);  /* 0x88 */
     void *cb_arg;                     /* 0x8C */
 } Type3;
-typedef struct Type4 {
+typedef struct SslConnection {
     u8 pad0[0x18];
     s32 rwstate;                    /* 0x18 */
     s32 in_handshake;               /* 0x1C */
-    s32 (*handshake_func)(struct Type4 *); /* 0x20 */
+    s32 (*handshake_func)(struct SslConnection *); /* 0x20 */
     u8 pad24[0x14];
     s32 rstate;                     /* 0x38 */
     u8 pad3C[0xC];
     u8 *packet;                     /* 0x48 */
     s32 packet_length;              /* 0x4C */
-    Type2 *s2;                /* 0x50 */
+    Ssl2State *s2;                /* 0x50 */
     u8 pad54[0x14];
     s32 mac_size;                   /* 0x68 */
     u8 pad6C[0x4];
     void *read_ctx;                 /* 0x70 */
     u8 pad74[0x58];
-    void (*msg_cb)(struct Type4 *, s32, void *); /* 0xCC */
+    void (*msg_cb)(struct SslConnection *, s32, void *); /* 0xCC */
     void *msg_cb_arg;               /* 0xD0 */
     u8 padD4[0x8];
     Type3 *ctx;              /* 0xDC */
@@ -52,7 +52,7 @@ typedef struct Type4 {
     s32 first_packet;               /* 0x108 */
     u8 pad10C[0x8];
     s32 max_len;                    /* 0x114 */
-} Type4;
+} SslConnection;
 
 typedef struct {
     u8 pad0[0x28];
@@ -77,13 +77,13 @@ typedef struct {
 } Type6;
 
 extern void *libc_memcpy(void *, const void *, unsigned int);
-extern s32 *func_0011A1A0(void);
-extern s32 func_L00_00516990(void *, char *, s32);
+extern s32 *libc_errno_ptr(void);
+extern s32 bio_read(void *, char *, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* Makes n bytes of the SSLv2 packet available in the read buffer, reading from the BIO as
    needed; with extend set they are added to the current packet. Returns n or the I/O result. */
-s32 ssl2_read_n(Type4 *ssl, s32 n, u32 max, s32 extend) {
+s32 ssl2_read_n(SslConnection *ssl, s32 n, u32 max, s32 extend) {
     s32 i, off, left;
     Type5 *s2;
 
@@ -123,10 +123,10 @@ s32 ssl2_read_n(Type4 *ssl, s32 n, u32 max, s32 extend) {
     ((Type6 *)ssl)->packet = ((Type6 *)ssl)->s3->buf;
     while (i < n) {
         s32 r;
-        *func_0011A1A0() = 0;
+        *libc_errno_ptr() = 0;
         if (((Type6 *)ssl)->rbio != 0) {
             ((Type6 *)ssl)->rwstate = 3;
-            r = func_L00_00516990(((Type6 *)ssl)->rbio, (char *)((Type6 *)ssl)->s3->buf + (off + i), max - i);
+            r = bio_read(((Type6 *)ssl)->rbio, (char *)((Type6 *)ssl)->s3->buf + (off + i), max - i);
         } else {
             ERR_put_error(0x14, 0x70, 0xD3, 0, 0);
             r = -1;

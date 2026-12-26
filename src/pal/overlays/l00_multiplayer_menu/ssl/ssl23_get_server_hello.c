@@ -71,16 +71,16 @@ struct HelloConnection {
 extern void *libc_memcpy(void *, const void *, u32);
 extern s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line);
 extern s32 ssl23_read_bytes(HelloConnection *connection, u32 length);
-extern s32 func_L00_004FDF60(HelloConnection *connection);
-extern void func_L00_004FE038(HelloConnection *connection);
+extern s32 ssl2_new(HelloConnection *connection);
+extern void ssl2_clear(HelloConnection *connection);
 extern void func_L00_004FE388(HelloConnection *connection);
-extern s32 func_L00_005174C0(void *, s32);
+extern s32 buf_mem_grow(void *, s32);
 extern s32 ssl2_setup_buffers(HelloConnection *connection);
 extern s32 ssl2_grow_read_buffer(HelloConnection *connection, s32 size);
-extern void *func_L00_004FC290(void);
-extern s32 func_L00_00501048(HelloConnection *connection, s32 attach);
-extern void *func_L00_00502550(void);
-extern void *func_L00_005088B8(void);
+extern void *sslv2_client_method(void);
+extern s32 ssl_init_buffering(HelloConnection *connection, s32 attach);
+extern void *sslv3_client_method(void);
+extern void *tlsv1_client_method(void);
 extern s32 ssl_get_new_session(HelloConnection *connection, s32 session);
 extern s32 SSL_connect(void *connection);
 
@@ -122,11 +122,11 @@ s32 ssl23_get_server_hello(HelloConnection *connection)
             goto err;
         }
         if (connection->v2 == NULL) {
-            if (!func_L00_004FDF60(connection)) {
+            if (!ssl2_new(connection)) {
                 goto err;
             }
         } else {
-            func_L00_004FE038(connection);
+            ssl2_clear(connection);
         }
         if (connection->options & 2) {
             challengeLength = 0x10;
@@ -139,7 +139,7 @@ s32 ssl23_get_server_hello(HelloConnection *connection)
         if (connection->v3 != NULL) {
             func_L00_004FE388(connection);
         }
-        if (!func_L00_005174C0(connection->initBuffer, 0x800)) {
+        if (!buf_mem_grow(connection->initBuffer, 0x800)) {
             if (event != NULL) {
                 event(connection, 0x4004, 0, eventArg);
             }
@@ -161,10 +161,10 @@ s32 ssl23_get_server_hello(HelloConnection *connection)
         connection->v2->bufferLeft = n;
         connection->v2->bufferOffset = 0;
         connection->v2->writeSequence = 1;
-        connection->method = func_L00_004FC290();
+        connection->method = sslv2_client_method();
         connection->handshake = SSL_connect;
     } else if (p[0] == 0x16 && p[1] == 3 && (p[2] == 0 || p[2] == 1) && p[5] == 2) {
-        if (!func_L00_00501048(connection, 1)) {
+        if (!ssl_init_buffering(connection, 1)) {
             goto err;
         }
         connection->state = 0x1120;
@@ -176,10 +176,10 @@ s32 ssl23_get_server_hello(HelloConnection *connection)
         connection->v3->bufferOffset = 0;
         if (p[2] == 0 && !(connection->options & 0x02000000)) {
             connection->version = 0x300;
-            connection->method = func_L00_00502550();
+            connection->method = sslv3_client_method();
         } else if (p[2] == 1 && !(connection->options & 0x04000000)) {
             connection->version = 0x301;
-            connection->method = func_L00_005088B8();
+            connection->method = tlsv1_client_method();
         } else {
             if (event != NULL) {
                 event(connection, 0x4004, 0, eventArg);

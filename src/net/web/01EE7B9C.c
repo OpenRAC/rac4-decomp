@@ -1,10 +1,11 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern void *func_01EE98D8(void *arg0, s32 arg1);
+extern void *web_page_get_element(void *arg0, s32 arg1);
 extern void assert_fail(const char *, s32);
-extern u8 D_0019B460[];
+extern u8 str_cpage_cpp[];
 
 // Walks slots 0 to 0xFF of arg0; each slot that answers gets a second lookup and its vtable call (entry 0x14).
 void func_01EE7B9C(void *arg0) {
@@ -12,12 +13,12 @@ void func_01EE7B9C(void *arg0) {
     void *temp_s0;
 
     for (i = 0; i < 0x100; i++) {
-        if (func_01EE98D8(arg0, i) == NULL) {
+        if (web_page_get_element(arg0, i) == NULL) {
             break;
         }
-        temp_s0 = func_01EE98D8(arg0, i);
+        temp_s0 = web_page_get_element(arg0, i);
         if (temp_s0 == NULL) {
-            assert_fail(D_0019B460, 0x638);
+            assert_fail(str_cpage_cpp, 0x638);
         }
         (*(void (**)(void *, void *))(*(u8 **)((u8 *)temp_s0 + 0xB0) + 0x14))(temp_s0, arg0);
     }

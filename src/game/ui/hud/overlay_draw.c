@@ -35,24 +35,24 @@ typedef struct {
     u8 pad86[0x8C - 0x86];
     s32 result2_buttons;
     s32 result1_buttons;
-    s32 f94;
+    s32 saved_occlusion_mode;
     s32 f98;
 } OverlayState;
 
 typedef struct { u8 pad0[8]; s32 f8; u8 pad0C[4]; s32 f10; u8 pad14[0x1C4 - 0x14]; s32 f1C4; u8 pad1C8[4]; s32 f1CC; } Type2;
-typedef struct { u8 pad0[0x100]; u8 f100[0x40]; u8 pad140[8]; f32 f148; f32 f14C; u8 pad150[0x1A4 - 0x150]; s32 f1A4; u8 pad1A8[0x1C0 - 0x1A8]; s32 f1C0; s32 f1C4; } Type3;
+typedef struct { u8 pad0[0x100]; u8 f100[0x40]; u8 pad140[8]; f32 f148; f32 f14C; u8 pad150[0x1A4 - 0x150]; s32 pressed_buttons; u8 pad1A8[0x1C0 - 0x1A8]; s32 f1C0; s32 f1C4; } Pad;
 typedef struct Moby Moby;
 struct Moby { u8 pad0[0xA8]; void (*update)(Moby *); u8 padAC[0x10]; s16 class_id; u8 padBE[0x100 - 0xBE]; };
 
 extern OverlayState overlay_state;
 extern Type2 memcard_state;
-extern Type3 *D_0021DDCC;
-extern u8 D_00171DF5[];
+extern Pad *first_player_pad;
+extern u8 language_setting[];
 extern s32 D_00171B2C[];
-extern void func_0045C610(void);
+extern void overlay_default_callback(void);
 extern s32 occlusion_fallback_mode;
-extern u8 D_00221520;
-extern s32 D_00221328;
+extern u8 overlay_prompt_cancelled;
+extern s32 occlusion_mode_full;
 extern u8 D_0021EE18;
 extern u8 D_0021EE19;
 extern u8 D_0021FB95;
@@ -62,14 +62,14 @@ extern s32 D_0021EDD8;
 extern s32 D_0021EDB8;
 extern s32 current_level;
 extern s32 progressive_scan;
-extern s32 D_0021DE80;
+extern s32 frontend_return_screen;
 extern s32 *hero_count_ptr;
 extern u8 D_0021DD2C;
 extern f32 overlay_camera_focus[2];
 extern Cam camera_position;
-extern vu0_q D_00229BE0[3];
+extern vu0_q camera_view_axes[3];
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_0045BFA0(f32 *, s32);
+extern void overlay_camera_turn_to_focus(f32 *, s32);
 extern void overlay_camera_roll(f32 *);
 extern void overlay_camera_move(vu0_q *);
 extern vu0_q vector_limit_length(vu0_q, f32);
@@ -78,32 +78,32 @@ extern void matrix_get_euler_angles(vu0_q *, vu0_q *);
 extern Moby *moby_array;
 extern Moby *moby_list_start;
 
-extern s32 func_004E0858(void);
-extern s32 func_0049F010(s32);
+extern s32 sound_update(void);
+extern s32 ui_message_box_is_buttonless(s32);
 extern char *text_get(s32);
-extern void func_0049E790(s32, char *, void (*)(void), s32, f32, s32, s32, s32);
+extern void ui_message_box_open(s32, char *, void (*)(void), s32, f32, s32, s32, s32);
 extern void gui_context_select(s32);
 extern void gui_sources_update(void);
-extern void func_00496928(s32);
+extern void gui_update(s32);
 extern void func_004E5550(void);
-extern void func_004494E8(s32, s32);
-extern s32 func_0047F768(s32, s32);
+extern void screen_fade_to_black(s32, s32);
+extern s32 game_state_request_previous(s32, s32);
 extern s32 memcard_screen_get_state(void);
-extern void func_00465F10(s32);
+extern void memcard_screen_set_reply(s32);
 extern s32 func_00496308(void);
-extern void func_00465DF8(s32);
-extern s32 func_00465E80(s32);
+extern void memcard_request_clear(s32);
+extern s32 memcard_request_pending(s32);
 extern void memcard_screen_set_state(s32);
-extern void func_004661D8(void);
+extern void savegame_load_default(void);
 extern void overlay_clear_result(void);
-extern void func_004598E8(void);
-extern void func_004E21D8(s32, s32, s32);
-extern void func_0047F568(s32, s32, s32, s32, s32);
+extern void video_mode_apply(void);
+extern void sound_play_by_index(s32, s32, s32);
+extern void game_state_request(s32, s32, s32, s32, s32);
 extern void func_0047F548(s32);
-extern void func_0045D168(void);
+extern void message_update(void);
 extern void func_0053C8F8(s32);
 extern void camera_update_all(void);
-extern void func_0045C630(s32);
+extern void overlay_voice_done(s32);
 
 /* The numbers of a text box. */
 typedef struct TextWindow {
@@ -123,13 +123,13 @@ typedef struct TextWindow {
     s16 f1A;
 } TextWindow;
 
-extern void func_00449BF8(s32, s32, s32, s32);
-extern void func_00448C68(s32);
-extern void func_004E7990(s32, u64, s32);
-extern char *func_0045E080(s32);
+extern void screen_fill_color(s32, s32, s32, s32);
+extern void texture_uploads_frame_begin(s32);
+extern void gs_add_register_write(s32, u64, s32);
+extern char *message_text_get(s32);
 extern char *libc_strncpy(char *, char *, s32);
 extern void *libc_memset(void *, s32, s32);
-extern void func_00454350(s32);
+extern void font_select(s32);
 extern void func_00438C88(void);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
@@ -137,12 +137,12 @@ extern s32 color_mix(s32, s32, f32);
 extern void font_draw_centered(s32, s32, u64, char *, s32);
 extern void text_window_init(void *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void text_draw_three_lines(TextWindow *, s32, void *, s32, s32, s32, s32, char *, char *, s32);
-extern void func_00448D98(void);
+extern void dma_close_draw_section(void);
 
 extern s32 split_screen_mode;
 extern s32 screen_info[];
 extern u8 D_0021FB94;
-extern f32 D_00221EA0;
+extern f32 overlay_progress_fraction;
 extern s32 D_00221E9C;
 
 /* The words and the flag of the overlay and its state; two numbers and two colours that no function reads; how far the
@@ -152,7 +152,7 @@ char *overlay_first_prompt = 0;
 char *overlay_second_prompt = 0;
 char *overlay_message_text = 0;
 u8 D_0021ED1C = 0;
-s32 D_0021ED20 = 0;
+s32 overlay_current_mode = 0;
 s32 D_0021ED24 = 0x73;
 s32 D_0021ED28 = 0x82;
 s32 D_0021ED2C = 0xFFA888;
@@ -174,14 +174,14 @@ void overlay_draw(void)
     TextWindow *box_ptr;
 
     if (overlay_state.f7E == 0 && split_screen_mode == 0) {
-        func_00449BF8(0, 0, 0, 0x30);
+        screen_fill_color(0, 0, 0, 0x30);
     }
     if (overlay_state.hide != 0) {
         return;
     }
-    func_00448C68(0);
-    func_004E7990(0x42, 0x8000000044UL, 0);
-    func_004E7990(0x47, 0x5360B, 0);
+    texture_uploads_frame_begin(0);
+    gs_add_register_write(0x42, 0x8000000044UL, 0);
+    gs_add_register_write(0x47, 0x5360B, 0);
     switch (overlay_state.state) {
     case 4: {
         u8 *s = (u8 *)0x70000000;
@@ -189,7 +189,7 @@ void overlay_draw(void)
         s32 id;
         char *prompt;
         if (overlay_state.frames <= 0) break;
-        libc_strncpy((char *)s, func_0045E080(0x194), 0x400);
+        libc_strncpy((char *)s, message_text_get(0x194), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
@@ -203,8 +203,8 @@ void overlay_draw(void)
         message_box.line_height = 0x10;
         message_box.flags = 1;
         box = message_box;
-        prompt = id ? func_0045E080(id) : 0;
-        func_00454350(0);
+        prompt = id ? message_text_get(id) : 0;
+        font_select(0);
         text_draw_three_lines(&box, 0x80D6CBBE, p, 1, 1, -1, 0, prompt, 0, 0);
         break;
     }
@@ -213,7 +213,7 @@ void overlay_draw(void)
         s32 id;
         char *prompt;
         if (overlay_state.frames <= 0) break;
-        t = func_0045E080(overlay_state.f80 ? 0x1B3 : 0x1B2);
+        t = message_text_get(overlay_state.f80 ? 0x1B3 : 0x1B2);
         id = overlay_state.input_delay ? 0 : 0x2F12;
         libc_memset(&choice_box, 0, 0x1C);
         choice_box.bottom = screen_info[1];
@@ -224,8 +224,8 @@ void overlay_draw(void)
         choice_box.line_height = 0x10;
         choice_box.flags = 1;
         box = choice_box;
-        prompt = id ? func_0045E080(id) : 0;
-        func_00454350(0);
+        prompt = id ? message_text_get(id) : 0;
+        font_select(0);
         text_draw_three_lines(&box, 0x80D6CBBE, t, 1, 1, -1, 0, prompt, 0, 0);
         break;
     }
@@ -244,12 +244,12 @@ void overlay_draw(void)
         case 8:
             prompt_id = 0x8E3;
             second_prompt_id = 0x8DF;
-            text = func_0045E080(0x1A3);
+            text = message_text_get(0x1A3);
             break;
         case 14:
             if (D_002213E0) {
                 if (is_online_game == 0) {
-                    text = func_0045E080(0x195);
+                    text = message_text_get(0x195);
                 }
                 prompt_id = is_online_game == 1 ? 0x11E8 : 0x197;
                 break;
@@ -257,133 +257,133 @@ void overlay_draw(void)
         case 15:
             prompt_id = 0x8E3;
             second_prompt_id = 0x8DF;
-            text = func_0045E080(0x19F);
+            text = message_text_get(0x19F);
             break;
         case 31:
             prompt_id = 0x8E3;
             second_prompt_id = 0x8DF;
             if (is_online_game == 1) {
-                text = func_0045E080(0x11E9);
+                text = message_text_get(0x11E9);
             } else {
-                text = func_0045E080(0x1A8);
+                text = message_text_get(0x1A8);
             }
             break;
         case 12:
-            text = func_0045E080(0x1AF);
+            text = message_text_get(0x1AF);
             break;
         case 9: case 10:
-            text = func_0045E080(0x1AD);
+            text = message_text_get(0x1AD);
             break;
         case 16: case 17:
-            text = func_0045E080(0x1AE);
+            text = message_text_get(0x1AE);
             break;
         case 25: case 29:
             if (is_online_game == 0) {
-                text = func_0045E080(0x1AB);
+                text = message_text_get(0x1AB);
             }
             if (D_0021FB94) {
                 text = text_get(0x1EBB);
             } else {
-                text = func_0045E080(0x1AB);
+                text = message_text_get(0x1AB);
             }
             break;
         case 23: case 30:
-            text = func_0045E080(0x1AC);
+            text = message_text_get(0x1AC);
             break;
         case 19:
             prompt_id = 0x2F12;
-            text = func_0045E080(0x1B0);
+            text = message_text_get(0x1B0);
             break;
         case 20:
             prompt_id = 0x2F12;
-            text = func_0045E080(0x1B2);
+            text = message_text_get(0x1B2);
             break;
         case 3:
-            text = func_0045E080(0x194);
+            text = message_text_get(0x194);
             prompt_id = overlay_state.input_delay ? 0 : 0x2F12;
             break;
         case 21:
             if (D_002213E0) {
-                text = func_0045E080(0x195);
+                text = message_text_get(0x195);
                 prompt_id = 0x11E8;
                 if (is_online_game == 0) prompt_id = 0x197;
                 break;
             }
             if (D_0021EE18) {
                 char *fmt = "%s%c%c%s";
-                text = func_0045E080(0x198);
+                text = message_text_get(0x198);
                 prompt_id = 0x8E2;
                 second_prompt_id = 0x8DF;
-                libc_sprintf(text_buffer, fmt, text, 1, 1, func_0045E080(0x19A));
+                libc_sprintf(text_buffer, fmt, text, 1, 1, message_text_get(0x19A));
                 text = text_buffer;
                 break;
             } else if (is_online_game == 0) {
                 char *fmt = "%s%c%c%s";
-                text = func_0045E080(0x198);
+                text = message_text_get(0x198);
                 prompt_id = 0x8E2;
-                libc_sprintf(text_buffer, fmt, text, 1, 1, func_0045E080(0x19A));
+                libc_sprintf(text_buffer, fmt, text, 1, 1, message_text_get(0x19A));
                 text = text_buffer;
                 break;
             } else {
-                text = func_0045E080(0x198);
+                text = message_text_get(0x198);
                 prompt_id = 0x11E8;
                 break;
             }
         case 24:
             if (is_online_game == 0) {
-                text = func_0045E080(0x1B3);
+                text = message_text_get(0x1B3);
             } else if (D_0021FB94) {
-                text = func_0045E080(0x2EE4);
+                text = message_text_get(0x2EE4);
             } else {
-                text = func_0045E080(0x1B2);
+                text = message_text_get(0x1B2);
             }
             prompt_id = 0x2F12;
             break;
         case 22:
             prompt_id = 0x2F12;
-            text = func_0045E080(0x1B1);
+            text = message_text_get(0x1B1);
             break;
         case 27: {
             char *fmt = "%s%c%c%s";
-            text = func_0045E080(0x1A1);
+            text = message_text_get(0x1A1);
             prompt_id = 0x8E2;
             second_prompt_id = 0x8DF;
-            libc_sprintf(text_buffer, fmt, text, 1, 1, func_0045E080(0x11E8));
+            libc_sprintf(text_buffer, fmt, text, 1, 1, message_text_get(0x11E8));
             text = text_buffer;
             break;
         }
         case 26:
             prompt_id = 0x8E2;
             second_prompt_id = 0x8DF;
-            text = func_0045E080(0x1A5);
+            text = message_text_get(0x1A5);
             break;
         case 4: case 5: case 6:
             if (D_0021EE18 && !D_002213E0) {
                 prompt_id = 0x8E2;
                 second_prompt_id = 0x8DF;
-                text = func_0045E080(0x19B);
+                text = message_text_get(0x19B);
                 break;
             }
             if (D_0021EE19) {
                 prompt_id = 0x8E2;
-                text = func_0045E080(0x19B);
+                text = message_text_get(0x19B);
                 break;
             }
             if (D_002213E0) {
-                text = func_0045E080(0x195);
+                text = message_text_get(0x195);
                 prompt_id = 0x11E8;
                 if (is_online_game == 0) prompt_id = 0x197;
                 break;
             }
             prompt_id = 0x197;
-            text = func_0045E080(0x19D);
+            text = message_text_get(0x19D);
             if (is_online_game) {
                 prompt_id = 0x254;
                 second_prompt_id = 0x194A;
             }
             break;
         case 7:
-            text = func_0045E080(0x195);
+            text = message_text_get(0x195);
             prompt_id = 0x11E8;
             if (is_online_game == 0) prompt_id = 0x197;
             break;
@@ -401,9 +401,9 @@ void overlay_draw(void)
         message_box.line_height = 0x10;
         message_box.flags = 1;
         box = message_box;
-        first_prompt = prompt_id ? func_0045E080(prompt_id) : 0;
-        second_prompt = second_prompt_id ? func_0045E080(second_prompt_id) : 0;
-        func_00454350(0);
+        first_prompt = prompt_id ? message_text_get(prompt_id) : 0;
+        second_prompt = second_prompt_id ? message_text_get(second_prompt_id) : 0;
+        font_select(0);
         text_draw_three_lines(&box, 0x80D6CBBE, text, 1, 1, -1, 0, first_prompt, second_prompt, 0);
         break;
     }
@@ -418,17 +418,17 @@ void overlay_draw(void)
         case 0:
         case 1:
             col = color;
-            font_draw_centered(0xCA, 0x118, col, func_0045E080(0x8E2), -1);
-            font_draw_centered(0x135, 0x118, col, func_0045E080(0x8DF), -1);
+            font_draw_centered(0xCA, 0x118, col, message_text_get(0x8E2), -1);
+            font_draw_centered(0x135, 0x118, col, message_text_get(0x8DF), -1);
             break;
         case 2:
             col = color;
-            font_draw_centered(0xCA, 0x118, col, func_0045E080(0x8E2), -1);
-            font_draw_centered(0x135, 0x118, col, func_0045E080(0x8DF), -1);
+            font_draw_centered(0xCA, 0x118, col, message_text_get(0x8E2), -1);
+            font_draw_centered(0x135, 0x118, col, message_text_get(0x8DF), -1);
             break;
         case 3:
             col = color;
-            font_draw_centered(0x100, 0x118, col, func_0045E080(0x2F12), -1);
+            font_draw_centered(0x100, 0x118, col, message_text_get(0x2F12), -1);
             break;
         }
         break;
@@ -437,41 +437,41 @@ void overlay_draw(void)
         s32 v;
         TextWindow *screen_box;
         char *a, *b, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_00221EA0 * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(overlay_progress_fraction * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
         screen_box = &box;
         text_window_init(screen_box, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = overlay_first_prompt) == 0) a = func_0045E080(0x8E2);
-        if ((b = overlay_second_prompt) == 0) b = func_0045E080(0x8DF);
-        if ((c = overlay_message_text) == 0) c = func_0045E080(0x17C);
-        func_00454350(0);
+        if ((a = overlay_first_prompt) == 0) a = message_text_get(0x8E2);
+        if ((b = overlay_second_prompt) == 0) b = message_text_get(0x8DF);
+        if ((c = overlay_message_text) == 0) c = message_text_get(0x17C);
+        font_select(0);
         text_draw_three_lines(screen_box, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, D_0021ED1C);
         break;
     }
     case 9: {
         s32 v;
         char *a, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_00221EA0 * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(overlay_progress_fraction * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
         box_ptr = &box;
         text_window_init(box_ptr, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
-        if ((a = overlay_first_prompt) == 0) a = func_0045E080(0x8E2);
-        if ((c = overlay_message_text) == 0) c = func_0045E080(0x17C);
-        func_00454350(0);
+        if ((a = overlay_first_prompt) == 0) a = message_text_get(0x8E2);
+        if ((c = overlay_message_text) == 0) c = message_text_get(0x17C);
+        font_select(0);
         text_draw_three_lines(box_ptr, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, D_0021ED1C);
         break;
     }
     case 10: {
         s32 v;
         char *left, *right;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_00221EA0 * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
+        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(overlay_progress_fraction * 100.0f + 0.5f + (D_00221E9C == 1 ? z0 : z1)); }
         text_window_init(&box, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         switch (overlay_state.step) {
         case 0:
             break;
         case 1: {
-            left = func_0045E080(0x2F12);
-            right = func_0045E080(0x8C1);
-            libc_sprintf(progress_text, func_0045E080(0x50A), 0xF);
-            func_00454350(0);
+            left = message_text_get(0x2F12);
+            right = message_text_get(0x8C1);
+            libc_sprintf(progress_text, message_text_get(0x50A), 0xF);
+            font_select(0);
             text_draw_three_lines(&box, 0x80D6CBBE, progress_text, 1, 1, -1, 0, left, right, 0);
             break;
         }
@@ -482,13 +482,13 @@ void overlay_draw(void)
             char *fmt = "%s %s %d %s";
             char *text = progress_text;
             overlay_state.delay = overlay_state.frames / 60 + 1;
-            t1 = func_0045E080(0x511);
-            first_prompt = func_0045E080(0x512);
-            second_prompt = func_0045E080(0x513);
+            t1 = message_text_get(0x511);
+            first_prompt = message_text_get(0x512);
+            second_prompt = message_text_get(0x513);
             libc_sprintf(text, fmt, t1, first_prompt, overlay_state.delay, second_prompt);
-            left = func_0045E080(0x8E3);
-            right = func_0045E080(0x8DF);
-            func_00454350(0);
+            left = message_text_get(0x8E3);
+            right = message_text_get(0x8DF);
+            font_select(0);
             text_draw_three_lines(&box, 0x80D6CBBE, text, 1, 1, -1, 0, left, right, 0);
             break;
         }
@@ -498,7 +498,7 @@ void overlay_draw(void)
     case 2: case 6: case 7:
         break;
     }
-    func_00448D98();
+    dma_close_draw_section();
 }
 
 /* The matrix that turns the other way: the three rows of m as columns. */
@@ -602,8 +602,8 @@ void overlay_update(void) {
     s32 mode;
     Moby *moby;
 
-    func_004E0858();
-    occlusion_fallback_mode = overlay_state.f94;
+    sound_update();
+    occlusion_fallback_mode = overlay_state.saved_occlusion_mode;
     if (overlay_state.input_delay != 0) {
         overlay_state.input_delay--;
     }
@@ -612,23 +612,23 @@ void overlay_update(void) {
     }
     switch (overlay_state.state) {
     case 2:
-        if ((u32)(memcard_state.f1C4 - 0xF) >= 2 && memcard_state.f1CC != 0xF && func_0049F010(4) != 0) {
+        if ((u32)(memcard_state.f1C4 - 0xF) >= 2 && memcard_state.f1CC != 0xF && ui_message_box_is_buttonless(4) != 0) {
             volume = 0.35f;
-            if (D_00171DF5[0] == 4) {
+            if (language_setting[0] == 4) {
                 volume = 0.4f;
             }
-            func_0049E790(4, text_get(0x3464), func_0045C610, 2, volume, 0, 0, 1);
+            ui_message_box_open(4, text_get(0x3464), overlay_default_callback, 2, volume, 0, 0, 1);
         }
         gui_context_select(4);
         gui_sources_update();
-        func_00496928(4);
+        gui_update(4);
         break;
     case 4:
         overlay_state.frames++;
         if (overlay_state.frames >= 0x1F && overlay_state.delay != 0) {
             overlay_state.delay--;
         }
-        if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x40)) {
+        if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
             D_00171B2C[0] = 0;
             func_004E5550();
         }
@@ -641,35 +641,35 @@ void overlay_update(void) {
             }
             break;
         case 1:
-            if (D_0021DDCC->f1A4 & 0x10) {
-                func_0047F768(0, 0);
-            } else if (D_0021DDCC->f1A4 & 0x40) {
-                func_004494E8(4, 0);
+            if (first_player_pad->pressed_buttons & 0x10) {
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->pressed_buttons & 0x40) {
+                screen_fade_to_black(4, 0);
                 overlay_state.step = 2;
                 overlay_state.frames = 0x258;
-                D_00221520 = 0;
+                overlay_prompt_cancelled = 0;
             }
             break;
         case 2:
             if (overlay_state.frames == 0 || --overlay_state.frames == 0) {
-                D_00221520 = 1;
+                overlay_prompt_cancelled = 1;
                 overlay_state.step = 3;
-            } else if (D_0021DDCC->f1A4 & 0x10) {
-                func_004494E8(4, 0);
-                D_00221520 = 1;
-                func_0047F768(0, 0);
-            } else if (D_0021DDCC->f1A4 & 0x40) {
-                D_00221520 = 0;
-                func_0047F768(0, 0);
+            } else if (first_player_pad->pressed_buttons & 0x10) {
+                screen_fade_to_black(4, 0);
+                overlay_prompt_cancelled = 1;
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->pressed_buttons & 0x40) {
+                overlay_prompt_cancelled = 0;
+                game_state_request_previous(0, 0);
             }
             break;
         case 3:
-            if (D_0021DDCC->f1A4 & 0x40) {
-                func_0047F768(0, 0);
+            if (first_player_pad->pressed_buttons & 0x40) {
+                game_state_request_previous(0, 0);
             }
             break;
         default:
-            func_0047F768(0, 0);
+            game_state_request_previous(0, 0);
             break;
         }
         break;
@@ -680,28 +680,28 @@ void overlay_update(void) {
         }
         switch (memcard_screen_get_state()) {
         case 3:
-            if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x40)) {
+            if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
                 overlay_state.result = 2;
-                func_0047F768(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         case 8:
-            if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x20)) {
-                func_00465F10(1);
+            if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x20)) {
+                memcard_screen_set_reply(1);
                 overlay_state.result = 2;
-            } else if (overlay_state.input_delay == 0 && (D_0021DDCC->f1A4 & 0x10)) {
+            } else if (overlay_state.input_delay == 0 && (first_player_pad->pressed_buttons & 0x10)) {
                 if (D_0021EE19 == 0) {
-                    func_00465F10(2);
+                    memcard_screen_set_reply(2);
                     if (func_00496308() == 0) {
-                        func_00465DF8(1);
+                        memcard_request_clear(1);
                     }
-                    func_00465DF8(3);
+                    memcard_request_clear(3);
                     overlay_state.result = 1;
                     if (D_0021EE18 == 0) {
                         if (is_online_game == 1) {
-                            func_0047F768(6, 0);
+                            game_state_request_previous(6, 0);
                         } else {
-                            func_0047F768(0, 0);
+                            game_state_request_previous(0, 0);
                         }
                     }
                 } else {
@@ -711,16 +711,16 @@ void overlay_update(void) {
             }
             break;
         case 15:
-            if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x20)) {
-                func_00465F10(1);
+            if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x20)) {
+                memcard_screen_set_reply(1);
                 overlay_state.result = 2;
-            } else if (overlay_state.input_delay == 0 && (D_0021DDCC->f1A4 & 0x10)) {
+            } else if (overlay_state.input_delay == 0 && (first_player_pad->pressed_buttons & 0x10)) {
                 if (D_0021EE19 == 0) {
-                    func_00465F10(2);
-                    func_00465DF8(0);
+                    memcard_screen_set_reply(2);
+                    memcard_request_clear(0);
                     overlay_state.result = 1;
                     if (D_0021EE18 == 0) {
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 } else {
                     overlay_state.result = 2;
@@ -729,24 +729,24 @@ void overlay_update(void) {
             }
             break;
         case 31:
-            if (D_0021DDCC->f1A4 & 0x20) {
-                func_00465F10(1);
-            } else if (D_0021DDCC->f1A4 & 0x10) {
-                func_00465F10(2);
-                func_00465DF8(0);
+            if (first_player_pad->pressed_buttons & 0x20) {
+                memcard_screen_set_reply(1);
+            } else if (first_player_pad->pressed_buttons & 0x10) {
+                memcard_screen_set_reply(2);
+                memcard_request_clear(0);
             }
             break;
         case 22:
-            if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x40)) {
-                func_00465DF8(0);
-                func_00465F10(3);
+            if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
+                memcard_request_clear(0);
+                memcard_screen_set_reply(3);
                 overlay_state.result = 2;
                 {
                     u8 online = D_0021EE18;
                     if (online != 0) {
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     } else {
-                        func_0047F768(online, 0);
+                        game_state_request_previous(online, 0);
                     }
                 }
             }
@@ -770,33 +770,33 @@ void overlay_update(void) {
                                 memcard_screen_set_state(0xE);
                             }
                         }
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     } else {
                         overlay_state.result = 2;
                         func_004E5550();
                     }
                 }
-            } else if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x40)) {
+            } else if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
                 if (D_0021EE19 != 0) {
                     overlay_state.exit_delay = 0xF;
                 } else {
-                    func_00465DF8(0);
-                    func_00465F10(3);
+                    memcard_request_clear(0);
+                    memcard_screen_set_reply(3);
                     overlay_state.result = 2;
-                    func_0047F768(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
         case 1:
         case 18:
-            if (func_00465E80(1) == 0 && func_00465E80(3) == 0) {
-                func_0047F768(0, 0);
+            if (memcard_request_pending(1) == 0 && memcard_request_pending(3) == 0) {
+                game_state_request_previous(0, 0);
             }
             break;
         case 14:
             if (is_online_game == 1) {
                 if (D_0021FB95 == 0) {
-                    func_0047F768(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             } else if (D_002213E0 == 0) {
                 break;
@@ -805,46 +805,46 @@ void overlay_update(void) {
         case 5:
         case 7:
             if (overlay_state.delay == 0) {
-                s32 buttons = D_0021DDCC->f1A4;
+                s32 buttons = first_player_pad->pressed_buttons;
                 if (is_online_game == 0 ? buttons & 0x10 : buttons & 0x40) {
-                    func_00465DF8(0);
+                    memcard_request_clear(0);
                     overlay_state.result = 1;
-                    func_0047F768(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
         case 21:
             if (D_0021EE18 != 0 && D_002213E0 == 0) {
                 if (overlay_state.delay == 0) {
-                    s32 pad = D_0021DDCC->f1A4;
+                    s32 pad = first_player_pad->pressed_buttons;
                     if (pad & 0x40) {
-                        func_004661D8();
-                        func_00465DF8(0);
+                        savegame_load_default();
+                        memcard_request_clear(0);
                         overlay_state.result = 2;
                         func_004E5550();
                     } else if (is_online_game == 0 && (pad & 0x10)) {
-                        func_00465DF8(0);
+                        memcard_request_clear(0);
                         overlay_state.result = 1;
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             } else if (D_0021EE19 != 0) {
-                if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x40)) {
+                if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
                     overlay_state.result = 2;
                     func_004E5550();
                 }
             } else if (overlay_state.delay == 0) {
-                s32 buttons = D_0021DDCC->f1A4;
+                s32 buttons = first_player_pad->pressed_buttons;
                 mode = is_online_game;
                 if (mode == 0 ? buttons & 0x10 : buttons & 0x40) {
                     if (mode == 1) {
-                        func_00465DF8(0);
+                        memcard_request_clear(0);
                         overlay_state.result = 2;
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     } else {
-                        func_00465DF8(0);
+                        memcard_request_clear(0);
                         overlay_state.result = 1;
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             }
@@ -852,17 +852,17 @@ void overlay_update(void) {
         case 26:
         case 27:
             if (overlay_state.delay == 0) {
-                s32 pad = D_0021DDCC->f1A4;
+                s32 pad = first_player_pad->pressed_buttons;
                 if (pad & 0x40) {
-                    func_004661D8();
-                    func_00465DF8(0);
-                    func_00465F10(3);
+                    savegame_load_default();
+                    memcard_request_clear(0);
+                    memcard_screen_set_reply(3);
                     overlay_state.result = 2;
                     func_004E5550();
                 } else if (pad & 0x10) {
-                    func_00465F10(3);
+                    memcard_screen_set_reply(3);
                     overlay_state.result = 1;
-                    func_0047F768(0, 0);
+                    game_state_request_previous(0, 0);
                 }
             }
             break;
@@ -870,48 +870,48 @@ void overlay_update(void) {
             if (D_0021EE18 != 0) {
                 if (D_002213E0 == 0) {
                     if (overlay_state.delay == 0) {
-                        if (D_0021DDCC->f1A4 & 0x40) {
-                            func_004661D8();
+                        if (first_player_pad->pressed_buttons & 0x40) {
+                            savegame_load_default();
                             overlay_state.result = 2;
-                            func_00465DF8(0);
+                            memcard_request_clear(0);
                             func_004E5550();
                         }
-                        if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x10)) {
-                            func_00465DF8(0);
+                        if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x10)) {
+                            memcard_request_clear(0);
                             overlay_state.result = 1;
-                            func_0047F768(0, 0);
+                            game_state_request_previous(0, 0);
                         }
                     }
                 } else if (overlay_state.delay == 0) {
-                    s32 buttons = D_0021DDCC->f1A4;
+                    s32 buttons = first_player_pad->pressed_buttons;
                     if (is_online_game == 1 ? buttons & 0x10 : buttons & 0x40) {
-                        func_00465DF8(0);
+                        memcard_request_clear(0);
                         overlay_state.result = 1;
-                        func_0047F768(0, 0);
+                        game_state_request_previous(0, 0);
                     }
                 }
             } else if (D_0021EE19 != 0) {
-                if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x20)) {
+                if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x20)) {
                     overlay_state.result = 2;
                     func_004E5550();
                 }
             } else {
                 mode = is_online_game;
-                if (overlay_state.delay == 0 && (D_0021DDCC->f1A4 & (mode == 0 ? 0x10 : 0x20))) {
-                    func_00465DF8(0);
+                if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & (mode == 0 ? 0x10 : 0x20))) {
+                    memcard_request_clear(0);
                     overlay_state.result = 1;
-                    func_0047F768(0, 0);
-                } else if (mode == 1 && overlay_state.delay == 0 && (D_0021DDCC->f1A4 & 0x10)) {
-                    func_00465DF8(0);
+                    game_state_request_previous(0, 0);
+                } else if (mode == 1 && overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x10)) {
+                    memcard_request_clear(0);
                     overlay_state.result = mode;
-                    func_0047F768(0, 0);
-                    D_0021DE80 = 7;
+                    game_state_request_previous(0, 0);
+                    frontend_return_screen = 7;
                 }
             }
             break;
         case 11:
-            if (func_00465E80(1) == 0 && func_00465E80(3) == 0) {
-                func_0047F768(0, 0);
+            if (memcard_request_pending(1) == 0 && memcard_request_pending(3) == 0) {
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -940,7 +940,7 @@ void overlay_update(void) {
             pos = vu0_resize_own(sub, distance);
             pos = vu0_add_xyz(pos, *(vu0_q *)overlay_camera_focus);
             camera_position.a = pos;
-            func_0045BFA0((f32 *)&overlay_state.f70, 0);
+            overlay_camera_turn_to_focus((f32 *)&overlay_state.f70, 0);
             if ((f32)overlay_camera_distance <= distance) {
                 overlay_state.step = 2;
             }
@@ -950,15 +950,15 @@ void overlay_update(void) {
             if (current_level != 0xB) {
                 occlusion_fallback_mode = 3;
             }
-            if (D_0021DDCC->f148 != 0.0f || D_0021DDCC->f14C != 0.0f) {
-                offset = pack(vu0_zero_and_y(D_0021DDCC->f148), vu0_load_pair(D_0021DDCC->f14C, 0.0f));
+            if (first_player_pad->f148 != 0.0f || first_player_pad->f14C != 0.0f) {
+                offset = pack(vu0_zero_and_y(first_player_pad->f148), vu0_load_pair(first_player_pad->f14C, 0.0f));
                 offset = vu0_turn(offset, camera_position.m);
                 to_length(&offset, 1.0f);
                 scale_by(&offset, vu0_float_x((f32)-overlay_camera_distance * (overlay_camera_orbit_rate * 0.0174532924f * 0.016666668f)));
                 overlay_camera_move(&offset);
             }
-            func_0045BFA0((f32 *)&overlay_state.f70, 1);
-            overlay_camera_roll((f32 *)D_0021DDCC->f100);
+            overlay_camera_turn_to_focus((f32 *)&overlay_state.f70, 1);
+            overlay_camera_roll((f32 *)first_player_pad->f100);
             break;
         case 3: {
             Mat basis;
@@ -985,11 +985,11 @@ void overlay_update(void) {
             dir = vu0_from_quad(vector_limit_length(dir, turn_step));
             dir = vu0_turn(dir, camera_position.m);
             overlay_camera_move(&dir);
-            func_0045BFA0((f32 *)&overlay_state.f70, 1);
+            overlay_camera_turn_to_focus((f32 *)&overlay_state.f70, 1);
             length = vu0_read_x(length_of(dir));
             if (below(length, turn_step - 0.01f)) {
                 vu0_q *start;
-                D_00221328 = 2;
+                occlusion_mode_full = 2;
                 start = &overlay_state.blend_position;
                 *start = camera_position.a;
                 matrix_get_euler_angles(camera_position.m, &overlay_state.blend_angles);
@@ -1010,12 +1010,12 @@ void overlay_update(void) {
                 matrix_from_quat(camera_position.m, quat_nlerp_shortest(euler_quat((f32 *)&overlay_state.blend_angles), euler_quat((f32 *)&overlay_state.home_angles), overlay_state.camera_blend));
             }
             if (1.0f <= overlay_state.camera_blend) {
-                func_0047F768(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
         overlay_state.f7E = 1;
-        if (D_0021DDCC->f1A4 & 0x500) {
+        if (first_player_pad->pressed_buttons & 0x500) {
             if (overlay_state.step == 2) {
                 overlay_state.f70 = 0;
                 overlay_state.camera_blend = 0;
@@ -1038,7 +1038,7 @@ void overlay_update(void) {
                 }
             }
         } else {
-            func_0047F568(3, 2, overlay_state.f54, 0, 0);
+            game_state_request(3, 2, overlay_state.f54, 0, 0);
             func_0047F548(3);
             overlay_state.step++;
         }
@@ -1050,12 +1050,12 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 1:
-            if (D_0021DDCC->f1C4 & overlay_state.result2_buttons) {
+            if (first_player_pad->f1C4 & overlay_state.result2_buttons) {
                 overlay_state.result = 2;
-                func_0047F768(0, 0);
-            } else if (D_0021DDCC->f1C4 & overlay_state.result1_buttons) {
+                game_state_request_previous(0, 0);
+            } else if (first_player_pad->f1C4 & overlay_state.result1_buttons) {
                 overlay_state.result = 1;
-                func_0047F768(0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -1067,10 +1067,10 @@ void overlay_update(void) {
             overlay_state.step++;
             break;
         case 1:
-            if (D_0021DDCC->f1C4 & overlay_state.result2_buttons) {
+            if (first_player_pad->f1C4 & overlay_state.result2_buttons) {
                 overlay_state.result = 2;
-                func_004E21D8(0x12, 0, 0);
-                func_0047F768(0, 0);
+                sound_play_by_index(0x12, 0, 0);
+                game_state_request_previous(0, 0);
             }
             break;
         }
@@ -1082,17 +1082,17 @@ void overlay_update(void) {
             overlay_state.step++;
             if (progressive_scan != 0) {
                 progressive_scan = progressive_scan == 0;
-                func_004598E8();
-                func_0047F768(overlay_state.f54, 0);
+                video_mode_apply();
+                game_state_request_previous(overlay_state.f54, 0);
             }
             break;
         case 1:
-            if (D_0021DDCC->f1C4 & 0x40) {
+            if (first_player_pad->f1C4 & 0x40) {
                 overlay_state.result = 2;
                 overlay_state.step++;
-            } else if (D_0021DDCC->f1C0 & 0x10) {
+            } else if (first_player_pad->f1C0 & 0x10) {
                 overlay_state.result = 1;
-                func_0047F768(overlay_state.f54, 0);
+                game_state_request_previous(overlay_state.f54, 0);
             }
             break;
         case 2:
@@ -1101,12 +1101,12 @@ void overlay_update(void) {
             overlay_state.delay = 0;
             overlay_state.result = 0;
             progressive_scan = progressive_scan == 0;
-            func_004598E8();
+            video_mode_apply();
             break;
         case 3:
-            if (D_0021DDCC->f1C4 & 0x20) {
+            if (first_player_pad->f1C4 & 0x20) {
                 overlay_state.result = 2;
-            } else if (D_0021DDCC->f1C4 & 0x10) {
+            } else if (first_player_pad->f1C4 & 0x10) {
                 overlay_state.result = 1;
             }
             if (--overlay_state.frames > 0) {
@@ -1120,23 +1120,23 @@ void overlay_update(void) {
             if (overlay_state.result >= 0) {
                 if (overlay_state.result < 2) {
                     progressive_scan = progressive_scan == 0;
-                    func_004598E8();
+                    video_mode_apply();
                 }
             }
             overlay_state.step++;
             break;
         case 5:
-            func_0047F768(overlay_state.f54, 0);
+            game_state_request_previous(overlay_state.f54, 0);
             break;
         }
         break;
     case 13:
         overlay_state.f7E = 1;
-        func_0045D168();
+        message_update();
         for (i = 0; i < hero_count_ptr[0]; i++) {
-            func_00496928(i);
+            gui_update(i);
         }
-        func_00496928(4);
+        gui_update(4);
         break;
     case 15:
         if (is_online_game != 0 || D_0021EDD8 != 0) {
@@ -1148,11 +1148,11 @@ void overlay_update(void) {
         break;
     case 16:
         for (i = 0; i < hero_count_ptr[0]; i++) {
-            func_00496928(i);
+            gui_update(i);
         }
-        func_00496928(4);
+        gui_update(4);
         if (overlay_state.f98 == 0x582 && D_0021DD2C != 0) {
-            func_0045C630(0x582);
+            overlay_voice_done(0x582);
         }
         break;
     }
@@ -1178,14 +1178,14 @@ void overlay_camera_roll(f32 *stick) {
     s32 state, acc;
     f32 angle = *stick * (overlay_camera_roll_rate * 0.017453292f * 0.016666668f);
 
-    q = quat_of_sine(D_00229BE0[0], angle);
-    x = D_00229BE0[0];
-    y = D_00229BE0[1];
-    z = D_00229BE0[2];
+    q = quat_of_sine(camera_view_axes[0], angle);
+    x = camera_view_axes[0];
+    y = camera_view_axes[1];
+    z = camera_view_axes[2];
     vu0_quat_rows(rows, q, state, acc);
-    D_00229BE0[0] = vu0_quat_turn_row(x, state, acc);
-    D_00229BE0[1] = vu0_quat_turn_row(y, state, acc);
-    D_00229BE0[2] = vu0_quat_turn_row(z, state, acc);
+    camera_view_axes[0] = vu0_quat_turn_row(x, state, acc);
+    camera_view_axes[1] = vu0_quat_turn_row(y, state, acc);
+    camera_view_axes[2] = vu0_quat_turn_row(z, state, acc);
 }
 
 /* Moves the camera by a step and puts it back at its set distance from the centre. */

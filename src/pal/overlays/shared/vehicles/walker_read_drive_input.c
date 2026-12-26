@@ -2,19 +2,21 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x108];
-    f32 f108;
-    f32 f10C;
+    f32 left_stick_x;
+    f32 left_stick_y;
     u8 pad110[0x90];
-    s32 f1A0;
+    s32 buttons;
 } Pad;
 
 typedef struct {
     u8 pad0[0x3BA];
-    s16 f3BA;
+    s16 input_lock_timer;
     u8 pad3BC[0x2B44];
     Pad *pad;
 } Hero;
@@ -33,14 +35,14 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x20];
-    u8 f20;
+    u8 state;
 } Moby;
 
-extern s32 D_0021EE54;
+extern s32 multiplayer_match_mode;
 
-extern s32 func_00453D80(void *);
-extern vu0_q func_004FF098(vu0_q, f32);
-extern void func_L01_004EFFF0(Moby *, State *);
+extern s32 timer_tick_byte(void *);
+extern vu0_q vector_limit_length_xy(vu0_q, f32);
+extern void walker_check_all_feet_down(Moby *, State *);
 
 static __inline__ vu0_q max_x(vu0_q v, vu0_q x) {
     __asm__("vmaxx.x %0, %0, %1x" : "+j"(v) : "j"(x));
@@ -65,7 +67,7 @@ static __inline__ vu0_q min_y(vu0_q v, vu0_q x) {
 /* Counts one press while the message is up, or takes it away. */
 static __inline__ void answer(Moby *moby, State *state) {
     if (state->freeze_timer == 0) {
-        func_L01_004EFFF0(moby, state);
+        walker_check_all_feet_down(moby, state);
     } else if (state->freeze_timer == 1) {
         state->freeze_timer++;
     }
@@ -78,50 +80,50 @@ void walker_read_drive_input(Moby *moby, State *state, Hero *hero, vu0_q *way, s
     vu0_q stick = vu0_zero_r();
     s32 held;
 
-    if (hero->f3BA == 0) {
-        if (D_0021EE54 == 1 && state->freeze_timer != 0) {
+    if (hero->input_lock_timer == 0) {
+        if (multiplayer_match_mode == 1 && state->freeze_timer != 0) {
             qzero_r(way);
         } else {
             vu0_q turn;
 
-            stick = vu0_set_x(stick, vu0_float_x(-pad->f108));
+            stick = vu0_set_x(stick, vu0_float_x(-pad->left_stick_x));
             stick = max_x(stick, vu0_const_x(0xBF800000));
             stick = min_x(stick, vu0_const_x(0x3F800000));
-            stick = vu0_set_y(stick, vu0_float_x(-pad->f10C));
+            stick = vu0_set_y(stick, vu0_float_x(-pad->left_stick_y));
             stick = max_y(stick, vu0_const_x(0xBF800000));
             stick = min_y(stick, vu0_const_x(0x3F800000));
-            turn = func_004FF098(stick, 1.0f);
+            turn = vector_limit_length_xy(stick, 1.0f);
             *way = vu0_add_xyz(vu0_scale_xyz(state->right_axis, vu0_float_x(vec_y(turn))), vu0_scale_xyz(state->forward_axis, vu0_float_x(vec_x(turn))));
         }
-        held = pad->f1A0 & 3;
-        if (moby->f20 == 3) {
-            *buttons = pad->f1A0 & 0x40;
+        held = pad->buttons & 3;
+        if (moby->state == 3) {
+            *buttons = pad->buttons & 0x40;
             state->hold_frames = 0;
         } else if (held != 0) {
-            if (D_0021EE54 == 1 && state->hold_frames == 0xFF) {
+            if (multiplayer_match_mode == 1 && state->hold_frames == 0xFF) {
                 state->f1F = 2;
-                if (pad->f1A0 & 0x40) {
+                if (pad->buttons & 0x40) {
                     answer(moby, state);
                 }
             } else {
                 *buttons = 0;
                 if (state->hold_frames < 8) {
-                    if (D_0021EE54 == 1 && (pad->f1A0 & 0x40)) {
+                    if (multiplayer_match_mode == 1 && (pad->buttons & 0x40)) {
                         state->f1F = 2;
                         state->hold_frames = 0xFF;
                         answer(moby, state);
                     } else if (++state->hold_frames == 8) {
-                        *buttons = (pad->f1A0 & 0x40) | held;
+                        *buttons = (pad->buttons & 0x40) | held;
                     }
                 } else {
-                    *buttons = pad->f1A0 & 0x40;
+                    *buttons = pad->buttons & 0x40;
                 }
             }
         } else {
-            *buttons = pad->f1A0 & 0x40;
-            if (D_0021EE54 == 1 && state->hold_frames != 0 && state->hold_frames < 8) {
+            *buttons = pad->buttons & 0x40;
+            if (multiplayer_match_mode == 1 && state->hold_frames != 0 && state->hold_frames < 8) {
                 if (++state->hold_frames == 8) {
-                    *buttons = (pad->f1A0 & 0x40) | state->held_buttons;
+                    *buttons = (pad->buttons & 0x40) | state->held_buttons;
                     state->held_buttons = 0;
                 }
             } else if (state->freeze_timer == 0) {
@@ -133,7 +135,7 @@ void walker_read_drive_input(Moby *moby, State *state, Hero *hero, vu0_q *way, s
         }
     } else {
         state->held_buttons = 0;
-        func_00453D80(&state->freeze_timer);
+        timer_tick_byte(&state->freeze_timer);
         if (state->freeze_timer == 0) {
             state->hold_frames = 0;
         }

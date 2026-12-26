@@ -1,7 +1,9 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct Player Player;
@@ -13,11 +15,11 @@ typedef struct {
 
 struct Player {
     u8 pad0[0x14];
-    PlayerVtbl *f14;
+    PlayerVtbl *methods;
     u8 pad18[0x266D - 0x18];
-    u8 f266D;
+    u8 is_local;
     u8 pad266E[0x2EFC - 0x266E];
-    vu0_q *f2EFC;
+    vu0_q *view_camera;
 };
 
 typedef struct {
@@ -57,26 +59,26 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2E0];
-    Owner *f2E0;
+    Owner *vehicle;
     f32 f2E4;
     u8 pad2E8[0x2F3 - 0x2E8];
-    u8 f2F3;
+    u8 driver_view;
     u8 pad2F4[0x33C - 0x2F4];
     u8 f33C;
     u8 pad33D[0x390 - 0x33D];
-    vu0_q f390;
+    vu0_q camera_offset;
     Vec4 f3A0;
-} Obj;
+} WalkerGunVars;
 
 extern u8 cameras[];
 extern s32 current_level;
 extern s32 current_mission;
-extern void func_L01_00520A98(s32, vu0_q, void *, s32, s32, s32);
-extern void func_0043A118(s32, s32, s32, f32, f32, f32, f32);
+extern void camera_scripted_start(s32, vu0_q, void *, s32, s32, s32);
+extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 
 /* Takes the active player of an object's owner, fixes the aim point and angles, and starts the shot on it; returns 1 without a player. */
-s32 func_L01_004E7F78(Ctx *ctx, Obj *obj) {
-    Player *player = obj->f2E0->f2B8;
+s32 func_L01_004E7F78(Ctx *ctx, WalkerGunVars *obj) {
+    Player *player = obj->vehicle->f2B8;
     s32 idx;
     s32 type;
     Vec4 aim;
@@ -84,15 +86,15 @@ s32 func_L01_004E7F78(Ctx *ctx, Obj *obj) {
     vu0_q *points;
 
     if (player != 0) {
-        if (player->f266D != 0) {
-        idx = player->f14->f4C(player);
+        if (player->is_local != 0) {
+        idx = player->methods->f4C(player);
         type = ((Ent *)(cameras + idx * 0x470))->f50->f86;
         if (type != 5 && type != 0x17 && type != 0x13) {
-            obj->f2F3 = idx;
+            obj->driver_view = idx;
             if (obj->f33C == (u8)idx) {
                 obj->f33C = 0x40;
             }
-            points = player->f2EFC;
+            points = player->view_camera;
             point = points[0];
             aim.q = points[1];
             if ((current_level - 1) % 20 == 5 && current_mission == 4) {
@@ -101,11 +103,11 @@ s32 func_L01_004E7F78(Ctx *ctx, Obj *obj) {
                 aim.v.y = -0.08726646f;
                 aim.v.z = ctx->fF8;
             }
-            func_L01_00520A98(obj->f2F3, point, &aim, 1, 0, 0);
-            obj->f390 = vu0_sub_xyz(point, ctx->f10);
+            camera_scripted_start(obj->driver_view, point, &aim, 1, 0, 0);
+            obj->camera_offset = vu0_sub_xyz(point, ctx->f10);
             obj->f3A0.q = aim.q;
             obj->f2E4 = obj->f3A0.v.z;
-            func_0043A118(obj->f2F3, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+            camera_set_fov(obj->driver_view, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
         }
         }
         return 0;

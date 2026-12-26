@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/resident_data.h"
 
-extern u8 D_0021DAE8[];
-/* Sets the byte for the given index in the table at D_0021DAE8 to 1. */
+extern u8 omega_mod_unlock_flags[];
+/* Sets the byte for the given index in the table at `omega_mod_unlock_flags` to 1. */
 s32 func_L01_00633018(s32 index)
-{ D_0021DAE8[index] = 1; return (s32)D_0021DAE8; }
+{ omega_mod_unlock_flags[index] = 1; return (s32)omega_mod_unlock_flags; }

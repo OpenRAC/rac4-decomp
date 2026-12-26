@@ -15,34 +15,34 @@ typedef struct {
 } Loading;
 
 extern Loading loading_screen;
-extern vu0_q D_00229BE0[];
+extern vu0_q camera_view_axes[];
 extern s32 screen_info[];
 extern s32 font_current;
-s32 D_00220F30 = 0;
-u8 D_00220F34 = 0;
-u8 *D_00220F38 = 0;
-s32 D_00222100 = 0;
-s32 D_002220FC = 0;
-s32 D_00222108 = 0;
-s32 D_00222104 = 0;
+s32 loading_screen_image_vram_address = 0;
+u8 loading_screen_image_upload_pending = 0;
+u8 *loading_screen_image_buffer = 0;
+s32 loading_screen_half_width_initialized = 0;
+s32 loading_screen_half_width = 0;
+s32 loading_screen_center_y_initialized = 0;
+s32 loading_screen_half_height = 0;
 
-extern void func_00454350(s32);
-extern void func_004594C8(s32);
-extern void func_00448788(void);
-extern void func_004E7990(s32, u64, s32);
-extern void func_004E7E58(u8 *, s32, s32, s32);
+extern void font_select(s32);
+extern void screen_copy_buffer_draw(s32);
+extern void frame_draw_state_setup(void);
+extern void gs_add_register_write(s32, u64, s32);
+extern void texture_add_upload(u8 *, s32, s32, s32);
 extern void gfx_draw_sprite(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
 extern void camera_build_view_matrices(void);
-extern void func_00448C68(s32);
-extern void func_00449BF8(s32, s32, s32, s32);
+extern void texture_uploads_frame_begin(s32);
+extern void screen_fill_color(s32, s32, s32, s32);
 extern void loading_screen_panel_draw(void);
 extern void loading_screen_borders_draw(void);
-extern void func_00448D98(void);
+extern void dma_close_draw_section(void);
 extern void loading_screen_icons_draw(void);
 extern void loading_screen_lines_draw(void);
 extern void loading_screen_titles_draw(void);
 extern void hud_moby_draw(void);
-extern void func_004E7830(s32);
+extern void packet_wait_flags(s32);
 extern void moby_patch_gifs(void);
 /* Three angles to a basis that is a matrix on the stack. Rows go through make_row (three floats in, one quadword out).
  * Written straight into vu0_join as in euler.h, the zero lanes are shared wrongly: func_L05_004A0440 is 4 bytes short.
@@ -85,51 +85,51 @@ void loading_screen_draw(void) {
     s32 saved_font = font_current;
     f32 *angle;
 
-    func_00454350(0);
-    func_004594C8(0);
-    func_00448788();
-    func_004E7990(0x47, 0x33001, 0);
-    if (D_00220F34) {
-        D_00220F30 = 0x300000;
-        func_004E7E58(D_00220F38 + 0x10, 0x300000, 0x200, 0x200);
-        D_00220F34 = 0;
+    font_select(0);
+    screen_copy_buffer_draw(0);
+    frame_draw_state_setup();
+    gs_add_register_write(0x47, 0x33001, 0);
+    if (loading_screen_image_upload_pending) {
+        loading_screen_image_vram_address = 0x300000;
+        texture_add_upload(loading_screen_image_buffer + 0x10, 0x300000, 0x200, 0x200);
+        loading_screen_image_upload_pending = 0;
     }
-    if (D_00220F30) {
-        u64 texture = (D_00220F30 >> 8) | 0x24020000 | 0x8000000640000000ULL;
+    if (loading_screen_image_vram_address) {
+        u64 texture = (loading_screen_image_vram_address >> 8) | 0x24020000 | 0x8000000640000000ULL;
 
         gfx_draw_sprite(0, 0, 0x200, screen_info[1], 0, 0, 0x200, 0x200, 0x80808080, texture);
     }
     angle = loading_screen.angle;
-    euler_basis(D_00229BE0, angle);
-    D_00229BE0[-2] = *(vu0_q *)(angle - 4);
+    euler_basis(camera_view_axes, angle);
+    camera_view_axes[-2] = *(vu0_q *)(angle - 4);
     camera_build_view_matrices();
-    if (D_00222100 == 0) {
-        D_00222100 = 1;
-        D_002220FC = screen_info[0] >> 1;
+    if (loading_screen_half_width_initialized == 0) {
+        loading_screen_half_width_initialized = 1;
+        loading_screen_half_width = screen_info[0] >> 1;
     }
-    if (D_00222108 == 0) {
-        D_00222108 = 1;
-        D_00222104 = screen_info[1] >> 1;
+    if (loading_screen_center_y_initialized == 0) {
+        loading_screen_center_y_initialized = 1;
+        loading_screen_half_height = screen_info[1] >> 1;
     }
-    func_00448C68(1);
+    texture_uploads_frame_begin(1);
     if (loading_screen.overlay) {
-        func_00449BF8(0, 0, 0, 0x40);
-        func_004E7990(0x47, 0x33001, 0);
+        screen_fill_color(0, 0, 0, 0x40);
+        gs_add_register_write(0x47, 0x33001, 0);
         loading_screen_panel_draw();
     }
     loading_screen_borders_draw();
-    func_00448D98();
+    dma_close_draw_section();
     if (loading_screen.split) {
-        func_00448C68(1);
+        texture_uploads_frame_begin(1);
         if (loading_screen.overlay) {
             loading_screen_icons_draw();
             loading_screen_lines_draw();
         }
         loading_screen_titles_draw();
-        func_00448D98();
+        dma_close_draw_section();
     }
     hud_moby_draw();
-    func_004E7830(0x10);
+    packet_wait_flags(0x10);
     moby_patch_gifs();
-    func_00454350(saved_font);
+    font_select(saved_font);
 }

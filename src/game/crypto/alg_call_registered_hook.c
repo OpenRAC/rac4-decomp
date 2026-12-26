@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 // Methods of a menu channel. A channel (Channel) has its connection at +0x28 and state flags at
 // +0x2C; the connection's operations are at its +0xC. The (method, channel, value) handlers
@@ -9,10 +10,10 @@
 typedef struct AlgMethod AlgMethod;
 
 typedef struct {
-    void (*f0)(AlgMethod *);
+    void (*release)(AlgMethod *);
     char _p4[4];
-    s32 (*f8)(AlgMethod *, s32, s32, s32);
-    s32 (*fC)(AlgMethod *, s32, s32, s32);
+    s32 (*load_encrypt_key)(AlgMethod *, s32, s32, s32);
+    s32 (*load_decrypt_key)(AlgMethod *, s32, s32, s32);
     s32 (*f10)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f14)(AlgMethod *, s32, s32, s32, s32, s32, s32, s32);
     s32 (*f18)(AlgMethod *, s32, s32, s32, s32, s32);
@@ -21,8 +22,8 @@ typedef struct {
 
 struct AlgMethod {
     char _p0[8];
-    AlgMethod *f8; /* reply of the last operation: two words, read as s32 */
-    Operations *fC;
+    AlgMethod *reply; /* reply of the last operation: two words, read as s32 */
+    Operations *operations;
     char _p10[0x20];
     void *f30;
     char f34[8];
@@ -36,14 +37,14 @@ typedef struct {
 } AlgContext;
 
 typedef struct {
-    s32 f0;
-    s32 (*f4)(AlgMethod *, s32, s32);
+    s32 hook_object;
+    s32 (*hook)(AlgMethod *, s32, s32);
 } Handler;
 
-extern char D_003CD0B8[];
-extern s32 func_003FE788(void *, void *, s32);
+extern char alg_iv_loader_hook_id[];
+extern s32 entry_list_find(void *, void *, s32);
 
-/* Calls the hook registered under D_003CD0B8 with the context method, the hook's object and
+/* Calls the hook registered under `alg_iv_loader_hook_id` with the context method, the hook's object and
    value. Returns 0x203 when flag 8 is clear. */
 s32 alg_call_registered_hook(s32 method, AlgContext *context, s32 value)
 {
@@ -53,9 +54,9 @@ s32 alg_call_registered_hook(s32 method, AlgContext *context, s32 value)
     if (!(context->flags & 8)) {
         return 0x203;
     }
-    result = func_003FE788(context, &hook, (s32)D_003CD0B8);
+    result = entry_list_find(context, &hook, (s32)alg_iv_loader_hook_id);
     if (result != 0) {
         return result;
     }
-    return hook->f4(context->method, hook->f0, value);
+    return hook->hook(context->method, hook->hook_object, value);
 }

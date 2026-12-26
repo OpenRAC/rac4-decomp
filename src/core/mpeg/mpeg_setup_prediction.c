@@ -1,14 +1,15 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/boot_elf/core/130CF0.c (func_00130CF0). */
 typedef struct {
     u8 *dst;
     s32 x;
-    s32 h0;
-    s32 h1;
+    s32 first_rows;
+    s32 second_rows;
     s32 stride;
     u8 *src0;
     u8 *src1;
@@ -35,9 +36,9 @@ typedef struct {
     u8 pad834[0x48];
     s32 f87C;
 } MpegDecoder;
-typedef struct { void *f0; u8 pad4[0xC]; s32 f10; } FrameBuffer;
-extern void (*D_00167CA0[])(void *);
-extern void (*D_00167CC0[])(void *);
+typedef struct { void *data; u8 pad4[0xC]; s32 mb_height; } FrameBuffer;
+extern void (*mpeg_luma_motion_table[])(void *);
+extern void (*mpeg_chroma_motion_table[])(void *);
 
 /* Sets up the luma and chroma copy operations of one motion vector: source and destination
    addresses, row counts split at macroblock boundaries, stride and the half-pel/average routine
@@ -68,9 +69,9 @@ void mpeg_setup_prediction(MpegDecoder *decoder, FrameBuffer *reference, s32 sou
     }
     mbx = x >> 4;
     mby = y >> 4;
-    t = mbx * reference->f10 + mby;
-    mb0 = reference->f0 + t * 0x180;
-    mb1 = reference->f0 + (t + reference->f10) * 0x180;
+    t = mbx * reference->mb_height + mby;
+    mb0 = reference->data + t * 0x180;
+    mb1 = reference->data + (t + reference->mb_height) * 0x180;
     y = y - (mby << 4);
     decoder->blk[decoder->f820].mb0[n] = mb0;
     decoder->blk[decoder->f820].mb1[n] = mb1;
@@ -80,19 +81,19 @@ void mpeg_setup_prediction(MpegDecoder *decoder, FrameBuffer *reference, s32 sou
     yh = mv_y & 1;
     if (yh) {
         if (y + (height << field_shift) < 16) {
-            e->h0 = height;
-            e->h1 = 0;
+            e->first_rows = height;
+            e->second_rows = 0;
         } else {
-            e->h0 = (16 >> field_shift) - (y >> field_shift) - 1;
-            e->h1 = height - e->h0;
+            e->first_rows = (16 >> field_shift) - (y >> field_shift) - 1;
+            e->second_rows = height - e->first_rows;
         }
     } else {
         if (y + (height << field_shift) > 16) {
-            e->h0 = (16 >> field_shift) - (y >> field_shift);
-            e->h1 = height - e->h0;
+            e->first_rows = (16 >> field_shift) - (y >> field_shift);
+            e->second_rows = height - e->first_rows;
         } else {
-            e->h0 = height;
-            e->h1 = 0;
+            e->first_rows = height;
+            e->second_rows = 0;
         }
     }
     if (decoder->f87C == 0) {
@@ -126,19 +127,19 @@ void mpeg_setup_prediction(MpegDecoder *decoder, FrameBuffer *reference, s32 sou
     c->dst = dst + (((dest_field + yo) << 4) + 0x200);
     if (yh) {
         if (y + (h2 << field_shift) < 8) {
-            c->h0 = h2;
-            c->h1 = 0;
+            c->first_rows = h2;
+            c->second_rows = 0;
         } else {
-            c->h0 = (8 >> field_shift) - (y >> field_shift) - 1;
-            c->h1 = h2 - c->h0;
+            c->first_rows = (8 >> field_shift) - (y >> field_shift) - 1;
+            c->second_rows = h2 - c->first_rows;
         }
     } else {
         if (y + (h2 << field_shift) > 8) {
-            c->h0 = (8 >> field_shift) - (y >> field_shift);
-            c->h1 = h2 - c->h0;
+            c->first_rows = (8 >> field_shift) - (y >> field_shift);
+            c->second_rows = h2 - c->first_rows;
         } else {
-            c->h0 = h2;
-            c->h1 = 0;
+            c->first_rows = h2;
+            c->second_rows = 0;
         }
     }
     off = ((cmbx - mbx) * 2 + (cmby - mby)) * 0x180;
@@ -157,7 +158,7 @@ void mpeg_setup_prediction(MpegDecoder *decoder, FrameBuffer *reference, s32 sou
     }
     c->stride = 8 << field_shift;
     cmode = (average << 2) | (xh << 1) | yh;
-    decoder->blk[decoder->f820].cbY[n] = D_00167CA0[lmode];
-    decoder->blk[decoder->f820].cbC[n] = D_00167CC0[cmode];
+    decoder->blk[decoder->f820].cbY[n] = mpeg_luma_motion_table[lmode];
+    decoder->blk[decoder->f820].cbC[n] = mpeg_chroma_motion_table[cmode];
     decoder->blk[decoder->f820].n++;
 }

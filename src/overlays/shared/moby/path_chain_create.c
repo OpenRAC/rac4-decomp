@@ -22,7 +22,7 @@ typedef struct Moby {
     u8 pad36[0x70 - 0x36];
     f32 scale;
     u8 pad74[0xAC - 0x74];
-    struct Vars *vars;
+    struct PathChainVars *vars;
     u8 padB0[0xC0 - 0xB0];
     vu0_q basis[3];
     f32 angle[4];
@@ -39,11 +39,11 @@ typedef struct {
     Path *path;
 } Track;
 
-typedef struct Vars {
+typedef struct PathChainVars {
     s32 f0;
     Moby *parts[63];
     Track *track;
-} Vars;
+} PathChainVars;
 
 extern Moby *moby_spawn(s32, s32);
 extern void func_00476C38(Moby *);
@@ -103,7 +103,7 @@ static __inline__ void stretch(Moby *link, f32 length, f32 part) {
 
 /* Lays a chain of links along a path: one object per piece, turned to the next point and stretched to reach it. */
 void path_chain_create(Moby *self) {
-    Vars *vars = self->vars;
+    PathChainVars *vars = self->vars;
     Path *path = vars->track->path;
     s32 i;
 

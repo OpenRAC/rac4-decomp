@@ -18,7 +18,7 @@ extern s32 mc_done_semaphore;
 /* Completion callback of a memory card read: copies the unaligned head and tail bytes returned
    by the server into their destinations, then signals the semaphore. */
 void mc_read_complete(u32 packet_address) {
-    extern void func_00126BD0(s32);
+    extern void interrupt_signal_sema(s32);
     McReadEdges *packet = (McReadEdges *)(packet_address | 0x20000000);
     u8 *dest;
     u8 *uncached_dest;
@@ -42,5 +42,5 @@ void mc_read_complete(u32 packet_address) {
             *uncached_dest++ = byte;
         }
     }
-    func_00126BD0(mc_done_semaphore);
+    interrupt_signal_sema(mc_done_semaphore);
 }

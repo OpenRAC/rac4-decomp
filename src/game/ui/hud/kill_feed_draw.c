@@ -5,18 +5,18 @@
 #include "names/game_data.h"
 #include "names/resident_data.h"
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-} TowerDisplaySlot;
+    s32 killer;
+    s32 victim;
+    s32 weapon;
+    s32 frames_left;
+    s32 delay_frames;
+} KillFeedLine;
 typedef struct {
     s32 slots[8];
 } TowerIndices;
 typedef struct {
     u8 pad0[0x20];
-    TowerDisplaySlot displaySlots[3];
+    KillFeedLine displaySlots[3];
     u8 pad5C[0x594 - 0x5C];
     u8 group1[10];
     u8 group2[10];
@@ -26,15 +26,15 @@ typedef struct {
     u8 pad5DC[0x65C - 0x5DC];
     TowerIndices *indices;
 } TowerSlots;
-extern s32 D_0023F450[];
+extern s32 hud_hidden[];
 extern TowerSlots match_stats;
 extern s32 *hero_count_ptr;
 extern s32 font_current;
 extern s32 match_message_count;
-extern s32 D_003DDA40[];
+extern s32 kill_feed_weapon_text_ids[];
 extern char (*match_setup)[16];
-extern char D_00220E00[];
-extern void func_00454350(s32);
+extern char kill_feed_line_format[];
+extern void font_select(s32);
 extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 libc_strlen(const char *);
@@ -59,7 +59,7 @@ s32 kill_feed_draw(void)
     f32 fy;
     s32 len;
 
-    if (D_0023F450[0] != 0) {
+    if (hud_hidden[0] != 0) {
         return 0;
     }
     y = 0x186;
@@ -80,7 +80,7 @@ s32 kill_feed_draw(void)
     }
     previous_font = font_current;
     if (*hero_count_ptr >= 2) {
-        func_00454350(0);
+        font_select(0);
     }
     line_count = 2;
     if (*hero_count_ptr <= line_count) {
@@ -95,23 +95,23 @@ s32 kill_feed_draw(void)
         }
     }
     for (i = 0; i < line_count; i++) {
-        if (match_stats.displaySlots[i].x10 > 0) {
+        if (match_stats.displaySlots[i].delay_frames > 0) {
             continue;
         }
-        if (match_stats.displaySlots[i].xC == 0) {
+        if (match_stats.displaySlots[i].frames_left == 0) {
             continue;
         }
-        killer = match_stats.displaySlots[i].x0;
-        victim = match_stats.displaySlots[i].x4;
+        killer = match_stats.displaySlots[i].killer;
+        victim = match_stats.displaySlots[i].victim;
         if (victim >= 0 && killer >= 0) {
-            weapon_text = text_get(D_003DDA40[match_stats.displaySlots[i].x8]);
-            libc_sprintf(buf, D_00220E00, match_setup[killer], weapon_text, match_setup[victim]);
+            weapon_text = text_get(kill_feed_weapon_text_ids[match_stats.displaySlots[i].weapon]);
+            libc_sprintf(buf, kill_feed_line_format, match_setup[killer], weapon_text, match_setup[victim]);
             fy = (f32)y;
             len = libc_strlen(buf);
             font_draw_scaled(13.0f, fy, (s32)0x90FFFFFF, buf, len, scale);
             y += step;
         }
     }
-    func_00454350(previous_font);
+    font_select(previous_font);
     return 0;
 }

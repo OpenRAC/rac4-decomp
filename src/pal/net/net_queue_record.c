@@ -2,9 +2,10 @@
 #include "net_transfer.h"
 #include "names/pal/core.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 
-extern s32 D_00167EF8;
+extern s32 net_send_ring_ntsc;
 extern void *libc_memcpy(void *, const void *, u32);
 
 /* Copies a request and its vectors into the reserved transfer buffers. */
@@ -22,7 +23,7 @@ s32 net_queue_record(void *request, s32 size, void *vectors) {
     s32 i;
 
     /* Empty lists may use word-array backing for total and count. */
-    if (net_ring_reserve((NetTransferRing *)D_00167EF8,
+    if (net_ring_reserve((NetTransferRing *)net_send_ring_ntsc,
                       (s32)((u32)size + (u32)*(s32 *)((u8 *)vectors + sizeof(list->v))),
                       &first, &firstSize, &second, &secondSize) != 0) {
         return -0x222;
@@ -74,6 +75,6 @@ s32 net_queue_record(void *request, s32 size, void *vectors) {
             }
         }
     }
-    func_01E9B460(D_00167EF8, first, second);
+    func_01E9B460(net_send_ring_ntsc, first, second);
     return 0;
 }

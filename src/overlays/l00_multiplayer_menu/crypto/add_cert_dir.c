@@ -13,17 +13,17 @@ extern s32 libc_strlen(const char *);
 extern s32 libc_strncmp(const char *, const char *, s32);
 extern char *libc_strncpy(char *, const char *, s32);
 extern void *libc_memcpy(void *, const void *, s32);
-typedef struct S_00500C78 {
+typedef struct CertDirList {
     s32 unk0;
     s32 count;
     char **names;
     s32 *values;
     s32 capacity;
-} S_00500C78;
+} CertDirList;
 /* Appends each entry of a colon-separated directory list, with its type, to the lookup's arrays,
    growing them as needed. Returns 0 on an empty string or failed allocation. */
 s32 add_cert_dir(void *dir_data, s32 dirs, s32 type) {
-    S_00500C78 *self = dir_data;
+    CertDirList *self = dir_data;
     char *str = (char *)dirs;
     char *cur;
     char *tok;

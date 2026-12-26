@@ -2,10 +2,10 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 
-extern f32 func_00454370(f32, f32);
+extern f32 angle_sub_pal(f32, f32);
 
 f32 angle_sub_directed(f32 target, f32 position, s32 mode) {
-    f32 angle = func_00454370(target, position);
+    f32 angle = angle_sub_pal(target, position);
 
     if (mode == 0 || angle * (f32)mode > 0.0f) {
         return angle;

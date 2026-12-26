@@ -19,7 +19,7 @@ typedef struct {
     u8 state;
 } Moby;
 
-extern void func_L05_004A0178(Vars *, vu0_q *, vu0_q *, vu0_q *, f32, f32);
+extern void homing_shot_steer_to_point(Vars *, vu0_q *, vu0_q *, vu0_q *, f32, f32);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -74,6 +74,6 @@ void homing_shot_move(Moby *moby, Vars *vars) {
 
         phase = phase < 1.0f ? phase : 1.0f;
         vars->phase = phase;
-        func_L05_004A0178(vars, &vars->start, &moby->position, &vars->velocity, phase, 1.0f);
+        homing_shot_steer_to_point(vars, &vars->start, &moby->position, &vars->velocity, phase, 1.0f);
     }
 }

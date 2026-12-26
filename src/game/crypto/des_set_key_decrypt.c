@@ -2,12 +2,12 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct { s32 a, b; } P;
-void des_set_key_schedule(P *);
+typedef struct { s32 a, b; } DesSubkeyPair;
+void des_set_key_schedule(DesSubkeyPair *);
 /* Builds a DES decryption key schedule: makes the encryption schedule, then reverses the order
    of its 16 round-key pairs. */
-void des_set_key_decrypt(P *schedule) {
-    P *last;
+void des_set_key_decrypt(DesSubkeyPair *schedule) {
+    DesSubkeyPair *last;
     des_set_key_schedule(schedule);
     for (last = schedule + 15; schedule < last; schedule++, last--) {
         s32 t = schedule->a;

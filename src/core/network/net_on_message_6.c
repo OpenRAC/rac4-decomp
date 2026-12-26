@@ -3,7 +3,7 @@
 #include "names/core.h"
 #include "names/resident_data.h"
 
-extern s32 (*D_00212160)();
+extern s32 (*net_message_6_game_handler)();
 
 typedef struct {
     u8 pad0[0x218];
@@ -18,7 +18,7 @@ extern NetState online_session_state;
 
 /* Receive handler for network message type 6: notes the current value of the word at +0x218 as
    the sender's latest entry in a per-player table, then returns the result of the game's handler
-   at D_00212160, or -1 if there is none. */
+   at `net_message_6_game_handler`, or -1 if there is none. */
 s32 net_on_message_6(s32 a0, s32 a1, s32 sender, s32 a3)
 {
     u8 player_slot = online_session_state.client_slot[sender];
@@ -28,8 +28,8 @@ s32 net_on_message_6(s32 a0, s32 a1, s32 sender, s32 a3)
         online_session_state.slot_stamp[player_slot] = online_session_state.f218;
     }
     result = -1;
-    if (D_00212160 != 0) {
-        result = D_00212160(a0, a1, sender, a3);
+    if (net_message_6_game_handler != 0) {
+        result = net_message_6_game_handler(a0, a1, sender, a3);
     }
     return result;
 }

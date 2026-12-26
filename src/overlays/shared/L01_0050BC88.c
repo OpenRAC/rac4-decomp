@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_01.h"
 #include "names/resident_data.h"
 
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s16 D_24AD4C[];
 extern s32 game_frame_count;
 extern s32 func_L00_005E60A0(s32);
@@ -16,7 +17,7 @@ void func_L01_0050BC88(void *arg0) {
     s32 id;
     s32 stamp;
 
-    if (D_0021E824 == 0 && D_0021E828 == 0 && state[3] != 0 && D_24AD4C[0] == 0) {
+    if (multiplayer_match_mode == 0 && coop_campaign_active == 0 && state[3] != 0 && D_24AD4C[0] == 0) {
         if (++*(s32 *)(linked + 0x814) & 1) {
             dir = -1;
             if (*(u32 *)(state + 0x1E0) & 1) {

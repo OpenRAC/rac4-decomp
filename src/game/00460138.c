@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_0048F960();                                  /* extern */
+void input_pads_init();                                  /* extern */
 
-/* Calls func_0048F960 and returns 1. */
+/* Calls `input_pads_init` and returns 1. */
 s32 func_00460138(void) {
-    func_0048F960();
+    input_pads_init();
     return 1;
 }

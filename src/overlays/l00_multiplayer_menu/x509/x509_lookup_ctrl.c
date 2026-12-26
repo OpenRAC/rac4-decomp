@@ -3,26 +3,26 @@
 
 // Call handler +0x18 of the table at +0x8 while +0x4 is clear, else return 0.
 
-typedef struct Type1 Type1;
+typedef struct X509Lookup X509Lookup;
 
-typedef struct Type2 {
+typedef struct X509LookupMethod {
     char _p0[0x10];
-    s32 (*f10)(Type1 *arg0);
-    s32 (*f14)(Type1 *arg0);
-    s32 (*f18)(Type1 *arg0);
-} Type2;
+    s32 (*f10)(X509Lookup *arg0);
+    s32 (*f14)(X509Lookup *arg0);
+    s32 (*ctrl)(X509Lookup *arg0);
+} X509LookupMethod;
 
-struct Type1 {
+struct X509Lookup {
     s32 f0;
-    s32 f4;
-    Type2 *f8;
+    s32 skip;
+    X509LookupMethod *method;
 };
 
 /* Runs the lookup type control handler if there is one and the word at offset 4 is clear;
    otherwise returns 0. */
-s32 X509_LOOKUP_ctrl(Type1 *lookup) {
-    if (lookup->f8 == 0 || lookup->f8->f18 == 0 || lookup->f4 != 0) {
+s32 X509_LOOKUP_ctrl(X509Lookup *lookup) {
+    if (lookup->method == 0 || lookup->method->ctrl == 0 || lookup->skip != 0) {
         return 0;
     }
-    return lookup->f8->f18(lookup);
+    return lookup->method->ctrl(lookup);
 }

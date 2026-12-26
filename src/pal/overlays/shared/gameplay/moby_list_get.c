@@ -18,7 +18,7 @@ void *moby_list_get(const PointerList *list, s32 index)
 extern s32 func_L01_0056D6F8(const u8 *list, const void *item, s32 *index);
 
 /* Remove the item and fill its slot with the previous last entry. */
-s32 func_L01_005703B8(PointerList *list, const void *item)
+s32 moby_list_remove(PointerList *list, const void *item)
 {
     s32 index = -1;
 

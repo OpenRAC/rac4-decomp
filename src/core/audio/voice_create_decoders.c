@@ -17,7 +17,7 @@ typedef struct Object {
 extern void *(*voice_alloc[])(u32 count, u32 bytes);
 extern u16 voice_instance_count[];
 extern s32 voice_vu_mode[];
-extern s32 func_00150B78(void **data0, void **data1, void **data2);
+extern s32 voice_create_synths(void **data0, void **data1, void **data2);
 extern s32 voice_destroy_decoders(Object **object0, Object **object1, Object **object2);
 
 /* Allocates three decoder handles for the three-way mixer and their synthesis states; returns 0
@@ -80,7 +80,7 @@ s32 voice_create_decoders(Object **first_out, Object **second_out, Object **thir
             return 0x1770;
     }
 
-    if (func_00150B78(&first->data, &second->data, &third->data) != 0) {
+    if (voice_create_synths(&first->data, &second->data, &third->data) != 0) {
         voice_destroy_decoders(first_out, second_out, third_out);
         return 0x1770;
     }

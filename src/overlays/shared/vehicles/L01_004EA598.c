@@ -20,7 +20,7 @@ typedef struct {
     u8 pad78[0x2E0 - 0x78];
     Body *body;
     u8 pad2E4[0x2F1 - 0x2E4];
-    u8 spent;
+    u8 spent_barrels;
     u8 pad2F2[2];
     s32 f2F4;
     f32 f2F8;
@@ -41,7 +41,7 @@ typedef struct {
     u8 active;
     u8 pad377[0x4E0 - 0x377];
     vu0_q f4E0;
-} Vars;
+} WalkerBarrelVars;
 
 typedef struct {
     u8 pad0[0x10];
@@ -58,7 +58,7 @@ typedef struct {
 extern s32 shot_colors[][4];
 
 extern s32 timer_tick(s32 *);
-extern s32 func_00453568(u8 *);
+extern s32 timer_tick_byte(u8 *);
 extern f32 angle_distance(f32, f32);
 extern s32 color_mix(s32, s32, f32);
 extern Sound *sound_from_handle(s16);
@@ -68,11 +68,11 @@ extern f32 rand_range(f32, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern void sound_stop_handle(s16);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern void walker_validate_targets(Moby *, Vars *, s32);
-extern void walker_clear_targets(Moby *, Vars *);
+extern void walker_validate_targets(Moby *, WalkerBarrelVars *, s32);
+extern void walker_clear_targets(Moby *, WalkerBarrelVars *);
 extern void *particle_spawn_class_59(void *, s32, s32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
-extern u8 *func_L01_005CF8B8(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern s32 func_L01_00627218(s16, s32);
+extern u8 *particle_spawn_class_61(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 sound_set_pitch(s16, s32);
 
 /* Whether a sound still plays for an object. */
 static __inline__ s32 sound_alive(Moby *moby, s16 handle) {
@@ -103,7 +103,7 @@ static __inline__ s32 is_left(s32 spent, s32 i) {
 }
 
 /* Tilts the six barrels, spends them one after the other while the trigger is held, and draws the flames of those that burn. dir is read before it is set, as on the disc: only its x is set first. */
-void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
+void func_L01_004EA598(Moby *moby, WalkerBarrelVars *vars, s32 buttons) {
     vu0_q joint[4], muzzle[4];
     vu0_q dir, spot, speed;
     Body *body = vars->body;
@@ -124,20 +124,20 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
     lean = vu0_axis_quat_of(1, tilt);
     vars->f4E0 = lean;
     if (reloads != 0) {
-        vars->spent = 0;
+        vars->spent_barrels = 0;
     }
     fire = buttons & 0x84;
     for (i = 0; i < 6; i++) {
-        func_00453568(&vars->timers[i]);
+        timer_tick_byte(&vars->timers[i]);
     }
-    if (fire || (vars->spent == 0 && vars->heat > 0)) {
+    if (fire || (vars->spent_barrels == 0 && vars->heat > 0)) {
         if (vars->pause != 0) {
             walker_clear_targets(moby, vars);
             vars->pause = 0;
         }
-        if (vars->spent != 0x3F && vars->active == 0) {
+        if (vars->spent_barrels != 0x3F && vars->active == 0) {
             for (i = 0; i < 6; i++) {
-                if (vars->timers[i] == 0 && is_left(vars->spent, i)) {
+                if (vars->timers[i] == 0 && is_left(vars->spent_barrels, i)) {
                     vars->heat = 0;
                     vars->active = i + 1;
                     break;
@@ -149,8 +149,8 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
                 i = vars->active - 1;
                 vars->heat = 0;
                 vars->active = 0;
-                vars->spent |= 1 << i;
-                if (vars->spent == 0x3F) {
+                vars->spent_barrels |= 1 << i;
+                if (vars->spent_barrels == 0x3F) {
                     sound_play_moby(9, 0, moby);
                 }
             }
@@ -161,18 +161,18 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
     } else {
         vars->heat = 0;
         vars->active = 0;
-        if (vars->spent != 0) {
+        if (vars->spent_barrels != 0) {
             if (vars->pause == 0) {
                 vars->pause = 8;
             }
             if (timer_tick(&vars->pause)) {
                 for (i = 5; i >= 0; i--) {
-                    if ((vars->spent >> i) & 1) {
+                    if ((vars->spent_barrels >> i) & 1) {
                         break;
                     }
                 }
                 if (i < 6) {
-                    vars->spent &= ~(1 << i);
+                    vars->spent_barrels &= ~(1 << i);
                     vars->f33D = i + 1;
                     vars->timers[i] = 60;
                 }
@@ -187,7 +187,7 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
     if (vars->heat != 0) {
         vars->f340 = 0xFF;
     }
-    if (vars->spent != 0 || vars->heat != 0) {
+    if (vars->spent_barrels != 0 || vars->heat != 0) {
         if (vars->f2F4 != 0) {
             speed = vars->body->velocity;
             speed = vu0_scale_xyz(speed, vu0_const_x(0x3F000000));
@@ -195,7 +195,7 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
             speed = vu0_zero_r();
         }
         for (i = 0; i < 6; i++) {
-            if (!is_left(vars->spent, i) || i + 1 == vars->active) {
+            if (!is_left(vars->spent_barrels, i) || i + 1 == vars->active) {
                 moby_joint_world_matrix(moby, i + 0xD, joint);
                 moby_joint_world_matrix(moby, i + 0x13, muzzle);
                 if (i + 1 == vars->active) {
@@ -211,21 +211,21 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
                     heat = heat < 1.0f ? heat : 1.0f;
                     spot = vu0_add_xyz(vu0_scale_xyz(joint[0], vu0_lit_x(-0.1f)), muzzle[3]);
                     dir = vu0_add_xyz(vu0_scale_xyz(dir, vu0_float_x(heat)), speed);
-                    func_L01_005CF8B8(&spot, &dir, rand_int(6, 10), color, 0, 0x60, 0, heat * 84000.0f, heat * 10500.0f, 0.00083333335f, 3);
+                    particle_spawn_class_61(&spot, &dir, rand_int(6, 10), color, 0, 0x60, 0, heat * 84000.0f, heat * 10500.0f, 0.00083333335f, 3);
                 } else {
                     s32 base, color;
 
                     set_x(&dir, rand_range(-0.050000004f, -0.10000001f));
                     dir = vu0_add_xyz(vu0_scale_xyz(joint[0], vu0_float_x(vec_x(dir))), speed);
                     base = shot_colors[body->team][0] | 0x60000000;
-                    if (vars->spent == 0x3F) {
+                    if (vars->spent_barrels == 0x3F) {
                         color = color_mix(base, 0x60C0C0C0, rand_range(0.25f, 0.5f));
                     } else {
                         color = color_mix(base, 0x60C0C0C0, rand_range(0.0f, 0.25f));
                     }
                     spot = vu0_add_xyz(vu0_scale_xyz(joint[0], vu0_lit_x(-0.2f)), muzzle[3]);
-                    func_L01_005CF8B8(&spot, &dir, rand_int(4, 6), color, 0, 0x70, 0, 105000.0f, 10500.0f, 0.00083333335f, 3);
-                    if (vars->spent == 0x3F) {
+                    particle_spawn_class_61(&spot, &dir, rand_int(4, 6), color, 0, 0x70, 0, 105000.0f, 10500.0f, 0.00083333335f, 3);
+                    if (vars->spent_barrels == 0x3F) {
                         heat = rand_range(210000.0f, 262500.0f);
                         color = color_mix(base, 0x60C0C0C0, rand_range(0.2f, 0.3f));
                     } else {
@@ -240,10 +240,10 @@ void func_L01_004EA598(Moby *moby, Vars *vars, s32 buttons) {
         if (!sound_alive(moby, vars->sound)) {
             vars->sound = sound_play_moby(7, 4, moby);
         }
-        if (vars->spent == 0x3F) {
-            func_L01_00627218(vars->sound, 1);
+        if (vars->spent_barrels == 0x3F) {
+            sound_set_pitch(vars->sound, 1);
         } else {
-            func_L01_00627218(vars->sound, -100);
+            sound_set_pitch(vars->sound, -100);
         }
     } else {
         Sound *sound = sound_from_handle(vars->sound);

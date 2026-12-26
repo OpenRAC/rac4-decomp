@@ -50,7 +50,7 @@ typedef struct {
 } FILE_;
 
 extern void libc_smakebuf(FILE_ *);
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 extern s32 libc_impure_ptr_view[];
 
 s32 libc_swsetup(FILE_ *fp) {
@@ -59,7 +59,7 @@ s32 libc_swsetup(FILE_ *fp) {
     }
     do {
         if (*(s32 *)(fp->data + 0x38) == 0) {
-            func_0011C6C0(fp->data);
+            libc_sinit(fp->data);
         }
     } while (0);
     if ((fp->flags & 8) == 0) {

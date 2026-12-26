@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -17,24 +18,24 @@ typedef struct {
     s32 w4C;
     u8 b50;
     u8 b51;
-} Record;
+} GuberRecord;
 
 typedef struct {
     u8 pad0[4];
-    Record *(*create)(void *);
+    GuberRecord *(*create)(void *);
 } Handler;
 
-extern Handler *func_00488C98(void *);
-extern s32 func_L01_00666D98(Record *);
+extern Handler *moby_get_class_table(void *);
+extern s32 guber_node_free(GuberRecord *);
 extern void moby_delete(void *);
 
 /* Has the object's handler create its record, clears it, and hands the object to `moby_delete`. */
 void func_L02_00663F68(void *object) {
-    Record *r = func_00488C98(object)->create(object);
+    GuberRecord *r = moby_get_class_table(object)->create(object);
 
     if (r != 0) {
         r->w18 = 0;
-        func_L01_00666D98(r);
+        guber_node_free(r);
         r->b51 = 1;
         r->b2C = 0;
         r->w30 = 0;

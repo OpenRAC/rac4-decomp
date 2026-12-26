@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct Vars Vars;
@@ -54,7 +55,7 @@ struct Vars {
     u8 f3E0[0x3C];
     u16 sound;
     u8 pad41E[0x470 - 0x41E];
-    s32 f470;
+    s32 spline_index;
     u8 pad474[0x490 - 0x474];
     f32 roam;
     f32 lead;
@@ -78,33 +79,33 @@ extern s32 func_L01_00491CB8(Moby *, s32);
 extern s32 func_L01_00491C18(Moby *);
 extern void func_L01_00491B90(Moby *, u8);
 extern s32 func_L01_00491A88(Moby *);
-extern void func_L01_004918C8(Moby *);
+extern void creature_23ff_activate(Moby *);
 extern void func_L01_00491810(Moby *);
-extern s32 func_L01_00491DB8(Moby *, s32);
-extern s32 func_L01_00492028(Moby *, s32);
-extern s32 func_L01_004920D0(Moby *, s32);
-extern s32 func_L01_00492260(Moby *, s32);
-extern u8 func_00483368(Moby *);
+extern s32 creature_23ff_melee_action(Moby *, s32);
+extern s32 creature_23ff_jump_action(Moby *, s32);
+extern s32 combat_bot_jump_action(Moby *, s32);
+extern s32 creature_23ff_spawn_sparks(Moby *, s32);
+extern u8 moby_get_jump_state(Moby *);
 extern u8 moby_get_action(Moby *);
 extern s32 rand_int(s32, s32);
-extern void func_00472798(vu0_q *, f32, f32);
+extern void vector_random_speed(vu0_q *, f32, f32);
 extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
-extern void func_00480EC8(Moby *, vu0_q, f32);
-extern Motion *func_004765F0(Moby *);
+extern void moby_walk_to(Moby *, vu0_q, f32);
+extern Motion *moby_get_motion_vars(Moby *);
 extern s32 timer_tick(s32 *);
 extern s32 moby_start_action(Moby *, s32, s32 (*)(Moby *, s32), s32, s32, s32, f32);
-extern s32 func_00480F40(Moby *);
+extern s32 moby_mover_hold_position(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern s32 func_L01_005B4EB0(Moby *, Moby *);
-extern s32 func_L01_005AB0C0(Moby *, vu0_q, f32, f32);
+extern s32 moby_try_circle_point(Moby *, vu0_q, f32, f32);
 extern s32 func_00510CA8(Moby *);
-extern Guber *func_005112C8(Moby *);
-extern s32 func_0048EB48(u16);
+extern Guber *moby_get_guber(Moby *);
+extern s32 nav_link_get_spline_index(u16);
 extern f32 path_find_best_point_by_id(vu0_q *, vu0_q *, void *, s32, f32, s32);
-extern s32 func_L01_005AB670(Moby *, s32, f32);
+extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
 
-extern u32 D_00220620;
-extern u32 D_00220628;
+extern u32 guber_uid_type_shift;
+extern u32 guber_uid_type_mask;
 
 /* 1 the first time it is asked in a state. */
 static __inline__ s32 state_begins(Moby *moby) {
@@ -117,11 +118,11 @@ static __inline__ s32 state_begins(Moby *moby) {
 
 /* The player that an object belongs to, 0 for none. */
 static __inline__ Guber *player_of(Moby *moby) {
-    Guber *object = func_005112C8(moby);
+    Guber *object = moby_get_guber(moby);
     Guber *player = 0;
 
     if (object != 0) {
-        player = ((object->id & D_00220628) >> D_00220620) == 0 ? object : 0;
+        player = ((object->id & guber_uid_type_mask) >> guber_uid_type_shift) == 0 ? object : 0;
     }
     return player;
 }
@@ -137,7 +138,7 @@ static __inline__ f32 distance_xy(vu0_q b, vu0_q a) {
 static __inline__ void pick_goal(Moby *moby, Vars *vars) {
     f32 height;
 
-    func_00472798(&vars->goal, -vars->roam, vars->roam);
+    vector_random_speed(&vars->goal, -vars->roam, vars->roam);
     vars->goal = vu0_add_xyz(vars->goal, vars->home);
     height = collision_ground_height(vars->goal, 0, moby, 0.5f, 32.0f);
     vars->goal = vu0_set_z(vars->goal, vu0_float_x(height));
@@ -167,7 +168,7 @@ void func_L01_00490A48(Moby *moby) {
     switch (moby->state) {
     case 1:
     case 11:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         if (state_begins(moby)) {
@@ -179,20 +180,20 @@ void func_L01_00490A48(Moby *moby) {
             break;
         }
         if (vars->action == 0) {
-            func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
-            if (((func_004765F0(moby)->flags & 4) && func_004765F0(moby)->fDC == 0.0f && func_004765F0(moby)->fD8 == 0.0f)
+            moby_walk_to(moby, vars->goal, vars->turn * 0.0166666675f);
+            if (((moby_get_motion_vars(moby)->flags & 4) && moby_get_motion_vars(moby)->fDC == 0.0f && moby_get_motion_vars(moby)->fD8 == 0.0f)
                 || timer_tick(&vars->wait)) {
                 moby_start_action(moby, rand_int(3, 4), 0, 0, 0, 0, 0.0f);
                 pick_goal(moby, vars);
                 vars->wait = rand_int(120, 360);
             }
         } else if (vars->action != 7) {
-            func_00480F40(moby);
+            moby_mover_hold_position(moby);
         }
         timer_tick(&vars->rest);
         break;
     case 2:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         if (state_begins(moby)) {
@@ -208,7 +209,7 @@ void func_L01_00490A48(Moby *moby) {
             moby_set_state(moby, 1, -1);
         }
         if (vars->action != 7) {
-            func_00480F40(moby);
+            moby_mover_hold_position(moby);
         }
         timer_tick(&vars->rest);
         timer_tick(&vars->walk);
@@ -216,7 +217,7 @@ void func_L01_00490A48(Moby *moby) {
         func_L01_00491CB8(moby, 1);
         break;
     case 3:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         look = 0;
@@ -231,9 +232,9 @@ void func_L01_00490A48(Moby *moby) {
                 func_L01_005B4EB0(moby, vars->target);
             }
             if (distance_xy(vars->look, moby->position) < 20.0f) {
-                func_L01_005AB0C0(moby, vars->look, vars->lead * 0.0174532924f, vars->turn * 0.0166666675f);
+                moby_try_circle_point(moby, vars->look, vars->lead * 0.0174532924f, vars->turn * 0.0166666675f);
             } else {
-                func_00480EC8(moby, vars->look, vars->turn * 0.0166666675f);
+                moby_walk_to(moby, vars->look, vars->turn * 0.0166666675f);
             }
             if (vars->target != 0) {
                 if (func_00510CA8(vars->target) && player_of(vars->target)->vehicle != 0
@@ -249,7 +250,7 @@ void func_L01_00490A48(Moby *moby) {
                             break;
                         }
                     }
-                    moby_start_action(moby, 5, func_L01_00491DB8, 0, 0, 0, 13.0f);
+                    moby_start_action(moby, 5, creature_23ff_melee_action, 0, 0, 0, 13.0f);
                 } else {
                     s32 close = 0;
 
@@ -257,53 +258,53 @@ void func_L01_00490A48(Moby *moby) {
                         close = 1;
                     }
                     if ((u8)close) {
-                        moby_start_action(moby, 5, func_L01_00491DB8, 0, 0, 0, 13.0f);
+                        moby_start_action(moby, 5, creature_23ff_melee_action, 0, 0, 0, 13.0f);
                     }
                 }
             }
         } else if (vars->action != 7 && vars->action != 5) {
-            func_00480F40(moby);
+            moby_mover_hold_position(moby);
         }
         break;
     case 4:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         look = 0;
         if (state_begins(moby)) {
-            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
+            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, nav_link_get_spline_index(vars->sound), 0.0f, 0);
         }
         if (moby_get_action(moby) != 7) {
-            func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
-            if ((func_004765F0(moby)->flags & 4) || (func_004765F0(moby)->flags & 0x200)) {
-                moby_start_action(moby, 7, func_L01_00492028, 0, 0, 0, 0.0f);
+            moby_walk_to(moby, vars->goal, vars->turn * 0.0166666675f);
+            if ((moby_get_motion_vars(moby)->flags & 4) || (moby_get_motion_vars(moby)->flags & 0x200)) {
+                moby_start_action(moby, 7, creature_23ff_jump_action, 0, 0, 0, 0.0f);
             }
         }
         break;
     case 5:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         if (moby_get_action(moby) != 7) {
-            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
-            moby_start_action(moby, 7, func_L01_004920D0, 0, 0, 0, 0.0f);
+            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, nav_link_get_spline_index(vars->sound), 0.0f, 0);
+            moby_start_action(moby, 7, combat_bot_jump_action, 0, 0, 0, 0.0f);
         }
         break;
     case 6:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         look = 0;
-        if (func_L01_005AB670(moby, vars->f470, vars->turn * 0.0166666675f)) {
+        if (moby_follow_spline_by_index(moby, vars->spline_index, vars->turn * 0.0166666675f)) {
             moby_set_state(moby, 1, -1);
         }
         break;
     case 7:
-        if (func_00483368(moby)) {
+        if (moby_get_jump_state(moby)) {
             break;
         }
         look = 0;
-        func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
+        moby_walk_to(moby, vars->goal, vars->turn * 0.0166666675f);
         if ((u8)is_there(moby, vars)) {
             moby_set_state(moby, 1, -1);
         }
@@ -315,9 +316,9 @@ void func_L01_00490A48(Moby *moby) {
         look = 0;
         if (vars->wait >= 0) {
             if (timer_tick(&vars->wait)) {
-                func_L01_004918C8(moby);
+                creature_23ff_activate(moby);
                 vars->f4B0 = 30;
-                moby_start_action(moby, 1, func_L01_00492260, 1, 0, 0, 0.0f);
+                moby_start_action(moby, 1, creature_23ff_spawn_sparks, 1, 0, 0, 0.0f);
                 vars->wait = -1;
             }
         }

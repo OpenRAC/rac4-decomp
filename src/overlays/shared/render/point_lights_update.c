@@ -24,8 +24,8 @@ extern PointLightCache point_light_state[];
 extern f32 angle_add(f32, f32);
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
-extern void func_L00_005CC150(s32);
-extern void func_L00_005CC320(s32);
+extern void point_light_collect_instances(s32);
+extern void point_light_refresh(s32);
 
 static __inline__ f32 distance(vu0_q b, vu0_q a) {
     vu0_q saved[2], delta, sum, root;
@@ -65,10 +65,10 @@ void point_lights_update(void) {
             if (moved(light, cache)) {
                 cache->position = light->position;
                 if (cache->state == 1) {
-                    func_L00_005CC150(i);
+                    point_light_collect_instances(i);
                     cache->state = 2;
                 } else if (cache->state == 2) {
-                    func_L00_005CC320(i);
+                    point_light_refresh(i);
                 }
             }
         }

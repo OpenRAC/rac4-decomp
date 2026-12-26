@@ -17,7 +17,7 @@ extern u32 *quad_colors;
 extern s32 quad_uvs;
 extern vu0_q camera_basis[];
 extern u8 strip_texcoord_sets[];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit(void *, s32, s32, s32);
@@ -113,7 +113,7 @@ void func_L01_004339D0(Moby *moby) {
     width = rand_range(1.0f, 1.5f);
     face(&moby->position, m, rand_angle(), height, width, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(quad_corners, i, D_003AC880[i], m);
+        put(quad_corners, i, unit_square_corners[i], m);
     }
     gs_set_texture(&quad_corners, 0x1B);
     draw_buffers_submit(&quad_corners, 4, 1, 1);
@@ -125,7 +125,7 @@ void func_L01_004339D0(Moby *moby) {
     wide = rand_range(0.2f, 0.5f);
     face(&moby->position, m, (f32)(game_frame_count % 120 * 3) * 0.017453292f, tall, wide, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(quad_corners, i, D_003AC880[i], m);
+        put(quad_corners, i, unit_square_corners[i], m);
     }
     gs_set_texture(&quad_corners, 0x2A);
     draw_buffers_submit(&quad_corners, 4, 1, 1);

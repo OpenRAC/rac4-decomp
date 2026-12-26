@@ -5,11 +5,11 @@
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
     u8 pad20[0x50];
-    f32 f70;
+    f32 scale;
     u8 pad74[0x4C];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 extern vu0_q *moby_joint_matrix(Moby *, s32);
@@ -28,7 +28,7 @@ static __inline__ void turn_all(vu0_q *m, const vu0_q *by) {
 
 /* Gives a joint of an object as a matrix in the world, its place scaled by the object's own size. */
 void moby_joint_world_matrix(Moby *moby, s32 joint, vu0_q *out) {
-    f32 scale = moby->f70 * (1.0f / 1024.0f);
+    f32 scale = moby->scale * (1.0f / 1024.0f);
     vu0_q *matrix = moby_joint_matrix(moby, joint);
 
     out[0] = matrix[0];
@@ -36,6 +36,6 @@ void moby_joint_world_matrix(Moby *moby, s32 joint, vu0_q *out) {
     out[2] = matrix[2];
     out[3] = matrix[3];
     out[3] = vu0_scale_xyz(out[3], vu0_float_x(scale));
-    turn_all(out, moby->fC0);
-    out[3] = vu0_add_xyz(out[3], moby->f10);
+    turn_all(out, moby->basis);
+    out[3] = vu0_add_xyz(out[3], moby->position);
 }

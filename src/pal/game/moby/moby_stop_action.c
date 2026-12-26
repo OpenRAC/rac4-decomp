@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef void (*Callback)(void *, s32);
-extern void *func_00476ED0(void *);
+extern void *moby_get_motion_vars_pal(void *);
 
 typedef struct Descriptor {
     u8 unknown0[5];
@@ -23,14 +24,14 @@ static inline Descriptor *getDescriptor(void *object)
 /* Ends action `action` on a moby if it is the current one and calls its callback with event 4;
    `lock` nonzero keeps the moby locked for the length of that call. Returns 0 without
    motion data, else 1. */
-s32 func_00481A48(void *moby, s32 action, s32 lock)
+s32 moby_stop_action(void *moby, s32 action, s32 lock)
 {
     u32 motion;
     Callback callback;
     Descriptor *descriptor;
     u32 anim_flags;
 
-    motion = (u32)func_00476ED0(moby);
+    motion = (u32)moby_get_motion_vars_pal(moby);
     if (motion == 0) {
         return 0;
     }

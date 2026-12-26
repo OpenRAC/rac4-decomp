@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern u8 *func_L00_005DD000(s32, s32);
 extern s32 func_L00_005E60A0(s32);
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -42,6 +43,6 @@ u8 *func_L01_0042E9D0(s32 list_count, s32 **list, s32 percent_chance, s32 b, s32
             list++;
         } while (i < list_count);
     }
-    func_L01_00591BD8(moby, 0, -1);
+    moby_set_state_level(moby, 0, -1);
     return moby;
 }

@@ -4,7 +4,7 @@
 
 s32 timer_get_ticks(void);
 long func_0012FEB0(s32, long);
-void func_L00_00771C70(void *, s32, s32, s32);
+void mp_ladder_request_page(void *, s32, s32, s32);
 extern s32 timer_get_ticks(void);
 extern long func_0012FEB0(s32, long);
 
@@ -22,7 +22,7 @@ s32 mp_ladder_retry(void *ladder) {
             if ((now - *(s32 *)((u8 *)ladder + 0xC)) >= 0x3A99) {
                 *(u8 *)((u8 *)ladder + 0x8) = 0;
                 ok = 0;
-                func_L00_00771C70(ladder, *(s32 *)((u8 *)ladder + 0x5C), *(s32 *)((u8 *)ladder + 0x60), 1);
+                mp_ladder_request_page(ladder, *(s32 *)((u8 *)ladder + 0x5C), *(s32 *)((u8 *)ladder + 0x60), 1);
             }
         }
     }

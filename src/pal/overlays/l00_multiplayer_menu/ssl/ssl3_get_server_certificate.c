@@ -24,22 +24,22 @@ typedef struct {
 
 extern s64 func_L00_00527340(PalMenuConnection *, s32, s32, s32, u64, s32 *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-extern MenuEntryArray *func_L00_00508528__pal(s32);
+extern MenuEntryArray *sk_new(s32);
 extern void *func_L00_004F7A78(void *, u8 **, u64);
 extern s32 func_L00_004FF3D8(PalMenuConnection *, MenuEntryArray *);
-extern s32 func_L00_00527B40(s64);
+extern s32 ssl_verify_error_to_alert(s64);
 extern void *ssl_cert_new(void);
 extern void ssl_cert_free(MenuResources *);
 extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_missing_key_parameters(void *);
-extern s32 func_L00_00527A98(void *, void *);
-extern void func_L00_004F7FC0(void *);
-extern void func_L00_004F7EA0(void *);
+extern s32 ssl_cert_type(void *, void *);
+extern void ssl_dispatch_cert_retain(void *);
+extern void ssl_dispatch_cert_free(void *);
 extern s32 ssl3_send_alert(PalMenuConnection *, s32, s32);
-extern void func_L00_00508310(MenuEntryArray *, MenuEntryRelease);
+extern void sk_pop_free(MenuEntryArray *, MenuEntryRelease);
 
 /* Read the menu records and keep the first item in its resource slot. */
-s32 func_L00_005033F8(PalMenuConnection *s)
+s32 ssl3_get_server_certificate(PalMenuConnection *s)
 {
     s32 ready;
     u8 *next;
@@ -68,7 +68,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
         goto alert;
     }
     p = s->pendingBuffer->data;
-    entries = func_L00_00508528__pal(0);
+    entries = sk_new(0);
     if (!entries) {
         ERR_put_error(20, 144, 0x21, 0, 0);
         goto cleanup;
@@ -100,7 +100,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
             ERR_put_error(20, 144, 0x87, 0, 0);
             goto alert;
         }
-        if (!func_L00_005081E0(entries, (s32)item)) {
+        if (!ssl_session_list_add(entries, (s32)item)) {
             ERR_put_error(20, 144, 0x21, 0, 0);
             goto cleanup;
         }
@@ -109,7 +109,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
     }
     kind = func_L00_004FF3D8(s, entries);
     if (s->fB4 && !kind) {
-        error = func_L00_00527B40(s->fE8);
+        error = ssl_verify_error_to_alert(s->fE8);
         ERR_put_error(20, 144, 0x86, 0, 0);
         goto alert;
     }
@@ -128,7 +128,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
         ERR_put_error(20, 144, 0xEF, 0, 0);
         goto alert;
     }
-    kind = func_L00_00527A98(item, descriptor);
+    kind = ssl_cert_type(item, descriptor);
     if (kind < 0) {
         item = NULL;
         error = 2;
@@ -136,13 +136,13 @@ s32 func_L00_005033F8(PalMenuConnection *s)
         goto alert;
     }
     resources->kind = kind;
-    func_L00_004F7FC0(item);
-    if (resources->items[kind].object) func_L00_004F7EA0(resources->items[kind].object);
+    ssl_dispatch_cert_retain(item);
+    if (resources->items[kind].object) ssl_dispatch_cert_free(resources->items[kind].object);
     resources->items[kind].object = item;
     resources->current = &resources->items[kind];
     if (s->fB0 && ((SessionItems *)s->fB0->pad90)->primary)
-        func_L00_004F7EA0(((SessionItems *)s->fB0->pad90)->primary);
-    func_L00_004F7FC0(item);
+        ssl_dispatch_cert_free(((SessionItems *)s->fB0->pad90)->primary);
+    ssl_dispatch_cert_retain(item);
     ((SessionItems *)s->fB0->pad90)->primary = item;
     item = NULL;
     result = 1;
@@ -151,7 +151,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
 alert:
     ssl3_send_alert(s, 2, error);
 cleanup:
-    if (item) func_L00_004F7EA0(item);
-    if (entries) func_L00_00508310(entries, func_L00_004F7EA0);
+    if (item) ssl_dispatch_cert_free(item);
+    if (entries) sk_pop_free(entries, ssl_dispatch_cert_free);
     return result;
 }

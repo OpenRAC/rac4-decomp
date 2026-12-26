@@ -2,14 +2,15 @@
 /* C adapted from OpenRAC/rac3-decomp func_00189BD0. */
 #include "common.h"
 #include "names/core.h"
+#include "names/resident_data.h"
 
-extern const f32 D_001A1988[];
+extern const f32 voice_harmonic_window[];
 
 /* Compares a spectrum with windowed harmonics of period and returns 1 minus the mean normalized
    residual. */
 f32 voice_harmonic_fit(f32 *real, f32 *imag, s32 count, f32 period) {
 
-    const f32 *window = D_001A1988 + 112;
+    const f32 *window = voice_harmonic_window + 112;
     f32 spacing = 512.0f / period;
     s32 step = (s32)(spacing * 32768.0f + 0.5f);
     s32 harmonics = (s32)(count / spacing);

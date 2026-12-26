@@ -4,6 +4,7 @@
 #include "vu0_fixed.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 #include "names/resident_data.h"
 
 typedef struct {
@@ -17,16 +18,16 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     vu0_q pos;
-    u8 f20;
+    u8 state;
     u8 pad21[0xB8 - 0x21];
-    struct MobyType *fB8;
+    struct MobyClassView *parent;
     u8 padBC[0xC0 - 0xBC];
     Matrix mtx;
 } Moby;
 
-struct MobyType {
+struct MobyClassView {
     u8 pad0[0xBC];
-    s16 fBC;
+    s16 class_id;
 };
 
 typedef struct { vu0_q q; } Quad;
@@ -36,7 +37,7 @@ typedef struct WalkerVars WalkerVars;
 
 typedef struct {
     u8 pad0[0x40];
-    vu0_q *(*get)(struct MobyType *);
+    vu0_q *(*get)(struct MobyClassView *);
 } Vt;
 
 struct WalkerVars {
@@ -76,21 +77,21 @@ struct WalkerVars {
 extern s32 game_frame_count;
 extern u8 *moby_array;
 extern s32 walker_leg_pairs[][2];
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern s32 timer_tick(void *);
 extern s32 rand_int(s32, s32);
 extern f32 lerp_float(f32, f32, f32);
 extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern void func_00476158(f32 *, f32, f32, f32, f32);
+extern void math_velocity_approach_accel(f32 *, f32, f32, f32, f32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_004FE1F0(Matrix *, f32);
+extern void matrix_make_rotation_z(Matrix *, f32);
 extern f32 func_L01_004EE5D8(void *, void *);
-extern f32 func_L01_004F3028(vu0_q, s32 *, f32);
-extern s32 func_L01_004F3128(void *, s32, s32 *);
-extern void func_L01_004F32D0(Moby *, WalkerVars *, vu0_q *);
-extern void func_L01_004F5B18(Moby *, WalkerVars *, s32, s32);
-extern void func_L01_004F6448(Moby *, WalkerVars *, s32);
+extern f32 walker_ground_height(vu0_q, s32 *, f32);
+extern s32 walker_foot_above_deep_surface(void *, s32, s32 *);
+extern void walker_clip_foot_target(Moby *, WalkerVars *, vu0_q *);
+extern void walker_foot_land_effects(Moby *, WalkerVars *, s32, s32);
+extern void walker_spawn_skid_dust(Moby *, WalkerVars *, s32);
 
 /* A vector of an array as a quadword, by address. */
 static __inline__ vu0_q *at(Vec *v) {
@@ -296,7 +297,7 @@ static __inline__ vu0_q flattened(vu0_q a) {
  * point is from where it should stand, steps the feet that are under way, drops the points that carry no foot, and picks
  * the pair of points to lift next.
  */
-void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
+void walker_update_legs(Moby *moby, WalkerVars *vars) {
     f32 weight[4];
     Matrix turn;
     s32 surf;
@@ -328,8 +329,8 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
     f32 lift_scale;
     f32 d;
 
-    velocity = vars->vt->get(moby->fB8);
-    func_00453568(&vars->sound_timer);
+    velocity = vars->vt->get(moby->parent);
+    timer_tick_byte(&vars->sound_timer);
     total_threshold = lerp_float(150.0f, 1.0f, vars->f3C);
     urgent_weight = lerp_float(350.0f, 15.0f, vars->f3C);
     partner_weight = lerp_float(300.0f, 0.1f, vars->f3C);
@@ -346,7 +347,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
     total = 0.0f;
     most_weight = 0.0f;
     d = lerp_float(70.0f, 50.0f, vars->f3C);
-    func_004FE1F0(&turn, d * vars->turn_rate);
+    matrix_make_rotation_z(&turn, d * vars->turn_rate);
     near_ = lag * 0.6f;
 
     for (i = 0; i < 4; i++) {
@@ -384,7 +385,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                 vu0_q reach;
 
                 point.q = target.q;
-                func_L01_004F32D0(moby, vars, &point.q);
+                walker_clip_foot_target(moby, vars, &point.q);
                 reach = point.q;
                 if (0.01f < squaredOf(apart(target.q, reach))) {
                     reach = apart(reach, Q(vars->feet[i]));
@@ -439,7 +440,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
             vars->step_frames[j]++;
             if (vu0_lane_w(Q(vars->step_target[j])) < 0.0f) {
                 hit = 1;
-            } else if (moby->fB8->fBC == 0x2722) {
+            } else if (moby->parent->class_id == 0x2722) {
                 hit = isTurn(moby, j);
             } else {
                 hit = isParity(j);
@@ -454,14 +455,14 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                 point.q = apart(Q(vars->step_point[j]), moby->pos);
                 point.q = turned(point.q, turn.r);
                 point.q = added(point.q, added(moby->pos, foot.q));
-                func_L01_004F32D0(moby, vars, &point.q);
+                walker_clip_foot_target(moby, vars, &point.q);
                 *at(&vars->step_target[j]) = point.q;
             } else {
                 point.q = *at(&vars->step_target[j]);
             }
             delta.q = apart(point.q, Q(vars->feet[s]));
             delta.q = vu0_set_z(delta.q, nil());
-            func_00476158(&vars->horizontal_speed[j], lengthXY(delta.q), low, mid, high);
+            math_velocity_approach_accel(&vars->horizontal_speed[j], lengthXY(delta.q), low, mid, high);
             step.q = vu0_resize_xy(&delta.q, vars->horizontal_speed[j]);
             Q(vars->feet[s]) = addedXY(Q(vars->feet[s]), step.q);
             done.b = 0;
@@ -484,7 +485,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                 Q(vars->feet[s]) = vu0_add_z(Q(vars->feet[s]), vu0_float_x(vars->vertical_speed[j]));
             }
             if (hit) {
-                f32 ground = func_L01_004F3028(Q(vars->feet[s]), &surf, vars->f18 + 1.5f);
+                f32 ground = walker_ground_height(Q(vars->feet[s]), &surf, vars->f18 + 1.5f);
 
                 vars->ground[s] = ground;
                 *at(&vars->step_target[j]) = withW(*at(&vars->step_target[j]), vu0_w_float(ground));
@@ -506,7 +507,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                 }
                 if (isLessEq(vars->lift_z[j], vu0_lane_z(Q(vars->feet[s])))) {
                     if (vars->vertical_speed[j] < 0.0f) {
-                        func_L01_004F5B18(moby, vars, s, surf);
+                        walker_foot_land_effects(moby, vars, s, surf);
                         if (!vars->sound_timer) {
                             sound_play_moby(0, 0, moby);
                             vars->sound_timer = 10;
@@ -516,14 +517,14 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                 }
             } else {
                 vars->grounded[s] = down = 0;
-                if (func_L01_004F3128(vars, s, &surf)) {
+                if (walker_foot_above_deep_surface(vars, s, &surf)) {
                     vars->surface[s] = surf;
-                } else if (!func_L01_004F3128(vars, s, 0)) {
+                } else if (!walker_foot_above_deep_surface(vars, s, 0)) {
                     vars->surface[s] = noSurface();
                 }
                 if (surf == 14) {
                     if (isLessEq(vu0_lane_z(Q(vars->feet[s])), vars->ground[s] + 0.2f)) {
-                        func_L01_004F6448(moby, vars, s);
+                        walker_spawn_skid_dust(moby, vars, s);
                     }
                 }
             }
@@ -533,7 +534,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
 
                 Q(vars->feet[s]) = withZ(Q(vars->feet[s]), vu0_float_x(top));
                 vars->grounded[s] = 0;
-                if (!func_L01_004F3128(vars, s, 0)) {
+                if (!walker_foot_above_deep_surface(vars, s, 0)) {
                     vars->surface[s] = noSurface();
                 }
                 vars->stepping_leg[j] = -1;
@@ -545,19 +546,19 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
         }
     }
 
-    if (moby->f20 != 3) {
+    if (moby->state != 3) {
         for (i = 0; i < 4; i++) {
             if (vars->owner[i] == -1 && !vars->grounded[i]) {
-                f32 ground = func_L01_004F3028(Q(vars->feet[i]), &surf, 0.6f);
+                f32 ground = walker_ground_height(Q(vars->feet[i]), &surf, 0.6f);
                 vars->ground[i] = ground;
                 if (__builtin_fabsf(ground - vec_z(Q(vars->feet[i]))) < 0.5f) {
                     Q(vars->feet[i]) = withZ(Q(vars->feet[i]), vu0_float_x(ground));
                     vars->grounded[i] = 1;
                     vars->surface[i] = surf;
                 } else {
-                    if (func_L01_004F3128(vars, i, &surf)) {
+                    if (walker_foot_above_deep_surface(vars, i, &surf)) {
                         vars->surface[i] = surf;
-                    } else if (!func_L01_004F3128(vars, i, 0)) {
+                    } else if (!walker_foot_above_deep_surface(vars, i, 0)) {
                         vars->surface[i] = -1;
                     }
                     if (isLess(vars->ground[i], vec_z(Q(vars->feet[i])))) {
@@ -640,7 +641,7 @@ void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
                     }
                     Q(vars->step_point[j]) = vu0_turn_point(Q(vars->rest_offsets[i]), moby->mtx.r, moby->pos);
                     Q(vars->step_point[j]) = withZ(Q(vars->step_point[j]), vu0_load_x(vars->lift_z[j]));
-                    func_L01_004F32D0(moby, vars, &Q(vars->step_point[j]));
+                    walker_clip_foot_target(moby, vars, &Q(vars->step_point[j]));
                     Q(vars->step_target[j]) = Q(vars->step_point[j]);
                     Q(vars->step_target[j]) = withW(Q(vars->step_target[j]), vu0_w_const(0xBF80));
                     vars->target_surface[j] = -1;

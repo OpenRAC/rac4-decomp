@@ -2,9 +2,10 @@
 #include "common.h"
 
 #include "display_setup.h"
+#include "names/level_10.h"
 
-extern Clip D_L10_0023CB80;
-extern u64 D_L10_00240540[];
+extern Clip display_setup_clip_view;
+extern u64 display_setup_image[];
 #define DISPLAY_SETUP_CLIP D_L10_0023CB80
 #define DISPLAY_SETUP_IMAGE D_L10_00240540
 

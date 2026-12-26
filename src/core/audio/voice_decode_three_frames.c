@@ -6,12 +6,12 @@
 
 /* One decoded frame of parameters. */
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14[12];
+    f32 mid_period;
+    f32 mid_strength;
+    f32 period;
+    f32 strength;
+    f32 gain;
+    f32 reflection_angles[12];
 } Frame;
 
 /* A reader of bits: the bytes, their number, and the places where the stream keeps its next byte and bit. */
@@ -42,16 +42,16 @@ typedef struct {
     u8 pad0[0xC];
     f32 *work;
     u8 pad10[4];
-    f32 *f14;
-    f32 *f18;
+    f32 *previous_levels;
+    f32 *previous_phases;
     u8 pad1C[0x34 - 0x1C];
-    f32 f34;
-    s16 f38;
-    s16 f3A;
+    f32 shift_scale;
+    s16 shift_offset;
+    s16 shift_start;
     u8 pad3C[0x5C - 0x3C];
-    s16 f5C;
+    s16 is_first_half;
     u8 pad5E[0x6C - 0x5E];
-    f32 f6C[2];
+    f32 previous_values[2];
 } State;
 
 typedef struct {
@@ -64,9 +64,9 @@ typedef struct {
 extern const s32 voice_param_bit_widths[];
 extern void voice_read_bits(BitReader *, u8 *, s32);
 extern void voice_decode_parameters(State *, s32 *, f32 *, Frame *);
-extern void func_0014EEB8(f32 first, f32 *input, f32 *work, f32 rate, s16 offset, s16 start, s32, s32);
+extern void voice_build_spectral_envelope(f32 first, f32 *input, f32 *work, f32 rate, s16 offset, s16 start, s32, s32);
 extern void voice_advance_synth(State *, Frame *, s16 *, s32 *, f32 *, s32 *);
-extern void func_001481C0(void *, const void *, u32);
+extern void voice_copy_memory(void *, const void *, u32);
 
 void voice_decode_three_frames(Channel *c0, Channel *c1, Channel *c2, f32 *a3, s32 *t0, s32 t1, s32 t2, s32 t3, f32 *b0, s32 *b1,
                    s32 b2, s32 b3, s32 b4, f32 *d0, s32 *d1, s32 d2, s32 d3, s32 d4) STACK_ARGS;
@@ -145,14 +145,14 @@ void voice_decode_three_frames(Channel *c0, Channel *c1, Channel *c2, f32 *a3, s
     for (n = 0; n < 80; n++) {
         pcm0[n] = (s32)(work0[n] + 0.5f);
     }
-    if (s0->f5C == 1) {
-        func_0014EEB8(f0.f10, f0.f14, s0->work, s0->f34, s0->f38, s0->f3A, 0, 0);
+    if (s0->is_first_half == 1) {
+        voice_build_spectral_envelope(f0.gain, f0.reflection_angles, s0->work, s0->shift_scale, s0->shift_offset, s0->shift_start, 0, 0);
     }
-    if (s1->f5C == 1) {
-        func_0014EEB8(f1.f10, f1.f14, s1->work, s1->f34, s1->f38, s1->f3A, 0, 0);
+    if (s1->is_first_half == 1) {
+        voice_build_spectral_envelope(f1.gain, f1.reflection_angles, s1->work, s1->shift_scale, s1->shift_offset, s1->shift_start, 0, 0);
     }
-    if (s2->f5C == 1) {
-        func_0014EEB8(f2.f10, f2.f14, s2->work, s2->f34, s2->f38, s2->f3A, 0, 0);
+    if (s2->is_first_half == 1) {
+        voice_build_spectral_envelope(f2.gain, f2.reflection_angles, s2->work, s2->shift_scale, s2->shift_offset, s2->shift_start, 0, 0);
     }
     voice_advance_synth(s0, &f0, pcm0, at, a3, t0);
     voice_advance_synth(s1, &f1, pcm1, at, b0, b1);
@@ -160,34 +160,34 @@ void voice_decode_three_frames(Channel *c0, Channel *c1, Channel *c2, f32 *a3, s
     *count0 = 80;
     *count1 = 80;
     *count2 = 80;
-    if (s0->f5C == 0) {
-        s0->f5C = 1;
-        func_001481C0(s0->f6C, &f0.f8, 8);
+    if (s0->is_first_half == 0) {
+        s0->is_first_half = 1;
+        voice_copy_memory(s0->previous_values, &f0.period, 8);
     } else {
-        s0->f5C = 0;
+        s0->is_first_half = 0;
         *pos0 = oldpos0;
         *bit0 = oldbit0;
     }
-    if (s1->f5C == 0) {
-        s1->f5C = 1;
-        func_001481C0(s1->f6C, &f1.f8, 8);
+    if (s1->is_first_half == 0) {
+        s1->is_first_half = 1;
+        voice_copy_memory(s1->previous_values, &f1.period, 8);
     } else {
-        s1->f5C = 0;
+        s1->is_first_half = 0;
         *pos1 = oldpos1;
         *bit1 = oldbit1;
     }
-    if (s2->f5C == 0) {
-        s2->f5C = 1;
-        func_001481C0(s2->f6C, &f2.f8, 8);
+    if (s2->is_first_half == 0) {
+        s2->is_first_half = 1;
+        voice_copy_memory(s2->previous_values, &f2.period, 8);
     } else {
-        s2->f5C = 0;
+        s2->is_first_half = 0;
         *pos2 = oldpos2;
         *bit2 = oldbit2;
     }
-    func_001481C0(s0->f14, work0 + 0x202, 0x104);
-    func_001481C0(s0->f18, work0 + 0x243, 0x104);
-    func_001481C0(s1->f14, work1 + 0x202, 0x104);
-    func_001481C0(s1->f18, work1 + 0x243, 0x104);
-    func_001481C0(s2->f14, work2 + 0x202, 0x104);
-    func_001481C0(s2->f18, work2 + 0x243, 0x104);
+    voice_copy_memory(s0->previous_levels, work0 + 0x202, 0x104);
+    voice_copy_memory(s0->previous_phases, work0 + 0x243, 0x104);
+    voice_copy_memory(s1->previous_levels, work1 + 0x202, 0x104);
+    voice_copy_memory(s1->previous_phases, work1 + 0x243, 0x104);
+    voice_copy_memory(s2->previous_levels, work2 + 0x202, 0x104);
+    voice_copy_memory(s2->previous_phases, work2 + 0x243, 0x104);
 }

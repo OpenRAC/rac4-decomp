@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/level_15.h"
 #include "names/levels.h"
@@ -10,9 +11,9 @@
  * The colours and the texture corners of the quad that is drawn.
  */
 typedef struct {
-    s32 *f0;
-    s32 *f4;
-} Tables;
+    s32 *colors;
+    s32 *texture_coords;
+} QuadBuffers;
 
 typedef struct {
     u8 pad0[0x108];
@@ -29,27 +30,27 @@ extern s32 game_frame_count;
 /*
  * The quad that is drawn: its four points, then its colours and texture corners.
  */
-extern vu0_q *D_00222490;
-extern Tables D_00222494;
+extern vu0_q *quad_corners;
+extern QuadBuffers quad_colors;
 
 /*
  * The axes of the camera.
  */
-extern vu0_q D_0022CCE0[];
+extern vu0_q camera_view_axes[];
 
 /*
  * The corners of a quad around its centre, and the texture corners of the glow.
  */
-extern vu0_q D_003AAE60[];
-extern u8 D_003AAEA0[];
+extern vu0_q billboard_corner_offsets[];
+extern u8 billboard_texture_coords[];
 
 /*
  * Four points of the finished state that glow as well.
  */
-extern vu0_q D_0039A930;
-extern vu0_q D_0039A940;
-extern vu0_q D_0039A950;
-extern vu0_q D_0039A960;
+extern vu0_q beam_gun_first_arc_ends;
+extern vu0_q beam_gun_first_arc_far_end;
+extern vu0_q beam_gun_second_arc_ends;
+extern vu0_q beam_gun_second_arc_far_end;
 
 /* The shape of the beams, 16 numbers for each of the four that are drawn. */
 extern f32 wave_band_scrolls[];
@@ -58,7 +59,7 @@ extern f32 wave_band_phase_speeds[];
 
 s32 beam_gun_frame = 0;
 
-extern s32 func_001633D0(void);
+extern s32 random_next_int(void);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *context, s32 texture);
 extern void draw_buffers_submit_quad(void *p, s32 flags);
@@ -80,9 +81,9 @@ extern vu0_q vector_lerp(
     vu0_q to,
     f32 part
 );
-extern void func_L15_004DEB98(u8 *, s32, f32);
-extern void func_L15_004DF5A8(u8 *, s32);
-extern void func_L15_004DFDB8(vu0_q);
+extern void beam_puff_spawn(u8 *, s32, f32);
+extern void muzzle_spark_spawn(u8 *, s32);
+extern void beam_gun_spark_spawn(vu0_q);
 extern void wave_band_draw(
     vu0_q start,
     vu0_q end,
@@ -122,9 +123,9 @@ static __inline__ void transform(vu0_q *out, const vu0_q *m, vu0_q v) {
  * position pushed along the view direction.
  */
 static __inline__ void face_camera(vu0_q *m, const vu0_q *pos, f32 length, vu0_q size) {
-    vu0_q forward = D_0022CCE0[0];
-    vu0_q right = vu0_scale_xyz(D_0022CCE0[1], size);
-    vu0_q up = vu0_scale_xyz(D_0022CCE0[2], size);
+    vu0_q forward = camera_view_axes[0];
+    vu0_q right = vu0_scale_xyz(camera_view_axes[1], size);
+    vu0_q up = vu0_scale_xyz(camera_view_axes[2], size);
     vu0_q centre = vu0_set_w(vu0_add_apart_xyz(resize(forward, -length), *pos), vu0_w_const(0x3F80));
 
     m[0] = forward;
@@ -140,9 +141,9 @@ static __inline__ void draw_quad(const vu0_q *pos, f32 length, vu0_q size) {
 
     face_camera(m, pos, length, size);
     for (i = 0; i < 4; i++) {
-        transform(&D_00222490[i], m, D_003AAE60[i]);
+        transform(&quad_corners[i], m, billboard_corner_offsets[i]);
     }
-    draw_buffers_submit_quad(&D_00222490, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* Entry i of a table of 0x20 byte entries. */
@@ -163,7 +164,7 @@ static __inline__ vu0_q inner_size(void) {
  * Draws the glow of the object: particles, the two beams and the camera-facing glow quads. colour is read before it is
  * set, as on the disc: the first four stores put an unset $s7 into the colours of the quad, which are set again later.
  */
-void func_L15_004E0C40(u8 *moby) {
+void beam_gun_glow_draw(u8 *moby) {
     vu0_q left_point;
     vu0_q right_point;
     Vars *pvars = *(Vars **)(moby + 0xAC);
@@ -175,8 +176,8 @@ void func_L15_004E0C40(u8 *moby) {
         moby_joint_world_position(pvars->bones, 8, &left_point);
         moby_joint_world_position(pvars->bones, 9, &right_point);
         if (!(beam_gun_frame & 7)) {
-            func_L15_004DEB98(moby, 0, pvars->power);
-            func_L15_004DEB98(moby, 1, pvars->power);
+            beam_puff_spawn(moby, 0, pvars->power);
+            beam_puff_spawn(moby, 1, pvars->power);
         }
         wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls, wave_band_phases, wave_band_phase_speeds, 0xA0FF1F7F, 0.75f);
         wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 16, wave_band_phases + 16, wave_band_phase_speeds + 16, 0xA0FF1F7F, 0.75f);
@@ -190,20 +191,20 @@ void func_L15_004E0C40(u8 *moby) {
         wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls + 32, wave_band_phases + 32, wave_band_phase_speeds + 32, 0xFFFF7F7F, 0.35f);
         wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 48, wave_band_phases + 48, wave_band_phase_speeds + 48, 0xFFFF7F7F, 0.35f);
     }
-    func_L15_004DF5A8(moby, 0);
-    func_L15_004DF5A8(moby, 1);
-    func_L15_004DF5A8(moby, 0);
-    func_L15_004DF5A8(moby, 1);
+    muzzle_spark_spawn(moby, 0);
+    muzzle_spark_spawn(moby, 1);
+    muzzle_spark_spawn(moby, 0);
+    muzzle_spark_spawn(moby, 1);
     beam_gun_frame++;
-    if (func_001633D0() & 1) {
+    if (random_next_int() & 1) {
         if (beam_gun_frame & 1) {
             f32 t = rand_range(0.0f, 1.0f);
 
-            func_L15_004DFDB8(vector_lerp(right_point, pvars->end_b, t));
+            beam_gun_spark_spawn(vector_lerp(right_point, pvars->end_b, t));
         } else {
             f32 t = rand_range(0.0f, 1.0f);
 
-            func_L15_004DFDB8(vector_lerp(left_point, pvars->end_a, t));
+            beam_gun_spark_spawn(vector_lerp(left_point, pvars->end_a, t));
         }
     }
     vector_lerp(left_point, right_point, 0.5f);
@@ -231,13 +232,13 @@ void func_L15_004E0C40(u8 *moby) {
 
     pulse = math_sin((f32)(game_frame_count % 10) / 10.0f * 2.0f * 3.14159265f - 3.14159265f) * 0.5f + 0.5f;
     width = (pulse * 0.5f + 0.5f + 0.5f) * 0.75f;
-    gs_set_blend_mode(&D_00222490, 1, 1, 1);
-    gs_set_texture(&D_00222490, 0x4B);
-    D_00222494.f0[0] = colour;
-    D_00222494.f0[1] = colour;
-    D_00222494.f0[2] = colour;
-    D_00222494.f0[3] = colour;
-    copy_aligned(D_00222494.f4, entry(D_003AAEA0, 3), 0x20);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    gs_set_texture(&quad_corners, 0x4B);
+    quad_colors.colors[0] = colour;
+    quad_colors.colors[1] = colour;
+    quad_colors.colors[2] = colour;
+    quad_colors.colors[3] = colour;
+    copy_aligned(quad_colors.texture_coords, entry(billboard_texture_coords, 3), 0x20);
     if (moby[0x69] == 3) {
         push = 0.25f;
         colour = color_mix(0x7FFF1F7F, 0xFFFF1F7F, pulse);
@@ -252,25 +253,25 @@ void func_L15_004E0C40(u8 *moby) {
     draw_quad(&pvars->end_a, 0.0f, outer_size());
     draw_quad(&pvars->end_b, 0.0f, outer_size());
     if (moby[0x69] == 3) {
-        draw_quad(&D_0039A950, 0.0f, vu0_float_x(width));
-        draw_quad(&D_0039A930, 0.0f, vu0_float_x(width));
-        draw_quad(&D_0039A960, 0.0f, vu0_float_x(width));
-        draw_quad(&D_0039A940, 0.0f, vu0_float_x(width));
+        draw_quad(&beam_gun_second_arc_ends, 0.0f, vu0_float_x(width));
+        draw_quad(&beam_gun_first_arc_ends, 0.0f, vu0_float_x(width));
+        draw_quad(&beam_gun_second_arc_far_end, 0.0f, vu0_float_x(width));
+        draw_quad(&beam_gun_first_arc_far_end, 0.0f, vu0_float_x(width));
     }
     colour &= 0xFFFFFF;
     colour |= 0xFF000000;
-    D_00222494.f0[0] = colour;
-    D_00222494.f0[1] = colour;
-    D_00222494.f0[2] = colour;
-    D_00222494.f0[3] = colour;
+    quad_colors.colors[0] = colour;
+    quad_colors.colors[1] = colour;
+    quad_colors.colors[2] = colour;
+    quad_colors.colors[3] = colour;
     draw_quad(&left_point, push, vu0_float_x(width * 0.8f * scale));
     draw_quad(&right_point, push, vu0_float_x(width * 0.8f * scale));
     draw_quad(&pvars->end_a, 0.0f, inner_size());
     draw_quad(&pvars->end_b, 0.0f, inner_size());
     if (moby[0x69] == 3) {
-        draw_quad(&D_0039A950, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_0039A930, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_0039A960, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_0039A940, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&beam_gun_second_arc_ends, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&beam_gun_first_arc_ends, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&beam_gun_second_arc_far_end, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&beam_gun_first_arc_far_end, 0.0f, vu0_float_x(width * 0.8f));
     }
 }

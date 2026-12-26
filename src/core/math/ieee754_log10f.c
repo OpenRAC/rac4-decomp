@@ -20,7 +20,7 @@
 #include "pal/fdlibm_word.h"
 #include "names/core.h"
 
-extern float func_00133508(float); /* __ieee754_logf */
+extern float ieee754_logf(float); /* __ieee754_logf */
 
 static const float
 two25      =  3.3554432000e+07, /* 0x4c000000 */
@@ -51,6 +51,6 @@ float ieee754_log10f(float x)
         hx = (hx&0x007fffff)|((0x7f-i)<<23);
         y  = (float)(k+i);
         SET_FLOAT_WORD(x,hx);
-        z  = y*log10_2lo + ivln10*func_00133508(x);
+        z  = y*log10_2lo + ivln10*ieee754_logf(x);
         return  z+y*log10_2hi;
 }

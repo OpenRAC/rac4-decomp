@@ -10,17 +10,17 @@ typedef struct Record {
     char name[16];
 } Record;
 
-typedef struct Group {
+typedef struct MpListPage {
     s32 x0;
     s32 count;
     Record **items;
-} Group;
+} MpListPage;
 
 typedef struct Members {
     u8 active;
     s32 index;
     u8 pad8[0x28];
-    Group groups[1];
+    MpListPage groups[1];
 } Members;
 
 typedef struct GameList {
@@ -55,7 +55,7 @@ struct Widget {
     Methods *methods;
 };
 
-typedef struct Screen {
+typedef struct GameListMenuRows {
     u8 pad0[0xD8];
     Widget *names;
     Widget *numbers;
@@ -69,50 +69,50 @@ typedef struct Screen {
     s32 count;
     s32 game_ids[0xBE];
     s32 f9C8[0xBE];
-    s32 fCC0[0xBE];
+    s32 map_levels[0xBE];
     s32 fFB8[0xBE];
     s32 f12B0[0xBE];
     u8 f15A8[0xBE];
-} Screen;
+} GameListMenuRows;
 
 typedef struct Settings {
     u8 data[0x470];
 } Settings;
 
 extern Lobby *mp_session;
-extern u8 D_003CEDB0[][16];
-extern u8 D_003CF990[][8];
-extern char D_003CFF80[][0x50];
-extern char D_00221090[];
-extern char D_00221098[];
-extern char D_002210A0[];
+extern u8 game_list_menu_name_texts[][16];
+extern u8 game_list_menu_count_texts[][8];
+extern char game_list_menu_converted_name_texts[][0x50];
+extern char game_list_player_count_format[];
+extern char game_list_ellipsis_reserve[];
+extern char game_list_ellipsis[];
 
-extern Group *mp_game_list_front_queue(GameList *);
-extern s32 func_L00_00770BE8(GameList *);
-extern s32 func_L00_0070D038(void *, Record *);
-extern void func_L00_0070C368(Settings *);
+extern MpListPage *mp_game_list_front_queue(GameList *);
+extern s32 mp_game_list_request_refresh(GameList *);
+extern s32 mp_game_filter_matches(void *, Record *);
+extern void mp_game_settings_construct(Settings *);
 extern void func_L00_0070C928(Settings *, Record *);
-extern s32 func_L00_0070C410(s32);
-extern s32 func_L00_0070C538(Settings *, s32);
-extern void func_L00_0070C3E0(Settings *, s32);
+extern s32 mp_game_setting_index(s32);
+extern s32 mp_game_setting_value_get(Settings *, s32);
+extern void mp_game_settings_destructor(Settings *, s32);
 extern char *libc_strncpy(char *, char *, s32);
 extern s32 libc_sprintf(u8 *, char *, ...);
 extern s32 libc_strlen(char *);
 extern void text_from_utf8_n_mp(char *, char *, s32);
 extern void *libc_memset(void *, s32, s32);
 extern s32 text_fit_length(char *, f32, s32, char *);
-extern char *func_0011A5D0(char *, char *);
+extern char *libc_strcat(char *, char *);
 extern char *libc_strcpy(char *, char *);
 
 static inline s32 setting(Settings *s, s32 key)
 {
-    return func_L00_0070C538(s, func_L00_0070C410(key));
+    return mp_game_setting_value_get(s, mp_game_setting_index(key));
 }
 
 static inline u8 is_member(Members *m, s32 id)
 {
     s32 found = 0;
-    Group *g = 0;
+    MpListPage *g = 0;
     s32 i;
 
     if (m->active != 0 && m->index >= 0) {
@@ -131,13 +131,13 @@ static inline u8 is_member(Members *m, s32 id)
 
 /* Take over a new list of games: keep the open ones whose owner is not blocked, with their settings and
  * names, and give both columns their rows again with the old game selected. */
-void game_list_menu_refresh(Screen *menu)
+void game_list_menu_refresh(GameListMenuRows *menu)
 {
     char *name_rows[0xBE];
     char *count_rows[0xBE];
     Lobby *lobby = mp_session;
     GameList *games = lobby->games;
-    Group *group = mp_game_list_front_queue(games);
+    MpListPage *group = mp_game_list_front_queue(games);
     Members *blocked = lobby->blocked;
     s32 shown;
     s32 i;
@@ -153,7 +153,7 @@ void game_list_menu_refresh(Screen *menu)
     s32 z;
 
     if (menu->refresh != 0 && games->pending == 0) {
-        func_L00_00770BE8(games);
+        mp_game_list_request_refresh(games);
         menu->revision = games->revision;
         menu->refresh = 0;
     }
@@ -169,8 +169,8 @@ void game_list_menu_refresh(Screen *menu)
         menu->count = limit;
     }
     for (k = 0; k < 0xBE; k++) {
-        name_rows[k] = D_003CEDB0[k];
-        count_rows[k] = D_003CF990[k];
+        name_rows[k] = game_list_menu_name_texts[k];
+        count_rows[k] = game_list_menu_count_texts[k];
     }
     selected_id = -1;
     row = menu->names->methods->selected(menu->names);
@@ -181,17 +181,17 @@ void game_list_menu_refresh(Screen *menu)
     for (i = 0; i < menu->count; i++) {
         Record *record = group->items[i];
 
-        if (func_L00_0070D038(menu->filters, record)) {
+        if (mp_game_filter_matches(menu->filters, record)) {
             Settings settings;
             s32 closed;
             s32 owner;
 
-            func_L00_0070C368(&settings);
+            mp_game_settings_construct(&settings);
             func_L00_0070C928(&settings, record);
             closed = setting(&settings, 0x3A) != 0;
             owner = setting(&settings, 0x45);
             if (closed || is_member(blocked, owner)) {
-                func_L00_0070C3E0(&settings, 2);
+                mp_game_settings_destructor(&settings, 2);
             } else {
                 s32 len;
                 u8 *number;
@@ -199,15 +199,15 @@ void game_list_menu_refresh(Screen *menu)
 
                 menu->game_ids[shown] = record->id;
                 menu->f9C8[shown] = setting(&settings, 7);
-                menu->fCC0[shown] = setting(&settings, 3);
+                menu->map_levels[shown] = setting(&settings, 3);
                 menu->fFB8[shown] = setting(&settings, 5);
                 menu->f12B0[shown] = setting(&settings, 4);
                 menu->f15A8[shown] = setting(&settings, 0x44) != 0;
-                libc_strncpy(D_003CEDB0[shown], record->name, 16);
-                D_003CEDB0[shown][15] = 0;
-                name = D_003CEDB0[shown];
-                number = D_003CF990[shown];
-                libc_sprintf(number, D_00221090, setting(&settings, 0), setting(&settings, 2));
+                libc_strncpy(game_list_menu_name_texts[shown], record->name, 16);
+                game_list_menu_name_texts[shown][15] = 0;
+                name = game_list_menu_name_texts[shown];
+                number = game_list_menu_count_texts[shown];
+                libc_sprintf(number, game_list_player_count_format, setting(&settings, 0), setting(&settings, 2));
                 len = libc_strlen((char *)name) - 1;
                 while (len > 0 && name[len] == ' ') {
                     len--;
@@ -217,7 +217,7 @@ void game_list_menu_refresh(Screen *menu)
                     selected_row = shown;
                 }
                 shown++;
-                func_L00_0070C3E0(&settings, 2);
+                mp_game_settings_destructor(&settings, 2);
             }
         }
     }
@@ -225,13 +225,13 @@ void game_list_menu_refresh(Screen *menu)
     for (m = shown; m < 0xBE; m++) {
         menu->game_ids[m] = -1;
         menu->f9C8[m] = -1;
-        menu->fCC0[m] = -1;
+        menu->map_levels[m] = -1;
         menu->fFB8[m] = -1;
         menu->f12B0[m] = -1;
     }
     for (r = 0; r < menu->count; r++) {
-        text_from_utf8_n_mp(D_003CFF80[r], name_rows[r], libc_strlen(name_rows[r]));
-        name_rows[r] = D_003CFF80[r];
+        text_from_utf8_n_mp(game_list_menu_converted_name_texts[r], name_rows[r], libc_strlen(name_rows[r]));
+        name_rows[r] = game_list_menu_converted_name_texts[r];
     }
     for (t = 0; t < menu->count; t++) {
         char text[0x50];
@@ -242,10 +242,10 @@ void game_list_menu_refresh(Screen *menu)
         libc_memset(text, 0, 0x50);
         len = libc_strlen(name_rows[t]);
         width = menu->names->methods->width(menu->names, menu->column);
-        fit = text_fit_length(name_rows[t], menu->names->methods->scale(menu->names), width * 0.8f, D_00221098);
+        fit = text_fit_length(name_rows[t], menu->names->methods->scale(menu->names), width * 0.8f, game_list_ellipsis_reserve);
         libc_strncpy(text, name_rows[t], fit);
         if (fit < len) {
-            func_0011A5D0(text, D_002210A0);
+            libc_strcat(text, game_list_ellipsis);
         }
         libc_strcpy(name_rows[t], text);
     }

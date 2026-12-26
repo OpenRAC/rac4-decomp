@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -94,19 +95,19 @@ typedef struct {
 
 extern s32 timer_tick(void *);
 extern vu0_q vector_lerp_cosine_eased(vu0_q, vu0_q, f32);
-extern void func_L01_00538E60(f32 *, vu0_q *, vu0_q *);
+extern void vector_to_angles_between(f32 *, vu0_q *, vu0_q *);
 extern f32 angle_sub(f32, f32);
 extern f32 math_lerp_cosine(f32, f32, f32);
 extern f32 angle_lerp_cosine_eased(f32, f32, f32);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
-extern void func_L01_00538DC0(vu0_q *, f32 *, vu0_q *);
+extern void camera_polar_to_position(vu0_q *, f32 *, vu0_q *);
 extern void angles_lerp_cosine_eased(f32 *, f32 *, f32 *, f32);
-extern vu0_q func_L00_0059B800(vu0_q, vu0_q, CameraVars *, f32, f32, f32);
+extern vu0_q vector_spring_towards(vu0_q, vu0_q, CameraVars *, f32, f32, f32);
 extern f32 camera_spring_angle(f32 *, f32, f32, f32, f32, f32);
 extern void callback_list_append(void *, void (*)(void *), void *);
-extern void func_L01_00520F78(void *);
-extern CameraSlot *D_00222990;
-extern Player D_002303D0[];
+extern void screen_warp_draw(void *);
+extern CameraSlot *level_camera_records;
+extern Player camera_player_records[];
 extern s32 D_00222AA4;
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -142,7 +143,7 @@ static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
 }
 
 static __inline__ Player *player_at(s32 slot) {
-    return &D_002303D0[slot];
+    return &camera_player_records[slot];
 }
 
 typedef struct {
@@ -154,7 +155,7 @@ typedef struct {
 void camera_scripted_move(Camera *camera) {
     vu0_q basis[4];
     CameraVars *vars = camera->vars;
-    CameraInfo *info = D_00222990[camera->slot].info;
+    CameraInfo *info = level_camera_records[camera->slot].info;
     AngleSpring *spring = &vars->angle_spring;
     Goal *goal = &vars->goal;
     Swing *swing = &vars->swing;
@@ -179,9 +180,9 @@ void camera_scripted_move(Camera *camera) {
             f32 t = (f32)(swing->total - vars->swing.left) / total;
             f32 goal_turn, player_turn;
 
-            func_L01_00538E60(&vars->swing.radius, &goal->position, &player_at(camera->player)->position);
+            vector_to_angles_between(&vars->swing.radius, &goal->position, &player_at(camera->player)->position);
             goal_turn = angle_sub(swing->radius, swing->now_radius);
-            player_turn = angle_sub(goal->angle[2], *(f32 *)((u8 *)&D_002303D0[camera->player] - 0x138));
+            player_turn = angle_sub(goal->angle[2], *(f32 *)((u8 *)&camera_player_records[camera->player] - 0x138));
             if ((goal_turn > 0.34906584f && player_turn < -0.34906584f) ||
                 (goal_turn < -0.34906584f && player_turn > 0.34906584f)) {
                 f32 d = swing->radius - swing->now_radius;
@@ -195,13 +196,13 @@ void camera_scripted_move(Camera *camera) {
             }
             swing->now_turn += (swing->turn - swing->now_turn) * cubic_hermite_scalar(swing->ease_in, 0.0f, 1.0f, swing->ease_out, t);
             swing->now_height = angle_lerp_cosine_eased(swing->now_height, swing->height, t);
-            swing->centre = vector_lerp_cosine_eased(swing->centre, *(vu0_q *)((u8 *)D_002303D0 + 0x40 + camera->player * 0x470), t);
-            func_L01_00538DC0(&camera->position, &swing->now_radius, &swing->centre);
+            swing->centre = vector_lerp_cosine_eased(swing->centre, *(vu0_q *)((u8 *)camera_player_records + 0x40 + camera->player * 0x470), t);
+            camera_polar_to_position(&camera->position, &swing->now_radius, &swing->centre);
             angles_lerp_cosine_eased(camera->angle, camera->angle, goal->angle, t);
         }
     } else {
         if (vars->place_on == 1) {
-            camera->position = func_L00_0059B800(camera->position, vars->goal.position, vars, vars->place_pull,
+            camera->position = vector_spring_towards(camera->position, vars->goal.position, vars, vars->place_pull,
                                                  vars->place_drag, vars->place_limit);
         }
         if (spring->on == 1) {
@@ -219,6 +220,6 @@ void camera_scripted_move(Camera *camera) {
     camera->basis[1] = basis[1];
     camera->basis[2] = basis[2];
     if (info->warp != 0) {
-        callback_list_append(&D_00222AA4, func_L01_00520F78, 0);
+        callback_list_append(&D_00222AA4, screen_warp_draw, 0);
     }
 }

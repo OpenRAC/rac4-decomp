@@ -2,8 +2,9 @@
 /* C adapted from OpenRAC/rac3-decomp func_L39_004F66E8. */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-extern u32 D_003CBEB0[8][64];
+extern u32 des_sp_boxes[8][64];
 
 /* Runs one 8-byte block through the 16 DES rounds with the key schedule ks; the order of the
    schedule decides whether it encrypts or decrypts. */
@@ -38,38 +39,38 @@ void des_crypt_block(void *schedule, void *output, void *input) {
         u = right ^ s[i];
         t = right ^ s[i + 1];
         t = (t >> 4) | (t << 28);
-        left ^= D_003CBEB0[1][t & 0x3f];
+        left ^= des_sp_boxes[1][t & 0x3f];
         t >>= 8;
-        left ^= D_003CBEB0[3][t & 0x3f];
+        left ^= des_sp_boxes[3][t & 0x3f];
         t >>= 8;
-        left ^= D_003CBEB0[5][t & 0x3f];
+        left ^= des_sp_boxes[5][t & 0x3f];
         t >>= 8;
-        left ^= D_003CBEB0[7][t & 0x3f];
-        left ^= D_003CBEB0[0][u & 0x3f];
+        left ^= des_sp_boxes[7][t & 0x3f];
+        left ^= des_sp_boxes[0][u & 0x3f];
         u >>= 8;
-        left ^= D_003CBEB0[2][u & 0x3f];
+        left ^= des_sp_boxes[2][u & 0x3f];
         u >>= 8;
-        left ^= D_003CBEB0[4][u & 0x3f];
+        left ^= des_sp_boxes[4][u & 0x3f];
         u >>= 8;
-        left ^= D_003CBEB0[6][u & 0x3f];
+        left ^= des_sp_boxes[6][u & 0x3f];
         i += 2;
         u = left ^ s[i];
         t = left ^ s[i + 1];
         t = (t >> 4) | (t << 28);
-        right ^= D_003CBEB0[1][t & 0x3f];
+        right ^= des_sp_boxes[1][t & 0x3f];
         t >>= 8;
-        right ^= D_003CBEB0[3][t & 0x3f];
+        right ^= des_sp_boxes[3][t & 0x3f];
         t >>= 8;
-        right ^= D_003CBEB0[5][t & 0x3f];
+        right ^= des_sp_boxes[5][t & 0x3f];
         t >>= 8;
-        right ^= D_003CBEB0[7][t & 0x3f];
-        right ^= D_003CBEB0[0][u & 0x3f];
+        right ^= des_sp_boxes[7][t & 0x3f];
+        right ^= des_sp_boxes[0][u & 0x3f];
         u >>= 8;
-        right ^= D_003CBEB0[2][u & 0x3f];
+        right ^= des_sp_boxes[2][u & 0x3f];
         u >>= 8;
-        right ^= D_003CBEB0[4][u & 0x3f];
+        right ^= des_sp_boxes[4][u & 0x3f];
         u >>= 8;
-        right ^= D_003CBEB0[6][u & 0x3f];
+        right ^= des_sp_boxes[6][u & 0x3f];
         i += 2;
     }
     left = (left >> 1) | (left << 31);

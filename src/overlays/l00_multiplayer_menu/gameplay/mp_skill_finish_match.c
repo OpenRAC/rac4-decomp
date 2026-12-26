@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
@@ -16,7 +17,7 @@ typedef struct {
     u8 fFD;
     u8 padFE[0x258 - 0xFE];
     s32 stats_disabled;
-} Setup;
+} OnlineSession;
 typedef struct {
     u8 pad0[8];
     s32 mode;
@@ -28,18 +29,18 @@ typedef struct {
     void *f50;
 } Glob;
 
-extern Setup online_session_state;
+extern OnlineSession online_session_state;
 extern Board match_results;
 extern Glob *mp_session;
-extern void func_L00_0077AE40(s32 *, s32 *, s32 *, s32 *);
-extern s32 func_L00_0077AF10(s32, s32, s32);
-extern s32 func_L00_00772630(void *, s32, s32, s32 *);
+extern void mp_skill_count_players(s32 *, s32 *, s32 *, s32 *);
+extern s32 mp_skill_eligible(s32, s32, s32);
+extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
 extern s32 mp_stats_mode_rating_index(s32);
-extern void func_L00_0077AF20(s32, s32 *, s32);
-extern f32 func_L00_0077AB98(s32);
+extern void mp_skill_collect_ratings(s32, s32 *, s32);
+extern f32 mp_skill_rate_player(s32);
 extern void mp_skill_update_player(s32 *, s32 *, s32, f32);
-extern void func_0015BC70(u8 *, s32);
-extern s32 func_L00_00772480(void *, s32, s32 *);
+extern void net_upload_skill_record(u8 *, s32);
+extern s32 mp_ladder_write_stats(void *, s32, s32 *);
 
 /* At the end of a match, reads the player's stats (and the clan's if wanted), updates them when
    the match counts, and writes them back. Returns 1 if stats are disabled, 2 on success, 3 on
@@ -57,13 +58,13 @@ s32 mp_skill_finish_match(void)
     if (online_session_state.stats_disabled) {
         return 1;
     }
-    func_L00_0077AE40(&player_count, &team_count, &local_slot, &member_index);
-    if (func_L00_0077AF10(player_count, team_count, arg)) {
+    mp_skill_count_players(&player_count, &team_count, &local_slot, &member_index);
+    if (mp_skill_eligible(player_count, team_count, arg)) {
         void *obj = mp_session->f50;
-        s32 found = func_L00_00772630(obj, online_session_state.account_id, 0, stats);
+        s32 found = mp_ladder_read_stats(obj, online_session_state.account_id, 0, stats);
 
         if (online_session_state.fB8 && online_session_state.fFD) {
-            func_L00_00772630(obj, online_session_state.clan_id, 1, clan_stats);
+            mp_ladder_read_stats(obj, online_session_state.clan_id, 1, clan_stats);
         }
         if (!found) {
             return 3;
@@ -74,23 +75,23 @@ s32 mp_skill_finish_match(void)
             s32 result;
             f32 value;
 
-            func_L00_0077AF20(column, board->ratings, stats[column]);
-            value = func_L00_0077AB98(local_slot);
+            mp_skill_collect_ratings(column, board->ratings, stats[column]);
+            value = mp_skill_rate_player(local_slot);
             mp_skill_update_player(stats, clan_stats, local_slot, value);
-            func_0015BC70((u8 *)&online_session_state + 0x160, 1);
-            result = func_L00_00772480(obj, 0, stats);
+            net_upload_skill_record((u8 *)&online_session_state + 0x160, 1);
+            result = mp_ladder_write_stats(obj, 0, stats);
             if (online_session_state.fB8 && online_session_state.fFD) {
-                func_L00_00772480(obj, 1, clan_stats);
+                mp_ladder_write_stats(obj, 1, clan_stats);
             }
             return !result ? 3 : 2;
         }
     } else {
         void *obj = mp_session->f50;
 
-        if (!func_L00_00772630(obj, online_session_state.account_id, 0, stats)) {
+        if (!mp_ladder_read_stats(obj, online_session_state.account_id, 0, stats)) {
             return 3;
         }
         stats[10] = 0;
-        return !func_L00_00772480(obj, 0, stats) ? 3 : 2;
+        return !mp_ladder_write_stats(obj, 0, stats) ? 3 : 2;
     }
 }

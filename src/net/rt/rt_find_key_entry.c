@@ -2,17 +2,17 @@
 #include "common.h"
 #include "names/net.h"
 
-typedef struct Node { char _p0[4]; struct Node *f4; u32 f8; } Node;
-typedef struct { char _p0[8]; Node *f8; } List;
+typedef struct RtKeyEntryMatch { char _p0[4]; struct RtKeyEntryMatch *next; u32 address; } RtKeyEntryMatch;
+typedef struct { char _p0[8]; RtKeyEntryMatch *head; } RtKeyEntryOwner;
 /* Returns the entry of list `list` whose address matches key (low 29 bits), or NULL. */
-Node *rt_find_key_entry(List *list, u32 address) {
-    Node *entry = 0;
+RtKeyEntryMatch *rt_find_key_entry(RtKeyEntryOwner *list, u32 address) {
+    RtKeyEntryMatch *entry = 0;
     address &= 0x1FFFFFFF;
     if (list != 0) {
-        entry = list->f8;
+        entry = list->head;
     }
-    while (entry != 0 && entry->f8 != address) {
-        entry = entry->f4;
+    while (entry != 0 && entry->address != address) {
+        entry = entry->next;
     }
     return entry;
 }

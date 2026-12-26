@@ -9,13 +9,13 @@ typedef struct {
     u8 flags;
     u8 b8;
     u8 pad9[0x47];
-} Ent;
-extern Ent D_3A0A50[];
+} KeyedEntry;
+extern KeyedEntry D_3A0A50[];
 
 /* Marks the table entries whose byte 6 equals key, collects them in a local list, and calls the follow-up when call_follow_up is set. */
 s32 func_L01_005B6C08(void *arg0, s32 key, s32 call_follow_up, s32 arg3, s32 arg4, s32 arg5) {
-    Ent *matches[3];
-    Ent *entry;
+    KeyedEntry *matches[3];
+    KeyedEntry *entry;
     s32 i;
 
     libc_memset(matches, 0, 0xC);

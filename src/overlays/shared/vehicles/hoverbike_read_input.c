@@ -20,9 +20,9 @@ typedef struct {
     u8 pad0[0x3BA];
     s16 f3BA;
     u8 pad3BC[0x2F00 - 0x3BC];
-    Pad4C52A0 *f2F00;
+    Pad4C52A0 *pad;
     u8 pad2F04[0xC];
-    s32 f2F10;
+    s32 player_index;
 } Player4C52A0;
 
 typedef struct {
@@ -60,7 +60,7 @@ typedef struct {
 } Input4C52A0;
 
 extern Input4C52A0 hoverbike_work;
-extern Options4C52A0 D_00171D38;
+extern Options4C52A0 game_settings;
 extern s32 camera_invert_yaw[][10];
 extern s32 hoverbike_clear_input(void *, Vehicle4C52A0 *);
 
@@ -69,8 +69,8 @@ static __inline__ f32 max_of(f32 a, f32 b) { return a < b ? b : a; }
 
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
-extern s32 func_00453568(void *);
-extern void func_00476158(void *, f32, f32, f32, f32);
+extern s32 timer_tick_byte(void *);
+extern void math_velocity_approach_accel(void *, f32, f32, f32, f32);
 
 static __inline__ u32 held(const Pad4C52A0 *pad, u32 mask) {
     return pad->u.buttons & mask;
@@ -102,7 +102,7 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     if (!hero || hero->f3BA) {
         return hoverbike_clear_input(moby, vars);
     }
-    pad = hero->f2F00;
+    pad = hero->pad;
     for (i = 0; i < 2; i++) {
         x = pad->stick[i * 2];
         y = pad->stick[i * 2 + 1];
@@ -131,8 +131,8 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     turn = -hoverbike_work.stick[0];
     turn = min_of(turn, 1.0f);
     turn = max_of(turn, -1.0f);
-    invert_setting = D_00171D38.invert[hero->f2F10];
-    if (invert_setting && camera_invert_yaw[invert_setting][hero->f2F10]) {
+    invert_setting = game_settings.invert[hero->player_index];
+    if (invert_setting && camera_invert_yaw[invert_setting][hero->player_index]) {
         turn = -turn;
     }
     hoverbike_work.turn = turn;
@@ -157,7 +157,7 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
         }
         vars->full_turn_frames = count;
     } else {
-        func_00453568(&vars->full_turn_frames);
+        timer_tick_byte(&vars->full_turn_frames);
     }
     blend = 1.0f;
     if (vars->full_turn_frames) {
@@ -173,7 +173,7 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     if (rate == 0.0f && fabsf(vars->turn_rate) < step) {
         vars->turn_rate = 0.0f;
     } else {
-        func_00476158(&vars->turn_rate, rate, limit, step, 0.14544411f);
+        math_velocity_approach_accel(&vars->turn_rate, rate, limit, step, 0.14544411f);
     }
     if (vars->no_jump) {
         hoverbike_work.strafe = 0.0f;

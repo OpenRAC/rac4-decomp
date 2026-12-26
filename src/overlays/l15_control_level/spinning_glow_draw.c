@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "vu0_fixed.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -23,13 +24,13 @@ extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern void draw_buffers_submit_quad(void *, s32);
-extern vu0_q *D_00222490;
+extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     void *texcoords;
-} D_00222494;
-extern u8 D_003AAEA0[];
-extern vu0_q D_003AAE60[];
+} quad_colors;
+extern u8 billboard_texture_coords[];
+extern vu0_q billboard_corner_offsets[];
 extern s32 game_frame_count;
 
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -102,16 +103,16 @@ void spinning_glow_draw(Moby *moby) {
     u32 color;
     s32 i;
 
-    gs_set_blend_mode(&D_00222490, 1, 1, 1);
-    gs_set_texture(&D_00222490, 0x27);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    gs_set_texture(&quad_corners, 0x27);
     fade = fade < 1.0f ? fade : 1.0f;
     fade = fade > 0.0f ? fade : 0.0f;
     color = color_mix(0x80, 0xFF0000FF, fade);
-    D_00222494.colors[0] = color;
-    D_00222494.colors[1] = color;
-    D_00222494.colors[2] = color;
-    D_00222494.colors[3] = color;
-    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
+    copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
     angle[0] = (f32)(game_frame_count % 60 - 30) / period * 3.1415927f;
     angle[1] = 1.57079f;
     angle[2] = 0.0f;
@@ -122,7 +123,7 @@ void spinning_glow_draw(Moby *moby) {
     for (i = 0; i < 4; i++) {
         const vu0_q *turn = m;
 
-        turn_to(&D_00222490[i], &D_003AAE60[i], turn);
+        turn_to(&quad_corners[i], &billboard_corner_offsets[i], turn);
     }
-    draw_buffers_submit_quad(&D_00222490, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }

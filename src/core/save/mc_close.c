@@ -9,12 +9,12 @@ typedef struct McRpcClient {
 } McRpcClient;
 
 extern McRpcClient mc_rpc_client;
-extern s32 D_001AD900[];
-extern s32 D_001AEE40[];
+extern s32 mc_rpc_send_buffer[];
+extern s32 mc_rpc_reply_buffer[];
 extern s32 mc_semaphore[];
-extern s32 D_00167BF8[];
-extern s32 func_00126BF0(s32 semaphore);
-extern s32 func_00126BC0(s32 semaphore);
+extern s32 mc_current_command[];
+extern s32 poll_sema(s32 semaphore);
+extern s32 signal_sema(s32 semaphore);
 extern void mc_rpc_end_callback(void *argument);
 extern s32 sce_sif_call_rpc(void *client, s32 command, u32 mode,
                          const void *send, s32 sendSize,
@@ -29,15 +29,15 @@ s32 mc_close(s32 descriptor)
     if (mc_rpc_client.remoteServer == 0) {
         return -100;
     }
-    if (func_00126BF0(mc_semaphore[0]) < 0) {
+    if (poll_sema(mc_semaphore[0]) < 0) {
         return -200;
     }
-    D_001AD900[0] = descriptor;
-    if (sce_sif_call_rpc(&mc_rpc_client, 3, 1, D_001AD900, 0x30,
-                      D_001AEE40, 4, mc_rpc_end_callback, 0) != 0) {
-        func_00126BC0(mc_semaphore[0]);
+    mc_rpc_send_buffer[0] = descriptor;
+    if (sce_sif_call_rpc(&mc_rpc_client, 3, 1, mc_rpc_send_buffer, 0x30,
+                      mc_rpc_reply_buffer, 4, mc_rpc_end_callback, 0) != 0) {
+        signal_sema(mc_semaphore[0]);
         return -91;
     }
-    D_00167BF8[0] = 3;
+    mc_current_command[0] = 3;
     return 0;
 }

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/net.h"
 extern s32 dme_ring_normalize(void *arg0, s32 arg1);
-extern s32 func_01EA71C8(void *object, s32 *out);
+extern s32 dme_ring_used_bytes(void *object, s32 *out);
 
 /* Advances the ring's read cursor by length bytes, wrapping at the end, then normalizes the ring.
    Returns 0, 2 without a ring or 0xC8 when fewer bytes are stored. */
@@ -23,7 +23,7 @@ s32 dme_ring_consume(void *ring, u32 length)
   }
   if (length != 0)
   {
-    result = func_01EA71C8(ring, (s32 *) (&used));
+    result = dme_ring_used_bytes(ring, (s32 *) (&used));
     if (result != 0)
     {
       goto out;

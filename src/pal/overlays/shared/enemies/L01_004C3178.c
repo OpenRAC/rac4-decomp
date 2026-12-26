@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/resident_data.h"
 
@@ -25,33 +26,33 @@ typedef struct {
 typedef struct {
     u8 p0[2];
     u8 sprite;
-    u8 f3;
+    u8 blend_mode;
     u8 p4[5];
     u8 f9;
 } Particle;
 
 extern s32 current_view;
-f32 D_L01_00222010 = 10.0f;
-f32 D_L01_00222014 = 10.0f;
-f32 D_L01_00222018 = 4.0f;
-extern Params D_L01_00222020;
+f32 trooper_debris_max_speed = 10.0f;
+f32 trooper_debris_end_scale = 10.0f;
+f32 trooper_debris_start_scale = 4.0f;
+extern Params trooper_debris_colors;
 extern f32 D_00222C8C[2];
 extern s32 D_00223220;
 extern View cameras[];
-extern u8 *D_00298A58[];
-extern void *func_00422C48(vu0_q *, vu0_q *, s32, s32, s32, s32, Params *, s32, s16, s16, f32, f32);
-extern f32 func_00454208(f32, f32);
-extern f32 func_00454328(f32, f32);
+extern u8 *particle_texture_table[];
+extern void *debris_particle_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, Params *, s32, s16, s16, f32, f32);
+extern f32 math_atan2_pal(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern f32 func_0046C940(Moby *);
-extern s32 func_00472E40(s32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
-extern f32 func_00472F10(f32, f32);
+extern s32 rand_below_pal(s32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern f32 rand_range_signed_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern void func_00481810(Moby *, vu0_q, f32);
-extern Particle *func_00495C00(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
-extern s32 func_004E2EF0(s32, s32, void *);
-extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern void moby_walk_to_pal(Moby *, vu0_q, f32);
+extern Particle *particle_spawn_size_color_blend(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
+extern s32 sound_play_moby_pal(s32, s32, void *);
+extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 
 /* Joins two halves of a vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -65,7 +66,7 @@ s32 func_L01_004C3178(Moby *moby, s32 event) {
 
     switch (event) {
     case 0:
-        func_004E2EF0(13, 0, moby);
+        sound_play_moby_pal(13, 0, moby);
         for (i = 0; i < 3; i++) {
             f32 heading, speed, pitch;
             s32 color, small, life;
@@ -75,23 +76,23 @@ s32 func_L01_004C3178(Moby *moby, s32 event) {
                 vu0_q velocity;
                 Params params;
 
-                heading = func_00454208(vec_x(cameras[current_view].pos) - vec_x(pos), vec_y(cameras[current_view].pos) - vec_y(pos));
-                speed = func_00472EB8(D_L01_00222010 * 0.3f, D_L01_00222010) * 0.020000001f;
-                pitch = func_00472F10(0.0f, 1.3962634f);
-                velocity = func_004FF8C0(&D_00223220, speed, func_00454328(heading, func_00472F10(0.0f, 1.5707964f)), pitch);
+                heading = math_atan2_pal(vec_x(cameras[current_view].pos) - vec_x(pos), vec_y(cameras[current_view].pos) - vec_y(pos));
+                speed = rand_range_pal(trooper_debris_max_speed * 0.3f, trooper_debris_max_speed) * 0.020000001f;
+                pitch = rand_range_signed_pal(0.0f, 1.3962634f);
+                velocity = vector_from_angles_pal(&D_00223220, speed, angle_add_pal(heading, rand_range_signed_pal(0.0f, 1.5707964f)), pitch);
                 color = 0x7F3F81A3;
-                if (func_00472E40(3)) {
+                if (rand_below_pal(3)) {
                     color = 0x7F519DC5;
                 }
-                params = D_L01_00222020;
-                if (D_00222C8C[0] < 0.8f && func_00472E40(4) == 0) {
+                params = trooper_debris_colors;
+                if (D_00222C8C[0] < 0.8f && rand_below_pal(4) == 0) {
                     small = 1;
                 } else {
                     small = 0;
                 }
-                life = (func_00472E70(100, 250) * 5 + 2) / 6;
-                func_00422C48(&pos, &velocity, life, small, 0, color, &params, 0, func_00472E70(250, 300), 400, D_L01_00222018,
-                              D_L01_00222014);
+                life = (rand_int_pal(100, 250) * 5 + 2) / 6;
+                debris_particle_spawn(&pos, &velocity, life, small, 0, color, &params, 0, rand_int_pal(250, 300), 400, trooper_debris_start_scale,
+                              trooper_debris_end_scale);
             }
         }
         break;
@@ -105,24 +106,24 @@ s32 func_L01_004C3178(Moby *moby, s32 event) {
             place = &moby->pos;
             pale = 0x302A5C68;
             for (i = 0; i < 30; i++) {
-                f32 x = func_00472F10(0.0f, 0.05f);
-                f32 y = func_00472F10(0.0f, 0.05f);
+                f32 x = rand_range_signed_pal(0.0f, 0.05f);
+                f32 y = rand_range_signed_pal(0.0f, 0.05f);
                 s32 mode;
                 u32 color;
                 Particle *part;
 
                 velocity = vu0_set_xy(velocity, join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)));
-                mode = func_00472E70(-1, 1);
+                mode = rand_int_pal(-1, 1);
                 color = 0x133E49;
-                if (func_00472E40(2)) {
+                if (rand_below_pal(2)) {
                     color = pale;
                 }
-                part = func_00495C00(place, step, 25, mode, color, 0x133E49, 189000.0f, 66150.0f,
-                                     func_00472EB8(0.6f, 1.0f), 0);
+                part = particle_spawn_size_color_blend(place, step, 25, mode, color, 0x133E49, 189000.0f, 66150.0f,
+                                     rand_range_pal(0.6f, 1.0f), 0);
                 if (part) {
                     part->f9 = 0xF2;
-                    part->f3 = 0x44;
-                    part->sprite = func_00472E40(6) ? D_00298A58[4][0] : D_00298A58[97][3];
+                    part->blend_mode = 0x44;
+                    part->sprite = rand_below_pal(6) ? particle_texture_table[4][0] : particle_texture_table[97][3];
                 }
             }
         }
@@ -136,7 +137,7 @@ s32 func_L01_004C3178(Moby *moby, s32 event) {
             pair[1] = vec_x(__builtin_prot3w(lanes));
             ahead = vu0_set_xyz(ahead, join(vu0_quad_floats(pair[1], pair[0]), vu0_pair_const_q(0, 0)));
             ahead = vu0_add_xyz(ahead, moby->pos);
-            func_00481810(moby, ahead, 0.017352002f);
+            moby_walk_to_pal(moby, ahead, 0.017352002f);
         }
         break;
     case 4:

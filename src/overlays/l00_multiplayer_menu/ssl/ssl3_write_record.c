@@ -8,9 +8,9 @@
 typedef struct Type2 Type2;
 typedef struct Type3 {
     u8 pad0[0xA4];
-    s32 xA4;
-    s32 xA8;
-    s32 xAC;
+    s32 write_left;
+    s32 write_offset;
+    s32 write_buffer;
     u8 padB0[0x38];
     s32 xE8;
     s32 xEC;
@@ -19,24 +19,24 @@ typedef struct Type3 {
 } Type3;
 typedef struct Type4 {
     u8 pad0[0x10];
-    s32 x10;
+    s32 write_bio;
     u8 pad14[4];
-    s32 x18;
+    s32 rwstate;
     u8 pad1C[0x38];
-    Type3 *p54;
+    Type3 *s3;
 } Type4;
 
 struct Ssl;
 struct Ssl3State;
 
 typedef struct Type7 {
-    s32 (*enc)(struct Ssl *, s32);
-    s32 (*mac)(struct Ssl *, u8 *, s32);
+    s32 (*encrypt)(struct Ssl *, s32);
+    s32 (*compute_mac)(struct Ssl *, u8 *, s32);
 } Type7;
 
 typedef struct Type8 {
     char _p0[0x54];
-    Type7 *enc;
+    Type7 *record_methods;
 } Type8;
 
 typedef struct Ssl {
@@ -137,14 +137,14 @@ s32 ssl3_write_record(Type2 *ssl_ptr, s32 type, s32 data, s32 len) {
     libc_memcpy(record->data, record->input, record->length);
     record->input = record->data;
     if (mac_size != 0) {
-        if (s->method->enc->mac(s, &cursor[record->length], 1) <= 0) {
+        if (s->method->record_methods->compute_mac(s, &cursor[record->length], 1) <= 0) {
             goto err;
         }
         record->length += mac_size;
         record->input = cursor;
         record->data = cursor;
     }
-    s->method->enc->enc(s, 1);
+    s->method->record_methods->encrypt(s, 1);
     length_field[0] = record->length >> 8;
     length_field[1] = record->length & 0xFF;
     record->type = type;

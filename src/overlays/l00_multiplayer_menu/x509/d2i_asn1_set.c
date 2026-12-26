@@ -18,8 +18,8 @@ typedef struct {
 
 extern void ERR_put_error(int, int, int, int, int);
 extern void *sk_new(s32);
-extern s32 func_L00_005081E0(void *, void *);
-extern void func_L00_00508310(void *, void *);
+extern s32 sk_push(void *, void *);
+extern void sk_pop_free(void *, void *);
 extern void sk_free(void *);
 extern s32 ASN1_get_object(u8 **pp, s64 *len, s32 *tagOut, s32 *classOut, s64 remain);
 extern void asn1_add_error(s32 arg0, s32 arg1);
@@ -72,7 +72,7 @@ void *d2i_ASN1_SET(void **out, u8 **pp, s64 length, void *(*d2i)(void *, u8 **, 
             asn1_add_error((s32)*pp, c.q - *pp);
             goto err;
         }
-        if (!func_L00_005081E0(stack, element)) {
+        if (!sk_push(stack, element)) {
             goto err;
         }
     }
@@ -84,7 +84,7 @@ void *d2i_ASN1_SET(void **out, u8 **pp, s64 length, void *(*d2i)(void *, u8 **, 
 err:
     if (stack != 0 && (out == 0 || *out != stack)) {
         if (free_element != 0) {
-            func_L00_00508310(stack, free_element);
+            sk_pop_free(stack, free_element);
         } else {
             sk_free(stack);
         }

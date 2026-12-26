@@ -14,7 +14,7 @@ typedef struct {
 } PalMethodBuffer;
 
 extern char D_004A2FC0[];
-extern char D_004A2FC8[];
+extern char crypto_bytes_param_methods[];
 extern char des_key_info_type[];
 extern s32 alg_fetch_or_make_entry(void *, PalMethodBuffer *, const char *);
 extern s32 func_L00_00544930(void *);

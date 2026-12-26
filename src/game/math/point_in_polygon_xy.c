@@ -6,10 +6,10 @@ typedef struct {
     f32 y;
     f32 z;
     f32 w;
-} Vec_004432C0;
+} Vector4;
 
 /* from rac3-decomp's func_L01_004463F8 */
-s32 point_in_polygon_xy(Vec_004432C0 *point, Vec_004432C0 *vertices, s32 count) {
+s32 point_in_polygon_xy(Vector4 *point, Vector4 *vertices, s32 count) {
     s32 i;
     s32 j = 0;
     s32 inside = 0;

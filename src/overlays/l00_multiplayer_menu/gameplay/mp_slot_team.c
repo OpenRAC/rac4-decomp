@@ -24,7 +24,7 @@ union Type4Region20 {
         u8 opaque21c[0xC];
     } words;
 };
-typedef struct Type4 {
+typedef struct OnlineSession {
     s32 f0;
     u8 opaque04[8];
     u32 fC;
@@ -46,10 +46,10 @@ typedef struct Type4 {
     u8 slotState[10];
     u8 slotNames[10][16];
     u8 slotTeams[10];
-} Type4;
+} OnlineSession;
 typedef char Type4RegionSizeCheck[(sizeof(union Type4Region20) == 0x208) ? 1 : -1];
-typedef char Type4ViewSizeCheck[(sizeof(Type4) == 0x8B0) ? 1 : -1];
-extern Type4 online_session_state;
+typedef char Type4ViewSizeCheck[(sizeof(OnlineSession) == 0x8B0) ? 1 : -1];
+extern OnlineSession online_session_state;
 
 typedef struct {
     s32 ids[20];
@@ -57,7 +57,7 @@ typedef struct {
     u8 pad54[0x10];
 } PalRosterSlot;
 
-typedef struct Roster {
+typedef struct MatchResults {
     u8 pad0[0x18];
     s32 x18;
     s32 x1C;
@@ -75,15 +75,15 @@ typedef struct Roster {
     s32 score[10];
     u8 pad7E8[0x28];
     s32 ids[10];
-} Roster;
+} MatchResults;
 
-extern Roster match_results;
+extern MatchResults match_results;
 
 /* Returns the team of a player slot, from the net state when the slot is marked in use there,
    otherwise from the match results. */
 s32 mp_slot_team(s32 slot)
 {
-    const Type4 *profile = &online_session_state;
+    const OnlineSession *profile = &online_session_state;
 
     if (profile->slotState[slot] == 0)
         return match_results.team[slot];

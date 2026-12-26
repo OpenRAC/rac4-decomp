@@ -16,7 +16,7 @@ static __inline__ f32 length4(Quad v) {
 }
 
 extern f32 math_sin(f32);
-extern void func_00453CB8(vu0_q *, const Quad *, const Quad *);
+extern void quat_multiply(vu0_q *, const Quad *, const Quad *);
 
 /* The quaternion of a turn about an axis, given the sine of half the angle: the axis at that length, the cosine in w. */
 static __inline__ vu0_q quat_of_sine(Quad axis, f32 sine) {
@@ -37,12 +37,12 @@ static __inline__ vu0_q quat_of_sine(Quad axis, f32 sine) {
 static __inline__ vu0_q product(const Quad *a, const Quad *b) {
     vu0_q out;
 
-    func_00453CB8(&out, a, b);
+    quat_multiply(&out, a, b);
     return out;
 }
 
 /* Adds a spin to a turn, at most 0.75 degrees a step and 1.5 degrees in all. */
-void func_0043FCA8(s32 unused, Quad *turn, Quad *spin) {
+void quat_add_limited_spin(s32 unused, Quad *turn, Quad *spin) {
     Quad v = *spin;
     Quad now;
     f32 half = length4(v) * 0.5f;

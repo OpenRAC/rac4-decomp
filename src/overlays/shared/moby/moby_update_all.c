@@ -4,7 +4,7 @@
 
 extern u8 *moby_array;
 extern u8 *moby_active_list;
-extern s32 D_0026A7E0[];
+extern s32 moby_aim_candidates[];
 extern char D_1170D0[];
 extern void func_L00_005E0158(void *);
 extern void func_L00_005E0808(void *);
@@ -24,7 +24,7 @@ void moby_update_all(void) {
 
     func_L00_00678CD0(D_1170D0);
     moby_active_list = 0;
-    D_0026A7E0[0] = 0;
+    moby_aim_candidates[0] = 0;
     moby = moby_array;
     state = moby[0x20];
     previous = 0;

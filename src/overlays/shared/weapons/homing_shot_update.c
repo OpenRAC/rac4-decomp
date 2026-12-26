@@ -12,7 +12,7 @@ typedef struct Moby {
     u8 pad21[0xF];
     u64 flags;
     u8 pad38[0x60];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x10];
     struct Vars *vars;
     u8 padB0[8];
@@ -35,19 +35,19 @@ typedef struct Vars {
     vu0_q goal;
     vu0_q velocity;
     u8 pad50[0x200];
-    u8 f250[4];
+    u8 trail[4];
 } Vars;
 
 typedef struct {
-    u32 f0;
+    u32 id;
     u8 pad4[0x14C];
     vu0_q speed;
     u8 pad160[0x246C];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[4];
-    s32 f25D4;
+    s32 state_type;
     u8 pad25D8[0x93C];
-    s32 f2F14;
+    s32 team;
 } Player;
 
 typedef struct {
@@ -62,12 +62,12 @@ typedef struct {
 } Hit;
 
 extern Player *hero_list[];
-extern Hit D_0023F280;
-extern u8 D_00222928[4];
-extern u8 D_0022289C[4];
+extern Hit collision_hit;
+extern u8 draw_camera[4];
+extern u8 draw_callbacks[4];
 extern u32 D_002204A8;
 extern s32 D_002204A0;
-extern s32 D_0021E694;
+extern s32 is_multiplayer;
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Query *);
 extern void callback_list_append(void *, void (*)(void *), void *);
@@ -75,24 +75,24 @@ extern s32 timer_tick(s32 *);
 extern void moby_delete(Moby *);
 extern f32 rand_range_signed(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_004742B0(Query *, Moby *, s32, vu0_q, f32);
+extern void damage_record_init(Query *, Moby *, s32, vu0_q, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern Player *func_005112C8(Moby *);
-extern void func_L01_0050F848(Moby *, Vars *);
-extern void func_L01_00558F50(void *, vu0_q, void *);
-extern s32 func_L01_0055A550(void *, void *, f32);
+extern Player *moby_get_guber(Moby *);
+extern void shot_update_target_point(Moby *, Vars *);
+extern void trail_update(void *, vu0_q, void *);
+extern s32 path_is_at_least_length(void *, void *, f32);
 extern s32 shot_resolve_hit(Moby *, Vars *);
 extern void homing_shot_move(Moby *, Vars *);
 extern void homing_shot_explode(Moby *, Vars *);
-extern void func_L05_004A0BA0(void *);
+extern void homing_shot_draw_glow(void *);
 
 static __inline__ s32 team_of(s32 index) {
     if (index >= 0) {
         Player *player = hero_list[index];
-        index = player ? player->f2F14 : -1;
+        index = player ? player->team : -1;
     } else {
         index = -1;
     }
@@ -110,11 +110,11 @@ static __inline__ s32 hit_shot(Hit *hit) {
 }
 
 static __inline__ Player *player_of(Moby *moby) {
-    Player *object = func_005112C8(moby);
+    Player *object = moby_get_guber(moby);
     Player *player = 0;
 
     if (object != 0) {
-        player = ((object->f0 & D_002204A8) >> D_002204A0) == 0 ? object : 0;
+        player = ((object->id & D_002204A8) >> D_002204A0) == 0 ? object : 0;
     }
     return player;
 }
@@ -164,7 +164,7 @@ void homing_shot_update(Moby *moby) {
             vars->target = 0;
         } else if ((target->flags & 0x2000200000000ULL) == 0x200000000ULL) {
             vars->target = 0;
-        } else if (target->f98 == 0) {
+        } else if (target->collision == 0) {
             vars->target = 0;
         }
     }
@@ -178,10 +178,10 @@ void homing_shot_update(Moby *moby) {
             moby_delete(moby);
             return;
         }
-        func_L01_0050F848(moby, vars);
+        shot_update_target_point(moby, vars);
         homing_shot_move(moby, vars);
         step = vu0_resize_at(&vars->velocity, 1.5f);
-        func_004742B0(&damage_query, moby, D_0021E694 == 1 ? 0x80801 : 0x80800, step, vars->f14);
+        damage_record_init(&damage_query, moby, is_multiplayer == 1 ? 0x80801 : 0x80800, step, vars->f14);
         {
             vu0_q *from = &start;
             vu0_q *to = &moby->position;
@@ -193,8 +193,8 @@ void homing_shot_update(Moby *moby) {
             hit = coll_test_line(from, to, 0x1000, parent, q);
         }
         if (hit) {
-            if (hit_shot(&D_0023F280)) {
-                Moby *other = D_0023F280.moby;
+            if (hit_shot(&collision_hit)) {
+                Moby *other = collision_hit.moby;
 
                 if ((u8)(other->state ^ 3) == 0) {
                     moby_set_state(other, 4, -1);
@@ -223,10 +223,10 @@ void homing_shot_update(Moby *moby) {
                 }
                 player = player_of(vars->target);
                 if (player != 0) {
-                    if (player->f25CC == 0x7D) {
+                    if (player->state == 0x7D) {
                         vars->min_facing += 0.3f;
                     }
-                    if (player->f25D4 == 4) {
+                    if (player->state_type == 4) {
                         vars->min_facing += 0.01f;
                     }
                     vars->min_facing += length_of(player->speed) / 0.13333334f * 0.001f;
@@ -248,13 +248,13 @@ void homing_shot_update(Moby *moby) {
     }
     case 3:
         if (timer_tick(&vars->frames)) {
-            if (func_L01_0055A550(D_00222928, vars->f250, 0.1f) == 0) {
+            if (path_is_at_least_length(draw_camera, vars->trail, 0.1f) == 0) {
                 moby_delete(moby);
                 return;
             }
         }
         break;
     }
-    func_L01_00558F50(D_00222928, moby->position, vars->f250);
-    callback_list_append(D_0022289C, func_L05_004A0BA0, moby);
+    trail_update(draw_camera, moby->position, vars->trail);
+    callback_list_append(draw_callbacks, homing_shot_draw_glow, moby);
 }

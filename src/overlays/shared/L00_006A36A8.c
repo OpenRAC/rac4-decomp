@@ -1,15 +1,15 @@
 #include "common.h"
-typedef struct Object Object;
+typedef struct GuiElement GuiElement;
 typedef struct {
     f32 x, y, w, h, a, b;
 } Rect;
 typedef struct {
     char pad[0x14];
-    s32 (*supports)(Object *, u32);
+    s32 (*supports)(GuiElement *, u32);
     char rest[0x10];
-    void (*bounds)(Object *, Rect *, Rect *, s32);
+    void (*bounds)(GuiElement *, Rect *, Rect *, s32);
 } Vtable;
-struct Object {
+struct GuiElement {
     s32 f0, f4;
     Vtable *v;
 };
@@ -25,7 +25,7 @@ static inline void init(Rect *p)
 }
 /* If the object is of the type identified by D_00220484, has its virtual method at +0x28 map the
    unit rectangle and returns the resulting x, y, width and height with 1; otherwise returns 0. */
-s32 func_L00_006A36A8(Object *object, f32 *x, f32 *y, f32 *w, f32 *h)
+s32 func_L00_006A36A8(GuiElement *object, f32 *x, f32 *y, f32 *w, f32 *h)
 {
     Rect unit_rect, mapped_rect;
     if (object->v->supports(object, D_00220484)) {

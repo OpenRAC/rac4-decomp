@@ -19,7 +19,7 @@ PalMenuDispatchRecord *ssl23_cipher_at(u32 index)
     u32 count = ssl3_num_ciphers();
 
     if (index < count) {
-        return func_L00_004FE770(index);
+        return ssl3_get_cipher(index);
     }
-    return func_L00_004FDF18__pal(index - count);
+    return ssl2_get_cipher(index - count);
 }

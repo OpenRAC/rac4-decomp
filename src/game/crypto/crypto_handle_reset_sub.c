@@ -2,11 +2,11 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00403210(void *);
+extern void alg_buffer_record_init(void *);
 
 /* Resets the sub-object at offset 8 and clears the object's first word. */
 void crypto_handle_reset_sub(u8 *object)
 {
-    func_00403210(object + 8);
+    alg_buffer_record_init(object + 8);
     *(s32 *)object = 0;
 }

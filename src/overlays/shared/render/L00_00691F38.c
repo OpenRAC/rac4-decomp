@@ -4,6 +4,7 @@
 #include "pal/command_buffer.h"
 #include "names/game.h"
 #include "names/level_00.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -13,30 +14,30 @@ typedef struct {
     s32 y1;
     f32 u_fraction;
     f32 v_fraction;
-} ScreenCopyRect;
+} ScreenDownscaleRect;
 
-extern ScreenCopyRect D_003360B0;
+extern ScreenDownscaleRect screen_downscale_rect;
 extern u8 *dma_packet_ptr;
-extern s32 D_0021DED4;
-extern s32 D_0021DED8;
-extern s32 D_0021DEFC;
-extern s32 D_0021DF04;
+extern s32 screen_effect_width;
+extern s32 screen_effect_height;
+extern s32 screen_capture_buffer_256;
+extern s32 screen_region_source_address;
 extern void gif_draw_texture_to_target(PalCommandCursor *, s32, s32, s32, s32, s32, s32, s32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-/* Appends a packet that draws the screen-sized texture at D_0021DF04 into the rectangle of
-   D_003360B0 inside a 256 by 256 target, with its texture offsets taken from the rectangle
+/* Appends a packet that draws the screen-sized texture at `screen_region_source_address` into the rectangle of
+   `screen_downscale_rect` inside a 256 by 256 target, with its texture offsets taken from the rectangle
    settings. */
 void func_L00_00691F38(void)
 {
     PalCommandCursor cursor;
     u8 *start = dma_packet_ptr + 0x10;
-    s32 x0 = D_003360B0.x0 << 4;
-    s32 y0 = D_003360B0.y0 << 4;
-    s32 x1 = D_003360B0.x1 << 4;
-    s32 y1 = D_003360B0.y1 << 4;
-    s32 u_offset = ((s32)(D_003360B0.u_fraction * 256.0f) << 4) - 8;
-    s32 v_offset = ((s32)(D_003360B0.v_fraction * 256.0f) << 4) - 8;
+    s32 x0 = screen_downscale_rect.x0 << 4;
+    s32 y0 = screen_downscale_rect.y0 << 4;
+    s32 x1 = screen_downscale_rect.x1 << 4;
+    s32 y1 = screen_downscale_rect.y1 << 4;
+    s32 u_offset = ((s32)(screen_downscale_rect.u_fraction * 256.0f) << 4) - 8;
+    s32 v_offset = ((s32)(screen_downscale_rect.v_fraction * 256.0f) << 4) - 8;
     s32 log_width;
     s32 log_height;
     u32 quadwords;
@@ -54,18 +55,18 @@ void func_L00_00691F38(void)
     *cursor.pairs++ = 0x15;
     *cursor.pairs++ = 5;
     *cursor.pairs++ = 9;
-    if (D_0021DED4 & (D_0021DED4 - 1)) {
-        log_width = 31 - plzcw_asm(D_0021DED4);
+    if (screen_effect_width & (screen_effect_width - 1)) {
+        log_width = 31 - plzcw_asm(screen_effect_width);
     } else {
-        log_width = 30 - plzcw_asm(D_0021DED4);
+        log_width = 30 - plzcw_asm(screen_effect_width);
     }
-    if (D_0021DED8 & (D_0021DED8 - 1)) {
-        log_height = 31 - plzcw_asm(D_0021DED8);
+    if (screen_effect_height & (screen_effect_height - 1)) {
+        log_height = 31 - plzcw_asm(screen_effect_height);
     } else {
-        log_height = 30 - plzcw_asm(D_0021DED8);
+        log_height = 30 - plzcw_asm(screen_effect_height);
     }
-    gif_draw_texture_to_target(&cursor, D_0021DF04, D_0021DED4, D_0021DED8, D_0021DED4 >> 6,
-                  log_width, log_height, D_0021DEFC, 256, 256, 4, 0x98, 0x98, u_offset + 0xA0, v_offset + 0xA0,
+    gif_draw_texture_to_target(&cursor, screen_region_source_address, screen_effect_width, screen_effect_height, screen_effect_width >> 6,
+                  log_width, log_height, screen_capture_buffer_256, 256, 256, 4, 0x98, 0x98, u_offset + 0xA0, v_offset + 0xA0,
                   x0, y0, x1, y1);
     quadwords = (u32)((u8 *)cursor.pairs - start) >> 4;
     ((u32 *)dma_packet_ptr)[0] = quadwords | 0x10000000;

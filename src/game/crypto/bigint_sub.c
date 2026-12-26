@@ -6,7 +6,7 @@
 typedef struct { s32 capacity, count; u64 *words; } BigInt;
 s32 bigint_grow_discard(s32, BigInt *);
 s32 bigint_trim(s32, BigInt *);
-extern void func_00403330(void *, const void *, u32);
+extern void mem_copy_checked(void *, const void *, u32);
 
 /* r = a - b on 64-bit limbs; 0x109 when a < b or on a final borrow */
 s32 bigint_sub(BigInt *a, BigInt *b, BigInt *r) {
@@ -49,7 +49,7 @@ s32 bigint_sub(BigInt *a, BigInt *b, BigInt *r) {
         return bigint_trim(n - 1, r);
     }
     if (!borrow) {
-        func_00403330(r_words + i, a_words + i, (n - i) * 8);
+        mem_copy_checked(r_words + i, a_words + i, (n - i) * 8);
         r->count = n;
         return 0;
     }

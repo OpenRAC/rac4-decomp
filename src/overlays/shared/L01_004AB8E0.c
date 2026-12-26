@@ -26,7 +26,7 @@ typedef struct Moby {
     u8 pad40[8];
     s32 f48;
     u8 pad4C[0x1E];
-    s16 f6A;
+    s16 state_frames;
     u8 pad6C[0x40];
     BeamVars *vars;
     u8 padB0[8];
@@ -54,7 +54,7 @@ Moby *func_L01_004AB8E0(Moby *parent, vu0_q *velocity, vu0_q *position, s32 vari
         vars->end = *position;
         vars->end = vu0_set_w(vars->end, vu0_w_bits(0x3DCCCCCD));
         vars->start = vu0_set_w(vars->start, vu0_w_bits(0x3F800000));
-        beam->f6A = 0;
+        beam->state_frames = 0;
         beam->f48 = 0;
         vars->velocity = vu0_set_w(vars->velocity, vu0_w_float((f32)variant));
         beam->parent = parent;

@@ -23,7 +23,7 @@ typedef struct {
 
 extern Moby *moby_array;
 extern s32 game_frame_count;
-extern vu0_q D_00239860[];
+extern vu0_q collision_hit_point[];
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
@@ -67,10 +67,10 @@ s32 moby_settle_on_ground(Moby *moby) {
     up = unit_of(moby->up);
     start = vu0_add_xyz(moby->position, vu0_scale_xyz(up, vu0_lit_x(0.1f)));
     end = vu0_sub_xyz(moby->position, vu0_scale_xyz(up, vu0_lit_x(1.0f)));
-    if (!coll_test_line(&start, &end, 2, 0, 0) || (s8)less(0.0001f, distance_sq(moby->position, D_00239860[0]))) {
+    if (!coll_test_line(&start, &end, 2, 0, 0) || (s8)less(0.0001f, distance_sq(moby->position, collision_hit_point[0]))) {
         end = vu0_sub_xyz(moby->position, vu0_scale_xyz(up, vu0_lit_x(3.0f)));
         if (coll_test_line(&start, &end, 2, 0, 0)) {
-            moby->position = vector_lerp(moby->position, D_00239860[0], 0.4f);
+            moby->position = vector_lerp(moby->position, collision_hit_point[0], 0.4f);
         } else {
             moby->position = vu0_add_xyz(moby->position, vu0_scale_xyz(up, vu0_lit_x(-0.05f * 1.2f)));
         }

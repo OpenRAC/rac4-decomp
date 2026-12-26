@@ -2,8 +2,9 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
-extern char D_0019D240[];
+extern char str_text_area_tag_cpp[];
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern void libc_memset(void *, s32, s32);
 extern s32 libc_strlen(u8 *);
@@ -19,7 +20,7 @@ f32 text_area_tag_measure_range(u8 *tag, s32 a1, u8 *text, s32 start, s32 end)
 
     length = end - start;
     if (length > 0) {
-        if (length >= *(s32 *)(tag + 0xB8)) assert_fail(D_0019D240, 0x65D);
+        if (length >= *(s32 *)(tag + 0xB8)) assert_fail(str_text_area_tag_cpp, 0x65D);
         h = **(void ****)(tag + 0x80);
         libc_memset(buf, 0, 0x3000);
         libc_memcpy(buf, text + start, length);

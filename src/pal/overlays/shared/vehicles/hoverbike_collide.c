@@ -7,7 +7,7 @@
 
 typedef struct {
     f32 f0;
-    s32 f4;
+    s32 health;
     u8 p8[0x10];
     s32 f18;
     u8 p1C[8];
@@ -19,26 +19,26 @@ typedef struct {
 typedef struct {
     u64 f0;
     u8 p8[8];
-    s32 f10;
+    s32 collision;
     u8 p14[0x2C];
     u8 f40[5];
     u8 f45;
-    u8 f46;
+    u8 kind;
     u8 f47;
 } MobyClass;
 
 typedef struct {
     u8 p0[0x10];
-    vu0_q f10;
-    u8 f20;
+    vu0_q position;
+    u8 state;
     u8 p21[3];
-    MobyClass *f24;
+    MobyClass *class_data;
     u8 p28[0x98 - 0x28];
-    s32 f98;
+    s32 collision;
     u8 p9C[0xBC - 0x9C];
-    s16 fBC;
+    s16 class_id;
     u8 pBE[2];
-    vu0_q fC0[3];
+    vu0_q basis[3];
 } Moby;
 
 typedef struct {
@@ -53,7 +53,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 p0[0x170];
+    u8 net_id[0x170];
     Vars *vehicle;
     u8 p174[0x8E];
     u8 hit_hazard;
@@ -68,36 +68,36 @@ typedef struct {
 f32 hoverbike_bounce = 1.25f;
 f32 hoverbike_wall_bounce_max = 1.1f;
 extern vu0_q hoverbike_collision_corners[8];
-vu0_q *D_002221EC = hoverbike_collision_corners;
+vu0_q *hoverbike_collision_corners_ptr = hoverbike_collision_corners;
 extern u8 D_0021DEBE;
-extern s32 D_0021E774;
-extern Moby *D_0023EFD8[];
+extern s32 is_multiplayer;
+extern Moby *collision_hit_moby[];
 extern vu0_q D_0023EFE0;
 extern vu0_q D_0023EFF0;
 extern f32 hoverbike_corner_radii[8];
 extern Speeds hoverbike_tuning;
-extern s32 func_L02_004C75E0(vu0_q, vu0_q);
-extern s32 func_L02_004C74E8(s32);
-extern s32 func_L02_004C7538(s32);
-extern s32 func_L02_004C7578(s32);
-extern s32 func_00444D38(vu0_q *, s32, f32);
-extern s32 func_004426C8(vu0_q *, f32, s32, void *);
-extern s32 func_00445AB0(void);
-extern void func_00519010(void *);
-extern void func_0053E0A0(void *, u32, u16, s32);
-extern f32 func_00475FB0(f32, f32, f32);
+extern s32 hoverbike_trace_first_hit(vu0_q, vu0_q);
+extern s32 hoverbike_surface_is_low_bounce(s32);
+extern s32 hoverbike_surface_is_hazard(s32);
+extern s32 hoverbike_surface_is_spark_free(s32);
+extern s32 coll_sphere_collision_pieces(vu0_q *, s32, f32);
+extern s32 coll_sphere_push(vu0_q *, f32, s32, void *);
+extern s32 collision_hit_material(void);
+extern void hero_clear_last_attacker(void *);
+extern void vehicle_event_send(void *, u32, u16, s32);
+extern f32 lerp_float_pal(f32, f32, f32);
 extern s32 lerp_int(s32, s32, f32);
-extern void func_00474E58(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
+extern void moby_damage_queue_hit_pal(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
 extern s32 func_00478000(Moby *);
 extern s32 func_L01_00595A80(Moby *);
-extern Health *func_00476F70(Moby *);
+extern Health *moby_get_damage_vars_pal(Moby *);
 extern void func_L00_005EAF80(Moby *, Moby *, s32, vu0_q, f32);
 extern s32 func_00511D80(Moby *);
-extern f32 func_00472EB8(f32, f32);
-extern void func_00473078(vu0_q *, f32, f32);
-extern s32 func_00472E70(s32, s32);
+extern f32 rand_range_pal(f32, f32);
+extern void vector_random_speed_pal(vu0_q *, f32, f32);
+extern s32 rand_int_pal(s32, s32);
 extern s32 particle_spawn_tailed_streak(vu0_q *, vu0_q *, f32, s32, s32, f32, f32, f32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 
 static __inline__ f32 smaller(f32 a, f32 b) {
     return b < a ? b : a;
@@ -179,10 +179,10 @@ static __inline__ vu0_q push_to(const vu0_q *axes, vu0_q way) {
 }
 
 static __inline__ f32 spring(Moby *moby, f32 damage, f32 bounce) {
-    Health *health = func_00476F70(moby);
+    Health *health = moby_get_damage_vars_pal(moby);
 
     if (health) {
-        if (health->f4 <= damage) {
+        if (health->health <= damage) {
             bounce = 0.25f;
         } else if (health->f0 <= damage) {
             bounce = 0.75f;
@@ -201,9 +201,9 @@ static __inline__ f32 clamped(f32 x, f32 low, f32 high) {
 }
 
 static __inline__ vu0_q random_vector(f32 low, f32 high) {
-    f32 x = func_00472EB8(low, high);
-    f32 y = func_00472EB8(low, high);
-    f32 z = func_00472EB8(low, high);
+    f32 x = rand_range_pal(low, high);
+    f32 y = rand_range_pal(low, high);
+    f32 z = rand_range_pal(low, high);
 
     return vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z));
 }
@@ -223,25 +223,25 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
     s32 i;
     vu0_q part;
 
-    moby->f98 = 0;
+    moby->collision = 0;
     for (pass = 0; pass < 2; pass++) {
         for (i = 0; i < 8; i++) {
-            vu0_q point = vu0_turn_point(D_002221EC[i], moby->fC0, moby->f10);
+            vu0_q point = vu0_turn_point(hoverbike_collision_corners_ptr[i], moby->basis, moby->position);
             s32 kind;
 
-            if (pass == 1 && func_L02_004C75E0(moby->f10, point)) {
+            if (pass == 1 && hoverbike_trace_first_hit(moby->position, point)) {
                 part = point;
                 part = vu0_sub_xyz(part, D_0023EFE0);
                 part = vu0_scale_xyz(part, vu0_const_x(0x3F8CCCCD));
-                push_by(&moby->f10, part);
-                point = vu0_turn_point(D_002221EC[i], moby->fC0, moby->f10);
+                push_by(&moby->position, part);
+                point = vu0_turn_point(hoverbike_collision_corners_ptr[i], moby->basis, moby->position);
             }
-            if (func_00444D38(&point, 0, hoverbike_corner_radii[i])) {
+            if (coll_sphere_collision_pieces(&point, 0, hoverbike_corner_radii[i])) {
                 kind = 12;
                 hit = 1;
             } else {
-                hit = func_004426C8(&point, hoverbike_corner_radii[i], 4, moby) != 0;
-                kind = func_00445AB0();
+                hit = coll_sphere_push(&point, hoverbike_corner_radii[i], 4, moby) != 0;
+                kind = collision_hit_material();
             }
             if (hit) {
                 s32 whole;
@@ -254,11 +254,11 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                 }
                 bounce = hoverbike_bounce;
                 speed = length_of(vars->velocity);
-                soft = func_L02_004C74E8(kind);
+                soft = hoverbike_surface_is_low_bounce(kind);
                 if (soft) {
                     bounce = 1.01f;
                 }
-                if (func_L02_004C7538(kind)) {
+                if (hoverbike_surface_is_hazard(kind)) {
                     bounce = 0.75f;
                     if (!hazard_hit) {
                         s32 loud;
@@ -266,64 +266,64 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                         hazard_hit = 1;
                         loud = vars->f2D8 & 4 ? hazard_hit : 0;
                         if (vars->hero) {
-                            func_00519010(vars->hero);
+                            hero_clear_last_attacker(vars->hero);
                         }
                         bike_vars->hit_hazard = hazard_hit;
                         if (loud) {
-                            func_0053E0A0(vars, 0xFFFFFFFF, 13, -1);
+                            vehicle_event_send(vars, 0xFFFFFFFF, 13, -1);
                         }
                     }
                 } else {
-                    Moby *other = D_0023EFD8[0];
+                    Moby *other = collision_hit_moby[0];
 
                     if (other) {
                         s32 flags = 0x800;
                         f32 damage;
                         vu0_q push;
 
-                        if (D_0021E774 != 1 && D_0021DEBE) {
+                        if (is_multiplayer != 1 && D_0021DEBE) {
                             flags = 0xC00;
                         }
                         damage = (length_of(vars->velocity) - hoverbike_tuning.ram_speed_min) / (hoverbike_tuning.ram_speed_max - hoverbike_tuning.ram_speed_min);
                         damage = smaller(damage, 1.0f);
                         damage = larger(damage, 0.0f);
-                        damage = func_00475FB0(2.0f, 20.0f, damage) * vars->damage_scale;
-                        push = push_to(moby->fC0, vu0_sub_xyz(other->f10, moby->f10));
-                        if (other->fBC == 0x24C8) {
-                            func_00474E58(other, moby, 0x800, 999.0f, point, push);
+                        damage = lerp_float_pal(2.0f, 20.0f, damage) * vars->damage_scale;
+                        push = push_to(moby->basis, vu0_sub_xyz(other->position, moby->position));
+                        if (other->class_id == 0x24C8) {
+                            moby_damage_queue_hit_pal(other, moby, 0x800, 999.0f, point, push);
                             bounce = 0.25f;
                         } else if (func_00478000(other)) {
                             if (speed >= hoverbike_tuning.ram_speed_min * 0.5f) {
-                                func_00474E58(other, moby, 0x800, damage, point, push);
+                                moby_damage_queue_hit_pal(other, moby, 0x800, damage, point, push);
                                 bounce = 0.25f;
                             }
                         } else if (func_L01_00595A80(other)) {
-                            Health *health = func_00476F70(other);
+                            Health *health = moby_get_damage_vars_pal(other);
                             f32 amount;
 
                             if (health) {
                                 health->f24 = 0;
                                 health->f2A = 0;
                                 health->f18 = 0;
-                                amount = health->f4 + 1.0f;
+                                amount = health->health + 1.0f;
                             } else {
                                 amount = 9999.9f;
                             }
                             func_L00_005EAF80(other, moby, 0x800, D_0023EFE0, amount);
                         } else if (speed >= hoverbike_tuning.ram_speed_min) {
-                            if (other && other->f24 && other->f24->f46 == 0x16) {
-                                func_00474E58(other, moby, 0x800, damage, point, push);
+                            if (other && other->class_data && other->class_data->kind == 0x16) {
+                                moby_damage_queue_hit_pal(other, moby, 0x800, damage, point, push);
                                 bounce = spring(other, damage, bounce);
-                            } else if (!func_00511D80(other) && other->f24 && other->f24->f46 == 5 && (other->f24->f45 & 0x40)) {
-                                func_00474E58(other, moby, flags, damage, point, push);
+                            } else if (!func_00511D80(other) && other->class_data && other->class_data->kind == 5 && (other->class_data->f45 & 0x40)) {
+                                moby_damage_queue_hit_pal(other, moby, flags, damage, point, push);
                                 bounce = spring(other, damage, bounce);
                             }
                         }
                     }
                 }
                 touched = 1;
-                if (!func_L02_004C7538(kind)) {
-                    moby->f10 = vu0_add_xyz(moby->f10, vu0_sub_xyz(D_0023EFF0, point));
+                if (!hoverbike_surface_is_hazard(kind)) {
+                    moby->position = vu0_add_xyz(moby->position, vu0_sub_xyz(D_0023EFF0, point));
                 }
                 normal = unit_of(vu0_sub_xyz(D_0023EFE0, point));
                 if (vec_z(normal) > -0.6f) {
@@ -351,12 +351,12 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                     low = rise - low;
                     high = low / high;
                     high = smaller(high, 1.0f);
-                    low *= func_00475FB0(0.0f, 0.15144481f, high);
+                    low *= lerp_float_pal(0.0f, 0.15144481f, high);
                     slide = vu0_add_z(slide, vu0_float_x(low));
                 }
                 vars->velocity = vu0_sub_xyz(vars->velocity, slide);
                 if (along > 0.120000005f) {
-                    if (!soft && !func_L02_004C7578(kind)) {
+                    if (!soft && !hoverbike_surface_is_spark_free(kind)) {
                         s32 count = lerp_int(10, 20, clamped(ratio(along - 0.120000005f, 0.18f), 0.0f, 1.0f));
                         vu0_q flight = vu0_scale_apart_xyz(vars->velocity, vu0_const_x(0x3F000000));
                         s32 n;
@@ -374,18 +374,18 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                                 spread = vu0_neg_xyz(spread);
                             }
                             way = vu0_add_xyz(flight, spread);
-                            func_00473078(&place, 0.0f, 0.3f);
+                            vector_random_speed_pal(&place, 0.0f, 0.3f);
                             pull = normal;
                             pull = vu0_scale_xyz(pull, vu0_float_x(dot(place, normal)));
                             pull = vu0_scale_lit(pull, 0.8f);
                             place = vu0_sub_xyz(place, pull);
                             place = vu0_add_xyz(place, D_0023EFE0);
-                            particle_spawn_tailed_streak(&place, &way, 0.0072000003f, func_00472E70(25, 50), 0x80003CFF, 0.0f, 2.0f, 0.98800004f);
+                            particle_spawn_tailed_streak(&place, &way, 0.0072000003f, rand_int_pal(25, 50), 0x80003CFF, 0.0f, 2.0f, 0.98800004f);
                         }
-                        func_004E2EF0(0, 0, moby);
+                        sound_play_moby_pal(0, 0, moby);
                     }
                 }
-                if (moby->f20 == 3 || moby->f20 == 5) {
+                if (moby->state == 3 || moby->state == 5) {
                     part = vars->velocity;
                     part = vu0_scale_lit(part, 0.052982014f);
                     if (vec_z(part) < 0.0f) {
@@ -399,6 +399,6 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
             break;
         }
     }
-    moby->f98 = moby->f24->f10;
+    moby->collision = moby->class_data->collision;
     return touched;
 }

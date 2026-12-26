@@ -3,7 +3,7 @@
 #include "names/net.h"
 
 extern s32 net_group_leave(u8 *, s32);
-extern void func_01EB9880(u8 *, s32 *, u16 *);
+extern void net_session_find_joined_peer(u8 *, s32 *, u16 *);
 
 /* Leaves every group that lists the local peer as a member. Returns 2 for a null session, else 0
    or the first error. */
@@ -19,7 +19,7 @@ s32 net_groups_leave_all(u8 *session) {
         return 2;
     }
     if (*(s32 *)(session + 0x188) != 0) {
-        func_01EB9880(session, &local_state, &local_index);
+        net_session_find_joined_peer(session, &local_state, &local_index);
         if (local_index < *(u16 *)(session + 0x19C) && local_index != 0xFFFE) {
             i = 0;
             goto test;

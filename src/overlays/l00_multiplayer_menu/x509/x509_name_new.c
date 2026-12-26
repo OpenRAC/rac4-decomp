@@ -6,7 +6,7 @@
 typedef struct { s32 a; s32 entries; s32 modified; s32 bytes; } X509Name;
 extern void *crypto_malloc(s32);
 extern s32 sk_new(s32);
-extern s32 func_L00_00516F10(void);
+extern s32 buf_mem_new(void);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 /* Allocates an empty distinguished name with its entry stack and encoded-bytes buffer, marked
    modified. Returns it, or null when out of memory. */
@@ -24,7 +24,7 @@ X509Name *X509_NAME_new(void) {
         err[11] = 0xDE;
         goto fail;
     }
-    name->bytes = func_L00_00516F10();
+    name->bytes = buf_mem_new();
     if (name->bytes == 0) {
         return 0;
     }

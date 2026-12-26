@@ -28,7 +28,7 @@ extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
 extern s32 rand_below(s32);
 extern void particle_spawn_drifting_puff(vu0_q *, f32, f32, s32, s32);
-extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 
 /* The low halves of two quadwords as one vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -48,11 +48,11 @@ void func_L00_00619770(Particle *p) {
         motion = &p->motion;
         p->color = (p->color & 0xFFFFFF) | (((p->color >> 24) + motion->alpha) << 24);
         { vu0_q pos = p->position; pos = vu0_add_xyz(pos, join(vu0_load_pair(motion->vx, motion->vy), vu0_load_pair(motion->vz, 0))); p->position = pos; }
-        func_004EDD90(&p->position, &p->position, 0);
+        platform_carry_point(&p->position, &p->position, 0);
         motion->vz -= motion->gravity;
         if (((f32 *)&p->position)[3] != 0.0f) {
             if (((f32 *)&p->position)[3] == 2.0f) {
-                func_004EDD90(&p->position, &p->position, 0);
+                platform_carry_point(&p->position, &p->position, 0);
             }
             p->position = vu0_set_w(p->position, vu0_w_const(0x4000));
         }

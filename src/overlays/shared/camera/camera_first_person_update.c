@@ -20,15 +20,15 @@ typedef struct {
 
 typedef struct {
     u8 pad0000[0x22F0];
-    Moby *f22F0;
+    Moby *weapon_moby;
     u8 pad22F4[0x2318 - 0x22F4];
-    s32 f2318;
+    s32 weapon_id;
     u8 pad231C[0x25CC - 0x231C];
-    s32 f25CC;
+    s32 state;
     u8 pad25D0[0x2ECE - 0x25D0];
-    u8 f2ECE;
+    u8 crouch_throwing;
     u8 pad2ECF;
-    u8 f2ED0;
+    u8 crouch_kept;
 } Hero;
 
 typedef struct {
@@ -36,28 +36,28 @@ typedef struct {
     vu0_q position;
     f32 yaw;
     f32 yaw_speed;
-    f32 f48;
-    f32 f4C;
-    f32 f50;
-    f32 f54;
+    f32 flick_yaw_speed;
+    f32 yaw_speed_max;
+    f32 flick_yaw_accel;
+    f32 yaw_accel;
     f32 f58;
     f32 f5C;
     f32 pitch;
     f32 pitch_speed;
-    f32 f68;
-    f32 f6C;
+    f32 pitch_speed_max;
+    f32 pitch_accel;
     f32 f70;
-    f32 f74;
-    f32 f78;
+    f32 yaw_pull;
+    f32 pitch_pull;
     u8 pad7C[4];
-    s32 f80;
-    s16 f84;
-    s16 f86;
-    f32 f88;
+    s32 flick_state;
+    s16 flick_hold_frames;
+    s16 turn_assist_timer;
+    f32 assist_stick_x;
     Moby *target;
     u8 pad90[0x10];
     vu0_q fA0;
-    f32 fB0;
+    f32 assist_strength;
     f32 pitch_max;
     f32 pitch_min;
     u8 padBC[4];
@@ -76,30 +76,30 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x100];
-    f32 f100;
-    f32 f104;
+    f32 stick_x;
+    f32 stick_y;
     f32 f108;
     f32 f10C;
-} Pad;
+} PadState;
 
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
-extern void func_00457EF0(FirstPersonCamera *, vu0_q, vu0_q);
+extern void camera_place_around_pivot(FirstPersonCamera *, vu0_q, vu0_q);
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern f32 func_L00_005C1D20(FirstPersonCamera *);
+extern f32 camera_get_look_height(FirstPersonCamera *);
 extern s32 camera_turn_is_toward_target(FirstPersonCamera *, f32);
-extern void func_L00_005C3770(FirstPersonCamera *, s32);
+extern void camera_update_aim_target(FirstPersonCamera *, s32);
 typedef struct {
     f32 value;
 } FloatSetting;
 
-f32 D_0021E5D0 = 12.0f;
-f32 D_0021E5D4 = 4.0f;
-f32 D_0021E5D8 = 0.4f;
+f32 first_person_lift_fade_distance = 12.0f;
+f32 first_person_lift_zero_distance = 4.0f;
+f32 first_person_zoom_rate_factor = 0.4f;
 FloatSetting D_0021E5E0 = {0.0f};
 extern s32 camera_invert_pitch[][10];
 extern s32 camera_invert_yaw[][10];
@@ -152,7 +152,7 @@ static __inline__ f32 larger(f32 a, f32 b) {
 static __inline__ s32 is_slowed(Hero *hero) {
     s32 slowed = 0;
 
-    if (hero->f25CC == 1 || hero->f25CC == 0x1D || hero->f2ECE != 0 || hero->f2ED0 != 0) {
+    if (hero->state == 1 || hero->state == 0x1D || hero->crouch_throwing != 0 || hero->crouch_kept != 0) {
         slowed = 1;
     }
     return (u8)slowed;
@@ -164,8 +164,8 @@ static __inline__ vu0_q cross(vu0_q a, vu0_q b) {
 
 /* Three angles to a basis that is a matrix on the stack. Rows go through make_row (three floats in, one quadword out).
  * Written straight into vu0_join as in euler.h, the zero lanes are shared wrongly: `homing_shot_move` is 4 bytes short.
- * For a matrix behind a pointer or in an object keep euler.h / euler_part.h: there make_row is 3 words worse (func_L01_0048AA08).
- * Exact: `homing_shot_move`, func_L01_004DD4D8. */
+ * For a matrix behind a pointer or in an object keep euler.h / euler_part.h: there make_row is 3 words worse (`carrier_sync_rider`).
+ * Exact: `homing_shot_move`, `hazard_emitter_draw_spheres`. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
 }
@@ -201,7 +201,7 @@ static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
 /* Updates the first-person camera from the right stick using the player's speed and inversion
    settings, adds turn assist and a pull toward the locked target, then builds its basis at the
    eye position. */
-void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye, vu0_q *velocity, vu0_q *up, s32 profile_override, s32 input_locked, f32 zoom_rate) {
+void camera_first_person_update(FirstPersonCamera *camera, PadState *pad, vu0_q *eye, vu0_q *velocity, vu0_q *up, s32 profile_override, s32 input_locked, f32 zoom_rate) {
     s32 profile;
     f32 speed_scale;
     f32 stick_x, stick_y;
@@ -210,7 +210,7 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
     f32 yaw_step, pitch_step;
     Moby *target;
 
-    math_approach(&camera->f134, zoom_rate * D_0021E5D8, 0.033333335f);
+    math_approach(&camera->f134, zoom_rate * first_person_zoom_rate_factor, 0.033333335f);
     if (profile_override == -1) {
         if (length_xyz(camera->velocity) != 0.0f) {
             profile = 1;
@@ -220,15 +220,15 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
     } else {
         profile = profile_override;
     }
-    speed_scale = ratio(func_L00_005C1D20(camera), 1.1100293f);
+    speed_scale = ratio(camera_get_look_height(camera), 1.1100293f);
     speed_scale *= lerp_float(0.25f, 1.25f, (f32)camera_turn_speed_setting[profile][camera->player] * 0.015625f);
     if (camera->hero != 0) {
-        if (camera->hero->f2318 == 5 && is_slowed(camera->hero)) {
+        if (camera->hero->weapon_id == 5 && is_slowed(camera->hero)) {
             speed_scale *= 0.4f;
         }
     }
-    func_L00_005C3770(camera, length_xyz(camera->velocity) == 0.0f);
-    timer_tick_short(&camera->f86);
+    camera_update_aim_target(camera, length_xyz(camera->velocity) == 0.0f);
+    timer_tick_short(&camera->turn_assist_timer);
     if (camera->frame != 0 && !(camera->flags & 2)) {
         camera->view = vu0_turn(camera->view, camera->last_frame);
         camera->yaw = math_atan2(vec_x(camera->view), vec_y(camera->view));
@@ -237,8 +237,8 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
     if (input_locked) {
         stick_x = stick_y = 0.0f;
     } else {
-        stick_x = -pad->f100;
-        stick_y = pad->f104;
+        stick_x = -pad->stick_x;
+        stick_y = pad->stick_y;
         if (camera->flags & 1) {
             if (fabs_asm(stick_y) < fabs_asm(pad->f10C)) {
                 stick_y = pad->f10C;
@@ -255,43 +255,43 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
         }
     }
     raw_stick_x = stick_x;
-    if (camera->f86 != 0 && fabs_asm(stick_x) < fabs_asm(camera->f88)) {
+    if (camera->turn_assist_timer != 0 && fabs_asm(stick_x) < fabs_asm(camera->assist_stick_x)) {
         if (camera_turn_is_toward_target(camera, camera->yaw_speed) != 0) {
-            stick_x = camera->f88;
+            stick_x = camera->assist_stick_x;
         } else {
-            camera->f86 = 0;
+            camera->turn_assist_timer = 0;
         }
     }
     D_0021E5E0.value = fabs_asm(stick_x);
-    switch (camera->f80) {
+    switch (camera->flick_state) {
     case 1:
         if (fabs_asm(stick_x) <= 0.99f) {
-            camera->f80 = 0;
+            camera->flick_state = 0;
         }
         break;
     case 0:
         if (0.99f < fabs_asm(stick_x)) {
-            if (camera->f84 > 0) {
-                camera->f80 = 1;
+            if (camera->flick_hold_frames > 0) {
+                camera->flick_state = 1;
             } else {
-                camera->f84++;
+                camera->flick_hold_frames++;
             }
         } else {
-            camera->f84 = 0;
+            camera->flick_hold_frames = 0;
         }
         break;
     }
     if (0.85f <= fabs_asm(raw_stick_x)) {
         if (camera_turn_is_toward_target(camera, stick_x) != 0) {
-            camera->f88 = stick_x;
-            camera->f86 = 7;
+            camera->assist_stick_x = stick_x;
+            camera->turn_assist_timer = 7;
         }
-    } else if (camera->f86 != 0) {
+    } else if (camera->turn_assist_timer != 0) {
         if (camera_turn_is_toward_target(camera, camera->yaw_speed) == 0) {
-            camera->f86 = 0;
+            camera->turn_assist_timer = 0;
         }
     }
-    switch (camera->f80) {
+    switch (camera->flick_state) {
     case 1: {
         f32 sign = -1.0f;
 
@@ -299,9 +299,9 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
             sign = 1.0f;
         }
         stick_x = sign;
-        yaw_goal = camera->f48 * stick_x;
+        yaw_goal = camera->flick_yaw_speed * stick_x;
         target = camera->target;
-        yaw_step = camera->f50;
+        yaw_step = camera->flick_yaw_accel;
         if (target != 0) {
             yaw_step *= 0.333f;
             if ((camera->yaw_speed < 0.0f && 0.0f < stick_x) || (0.0f < camera->yaw_speed && stick_x < 0.0f)) {
@@ -312,34 +312,34 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
     }
     case 0:
     default:
-        yaw_goal = camera->f4C * stick_x;
+        yaw_goal = camera->yaw_speed_max * stick_x;
         target = camera->target;
-        yaw_step = camera->f54 * fabs_asm(stick_x);
+        yaw_step = camera->yaw_accel * fabs_asm(stick_x);
         if (fabs_asm(raw_stick_x) < fabs_asm(stick_x)) {
             yaw_step += yaw_step;
         }
         break;
     }
-    pitch_goal = camera->f68 * stick_y;
-    pitch_step = camera->f6C * fabs_asm(stick_y);
+    pitch_goal = camera->pitch_speed_max * stick_y;
+    pitch_step = camera->pitch_accel * fabs_asm(stick_y);
     yaw_step *= speed_scale;
     pitch_goal *= speed_scale;
     yaw_goal *= speed_scale;
     pitch_step *= speed_scale;
-    if (camera->fB0 != 0.0f) {
-        f32 goal = camera->f80 == 0 ? camera->f5C : camera->f58;
+    if (camera->assist_strength != 0.0f) {
+        f32 goal = camera->flick_state == 0 ? camera->f5C : camera->f58;
         f32 limit;
 
-        goal = yaw_goal * (1.0f - goal * camera->fB0);
+        goal = yaw_goal * (1.0f - goal * camera->assist_strength);
         limit = fabs_asm(goal);
         yaw_goal = smaller(yaw_goal, limit);
         yaw_goal = larger(yaw_goal, -limit);
-        goal = pitch_goal * (1.0f - camera->f70 * camera->fB0);
+        goal = pitch_goal * (1.0f - camera->f70 * camera->assist_strength);
         limit = fabs_asm(goal);
         pitch_goal = smaller(pitch_goal, limit);
         pitch_goal = larger(pitch_goal, -limit);
     }
-    if (fabs_asm(raw_stick_x) < 0.85f && camera->f86 != 0) {
+    if (fabs_asm(raw_stick_x) < 0.85f && camera->turn_assist_timer != 0) {
         f32 angle;
         f32 next;
 
@@ -353,19 +353,19 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
         next = smaller(next, yaw_goal);
         next = larger(next, -yaw_goal);
         if (fabs_asm(angle) < fabs_asm(next)) {
-            camera->f86 = 0;
+            camera->turn_assist_timer = 0;
             yaw_goal = angle;
         }
     }
-    if (camera->target != 0 && camera->f80 != 1) {
+    if (camera->target != 0 && camera->flick_state != 1) {
         s32 riding = 0;
 
-        if (camera->hero != 0 && camera->hero->f2318 == 0xD) {
-            riding = camera->hero->f22F0->vars->f12 ? 1 : riding;
+        if (camera->hero != 0 && camera->hero->weapon_id == 0xD) {
+            riding = camera->hero->weapon_moby->vars->f12 ? 1 : riding;
         }
 
         if (riding || (!(camera->flags & 0x20)
-            && !(pad->f100 == 0.0f && pad->f104 == 0.0f && pad->f108 == 0.0f && pad->f10C == 0.0f))) {
+            && !(pad->stick_x == 0.0f && pad->stick_y == 0.0f && pad->f108 == 0.0f && pad->f10C == 0.0f))) {
             vu0_q offset = vu0_sub_xyz(*velocity, camera->fA0);
             vu0_q drift = offset;
             f32 limit, strength, distance, pull, lift, climb;
@@ -387,7 +387,7 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
                 drift = vu0_resize_at(&offset, limit);
             }
             distance = length_xyz(vu0_sub_xyz(*eye, camera->target->position));
-            pull = -(dot(drift, camera->basis[1]) / distance) * camera->f74 * camera->fB0 * strength;
+            pull = -(dot(drift, camera->basis[1]) / distance) * camera->yaw_pull * camera->assist_strength * strength;
             if (!riding) {
                 if (is_multiplayer.value == 1) {
                     pull = smaller(pull, 0.013089971f);
@@ -398,15 +398,15 @@ void camera_first_person_update(FirstPersonCamera *camera, Pad *pad, vu0_q *eye,
                 }
             }
             yaw_step += fabs_asm(pull);
-            lift = camera->f78;
+            lift = camera->pitch_pull;
             yaw_goal += pull;
-            if (distance < D_0021E5D0 && !riding) {
-                lift *= larger((distance - D_0021E5D4) / (D_0021E5D0 - D_0021E5D4), 0.0f);
+            if (distance < first_person_lift_fade_distance && !riding) {
+                lift *= larger((distance - first_person_lift_zero_distance) / (first_person_lift_fade_distance - first_person_lift_zero_distance), 0.0f);
             }
             if (riding) {
                 f32 divisor = 3.0f; strength = strength / divisor;
             }
-            climb = dot(drift, camera->basis[2]) / distance * lift * camera->fB0 * strength;
+            climb = dot(drift, camera->basis[2]) / distance * lift * camera->assist_strength * strength;
             pitch_step += fabs_asm(climb);
             pitch_goal += climb;
         }
@@ -445,5 +445,5 @@ apply:
         angle[3] = 0.0f;
         euler_basis(camera->basis, angle);
     }
-    func_00457EF0(camera, *eye, *up);
+    camera_place_around_pivot(camera, *eye, *up);
 }

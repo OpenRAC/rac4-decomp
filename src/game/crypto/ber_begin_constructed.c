@@ -3,8 +3,8 @@
 #include "names/game.h"
 #include "names/game_data.h"
 typedef struct Obj Obj;
-typedef struct { s32 (*fn)(Obj *, s8 *, s32); } VT;
-struct Obj { VT *vt; };
+typedef struct { s32 (*fn)(Obj *, s8 *, s32); } SinkMethods;
+struct Obj { SinkMethods *vt; };
 typedef struct { u8 pad[0x1C]; Obj *sink; } Ctx;
 extern void typed_entry_list_append(Ctx *, s32, s32, void *, s32);
 extern s32 ber_constructed_marker;
@@ -14,7 +14,7 @@ void ber_begin_constructed(Ctx *ctx, s32 tag, MenuToken *item) {
     u32 entries;
     u32 i;
     s8 header[2];
-    func_0040A9D0(&entries, item);
+    ber_skip_element_tokens(&entries, item);
     i = 0;
     if (entries) {
         if (!(item->flags & 0x4000)) {

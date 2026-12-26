@@ -1,35 +1,36 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
 /* Ported from func_L39_004C1478 in OpenRAC rac3-decomp (src/levels/39_multiplayer_menu/L39_004C0E50.c at 88d1ecc5f9, GPL-3): the rac3-decomp contributors' C, renamed to rac4's symbols. */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
-struct S_004C1318;
-extern s32 ssl2_read(struct S_004C1318 *, u8 *, s32);
-extern s32 ssl2_partial_read(struct S_004C1318 *, s32, s32);
-extern void ssl2_send_error(struct S_004C1318 *, s32);
-typedef struct P_004C1318 {
+struct Ssl2Connection;
+extern s32 ssl2_read(struct Ssl2Connection *, u8 *, s32);
+extern s32 ssl2_partial_read(struct Ssl2Connection *, s32, s32);
+extern void ssl2_send_error(struct Ssl2Connection *, s32);
+typedef struct Ssl2State {
     u8 pad0[0x6C];
     s32 len;
     u8 data[1];
-} P_004C1318;
-typedef struct B_004C1318 {
+} Ssl2State;
+typedef struct MessageBuffer {
     s32 pad0;
     u8 *buf;
-} B_004C1318;
-typedef struct S_004C1318 {
+} MessageBuffer;
+typedef struct Ssl2Connection {
     u8 pad0[0x30];
     s32 state;
     u8 pad34[0x3C - 0x34];
-    B_004C1318 *b;
+    MessageBuffer *b;
     s32 pos;
     u8 pad44[0x50 - 0x44];
-    P_004C1318 *p;
-} S_004C1318;
-extern s32 ssl2_read(S_004C1318 *, u8 *, s32);
-extern s32 ssl2_partial_read(S_004C1318 *, s32, s32);
-extern void ssl2_send_error(S_004C1318 *, s32);
-extern s32 func_0011A2DC(void *, void *, s32);
+    Ssl2State *p;
+} Ssl2Connection;
+extern s32 ssl2_read(Ssl2Connection *, u8 *, s32);
+extern s32 ssl2_partial_read(Ssl2Connection *, s32, s32);
+extern void ssl2_send_error(Ssl2Connection *, s32);
+extern s32 libc_memcmp(void *, void *, s32);
 
 typedef struct V_004C1478 {
     u8 b[16];
@@ -80,9 +81,9 @@ s32 ssl2_get_server_finished(S_004C1478 *ssl) {
     CB_004C1478 info_callback;
 
     if (ssl->state == 0x1070) {
-        received = ssl2_read((S_004C1318 *)ssl, buf + ssl->pos, 1 - ssl->pos);
+        received = ssl2_read((Ssl2Connection *)ssl, buf + ssl->pos, 1 - ssl->pos);
         if (received < 1 - ssl->pos) {
-            return ssl2_partial_read((S_004C1318 *)ssl, 0x6C, received);
+            return ssl2_partial_read((Ssl2Connection *)ssl, 0x6C, received);
         }
         ssl->pos = received;
         if (buf[0] == 7) {
@@ -100,7 +101,7 @@ s32 ssl2_get_server_finished(S_004C1478 *ssl) {
         }
         if (buf[0] != 6) {
             if (buf[0] != 0) {
-                ssl2_send_error((S_004C1318 *)ssl, 0);
+                ssl2_send_error((Ssl2Connection *)ssl, 0);
                 ERR_put_error(0x14, 0x6C, 0xD4, 0, 0);
             } else {
                 ERR_put_error(0x14, 0x6C, 0xC8, 0, 0);
@@ -110,14 +111,14 @@ s32 ssl2_get_server_finished(S_004C1478 *ssl) {
         ssl->pos = 0;
         ssl->state = 3;
     }
-    received = ssl2_read((S_004C1318 *)ssl, buf + ssl->pos, 16 - ssl->pos);
+    received = ssl2_read((Ssl2Connection *)ssl, buf + ssl->pos, 16 - ssl->pos);
     if (received < 16 - ssl->pos) {
-        return ssl2_partial_read((S_004C1318 *)ssl, 0x6C, received);
+        return ssl2_partial_read((Ssl2Connection *)ssl, 0x6C, received);
     }
     if (ssl->x5C != 0) {
         if (!(ssl->flags & 1)) {
-            if (func_0011A2DC(buf, &((P_004C1478 *)ssl->p)->data, ((P_004C1478 *)ssl->p)->len)) {
-                ssl2_send_error((S_004C1318 *)ssl, 0);
+            if (libc_memcmp(buf, &((P_004C1478 *)ssl->p)->data, ((P_004C1478 *)ssl->p)->len)) {
+                ssl2_send_error((Ssl2Connection *)ssl, 0);
                 ERR_put_error(0x14, 0x6C, 0xE7, 0, 0);
                 return -1;
             }

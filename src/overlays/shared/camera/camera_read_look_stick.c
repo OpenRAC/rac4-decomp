@@ -58,20 +58,20 @@ typedef struct {
     LookStat look;
 } StatBlock;
 
-extern Settings D_00171D38;
+extern Settings game_settings;
 extern s32 camera_invert_pitch[][10];
 extern s32 camera_invert_yaw[][10];
 extern CameraHero player_records[];
-extern StatBlock D_001F76C8;
-extern f32 D_0021E2D0[];
+extern StatBlock player_action_records;
+extern f32 str_pw_v_pw_v_pw_v[];
 typedef struct {
     s32 value;
 } Mode;
 
 extern Mode is_multiplayer;
-s32 D_00221F8C = 0;
-s32 D_00221F90 = 0;
-extern u32 D_0021DA70;
+s32 camera_look_held_frames = 0;
+s32 camera_look_input_counted = 0;
+extern u32 play_time_frames;
 extern s32 current_level;
 extern LookHero *local_hero_get(s32);
 
@@ -80,16 +80,16 @@ static inline void count_look_input(void) {
     s32 bit;
     u32 now;
 
-    if (D_001F76C8.look.count < 0xFFFF) {
-        D_001F76C8.look.count++;
+    if (player_action_records.look.count < 0xFFFF) {
+        player_action_records.look.count++;
     }
-    stat = &D_001F76C8.look;
-    now = D_0021DA70;
+    stat = &player_action_records.look;
+    now = play_time_frames;
     if (stat->time < now) {
         stat->time = now;
     }
     bit = (current_level - 1) % 20;
-    D_00221F90 = 1;
+    camera_look_input_counted = 1;
     stat->mask = stat->mask | (1 << bit) | 0x80000000;
 }
 
@@ -105,25 +105,25 @@ void camera_read_look_stick(LookCamera *camera, f32 *x, f32 *y) {
         *x = 0;
     } else {
         *x = hero_entry->input->x;
-        if (camera_invert_yaw[D_00171D38.pad[profile_index]][profile_index] == 0) {
+        if (camera_invert_yaw[game_settings.pad[profile_index]][profile_index] == 0) {
             *x = -*x;
         }
     }
     if (*x == 0) {
         if (is_multiplayer.value == 0) {
-            D_00221F8C = 0;
-            D_00221F90 = 0;
+            camera_look_held_frames = 0;
+            camera_look_input_counted = 0;
         }
         turn = state->side;
         if (turn != 0) {
             *x = turn;
         }
     } else {
-        turn = D_0021E2D0[camera->slot];
+        turn = str_pw_v_pw_v_pw_v[camera->slot];
         state->speed = turn;
         if (is_multiplayer.value == 0) {
-            D_00221F8C++;
-            if (D_00221F90 == 0 && D_00221F8C >= 0x10) {
+            camera_look_held_frames++;
+            if (camera_look_input_counted == 0 && camera_look_held_frames >= 0x10) {
                 count_look_input();
             }
         }
@@ -136,7 +136,7 @@ void camera_read_look_stick(LookCamera *camera, f32 *x, f32 *y) {
     } else {
         f = hero_entry->input->y;
         *y = -f;
-        if (camera_invert_pitch[D_00171D38.pad[profile_index]][profile_index] == 0) {
+        if (camera_invert_pitch[game_settings.pad[profile_index]][profile_index] == 0) {
             *y = f;
         }
         if (*y == 0) {

@@ -7,16 +7,16 @@ typedef struct Tint {
     s32 color;
     u32 original;
 } Tint;
-extern Tint *func_00477870(u8 *object);
-extern void func_00470990(u8 *object, u32 red, u32 green, u32 blue);
-extern void func_004709A8(const u8 *object, u32 *red, u32 *green, u32 *blue);
+extern Tint *moby_get_tint_vars(u8 *object);
+extern void moby_set_rgb_pal(u8 *object, u32 red, u32 green, u32 blue);
+extern void moby_get_rgb(const u8 *object, u32 *red, u32 *green, u32 *blue);
 
 void moby_set_tint(u8 *object, s32 kind, s32 color, Tint *tint)
 {
     u32 red, green, blue;
 
     if (tint == 0) {
-        tint = func_00477870(object);
+        tint = moby_get_tint_vars(object);
         if (tint == 0) {
             return;
         }
@@ -46,13 +46,13 @@ void moby_set_tint(u8 *object, s32 kind, s32 color, Tint *tint)
             blue = ((u8 *)&tint->original)[2];
             green = ((u8 *)&tint->original)[1];
             red = ((u8 *)&tint->original)[0];
-            func_00470990(object, red, green, blue);
+            moby_set_rgb_pal(object, red, green, blue);
         } else {
             goto capture;
         }
     } else if (tint->kind == 0) {
     capture:
-        func_004709A8(object, &red, &green, &blue);
+        moby_get_rgb(object, &red, &green, &blue);
         tint->original = ((u32)object[0x23] << 24) | (blue << 16) | (green << 8) | red;
     }
     tint->color = color;

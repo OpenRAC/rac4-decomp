@@ -2,43 +2,44 @@
 #include "names/core.h"
 #include "names/game.h"
 #include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0xB0];
-    s32 fB0;
-} Obj4EF608;
+    s32 dma_handler_id;
+} VideoDecoder;
 
-extern s32 D_00221EBC;
-extern s32 D_00221EA8;
-extern s32 D_00221EE8;
-extern Obj4EF608 *video_decoder;
-extern s32 D_00221ED8;
-extern s32 D_00221ED0;
-extern u8 D_001599A8[];
+extern s32 movie_read_buffer;
+extern s32 movie_frame_queue;
+extern s32 movie_decode_thread_id;
+extern VideoDecoder *video_decoder;
+extern s32 movie_audio_decoder;
+extern s32 movie_file;
+extern u8 game_vsync_callback[];
 
 extern void func_004F0990(s32);
-extern void func_004F22C0(s32);
-extern void func_001269F0(s32);
-extern void func_001269B0(s32);
-extern s32 func_001276D0(s32);
-extern void func_001268D0(s32, s32);
+extern void vo_buf_delete(s32);
+extern void terminate_thread(s32);
+extern void delete_thread(s32);
+extern s32 disable_dmac_safe(s32);
+extern void remove_dmac_handler(s32, s32);
 extern void sceGsSyncVCallback(u8 *);
-extern void video_dec_delete(Obj4EF608 *);
-extern void func_004EF768(s32);
-extern void func_004F0A88(s32);
+extern void video_dec_delete(VideoDecoder *);
+extern void audio_decoder_destroy(s32);
+extern void movie_file_close(s32);
 
 /* Shuts the movie player down: stops the streams, ends the decode thread, removes the handlers
    and destroys the decoders. */
 void movie_player_shutdown(void) {
-    func_004F0990(D_00221EBC);
-    func_004F22C0(D_00221EA8);
-    func_001269F0(D_00221EE8);
-    func_001269B0(D_00221EE8);
-    func_001276D0(2);
-    func_001268D0(2, video_decoder->fB0);
-    sceGsSyncVCallback(D_001599A8);
+    func_004F0990(movie_read_buffer);
+    vo_buf_delete(movie_frame_queue);
+    terminate_thread(movie_decode_thread_id);
+    delete_thread(movie_decode_thread_id);
+    disable_dmac_safe(2);
+    remove_dmac_handler(2, video_decoder->dma_handler_id);
+    sceGsSyncVCallback(game_vsync_callback);
     video_dec_delete(video_decoder);
-    func_004EF768(D_00221ED8);
-    func_004F0A88(D_00221ED0);
+    audio_decoder_destroy(movie_audio_decoder);
+    movie_file_close(movie_file);
     *(u32 *)0x1000E000u &= ~2;
 }

@@ -29,11 +29,11 @@ typedef struct {
     u8 pad40[0x470 - 0x40];
 } View;
 
-s32 D_00222670[4] = {0, 3, 6, 0xA};
-f32 D_00222680[4] = {1.0f, 1.5f, 0.5f, 0.2f};
-s32 D_00222690[4] = {0x80, 0xC0, 0x80, 0};
-f32 D_002226A0[4] = {0.3f, 0.4f, 0.2f, 0.0f};
-extern Offset D_002226B8[];
+s32 shot_light_flash_key_times[4] = {0, 3, 6, 0xA};
+f32 shot_light_flash_key_sizes[4] = {1.0f, 1.5f, 0.5f, 0.2f};
+s32 shot_light_flash_key_alphas[4] = {0x80, 0xC0, 0x80, 0};
+f32 shot_light_flash_key_whiteness[4] = {0.3f, 0.4f, 0.2f, 0.0f};
+extern Offset shot_light_flash_spin_center[];
 extern s32 current_view;
 extern vu0_q *quad_corners;
 extern struct {
@@ -42,7 +42,7 @@ extern struct {
 } quad_colors;
 extern vu0_q camera_position[4];
 extern View D_00230450[4];
-extern vu0_q D_003AC880[];
+extern vu0_q unit_square_corners[];
 extern u8 strip_texcoord_sets[];
 extern s32 missile_colors[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -80,7 +80,7 @@ static __inline__ void paint(s32 color) {
 
 /* A corner of a sheet of one by one. */
 static __inline__ vu0_q corner(s32 index) {
-    return D_003AC880[index];
+    return unit_square_corners[index];
 }
 
 /* A corner turned by the four rows of a sheet. */
@@ -171,23 +171,23 @@ void shot_light_draw(Moby *moby) {
         face_camera(&moby->position, 0.4f, 0.6f);
         draw_buffers_submit_quad(&quad_corners, 1);
     }
-    if (vars->time < D_00222670[3]) {
-        Offset offset = D_002226B8[0];
+    if (vars->time < shot_light_flash_key_times[3]) {
+        Offset offset = shot_light_flash_spin_center[0];
         s32 next, last, alpha, tint;
         f32 size, width, height;
 
         for (next = 1; next < 4; next++) {
-            if (vars->time < D_00222670[next]) {
+            if (vars->time < shot_light_flash_key_times[next]) {
                 break;
             }
         }
         last = next - 1;
-        fraction = (f32)(vars->time - D_00222670[last]) / (f32)(D_00222670[next] - D_00222670[last]);
-        size = lerp_float(D_00222680[last], D_00222680[next], fraction);
+        fraction = (f32)(vars->time - shot_light_flash_key_times[last]) / (f32)(shot_light_flash_key_times[next] - shot_light_flash_key_times[last]);
+        size = lerp_float(shot_light_flash_key_sizes[last], shot_light_flash_key_sizes[next], fraction);
         height = size * 1.2f;
         width = size * 0.9f;
-        alpha = lerp_int(D_00222690[last], D_00222690[next], fraction);
-        tint = color_mix(color, 0xC0C0C0, lerp_float(D_002226A0[last], D_002226A0[next], fraction)) | (alpha << 24);
+        alpha = lerp_int(shot_light_flash_key_alphas[last], shot_light_flash_key_alphas[next], fraction);
+        tint = color_mix(color, 0xC0C0C0, lerp_float(shot_light_flash_key_whiteness[last], shot_light_flash_key_whiteness[next], fraction)) | (alpha << 24);
         gs_set_texture(&quad_corners, 0x31);
         paint(tint);
         face_camera(&moby->position, width, height);

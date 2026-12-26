@@ -1,10 +1,11 @@
 #include "common.h"
 #include "pal/profile_001721E0.h"
+#include "names/game.h"
 #include "names/resident_data.h"
 extern Type4 online_session_state;
 
 extern s32 D_L41_0036D604[];
-extern s32 func_00526470(void *);
+extern s32 hero_net_is_responsive(void *);
 
 /* Reports whether the profile clock and the object's mode still allow an update. */
 s32 func_L41_004447E8(u8 *arg0)
@@ -36,7 +37,7 @@ s32 func_L41_004447E8(u8 *arg0)
         }
         if (flag == 0)
             result = 0;
-        if (func_00526470(arg0) == 0)
+        if (hero_net_is_responsive(arg0) == 0)
             result = 0;
     }
     return result;

@@ -3,12 +3,12 @@
 #include "names/core.h"
 #include "names/levels.h"
 
-extern void func_0011A5D0(u8 *, u8 *);
+extern void libc_strcat(u8 *, u8 *);
 extern s32 libc_strlen(u8 *);
 extern void *func_004FAD00(void *, s32, s32);
 extern void func_004FAD28(void *);
 extern void *crypto_malloc(s32);
-extern void func_L00_005407E8(s32 a0, s32 a1);
+extern void err_set_error_data(s32 a0, s32 a1);
 
 /* Adds each non-null variadic argument to a growing buffer, then closes it with code 3. */
 void err_add_error_data(s32 count, ...) {
@@ -42,9 +42,9 @@ void err_add_error_data(s32 count, ...) {
                     }
                     text = grown;
                 }
-                func_0011A5D0(text, string);
+                libc_strcat(text, string);
             }
         }
-        func_L00_005407E8(text, 3);
+        err_set_error_data(text, 3);
     }
 }

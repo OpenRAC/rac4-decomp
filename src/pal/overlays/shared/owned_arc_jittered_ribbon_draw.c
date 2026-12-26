@@ -11,8 +11,8 @@ typedef struct {
 } Object;
 
 extern vu0_q vector_cubic_curve(vu0_q, vu0_q, vu0_q, vu0_q, f32);
-extern vu0_q func_004784B8(f32);
-extern s32 func_00472E70(s32, s32);
+extern vu0_q vector_random_in_box(f32);
+extern s32 rand_int_pal(s32, s32);
 extern void camera_facing_ribbon_draw(void *, s32, vu0_q *, s32);
 
 /* Follow the curve between two moving ends, jitter it and draw it. */
@@ -36,12 +36,12 @@ void owned_arc_jittered_ribbon_draw(void *out, Object *object)
         points[i] = vector_cubic_curve(object->startStep, object->endStep,
                                   vu0_add_xyz(object->start, object->startStep),
                                   vu0_add_xyz(object->end, object->endStep), t);
-        jitter = func_004784B8(range);
+        jitter = vector_random_in_box(range);
         jitter = vu0_resize_by(&jitter, 0.075f, weight);
         points[i] = vu0_add_xyz(points[i], jitter);
     }
     if (object->f88 >= 6)
-        camera_facing_ribbon_draw(out, func_00472E70(0x40, 0x80), points, 25);
+        camera_facing_ribbon_draw(out, rand_int_pal(0x40, 0x80), points, 25);
     else
-        camera_facing_ribbon_draw(out, func_00472E70(0, 0x40), points, 25);
+        camera_facing_ribbon_draw(out, rand_int_pal(0, 0x40), points, 25);
 }

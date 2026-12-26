@@ -1,6 +1,7 @@
 #include "common.h"
 #include "object_record_lookup.h"
 #include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef void (*Handler)(void *, void *);
 
@@ -21,7 +22,7 @@ typedef struct {
     u8 f8;
     u8 f9;
     u8 fA;
-} Anim;
+} DamageVars;
 
 typedef struct {
     s16 oclass;
@@ -32,33 +33,33 @@ typedef struct {
     s16 fA;
     s16 fC;
     s16 fE;
-} Entry;
+} DamageOverride;
 
 typedef struct {
-    Entry entries[20];
+    DamageOverride entries[20];
     f32 f140;
     f32 f144;
     f32 f148;
     f32 f14C;
-} Table;
+} DamageOverrideTable;
 
 extern Moby *D_L01_00222E34;
 extern u8 D_003AA270[];
-extern void *func_00476690(void *object);
-extern s32 func_0045CB50(void);
-extern void func_L00_006969F0(void *moby);
+extern void *moby_get_damage_vars(void *object);
+extern s32 game_is_challenge_mode_ntsc(void);
+extern void moby_scale_damage_vars_arena(void *moby);
 
-/* For each moby whose class has an entry in the 20-entry table at self+0xAC, apply the entry's non -1 overrides to its func_00476690 record and to 0xB6/0xB4, scale them by the table floats when func_0045CB50() is nonzero, and call the 0x2090 handler for class 0x205C. */
+/* For each moby whose class has an entry in the 20-entry table at self+0xAC, apply the entry's non -1 overrides to its `moby_get_damage_vars` record and to 0xB6/0xB4, scale them by the table floats when `game_is_challenge_mode_ntsc`() is nonzero, and call the 0x2090 handler for class 0x205C. */
 void func_L01_0049BCF8(u8 *self)
 {
     Moby *moby;
-    Table *table = *(Table **)(self + 0xAC);
-    Anim *anim;
+    DamageOverrideTable *table = *(DamageOverrideTable **)(self + 0xAC);
+    DamageVars *anim;
     Handler *h;
     s32 i;
 
     for (moby = D_L01_00222E34; moby != NULL; moby = moby->next) {
-        anim = func_00476690(moby);
+        anim = moby_get_damage_vars(moby);
         if (anim == NULL) {
             continue;
         }
@@ -68,7 +69,7 @@ void func_L01_0049BCF8(u8 *self)
             }
             if (table->entries[i].f2 != -1) {
                 anim->f0 = anim->f4 = table->entries[i].f2;
-                func_L00_006969F0(moby);
+                moby_scale_damage_vars_arena(moby);
             }
             if (table->entries[i].f4 != -1) {
                 anim->f8 = table->entries[i].f4;
@@ -85,7 +86,7 @@ void func_L01_0049BCF8(u8 *self)
             if (table->entries[i].fC != -1) {
                 moby->fB4 = table->entries[i].fC;
             }
-            if (func_0045CB50()) {
+            if (game_is_challenge_mode_ntsc()) {
                 if (table->f140 != -1.0f) {
                     anim->f4 = anim->f4 * table->f140;
                     anim->f0 = anim->f4;

@@ -2,9 +2,65 @@
 #ifndef NAMES_LEVEL_04_H
 #define NAMES_LEVEL_04_H
 
+#define is_multiplayer D_0021E694
+#define local_play_mode D_0021E698
+#define current_challenge_id D_0021EA58
+#define current_challenge_id_l04 D_L04_0021EA58
+#define cup_list_saved_selection D_0021F204
+#define guber_uid_type_shift_l04 D_002204A0
+#define guber_uid_type_mask_l04 D_002204A8
 #define thruster_hip_joints D_00221A50
 #define thruster_leg_joints D_00221A58
+#define hover_vehicle_spring_points_ptr D_00221A68
+#define hover_vehicle_spring_travel D_00221A98
 #define hover_spring_rest D_00221AA8
+#define hover_vehicle_wheel_spray_points_ptr D_00221AB8
+#define walker_foot_dust_points_ptr D_00221ABC
+#define hover_vehicle_exhaust_points_ptr D_00221AF4
+#define hover_vehicle_muzzle_offsets_ptr D_00221AF8
+#define hover_vehicle_interface D_00221B00
+#define thruster_hip_joints_l04 D_L04_00221B00__pal
+#define hover_vehicle_splash_size D_00221B08
+#define thruster_leg_joints_full D_00221B08__pal
+#define hover_vehicle_main_gun_muzzle_ptr D_00221B40
+#define hover_vehicle_main_gun_muzzle D_00221B50
+#define vehicle_camera_height_offset D_002222DC
+#define zero_vector D_00222550
+#define vehicle_rider_eject_height D_L04_002225FC
+#define moby_array D_00222714
+#define moby_array_short D_222714
+#define moby_array_l04 D_L04_00222714
+#define cup_list_widgets D_00222BA0
 #define hover_spring_lengths D_002236C0
+#define view_cameras D_0022CD80
+#define view_cameras_short D_22CD80
+#define video_setup_clip D_L04_0023C940
+#define collision_hit D_0023EE40
+#define coll_hit_point D_0023EE60
+#define coll_hit_normal D_0023EE80
+#define damage_queue D_0023EEC0
+#define video_setup_image D_L04_00240300
+#define hover_vehicle_nearby_mobys D_00244300
+#define message_event_queue D_00247848
+#define texture_bank_gs_registers D_L04_002664A0
+#define group_dialogue_member_lists D_L04_00288AE0
+#define cup_list_menus D_0032FE98
+#define cup_list_entries D_003300F0
+#define hero_list D_00362BF8
+#define hero_list_short D_362BF8
+#define hero_list_l04 D_L04_00362BF8
+#define score_state_block D_L04_0038B5C0
+#define score_ready_row_points D_L04_0038BC0C
+#define hover_vehicle_exhaust_points D_003A4000
+#define hover_vehicle_spring_points D_003A4680
+#define hover_vehicle_wheel_spray_points D_003A4740
+#define walker_foot_dust_points D_003A4760
+#define hover_vehicle_wheel_spray_settings D_003A4780
+#define hover_vehicle_tuning D_003A4830
+#define vehicle_camera_fov_by_kind D_003A55B0
+#define vehicle_camera_fov_by_kind_l04 D_L04_003A55B0
+#define vehicle_camera_heights_by_kind D_003A55D0
+#define hover_vehicle_muzzle_offsets D_003ABCB0
+#define hover_vehicle_flash_team_colors D_003B5CA0
 
 #endif

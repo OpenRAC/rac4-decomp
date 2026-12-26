@@ -8,23 +8,23 @@ typedef struct {
     u8 f4;
     s32 f8;
     s32 fC;
-    char f10[0x10];
+    char name[0x10];
     s32 f20;
     s32 f24;
     s32 f28;
-} Type1;
+} LobbySlot;
 
 extern char *libc_strcpy(char *, char *);
-extern Type1 mp_lobby_slots[];
+extern LobbySlot mp_lobby_slots[];
 extern u8 mp_lobby_dropped_names[][0xF];
 s32 mp_lobby_reply_tries[1] = {4};
 
-static __inline__ void reset_slot(Type1 *p) {
+static __inline__ void reset_slot(LobbySlot *p) {
     p->f0 = -1;
     p->f4 = 0;
     p->f8 = 0;
     p->fC = -1;
-    p->f10[0] = 0;
+    p->name[0] = 0;
     p->f20 = 0;
     p->f24 = -1;
     p->f28 = mp_lobby_reply_tries[0];
@@ -48,7 +48,7 @@ s32 mp_lobby_drop_player(s32 player_id) {
     if (found != result) {
         for (j = 0; j < 5; j++) {
             if (mp_lobby_dropped_names[j][0] == 0) {
-                libc_strcpy((char *)mp_lobby_dropped_names[j], mp_lobby_slots[found].f10);
+                libc_strcpy((char *)mp_lobby_dropped_names[j], mp_lobby_slots[found].name);
                 break;
             }
         }

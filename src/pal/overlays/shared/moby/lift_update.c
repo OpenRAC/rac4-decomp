@@ -46,34 +46,34 @@ typedef struct {
 
 extern Cuboid *level_cuboids;
 extern void lift_init(Moby *);
-extern void func_L05_003E45A8(Moby *);
-extern s32 func_L05_003E4678(Moby *);
+extern void lift_sync_linked_parts(Moby *);
+extern s32 lift_is_hero_on_wanted_side(Moby *);
 extern s32 func_L05_003E4730(Moby *);
-extern s32 func_L05_003E47B8(Moby *);
+extern s32 lift_has_player_on(Moby *);
 extern f32 lift_lowest_clear_height(Moby *, f32);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern f32 math_sin(f32);
-extern s32 func_00454480(s32, s32, f32);
+extern s32 color_mix_pal(s32, s32, f32);
 extern Sound *sound_from_handle(s16);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern s32 func_004E2EF0(s32, s32, Moby *);
+extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void sound_stop_by_index(s32, Moby *);
-extern void func_L01_0059DF50(void *, vu0_q, vu0_q *, vu0_q *);
+extern void joint_set_turn_between_angles(void *, vu0_q, vu0_q *, vu0_q *);
 
 static __inline__ void start_sound(Moby *moby) {
     if (moby->class_id == 0x2607) {
-        func_004E2EF0(0, 0, moby);
+        sound_play_moby_pal(0, 0, moby);
     } else if (moby->class_id == 0x2450) {
-        func_004E2EF0(1, 0, moby);
+        sound_play_moby_pal(1, 0, moby);
     }
 }
 
 static __inline__ void stop_sound(Moby *moby) {
     if (moby->class_id == 0x2607) {
-        func_004E2EF0(2, 0, moby);
+        sound_play_moby_pal(2, 0, moby);
     } else if (moby->class_id == 0x2450) {
-        func_004E2EF0(2, 0, moby);
+        sound_play_moby_pal(2, 0, moby);
     }
 }
 
@@ -113,8 +113,8 @@ void lift_update(Moby *moby) {
         lift_init(moby);
     }
     vars = moby->vars;
-    vars->pulse_angle = func_00454328(vars->pulse_angle, 0.06283186f);
-    moby->color = func_00454480(0x80A0A0A0, 0x80404040, fabs_asm(math_sin(vars->pulse_angle)));
+    vars->pulse_angle = angle_add_pal(vars->pulse_angle, 0.06283186f);
+    moby->color = color_mix_pal(0x80A0A0A0, 0x80404040, fabs_asm(math_sin(vars->pulse_angle)));
     old = moby->position;
     turn[0] = moby->rotation;
     switch (moby->call_state) {
@@ -129,7 +129,7 @@ void lift_update(Moby *moby) {
             }
             moby->call_state = 2;
         } else {
-            s32 open = func_L05_003E4678(moby);
+            s32 open = lift_is_hero_on_wanted_side(moby);
 
             if (vars->go_up != open) {
                 vars->go_up = open;
@@ -143,7 +143,7 @@ void lift_update(Moby *moby) {
         break;
     case 2:
         if ((vars->go_up == 0 && moby->state == 1) || (vars->go_up == 1 && moby->state == 3)) {
-            if (!func_L05_003E47B8(moby)) {
+            if (!lift_has_player_on(moby)) {
                 moby->call_state = 1;
             }
         }
@@ -166,7 +166,7 @@ void lift_update(Moby *moby) {
                 moby->position = vu0_set_z(moby->position, vu0_float_x(end));
                 func_00474368(moby, 3, -1);
             }
-            func_L05_003E45A8(moby);
+            lift_sync_linked_parts(moby);
         }
         break;
     case 3:
@@ -185,16 +185,16 @@ void lift_update(Moby *moby) {
                 moby->position = vu0_set_z(moby->position, vu0_float_x(end));
                 func_00474368(moby, 1, -1);
             }
-            func_L05_003E45A8(moby);
+            lift_sync_linked_parts(moby);
         }
         break;
     }
     if (moby->state == 2 || moby->state == 4) {
         if (!sound_alive(moby, vars->sound_handle)) {
             if (moby->class_id == 0x2607) {
-                vars->sound_handle = func_004E2EF0(1, 4, moby);
+                vars->sound_handle = sound_play_moby_pal(1, 4, moby);
             } else if (moby->class_id == 0x2450) {
-                vars->sound_handle = func_004E2EF0(0, 4, moby);
+                vars->sound_handle = sound_play_moby_pal(0, 4, moby);
             }
         }
         func_L05_003E4730(moby);
@@ -207,5 +207,5 @@ void lift_update(Moby *moby) {
             vars->sound_handle = -1;
         }
     }
-    func_L01_0059DF50(vars->rider_state, vu0_sub_xyz(moby->position, old), &turn[0], &moby->rotation);
+    joint_set_turn_between_angles(vars->rider_state, vu0_sub_xyz(moby->position, old), &turn[0], &moby->rotation);
 }

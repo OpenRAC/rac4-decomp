@@ -13,7 +13,7 @@ typedef struct {
 extern s32 level_cuboids;
 extern s32 level_spheres;
 extern s32 level_cylinders;
-extern s32 func_00453EF0(s32, vu0_q *, vu0_q *);
+extern s32 view_contains_point(s32, vu0_q *, vu0_q *);
 extern s32 point_in_spline_xy(vu0_q, s32, s32);
 
 static __inline__ f32 square(vu0_q v) {
@@ -36,7 +36,7 @@ s32 shape_contains_point(NavShape *shape, vu0_q *point, vu0_q *local) {
     s32 shape_tables[4] = { 0, level_cuboids, level_spheres, level_cylinders };
 
     if (shape->kind < 4) {
-        s32 inside = func_00453EF0(shape_tables[shape->kind] + (shape->index << 7), point, local);
+        s32 inside = view_contains_point(shape_tables[shape->kind] + (shape->index << 7), point, local);
         vu0_q place;
 
         if (shape->kind == 1) {

@@ -2,13 +2,14 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void libc_assert_fail(char *file, s32 line, char *expr);
 extern void rt_rc4_init(void *arg0, void *arg1, s32 arg2);
 extern void ssl_derive_master_secret(void *arg0, void *arg1, void *arg2, void *arg3);
 extern void ssl_derive_keys(void *arg0);
-extern char D_00199DF8[];
-extern char D_00199E60[];
+extern char str_client_msg_c[];
+extern char ssl_client_assert_false_text[];
 
 /* Writes the change-cipher-spec record, derives the master secret and keys if not yet done, sets
    up the write cipher and returns the record length (6). */
@@ -30,7 +31,7 @@ s32 ssl_write_change_cipher_spec(u8 *link, u8 *buffer) {
     if ((u32)(temp_v1 - 3) < 2) {
         rt_rc4_init(link + 0x210, link + 0x130, 0x10);
     } else {
-        libc_assert_fail(D_00199DF8, 0x1D0, D_00199E60);
+        libc_assert_fail(str_client_msg_c, 0x1D0, ssl_client_assert_false_text);
     }
     *(s32 *)(link + 0x20) = 0;
     *(s32 *)(link + 0x24) = 0;

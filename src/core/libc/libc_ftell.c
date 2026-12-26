@@ -47,7 +47,7 @@ typedef struct {
 } FILE_;
 
 extern s32 libc_fflush(void *);
-extern void func_0011C6C0(u8 *);
+extern void libc_sinit(u8 *);
 extern s32 libc_impure_ptr_view[];
 
 long libc_ftell(FILE_ *fp) {
@@ -58,7 +58,7 @@ long libc_ftell(FILE_ *fp) {
     }
     do {
         if (*(s32 *)(fp->data + 0x38) == 0) {
-            func_0011C6C0(fp->data);
+            libc_sinit(fp->data);
         }
     } while (0);
     if (fp->seek == 0) {

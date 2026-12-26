@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern s32 func_L00_007647B0(s32 identifier);
+extern s32 mp_menu_play_sound(s32 identifier);
 
 /* Plays the sound that goes with a change from menu page `from` to page `to`; pairs not listed
    stay silent. */
@@ -45,6 +45,6 @@ void mp_menu_play_transition_sound(void *unused, s64 from, s64 to)
     else if (from == 29 && to == 16)
         sound_id = 77;
     if (sound_id != -1) {
-        func_L00_007647B0(sound_id);
+        mp_menu_play_sound(sound_id);
     }
 }

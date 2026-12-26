@@ -4,52 +4,52 @@
 
 typedef struct {
     s32 f0[8];
-} Type2;
+} Bignum;
 
 typedef struct {
     s32 f0;
     s32 f4;
     s32 (*f8)(s32, unsigned char *, s32, s32, u32, s32);
-} Type4;
+} RsaPaddingMethod;
 
 typedef struct {
     s32 f0;
-    Type2 f4;
+    Bignum f4;
     u8 pad[0x48 - 0x24];
     s32 f48;
     s32 f4C;
     s32 f50;
     s32 f54;
-    Type4 *f58;
-} Type3;
+    RsaPaddingMethod *f58;
+} RsaKey;
 
 typedef struct {
     s32 f0;
     s32 f4;
-    Type3 *f8;
-} Type5;
+    RsaKey *f8;
+} RsaContext;
 
 typedef struct {
     u8 pad[0x10C];
     s32 f10C;
-} Type6;
+} BignumContext;
 
-extern void func_00538180(Type2 *);
-extern s32 bn_num_bits(Type2 *);
+extern void func_00538180(Bignum *);
+extern s32 bn_num_bits(Bignum *);
 extern void bn_free(void *);
-extern Type6 *bn_ctx_new(void);
-extern void bn_ctx_free(Type6 *);
+extern BignumContext *bn_ctx_new(void);
+extern void bn_ctx_free(BignumContext *);
 extern void *bn_bin2bn(unsigned char *s, int len, void *ret);
-extern s32 func_L00_005386D0(Type2 *, unsigned char *);
-extern s32 bn_mod_exp_dispatch(s32, Type2 *, Type2 *, s32, s32, Type6 *);
+extern s32 BN_bn2bin(Bignum *, unsigned char *);
+extern s32 bn_mod_exp_dispatch(s32, Bignum *, Bignum *, s32, s32, BignumContext *);
 
 /* RSA mode 3: pads the input, raises it to the public exponent and writes a full-width,
    zero-filled block. Returns 0 on success. */
-s32 rsa_method_public_encrypt(Type5 *ctx, s32 command, unsigned char *out, s32 *out_len, u32 capacity, s32 input, u32 input_len, s32 options) {
-    Type2 a;
-    Type2 b;
-    Type3 *key;
-    Type6 *bn_ctx = NULL;
+s32 rsa_method_public_encrypt(RsaContext *ctx, s32 command, unsigned char *out, s32 *out_len, u32 capacity, s32 input, u32 input_len, s32 options) {
+    Bignum a;
+    Bignum b;
+    RsaKey *key;
+    BignumContext *bn_ctx = NULL;
     s32 size;
     s32 i;
     s32 j;
@@ -77,7 +77,7 @@ s32 rsa_method_public_encrypt(Type5 *ctx, s32 command, unsigned char *out, s32 *
     if (ret != 0) goto end;
     i = (bn_num_bits(&b) + 7) / 8;
     j = size - i;
-    func_L00_005386D0(&b, out + j);
+    BN_bn2bin(&b, out + j);
     if (size < i) goto end;
     for (k = 0; k < size - i; k++) {
         out[k] = 0;

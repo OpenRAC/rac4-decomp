@@ -20,7 +20,7 @@ typedef struct {
     u32 flags;
 } List;
 
-extern void func_004A1310(List *);
+extern void ui_list_select_next(List *);
 
 /* Selects a row, clamped to the row count, marking the old and new rows for redraw, then
    validates the selection. */
@@ -44,7 +44,7 @@ void ui_list_set_selected(List *list, s32 index)
         }
         if (list->selected >= 0 && list->validate != 0 &&
             list->validate(list->selected) == 0) {
-            func_004A1310(list);
+            ui_list_select_next(list);
         }
     }
 }

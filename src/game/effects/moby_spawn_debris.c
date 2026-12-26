@@ -51,7 +51,7 @@ struct Moby {
     u8 pad55[0x70 - 0x55];
     f32 scale;
     u8 pad74[0x98 - 0x74];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xA8 - 0x9C];
     void (*update)(void);
     DropVars *vars;
@@ -60,18 +60,18 @@ struct Moby {
     Vec rot;
 };
 
-extern void func_0046C1D8(Moby *, s32 *, s32 *);
+extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern s32 moby_has_bangle(Moby *, s32);
 extern Moby *moby_spawn(s32, s32);
-extern void func_0047B9B8(Moby *, Moby *);
-extern void func_00470870(Moby *);
+extern void moby_copy_placement(Moby *, Moby *);
+extern void moby_recenter_bounds(Moby *);
 extern f32 math_sin(f32);
-extern void func_004726D8(vu0_q *, f32, f32);
-extern void func_0043DF10(Moby *, s32, s32, vu0_q *, vu0_q *, f32, s32, s32, s32);
+extern void vector_random_in_shell(vu0_q *, f32, f32);
+extern void debris_moby_init_vars(Moby *, s32, s32, vu0_q *, vu0_q *, f32, s32, s32, s32);
 extern void func_004144E0(void);
 extern u8 moby_class_slot[];
 extern MobyClass *extra_class_data[];
-extern s32 D_0022145C;
+extern s32 joint_pool_free_count;
 
 static __inline__ void euler_rows(Moby *moby) {
     f32 *angle = &moby->rot.a.x;
@@ -117,7 +117,7 @@ Moby *moby_spawn_debris(Moby *parent, s32 kind, s32 class_id, s32 part, vu0_q po
 
     held.q = *rot;
     if (class_id != 0xCDB && (u32)(kind - 1) < 2) {
-        func_0046C1D8(parent, &parts, &shown);
+        moby_get_bangle_mask(parent, &parts, &shown);
         if (((parts >> part) ^ 1) & 1) {
             return 0;
         }
@@ -126,11 +126,11 @@ Moby *moby_spawn_debris(Moby *parent, s32 kind, s32 class_id, s32 part, vu0_q po
         }
     }
     moby = 0;
-    if (extra_class_data[moby_class_slot[class_id]]->count < D_0022145C) {
+    if (extra_class_data[moby_class_slot[class_id]]->count < joint_pool_free_count) {
         moby = moby_spawn(class_id, size);
     }
     if (moby != 0) {
-        func_0047B9B8(moby, parent);
+        moby_copy_placement(moby, parent);
         moby->pos = pos;
         moby->f30 = 0xFF;
         moby->rot = *angles;
@@ -138,7 +138,7 @@ Moby *moby_spawn_debris(Moby *parent, s32 kind, s32 class_id, s32 part, vu0_q po
         if (parent != 0) {
             moby->scale = moby->cls->scale * (parent->scale / parent->cls->scale);
         }
-        func_00470870(moby);
+        moby_recenter_bounds(moby);
         {
             u32 flags = moby->flags & 0xABDB;
 
@@ -153,10 +153,10 @@ Moby *moby_spawn_debris(Moby *parent, s32 kind, s32 class_id, s32 part, vu0_q po
                 }
             }
         }
-        moby->f98 = 0;
+        moby->collision = 0;
         moby->vars->owner = parent;
         sine = math_sin(spin_speed * 0.017453292f * 0.016666668f * 0.5f);
-        func_004726D8(&spin, sine, sine);
+        vector_random_in_shell(&spin, sine, sine);
         spin = vu0_set_w(spin, vu0_w_float(sqrt_asm(1.0f - sine * sine)));
         if (kind == 1) {
             if (parent != 0) {
@@ -167,7 +167,7 @@ Moby *moby_spawn_debris(Moby *parent, s32 kind, s32 class_id, s32 part, vu0_q po
             moby->f48 = 0;
             moby->f4C = 0;
         }
-        func_0043DF10(moby, kind, part, &velocity, &spin, gravity, sound, life, extra);
+        debris_moby_init_vars(moby, kind, part, &velocity, &spin, gravity, sound, life, extra);
         moby->update = func_004144E0;
         moby->flags &= 0xFFFD;
     }

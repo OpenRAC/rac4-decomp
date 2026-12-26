@@ -6,10 +6,10 @@
 extern void *crypto_malloc(s32);
 extern void crypto_free(void *);
 extern void *evp_md_ctx_new(void);
-extern s32 func_L00_00519490(void *, s32);
+extern s32 evp_digest_init(void *, s32);
 extern void evp_digest_update(void *, void *, s32);
 extern void evp_digest_final(void *, s32, s32);
-extern void func_L00_0051A7B8(void *);
+extern void evp_md_ctx_free(void *);
 /* Encodes an object with `i2d` into a temporary buffer, then digests it and finishes into the
    given output. Returns 1 when the digest started, else 0. */
 s32 asn1_i2d_to_stream(s32 (*i2d)(s32, void **), s32 digest, s32 object, s32 output, s32 output_length) {
@@ -31,7 +31,7 @@ s32 asn1_i2d_to_stream(s32 (*i2d)(s32, void **), s32 digest, s32 object, s32 out
         }
         cursor = buffer;
         i2d(object, &cursor);
-        if (func_L00_00519490(context, digest) != 0) {
+        if (evp_digest_init(context, digest) != 0) {
             ret = 1;
             evp_digest_update(context, buffer, size);
             evp_digest_final(context, output, output_length);
@@ -42,7 +42,7 @@ s32 asn1_i2d_to_stream(s32 (*i2d)(s32, void **), s32 digest, s32 object, s32 out
     }
 close:
     if (context != 0) {
-        func_L00_0051A7B8(context);
+        evp_md_ctx_free(context);
     }
     return ret;
 }

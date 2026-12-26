@@ -4,21 +4,21 @@
 #include "names/resident_data.h"
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 time_limit;
+    s32 start_time;
     u8 pad8[0x4CC - 0x8];
-    f32 f4CC[10];
+    f32 player_scores[10];
     u8 pad4F4[0x64C - 0x4F4];
     u8 f64C[10];
-} GameState547670;
+} MatchStats;
 
 typedef struct {
     u8 pad0[0xFA];
-    u8 fFA[10];
-    u8 f104[10];
+    u8 player_teams[10];
+    u8 player_slots[10];
     u8 pad10E[0x1A9 - 0x10E];
-    u8 f1A9;
-} Lobby547670;
+    u8 game_mode;
+} MatchSetup;
 
 typedef struct {
     u8 pad0[0x19];
@@ -30,7 +30,7 @@ typedef struct {
     s8 f22;
     u8 pad23[0xF];
     s8 f32;
-} Rules547670;
+} MatchRules;
 
 typedef struct {
     u8 f0;
@@ -48,31 +48,31 @@ typedef struct {
     s32 f2F14;
 } Player547670;
 
-extern GameState547670 match_stats;
-extern Lobby547670 *match_setup;
-extern Rules547670 *match_rules;
+extern MatchStats match_stats;
+extern MatchSetup *match_setup;
+extern MatchRules *match_rules;
 extern s32 level_game_time[];
 extern Extra547670 D_00172960;
 extern Player547670 *hero_list[];
 
-extern void func_00496FE0(s32);
-extern void func_00496FC0(s32, s32);
+extern void ui_ranked_list_set_time_left_forward(s32);
+extern void ui_ranked_list_set_score_forward(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00512748(Player547670 *);
 
 /* Sends the match overlays the time left and the current score of each team or player for the
    mode in force. */
 void match_hud_update(void) {
-    u8 mode = match_setup->f1A9;
+    u8 mode = match_setup->game_mode;
 
-    if (match_stats.f0 == -1) {
-        func_00496FE0(-1);
+    if (match_stats.time_limit == -1) {
+        ui_ranked_list_set_time_left_forward(-1);
     } else {
-        s32 time_left = match_stats.f0 - (level_game_time[0] - match_stats.f4);
+        s32 time_left = match_stats.time_limit - (level_game_time[0] - match_stats.start_time);
         if (time_left < 0) {
             time_left = 0;
         }
-        func_00496FE0(time_left);
+        ui_ranked_list_set_time_left_forward(time_left);
     }
 
     if (match_rules->f1D != 0 || mode == 3) {
@@ -82,18 +82,18 @@ void match_hud_update(void) {
                 f32 sum = 0.0f;
                 s32 j;
                 for (j = 0; j < 10; j++) {
-                    if ((match_setup->f104[j] != 0xFF && match_setup->fFA[j] == i) ||
+                    if ((match_setup->player_slots[j] != 0xFF && match_setup->player_teams[j] == i) ||
                         (D_00172960.items[j].f0 != 0 && D_00172960.teams[j] == i)) {
-                        sum += match_stats.f4CC[j];
+                        sum += match_stats.player_scores[j];
                     }
                 }
-                func_00496FC0(i, (s32)sum);
+                ui_ranked_list_set_score_forward(i, (s32)sum);
             }
         } else {
             s32 i;
             for (i = 0; i < 10; i++) {
-                if (match_setup->f104[i] != 0xFF && hero_list[i] != NULL) {
-                    func_00496FC0(hero_list[i]->f2F14, (s32)match_stats.f4CC[i]);
+                if (match_setup->player_slots[i] != 0xFF && hero_list[i] != NULL) {
+                    ui_ranked_list_set_score_forward(hero_list[i]->f2F14, (s32)match_stats.player_scores[i]);
                 }
             }
         }
@@ -104,25 +104,25 @@ void match_hud_update(void) {
                 s32 sum = 0;
                 s32 j;
                 for (j = 0; j < 10; j++) {
-                    if ((match_setup->f104[j] != 0xFF && match_setup->fFA[j] == i) ||
+                    if ((match_setup->player_slots[j] != 0xFF && match_setup->player_teams[j] == i) ||
                         (D_00172960.items[j].f0 != 0 && D_00172960.teams[j] == i)) {
                         sum += match_get_player_score(j);
                     }
                 }
-                func_00496FC0(i, sum);
+                ui_ranked_list_set_score_forward(i, sum);
             }
         } else {
             s32 i;
             for (i = 0; i < 10; i++) {
-                if (match_setup->f104[i] != 0xFF && hero_list[i] != NULL) {
-                    func_00496FC0(func_00512748(hero_list[i]), match_get_player_score(i));
+                if (match_setup->player_slots[i] != 0xFF && hero_list[i] != NULL) {
+                    ui_ranked_list_set_score_forward(func_00512748(hero_list[i]), match_get_player_score(i));
                 }
             }
         }
     } else if (match_rules->f1A != 0 || mode == 1) {
         s32 i;
         for (i = 0; i < 10; i++) {
-            func_00496FC0(i, match_stats.f64C[i]);
+            ui_ranked_list_set_score_forward(i, match_stats.f64C[i]);
         }
     }
 }

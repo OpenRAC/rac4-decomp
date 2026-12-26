@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 extern void func_0055CD48(u8 *object);
 extern void *func_L00_005DEBD0(s32, s32, s32);
-extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
-extern u8 *D_222B14;
+extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
+extern u8 *moby_array_short;
 extern u8 *D_222B2C;
 
 /* Rebuilds the list in the moby's vars (at +0x6C, count at +0xEC) from every moby in the range
@@ -18,7 +20,7 @@ void func_L05_004DD368(u8 *moby) {
     vars = *(u8 **)(moby + 0xAC);
     *(s32 *)(vars + 0xEC) = 0;
     list = (u8 **)(vars + 0x6C);
-    for (other = D_222B14; other < D_222B2C; other += 0x100) {
+    for (other = moby_array_short; other < D_222B2C; other += 0x100) {
         class_table = func_L00_005DEBD0(*(s16 *)(other + 0xBC), 0xC, 0x28);
         if (class_table != 0 && (*(s32 (**)(u8 *))((u8 *)class_table + 0x20))(other) != 0) {
             count = *(s32 *)(vars + 0xEC);
@@ -27,5 +29,5 @@ void func_L05_004DD368(u8 *moby) {
         }
     }
     func_0055CD48(moby);
-    func_L01_00591BD8(moby, 1, -1);
+    moby_set_state_level(moby, 1, -1);
 }

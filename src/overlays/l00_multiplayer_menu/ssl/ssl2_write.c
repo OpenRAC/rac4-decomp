@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
@@ -35,8 +36,8 @@ struct Ssl {
 
 extern s32 SSL_state(Ssl *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern void func_L00_00501F20(Ssl *);
-extern s32 *func_0011A1A0(void);
+extern void ssl2_return_error(Ssl *);
+extern s32 *libc_errno_ptr(void);
 extern s32 do_ssl_write(Ssl *, s32, s32);
 
 /* Writes application data over an SSL 2 connection, running the handshake first if it has not
@@ -64,12 +65,12 @@ s32 ssl2_write(Ssl *ssl, s32 buf, s32 len)
         }
     }
     if (ssl->fD4 != 0) {
-        func_L00_00501F20(ssl);
+        ssl2_return_error(ssl);
         if (ssl->fD4 != 0) {
             return -1;
         }
     }
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
     ssl->f18 = 1;
     if (len <= 0) {
         return len;

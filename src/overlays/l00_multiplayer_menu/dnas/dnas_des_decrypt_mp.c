@@ -5,7 +5,7 @@
    Returns 0 or -1. */
 s32 dnas_des_decrypt_mp(void *a, const void *b, u32 c, u32 d) {
     Request *h;
-    if (func_L00_0055A270(b, &h) != 0 || func_L00_0055A770(h, a, c, d) != 0) {
+    if (dnas_init_des_decrypt_mp(b, &h) != 0 || dnas_decrypt_blocks_mp(h, a, c, d) != 0) {
         return -1;
     }
     return dnas_finish_decrypt_mp(h) == 0 ? 0 : -1;

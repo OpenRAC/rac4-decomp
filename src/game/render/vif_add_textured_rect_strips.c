@@ -3,8 +3,9 @@
 #include "stack_args.h"
 #include "pal/command_buffer.h"
 #include "names/game.h"
-extern char D_00003EB0[];
-extern char D_00003E90[];
+#include "names/resident_data.h"
+extern char rect_strip_vu1_entry[];
+extern char vu1_rect_program_entry[];
 
 void vif_add_textured_rect_strips(PalCommandCursor *p, int *count, int a, int b, int c, int d, int e, int f, int g, int h, int i) STACK_ARGS;
 
@@ -26,13 +27,13 @@ void vif_add_textured_rect_strips(PalCommandCursor *cursor, int *packet_count, i
     *cursor->words++ = y0;
     *cursor->words++ = z;
     *cursor->words++ = width / strips;
-    *cursor->words++ = ((int)D_00003EB0 >> 3) | 0x14000000;
+    *cursor->words++ = ((int)rect_strip_vu1_entry >> 3) | 0x14000000;
     *packet_count += 10;
     *cursor->words++ = *packet_count | 0x64018000;
     *cursor->words++ = 0x8001;
     *cursor->words++ = 0x10000000;
     *cursor->words++ = *packet_count | 0x72028000;
     *cursor->words++ = 0x3f0e;
-    *cursor->words++ = ((int)D_00003E90 >> 3) | 0x14000000;
+    *cursor->words++ = ((int)vu1_rect_program_entry >> 3) | 0x14000000;
     *packet_count += 2;
 }

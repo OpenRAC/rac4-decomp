@@ -2,9 +2,10 @@
 /* C adapted from OpenRAC/rac3-decomp func_L39_004F6420. */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-extern signed char D_003CCEB0[16];
-extern u32 D_003CC6B0[8][64];
+extern signed char des_key_shift_flags[16];
+extern u32 des_key_schedule_tables[8][64];
 
 #define PERM_OP(a,b,t,n,m) ((t)=((((a)>>(n))^(b))&(m)),\
 	(b)^=(t),\
@@ -34,21 +35,21 @@ void des_set_key_schedule(void *schedule, void *key)
     c &= 0x0fffffffL;
 
     for (i = 0; i < 16; i++) {
-        if (D_003CCEB0[i]) {
+        if (des_key_shift_flags[i]) {
             c = ((c >> 2) | (c << 26)); d = ((d >> 2) | (d << 26));
         } else {
             c = ((c >> 1) | (c << 27)); d = ((d >> 1) | (d << 27));
         }
         c &= 0x0fffffff;
         d &= 0x0fffffff;
-        s = D_003CC6B0[0][(c) & 0x3f] |
-            D_003CC6B0[1][((c >> 6) & 0x03) | ((c >> 7) & 0x3c)] |
-            D_003CC6B0[2][((c >> 13) & 0x0f) | ((c >> 14) & 0x30)] |
-            D_003CC6B0[3][((c >> 20) & 0x01) | ((c >> 21) & 0x06) | ((c >> 22) & 0x38)];
-        t = D_003CC6B0[4][(d) & 0x3f] |
-            D_003CC6B0[5][((d >> 7) & 0x03) | ((d >> 8) & 0x3c)] |
-            D_003CC6B0[6][(d >> 15) & 0x3f] |
-            D_003CC6B0[7][((d >> 21) & 0x0f) | ((d >> 22) & 0x30)];
+        s = des_key_schedule_tables[0][(c) & 0x3f] |
+            des_key_schedule_tables[1][((c >> 6) & 0x03) | ((c >> 7) & 0x3c)] |
+            des_key_schedule_tables[2][((c >> 13) & 0x0f) | ((c >> 14) & 0x30)] |
+            des_key_schedule_tables[3][((c >> 20) & 0x01) | ((c >> 21) & 0x06) | ((c >> 22) & 0x38)];
+        t = des_key_schedule_tables[4][(d) & 0x3f] |
+            des_key_schedule_tables[5][((d >> 7) & 0x03) | ((d >> 8) & 0x3c)] |
+            des_key_schedule_tables[6][(d >> 15) & 0x3f] |
+            des_key_schedule_tables[7][((d >> 21) & 0x0f) | ((d >> 22) & 0x30)];
         *(k++) = (t << 16) | (s & 0x0000ffff);
         s = (s >> 16) | (t & 0xffff0000);
         s = (s << 4) | (s >> 28);

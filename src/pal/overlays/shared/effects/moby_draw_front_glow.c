@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -11,7 +12,7 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222C28;
-extern void func_00451130(void *, vu0_q *, s32, u32, u32, u32, u32, s32, s32, f32, f32);
+extern void draw_screen_warp_disc(void *, vu0_q *, s32, u32, u32, u32, u32, s32, s32, f32, f32);
 
 /* A row made longer by the x lane of another vector in x, y and z. */
 static __inline__ vu0_q add_x_xyz(vu0_q v, vu0_q x) {
@@ -42,5 +43,5 @@ void moby_draw_front_glow(Moby *moby, f32 grow) {
     vu0_q matrix[4];
 
     glow_matrix(matrix, moby->rows, &moby->pos, grow);
-    func_00451130(&D_00222C28, matrix, 0x20, 0x808080, 0x7F808080, 0x80808080, 0x80808080, 0x4D, -1, grow * 0.5f + 0.25f, 0.0f);
+    draw_screen_warp_disc(&D_00222C28, matrix, 0x20, 0x808080, 0x7F808080, 0x80808080, 0x80808080, 0x4D, -1, grow * 0.5f + 0.25f, 0.0f);
 }

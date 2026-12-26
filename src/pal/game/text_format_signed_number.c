@@ -2,14 +2,16 @@
 #include "vu0.h"
 #include "names/pal/core.h"
 #include "names/pal/game.h"
+#include "names/pal/game_data.h"
+#include "names/pal/resident_data.h"
 
-extern u8 D_00171E75[];
+extern u8 language_setting[];
 extern char D_0021F5E8[];
 extern char D_0021F5F0[];
-extern char D_0021F600[];
-extern char D_0021F610[];
+extern char text_signed_thousands_format[];
+extern char text_signed_millions_format[];
 extern char D_0021F620[];
-extern char D_003D12A0[];
+extern char signed_number_billions_format[];
 extern char D_003D12B8[];
 extern s32 libc_sprintf(char *, const char *, ...);
 
@@ -26,20 +28,20 @@ void text_format_signed_number(char *buf, s32 value, s32 show_plus) {
     if (value < 1000) {
         libc_sprintf(buf, D_0021F5E8, sign, value);
     } else if (value < 1000000) {
-        if (D_00171E75[0] == 4) {
+        if (language_setting[0] == 4) {
             libc_sprintf(buf, D_0021F5F0, sign, value / 1000, value % 1000);
         } else {
-            libc_sprintf(buf, D_0021F600, sign, value / 1000, value % 1000);
+            libc_sprintf(buf, text_signed_thousands_format, sign, value / 1000, value % 1000);
         }
     } else if (value < 1000000000) {
-        if (D_00171E75[0] == 4) {
-            libc_sprintf(buf, D_0021F610, sign, value / 1000000, value % 1000000 / 1000, value % 1000);
+        if (language_setting[0] == 4) {
+            libc_sprintf(buf, text_signed_millions_format, sign, value / 1000000, value % 1000000 / 1000, value % 1000);
         } else {
             libc_sprintf(buf, D_0021F620, sign, value / 1000000, value % 1000000 / 1000, value % 1000);
         }
     } else {
-        if (D_00171E75[0] == 4) {
-            libc_sprintf(buf, D_003D12A0, sign, value / 1000000000, value % 1000000000 / 1000000,
+        if (language_setting[0] == 4) {
+            libc_sprintf(buf, signed_number_billions_format, sign, value / 1000000000, value % 1000000000 / 1000000,
                           value % 1000000 / 1000, value % 1000);
         } else {
             libc_sprintf(buf, D_003D12B8, sign, value / 1000000000, value % 1000000000 / 1000000,

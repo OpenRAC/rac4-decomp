@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -28,25 +29,25 @@ typedef struct {
     u8 pad32[0x67 - 0x32];
     u8 x67;
     u8 pad68[0x70 - 0x68];
-    f32 x70;
+    f32 scale;
     u8 pad74[0xAC - 0x74];
     Vars *vars;
     u8 padB0[0xF0 - 0xB0];
     f32 xF0;
-    f32 xF4;
+    f32 pitch;
 } Moby;
 
 extern Colors D_00220CB0;
-extern vu0_q D_L01_00242380;
+extern vu0_q coll_normal_l01;
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern s32 color_swap_channels(s32, s32);
 extern s32 particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 extern f32 angle_add(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern vu0_q func_004FE0E0(vu0_q, vu0_q);
+extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern vu0_q func_L01_0059F500(Moby *, vu0_q, f32);
-extern s32 func_L00_006953D8(vu0_q, f32);
+extern s32 vector_any_component_below(vu0_q, f32);
 extern void moby_delete(Moby *);
 extern s32 timer_tick_short(s16 *);
 
@@ -96,25 +97,25 @@ void debris_update(Moby *moby) {
         }
     }
     moby->xF0 = angle_add(moby->xF0, pvars->spin_x);
-    moby->xF4 = angle_add(moby->xF4, pvars->spin_y);
+    moby->pitch = angle_add(moby->pitch, pvars->spin_y);
     if (pvars->collides != 0) {
         vu0_q old = moby->position;
         vec_add(&moby->position, &moby->position, &pvars->velocity);
         if (coll_test_line(&old, &moby->position, 0x1000, moby, 0)) {
-            pvars->velocity = func_004FE0E0(pvars->velocity, D_L01_00242380);
+            pvars->velocity = vector_reflect_off_plane(pvars->velocity, coll_normal_l01);
             pvars->velocity = vu0_resize_at(&pvars->velocity, length_of(pvars->velocity) * 0.8f);
         }
     } else {
         moby->position = add_to(pvars->velocity, moby->position);
     }
     pvars->velocity = func_L01_0059F500(moby, pvars->velocity, 0.0040555559f);
-    if (func_L00_006953D8(moby->position, 0.0f)) {
+    if (vector_any_component_below(moby->position, 0.0f)) {
         moby_delete(moby);
         return;
     }
     fade_frames = pvars->lifetime / 4;
     if (pvars->frames_left < fade_frames) {
-        moby->x70 = pvars->base_scale * (f32)pvars->frames_left / (f32)fade_frames;
+        moby->scale = pvars->base_scale * (f32)pvars->frames_left / (f32)fade_frames;
     }
     if (timer_tick_short(&pvars->frames_left) || moby->x31 == 0) {
         moby_delete(moby);

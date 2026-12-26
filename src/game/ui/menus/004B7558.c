@@ -1,24 +1,25 @@
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
-/* Stores func_004A0208's result at offset 0xC of the 0x1F8-byte slot of D_3098F0 for the current owner and calls func_0047F568 with category 9. */
-extern void func_0047F568(s32, s32, s32, s32, s32);
-extern s32 func_004A0208(s32 arg0);
+/* Stores `ui_list_get_selection`'s result at offset 0xC of the 0x1F8-byte slot of `pause_menu_states_short` for the current owner and calls `game_state_request` with category 9. */
+extern void game_state_request(s32, s32, s32, s32, s32);
+extern s32 ui_list_get_selection(s32 arg0);
 extern s32 gui_context_current(void);
 typedef struct {
     s32 f0;
     s32 f4;
     s32 f8;
-    s32 fC;
+    s32 fourth_page_selection;
     s8 pad[0x1F8 - 16];
-} Slot;
-extern Slot D_3098F0[];
+} PauseMenuState;
+extern PauseMenuState pause_menu_states_short[];
 
-/* Stores the value from func_004A0208 in the +0xC word of the current player's menu record and
-   calls func_0047F568 with 9, 1, 0, 0, 0. */
+/* Stores the value from `ui_list_get_selection` in the +0xC word of the current player's menu record and
+   calls `game_state_request` with 9, 1, 0, 0, 0. */
 void func_004B7558(void) {
     s32 player = gui_context_current();
-    s32 value = func_004A0208(player);
-    D_3098F0[player].fC = value;
-    func_0047F568(9, 1, 0, 0, 0);
+    s32 value = ui_list_get_selection(player);
+    pause_menu_states_short[player].fourth_page_selection = value;
+    game_state_request(9, 1, 0, 0, 0);
 }

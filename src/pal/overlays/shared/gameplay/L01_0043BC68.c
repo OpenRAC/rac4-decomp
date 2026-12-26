@@ -2,14 +2,15 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 extern f32 func_0046C940(u8 *);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 extern s32 moby_motion_move(u8 *, vu0_q, f32);
-extern s32 func_00481888(u8 *);
-extern s32 func_00472E70(s32, s32);
-extern s32 func_00481900(u8 *, s32, s32, s32, s32, s32, f32);
+extern s32 moby_mover_hold_position(u8 *);
+extern s32 rand_int_pal(s32, s32);
+extern s32 moby_start_action_pal(u8 *, s32, s32, s32, s32, s32, f32);
 
 /* Tells whether a point is more than limit above the ground. */
 static __inline__ s32 is_above(const vu0_q *pos, f32 ground, f32 limit) {
@@ -31,7 +32,7 @@ s32 func_L01_0043BC68(u8 *moby, s32 state) {
             s32 vf15;
 
             old = *(vu0_q *)(moby + 0x10);
-            angle = func_00454328(*(f32 *)(moby + 0xF8), 3.1415927f);
+            angle = angle_add_pal(*(f32 *)(moby + 0xF8), 3.1415927f);
             vu0_sin_cos(angle, sc, vf15);
             speed = vu0_set_xyz(speed, vu0_join(vu0_quad_floats(sc[1] * 0.20000002f, sc[0] * 0.20000002f), vu0_pair_const(0, 0)));
             moby_motion_move(moby, speed, *(f32 *)(moby + 0xF8));
@@ -43,11 +44,11 @@ s32 func_L01_0043BC68(u8 *moby, s32 state) {
             *(s32 *)(vars + 0x1AC) = 0;
             *(vu0_q *)(vars + 0x210) = 0;
         } else {
-            func_00481888(moby);
+            moby_mover_hold_position(moby);
         }
         break;
     case 4:
-        func_00481900(moby, func_00472E70(8, 10), 0, 0, 0, 0, 0.0f);
+        moby_start_action_pal(moby, rand_int_pal(8, 10), 0, 0, 0, 0, 0.0f);
         break;
     }
     return 1;

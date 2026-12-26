@@ -5,7 +5,7 @@
 typedef struct {
     s32 f0[3];
     u32 key[44];
-} Type1;
+} Rc6Cipher;
 
 /* Turn a word left and right by n bits. */
 #define ROTL(x, n) (((u32)(x) >> (32 - (n))) | ((x) << (n)))
@@ -29,7 +29,7 @@ typedef struct {
 
 /* Decrypts one block of four words from in to out with RC6 (20 rounds) and the key schedule of the state.
    The first and the last round stand without the do block. */
-s32 rc6_decrypt_block(Type1 *cipher, u32 *output, u32 *input) {
+s32 rc6_decrypt_block(Rc6Cipher *cipher, u32 *output, u32 *input) {
     u32 *key = cipher->key;
     s32 a, b, c, d;
     u32 t, u;

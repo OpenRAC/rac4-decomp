@@ -6,13 +6,13 @@
 
 typedef struct {
     u8 b[4];
-} Type1;
+} LoadFileVersion;
 
-extern s32 D_00164740[];
+extern s32 lf_bind_state[];
 extern u8 loadfile_rpc_client[];
-extern u8 D_001A9728[];
+extern u8 lf_server_version[];
 extern u8 loadfile_rpc_buffer[];
-extern s32 func_0012A538(void *, u32, s32);
+extern s32 sif_rpc_bind(void *, u32, s32);
 extern s32 sce_sif_call_rpc();
 
 /* Binds the IOP module loader RPC client (server 0x80000006) once, then reads and stores the
@@ -22,17 +22,17 @@ s32 lf_bind(void)
 {
     s32 i;
 
-    if (D_00164740[0] < 0) {
+    if (lf_bind_state[0] < 0) {
         for (;;) {
-            if (func_0012A538(loadfile_rpc_client, 0x80000006, 0) < 0) {
+            if (sif_rpc_bind(loadfile_rpc_client, 0x80000006, 0) < 0) {
                 return -1;
             }
             if (*(s32 *)(loadfile_rpc_client + 0x24) != 0) {
-                D_00164740[0] = 0;
+                lf_bind_state[0] = 0;
                 if (sce_sif_call_rpc(loadfile_rpc_client, 0xFF, 0, 0, 0, loadfile_rpc_buffer, 4, 0, 0) < 0) {
                     return 0xFFFEFFFF;
                 }
-                *(Type1 *)D_001A9728 = *(Type1 *)loadfile_rpc_buffer;
+                *(LoadFileVersion *)lf_server_version = *(LoadFileVersion *)loadfile_rpc_buffer;
                 return 0;
             }
             i = 0x100000;

@@ -11,8 +11,8 @@ typedef struct { u8 pad0[0x17C]; u8 *palette; } Effects;
 extern Effects D_00295418;
 extern s32 D_L08_002233D0;
 extern f32 rand_range(f32, f32);
-extern f32 func_00454328(f32, f32);
-extern u128 func_004FF8C0(void *, f32, f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern u128 vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *particle_spawn_trail(u128 *, u128 *, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern s32 sound_play_class_at(s32, s32, void *, u8 *, s32);
 
@@ -40,12 +40,12 @@ void func_L08_003E7C08(PalObject *object)
     }
     slot = D_002227A0 + (index << 7);
     for (i = 0x2C; i >= 0; i--) {
-        angleA = func_00454328(*(f32 *)(slot + 0x78), rand_range(-30.0f, 30.0f) * 0.017453292f);
-        angleB = func_00454328(*(f32 *)(slot + 0x74), rand_range(-10.0f, 45.0f) * 0.017453292f);
+        angleA = angle_add_pal(*(f32 *)(slot + 0x78), rand_range(-30.0f, 30.0f) * 0.017453292f);
+        angleB = angle_add_pal(*(f32 *)(slot + 0x74), rand_range(-10.0f, 45.0f) * 0.017453292f);
         minimum = 2.0f;
         scale = 1.0f;
         speed = 0.020000001f;
-        direction = func_004FF8C0(&D_L08_002233D0, rand_range(minimum, 7.0f) * speed, angleA, angleB);
+        direction = vector_from_angles_pal(&D_L08_002233D0, rand_range(minimum, 7.0f) * speed, angleA, angleB);
         multiplier = 5.0f;
         six = 6.0f;
         spawn = particle_spawn_trail((u128 *)(slot + 0x30), &direction, 0.025f, scale, 0.6f, scale,

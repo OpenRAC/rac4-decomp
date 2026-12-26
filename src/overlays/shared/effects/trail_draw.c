@@ -17,8 +17,8 @@ typedef struct {
     u8 pad2C[0x3C - 0x2C];
     s32 f3C;
     u8 pad40[4];
-    f32 f44;
-    f32 f48;
+    f32 max_fade_length;
+    f32 fade_fraction;
 } TrailStyle;
 
 typedef struct {
@@ -36,8 +36,8 @@ typedef struct {
     u8 pad1C[4];
     f32 total_length;
     f32 fade_length;
-    f32 f28;
-    f32 f2C;
+    f32 inverse_fade_length;
+    f32 inverse_body_length;
     vu0_q f30;
     vu0_q f40;
 } Trail;
@@ -53,9 +53,9 @@ typedef struct {
     u8 padC[4];
 } Strip;
 
-extern f32 func_L01_005599A8(Trail *);
-extern void func_L01_00559A58(Trail *, s32, f32, s32 *, f32 *);
-extern vu0_q func_L01_00559CD8(Trail *, vu0_q, vu0_q, f32);
+extern f32 trail_get_remaining_length(Trail *);
+extern void trail_get_point_style(Trail *, s32, f32, s32 *, f32 *);
+extern vu0_q trail_get_side_vector(Trail *, vu0_q, vu0_q, f32);
 extern void trail_write_corners(Trail *, s32, vu0_q, vu0_q);
 extern s32 trail_write_colors_uvs(Trail *, s32, s32, vu0_q *);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
@@ -140,20 +140,20 @@ void trail_draw(void *unused, Trail *trail) {
     }
     look = trail->look;
     count = 0;
-    total = func_L01_005599A8(trail);
+    total = trail_get_remaining_length(trail);
     along = 0.0f;
     trail->total_length = total;
     trail->fade_length = 0.0f;
     if (look->f3C != 0) {
-        trail->fade_length = total * look->f48;
-        trail->fade_length = trail->fade_length > look->f44 ? look->f44 : trail->fade_length;
+        trail->fade_length = total * look->fade_fraction;
+        trail->fade_length = trail->fade_length > look->max_fade_length ? look->max_fade_length : trail->fade_length;
     }
     if (trail->fade_length > 0.0f) {
-        trail->f28 = 1.0f / trail->fade_length;
-        trail->f2C = 1.0f / (trail->total_length - trail->fade_length);
+        trail->inverse_fade_length = 1.0f / trail->fade_length;
+        trail->inverse_body_length = 1.0f / (trail->total_length - trail->fade_length);
     } else {
-        trail->f28 = 0.0f;
-        trail->f2C = 1.0f / trail->total_length;
+        trail->inverse_fade_length = 0.0f;
+        trail->inverse_body_length = 1.0f / trail->total_length;
     }
     rate = look->scroll_rate;
     offset = rate > 0.0f ? trail->scroll - 7.0f : trail->scroll + 7.0f;
@@ -178,9 +178,9 @@ void trail_draw(void *unused, Trail *trail) {
     far = length(to);
     if (far > 0.01f) {
         direction = unit_of(to);
-        func_L01_00559A58(trail, -1, 0.0f, &color, &width);
+        trail_get_point_style(trail, -1, 0.0f, &color, &width);
         along += far;
-        put(&side, func_L01_00559CD8(trail, direction, trail->f30, width));
+        put(&side, trail_get_side_vector(trail, direction, trail->f30, width));
         trail_write_corners(trail, 0, trail->f30, side);
         count = trail_write_colors_uvs(trail, 0, color, uv);
         move = vu0_scale_xyz(read(&step), vu0_float_x(far));
@@ -188,7 +188,7 @@ void trail_draw(void *unused, Trail *trail) {
         uv[1] = vu0_add_xyz(uv[1], move);
     } else {
         direction = trail->f40;
-        side = func_L01_00559CD8(trail, direction, trail->f30, width);
+        side = trail_get_side_vector(trail, direction, trail->f30, width);
     }
     for (i = 1; i < trail->count; i++) {
         vu0_q before, now;
@@ -200,8 +200,8 @@ void trail_draw(void *unused, Trail *trail) {
         direction = vu0_scale_xyz(direction, vu0_float_x(1.0f / point->w));
         vu0_lerp_dead(direction, vu0_const_x(0x3F000000));
         before = side;
-        func_L01_00559A58(trail, index, along, &color, &width);
-        now = func_L01_00559CD8(trail, direction, *(vu0_q *)point, width);
+        trail_get_point_style(trail, index, along, &color, &width);
+        now = trail_get_side_vector(trail, direction, *(vu0_q *)point, width);
         if (turn_side(&side, now, &before) < 0.0f) {
             draw(look, count);
             if (count != 0) {
@@ -230,8 +230,8 @@ void trail_draw(void *unused, Trail *trail) {
         point = next;
     }
     if (trail->count >= 2) {
-        func_L01_00559A58(trail, index, along, &color, &width);
-        side = func_L01_00559CD8(trail, direction, *(vu0_q *)next, width);
+        trail_get_point_style(trail, index, along, &color, &width);
+        side = trail_get_side_vector(trail, direction, *(vu0_q *)next, width);
         trail_write_corners(trail, count, *(vu0_q *)next, side);
         count = trail_write_colors_uvs(trail, count, color, uv);
     }

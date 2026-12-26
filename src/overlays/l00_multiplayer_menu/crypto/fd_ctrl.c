@@ -2,16 +2,18 @@
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_00500680 (src/levels/39_multiplayer_menu/L39_005004F8.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 #include "names/core.h"
+#include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
-typedef struct S_00500510 {
+typedef struct DescriptorStream {
     s32 pad0[3];
     s32 f0C;
     s32 f10;
     s32 f14;
     s32 pad18;
     s32 f1C;
-} S_00500510;
+} DescriptorStream;
 
 typedef struct S_00500680 {
     char *name;
@@ -19,15 +21,15 @@ typedef struct S_00500680 {
     s32 flags;
 } S_00500680;
 
-s32 func_0012B740(s32, s32, s32);
+s32 file_lseek(s32, s32, s32);
 s32 sceOpen(char *, s32);
 void ERR_put_error(s32, s32, s32, s32, s32);
-extern char D_004B0140[] __attribute__((aligned(8)));
-extern char func_004B0158[] __attribute__((aligned(8)));
-extern char D_004B0170[] __attribute__((aligned(8)));
-extern char D_004B0180[] __attribute__((aligned(8)));
-extern char D_004B0190[] __attribute__((aligned(8)));
-extern char D_004B01B8[] __attribute__((aligned(8)));
+extern char str_sce_creat_sce_rdwr[] __attribute__((aligned(8)));
+extern char team_scoreboard_rebuild_if_changed[] __attribute__((aligned(8)));
+extern char str_sce_rdwr[] __attribute__((aligned(8)));
+extern char str_sce_wronly[] __attribute__((aligned(8)));
+extern char str_sce_creat_sce_trunc_sce_wronly[] __attribute__((aligned(8)));
+extern char str_sce_rdonly[] __attribute__((aligned(8)));
 
 /* Control function of the descriptor stream: seek and tell, set or get the descriptor, open a
    file by name with a mode built from the flags, and get or set the close flag. */
@@ -43,44 +45,44 @@ s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
     case 1:
         num = 0;
     case 128:
-        if (func_0012B740(p[7], num, 0) != num) {
+        if (file_lseek(p[7], num, 0) != num) {
             result = -1;
         }
         break;
     case 3:
     case 133:
-        result = func_0012B740(p[7], 0, 1);
+        result = file_lseek(p[7], 0, 1);
         break;
     case 108:
         if (num & 8) {
             if (num & 2) {
                 flags = 0x203;
-                __builtin_memcpy(mode_text, D_004B0140, 21);
+                __builtin_memcpy(mode_text, str_sce_creat_sce_rdwr, 21);
             } else {
                 flags = 0x202;
-                __builtin_memcpy(mode_text, func_004B0158, 23);
+                __builtin_memcpy(mode_text, team_scoreboard_rebuild_if_changed, 23);
             }
         } else if ((num & 6) == 6) {
             flags = 3;
-            __builtin_memcpy(mode_text, D_004B0170, 9);
+            __builtin_memcpy(mode_text, str_sce_rdwr, 9);
         } else if (num & 4) {
-            __builtin_memcpy(mode_text, D_004B0180, 11);
+            __builtin_memcpy(mode_text, str_sce_wronly, 11);
             flags = 0x602;
-            __builtin_memcpy(mode_text, D_004B0190, 35);
+            __builtin_memcpy(mode_text, str_sce_creat_sce_trunc_sce_wronly, 35);
         } else if (!(num & 2)) {
             ERR_put_error(0x20, 0x6E, 0x64, 0, 0);
             result = 0;
             break;
         } else {
             flags = 1;
-            __builtin_memcpy(mode_text, D_004B01B8, 11);
+            __builtin_memcpy(mode_text, str_sce_rdonly, 11);
         }
         open_args.flags = flags;
         open_args.name = (char *)ptr;
         open_args.desc = mode_text;
         goto do_open;
     case 104:
-        fd_free((S_00500510 *)p);
+        fd_free((DescriptorStream *)p);
         p[7] = *ptr;
         p[4] = (num & 1) ? 1 : 0;
         p[3] = 1;
@@ -99,7 +101,7 @@ s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
         open_args.name = ((S_00500680 *)ptr)->name;
         open_args.desc = ((S_00500680 *)ptr)->desc;
     do_open:
-        fd_free((S_00500510 *)p);
+        fd_free((DescriptorStream *)p);
         p[7] = *ptr;
         p[4] = (num & 1) ? 1 : 0;
         fd = sceOpen(open_args.name, open_args.flags);

@@ -7,7 +7,7 @@
 
 typedef struct {
     u8 pad0[0x130]; vu0_q velocity;
-    u8 pad140[0x1E60 - 0x140]; vu0_q f1E60;
+    u8 pad140[0x1E60 - 0x140]; vu0_q push_velocity;
     u8 pad1E70[0x25D4 - 0x1E70]; s32 state_type;
     u8 pad25D8[0x2FCB - 0x25D8]; u8 pushed;
     u8 pad2FCC[0x3A90 - 0x2FCC]; vu0_q slow_push;
@@ -42,8 +42,8 @@ void hero_apply_slow_push(Hero *hero) {
     if (hero->state_type == 0xE && hero->pushed != 0) {
         f32 speed = length_of(hero->velocity);
 
-        if (dot(hero->f1E60, hero->velocity) < speed * speed * -0.6f) {
-            hero->f1E60 = vu0_scale_xyz(hero->f1E60, vu0_const_x(0x3F000000));
+        if (dot(hero->push_velocity, hero->velocity) < speed * speed * -0.6f) {
+            hero->push_velocity = vu0_scale_xyz(hero->push_velocity, vu0_const_x(0x3F000000));
         }
     }
 }

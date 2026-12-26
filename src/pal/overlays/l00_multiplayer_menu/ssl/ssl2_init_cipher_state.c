@@ -35,16 +35,16 @@ typedef struct Type1 {
     Session *session;
 } Type1;
 
-extern s32 func_L00_005066D0(void *, void **, void **);
-extern void func_L00_00502400(u8 *, s32);
+extern s32 ssl_cipher_get_evp(void *, void **, void **);
+extern void ssl2_send_error(u8 *, s32);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void *evp_md_ctx_new(void);
-extern s32 func_L00_00519990(void *, void *);
-extern s32 func_L00_0051A6E0(void *);
+extern s32 evp_digest_init(void *, void *);
+extern s32 evp_md_get_size(void *);
 extern void *err_free_strings(void);
-extern s32 func_L00_0051A258(u8 *);
-extern void func_L00_0051ACB8(PalMenuBufferHandle *);
-extern s32 func_L00_0051A6F8(void *);
+extern s32 evp_cipher_ctx_reset(u8 *);
+extern void evp_md_ctx_free(PalMenuBufferHandle *);
+extern s32 evp_cipher_key_length(void *);
 extern void func_L00_004FDD40(Type1 *);
 extern s32 func_L00_0051A3D0(u8 *, s32, s32, s32);
 extern s32 err_get_error_values(u8 *, s32, s32, s32);
@@ -61,8 +61,8 @@ s32 ssl2_init_cipher_state(Type1 *ssl, s32 client)
     u8 *read;
     s32 size;
 
-    if (!func_L00_005066D0(ssl->session->cipher, &enc, &md)) {
-        func_L00_00502400((u8 *)ssl, 1);
+    if (!ssl_cipher_get_evp(ssl->session->cipher, &enc, &md)) {
+        ssl2_send_error((u8 *)ssl, 1);
         ERR_put_error(0x14, 0x7C, 0xCE, 0, 0);
         return 0;
     }
@@ -72,22 +72,22 @@ s32 ssl2_init_cipher_state(Type1 *ssl, s32 client)
         if (!pair[i]->digest && !(pair[i]->digest = evp_md_ctx_new())) {
             goto error;
         }
-        if (!func_L00_00519990(pair[i]->digest, md)) {
+        if (!evp_digest_init(pair[i]->digest, md)) {
             goto error;
         }
-        pair[i]->type = func_L00_0051A6E0(md);
+        pair[i]->type = evp_md_get_size(md);
         if (!pair[i]->context && !(pair[i]->context = err_free_strings())) {
             goto error;
         }
-        if (!func_L00_0051A258(pair[i]->context)) {
+        if (!evp_cipher_ctx_reset(pair[i]->context)) {
             goto error;
         }
     }
 
-    ssl->release = func_L00_0051ACB8;
+    ssl->release = evp_md_ctx_free;
     write = ssl->write.context;
     read = ssl->read.context;
-    size = func_L00_0051A6F8(enc);
+    size = evp_cipher_key_length(enc);
     ssl->block->length = size * 2;
     func_L00_004FDD40(ssl);
     if (!func_L00_0051A3D0(write, (s32)enc, (s32)(ssl->block->data + (client ? size : 0)), (s32)ssl->session->iv)) {

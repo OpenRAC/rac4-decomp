@@ -9,7 +9,7 @@ typedef struct {
     s32 attacker;
     s32 flags;
     u8 b18;
-    u8 b19;
+    u8 reaction;
     u16 h1A;
     f32 damage;
     s32 w20;
@@ -23,7 +23,7 @@ typedef struct {
     s32 attacker;
     s32 flags;
     u8 b28;
-    u8 b29;
+    u8 reaction;
     u16 h2A;
     f32 damage;
     s32 w30;
@@ -37,12 +37,12 @@ typedef struct {
     s32 next;
 } DamageQueue;
 
-extern DamageQueue D_00239740;
+extern DamageQueue coll_hit;
 extern QueuedDamage damage_queue[];
 
 /* Queues a damage record against a moby in the 64-entry ring, merging with its pending record. */
 void moby_damage_queue(u8 *moby, DamageRecord *info) {
-    s32 slot = D_00239740.next;
+    s32 slot = coll_hit.next;
     s32 flags = 0;
     QueuedDamage *entry;
     QueuedDamage *pending;
@@ -63,7 +63,7 @@ void moby_damage_queue(u8 *moby, DamageRecord *info) {
     entry->flags = info->flags | flags;
     entry->attacker = info->attacker;
     entry->b28 = info->b18;
-    entry->b29 = info->b19;
+    entry->reaction = info->reaction;
     entry->h2A = info->h1A;
     entry->damage = info->damage;
     entry->f34 = info->f24;
@@ -71,5 +71,5 @@ void moby_damage_queue(u8 *moby, DamageRecord *info) {
     entry->victim = moby;
     entry->w38 = info->w28;
     moby[0x2C] = slot;
-    D_00239740.next = (slot + 1) & 63;
+    coll_hit.next = (slot + 1) & 63;
 }

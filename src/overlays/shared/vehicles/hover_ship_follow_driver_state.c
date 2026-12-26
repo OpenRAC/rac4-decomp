@@ -5,8 +5,8 @@
 #include "names/levels.h"
 
 extern void hover_ship_move_and_collide(void *);
-extern void func_L05_00464528(void *);
-extern void func_L04_00661558(f32, void *);
+extern void hover_ship_move_ridden(void *);
+extern void vehicle_eject_fallen_riders(f32, void *);
 extern f32 angle_spring_step(f32, f32 *, f32 *, f32, f32, f32, s32);
 extern f32 angle_distance(f32, f32);
 extern f32 angle_approach_directed(f32, f32, f32 *, s32);
@@ -41,7 +41,7 @@ void hover_ship_follow_driver_state(u8 *moby) {
             *(f32 *)(vehicle + 0x2F0) = 0.0f;
         }
         hover_ship_move_and_collide(moby);
-        func_L04_00661558(50.0f, vehicle);
+        vehicle_eject_fallen_riders(50.0f, vehicle);
         angle_spring_step(*(f32 *)(vehicle + 0x220), (f32 *)(moby + 0xF0), (f32 *)(vehicle + 0x260), 0.0020362176f, 0.01f, 0.17453294f, 0);
         angle_spring_step(*(f32 *)(vehicle + 0x224), (f32 *)(moby + 0xF4), (f32 *)(vehicle + 0x264), 0.0020362176f, 0.01f, 0.17453294f, 0);
         angle_spring_step(*(f32 *)(vehicle + 0x228), (f32 *)(moby + 0xF8), (f32 *)(vehicle + 0x268), 0.0020362176f, 0.01f, 0.17453294f, 0);
@@ -90,5 +90,5 @@ void hover_ship_follow_driver_state(u8 *moby) {
         }
         angle_approach_directed(*(f32 *)(vehicle + 0x228), turn * 0.017453292f * 0.016666668f, (f32 *)(moby + 0xF8), 0);
     }
-    func_L05_00464528(moby);
+    hover_ship_move_ridden(moby);
 }

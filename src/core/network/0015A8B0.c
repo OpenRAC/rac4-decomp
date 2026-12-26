@@ -4,17 +4,17 @@
 #include "names/resident_data.h"
 
 extern char *libc_strncpy(char *, char *, s32);
-extern s32 func_00127A08(s32 microseconds);
-extern void func_0015B498();
-extern s32 func_0015DA28(void);
+extern s32 kernel_delay_thread(s32 microseconds);
+extern void net_setup_host_role();
+extern s32 net_shutdown(void);
 extern s32 dme_set_timeouts(s32 arg0, s32 arg1, s32 arg2);
 extern s32 dme_default_join_options(void *arg0);
 extern s32 dme_update(void);
 extern s32 dme_configure_voice(s32 arg0, s32 arg1);
 extern s32 dme_join(s32 arg0, s32 arg1);
-extern void func_0015B2C8(void);
-extern void func_0015C2D8(void);
-extern void func_0015C6B0(void);
+extern void net_on_connect_done(void);
+extern void net_on_client_event(void);
+extern void net_on_host_changed(void);
 extern u8 online_session_state[];
 s8 net_time_request_pending = 0;
 
@@ -48,16 +48,16 @@ s32 func_0015A8B0(void) {
         online_session_state[0x265] = mode;
         *(s32 *)online_session_state = 0xA;
         *(s32 *)(online_session_state + 0x10) = 0;
-        func_0015B498();
+        net_setup_host_role();
         return 0;
     }
     dme_default_join_options(params);
     params[1] = *(s32 *)(online_session_state + 8);
     params[5] = 5;
     params[7] = 2;
-    params[8] = (s32)func_0015B2C8;
-    params[10] = (s32)func_0015C2D8;
-    params[12] = (s32)func_0015C6B0;
+    params[8] = (s32)net_on_connect_done;
+    params[10] = (s32)net_on_client_event;
+    params[12] = (s32)net_on_host_changed;
     params[6] = 0;
     libc_strncpy((char *)(params + 2), (char *)(online_session_state + 0xFE), 0xC);
     if (dme_join((s32)params, (s32)(params + 0x14)) != 0) {
@@ -65,17 +65,17 @@ s32 func_0015A8B0(void) {
     }
     *(s32 *)online_session_state = 9;
     do {
-        func_00127A08(0x1F4);
+        kernel_delay_thread(0x1F4);
         status = dme_update();
         if (status != 0 && status != 0xC) {
-            func_0015DA28();
+            net_shutdown();
             return 1;
         }
     } while (*(s32 *)online_session_state == 9);
     if (*(s32 *)online_session_state != 0xA) {
         return 1;
     }
-    func_0015B498();
+    net_setup_host_role();
     first_value = 0x5A;
     if (online_session_state[0x262]) {
         first_value = 0;

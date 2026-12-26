@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -fno-rerun-loop-opt -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 /* A square of the ground as it is handed on. */
@@ -17,26 +18,26 @@ typedef struct {
 /* What is kept for a square. */
 typedef struct {
     u8 pad00[0x24];
-    u16 f24;
+    u16 frame_stamp;
     u8 pad26[0x30 - 0x26];
 } TacticalCell;
 
 typedef void (*Handler)(u8 *, TacticalHit *);
 
 u16 D_0021E94C = 0;
-extern f32 D_0021F760[2]; /* Its size keeps the address in one piece. */
-extern TacticalCell D_0024F120[];
+extern f32 level_up_vector[2]; /* Its size keeps the address in one piece. */
+extern TacticalCell tactical_cells[];
 
-extern void func_L01_0056DC88(const vu0_q *, const vu0_q *, vu0_q *, vu0_q *);
-extern s32 func_L01_00571B40(u16, u16);
+extern void vector_split_along_axis(const vu0_q *, const vu0_q *, vu0_q *, vu0_q *);
+extern s32 tactical_bucket_add_cell(u16, u16);
 extern s32 tactical_cell_find(u16, s32, u16 *);
-extern s32 func_L01_00571CE0(u16 *, s32, f32);
-extern int func_L01_00572020(u16, long);
+extern s32 tactical_cell_alloc(u16 *, s32, f32);
+extern int tactical_cell_clear(u16, long);
 extern unsigned int tactical_brush_get_handler(unsigned char *);
 
 /* The record of a square. */
 static inline TacticalCell *entry_of(u16 index) {
-    return &D_0024F120[index];
+    return &tactical_cells[index];
 }
 
 /* The smaller and the larger of two numbers; written as the compares that keep the running value first. */
@@ -104,7 +105,7 @@ s32 tactical_map_paint_line(u8 *brush, s32 keep, f32 x0, f32 y0, f32 x1, f32 y1,
         f32 low_x, low_y, high_x, high_y;
         s32 left, right, top, bottom, row, column;
 
-        wide = vu0_cross_xyz(side, *(vu0_q *)D_0021F760, side);
+        wide = vu0_cross_xyz(side, *(vu0_q *)level_up_vector, side);
         offset = vu0_resize_copy(wide, width);
         across = offset;
         corner[1] = moved(&corner[0], &across);
@@ -176,7 +177,7 @@ s32 tactical_map_paint_line(u8 *brush, s32 keep, f32 x0, f32 y0, f32 x1, f32 y1,
                     offset = vu0_join(vu0_pair_floats((column - 0.5f) * 2.0f, (row - 0.5f) * 2.0f), vu0_pair_const_q(0, 0));
                     point = offset;
                     point = vu0_sub_xyz(point, corner[0]);
-                    func_L01_0056DC88(&point, &side, &along, &rest);
+                    vector_split_along_axis(&point, &side, &along, &rest);
                     outside = 0;
                     if (dot(along, side) < 0.0f || dot(rest, across) < 0.0f || length_of(&side) < length_of(&along)
                         || length_of(&across) < length_of(&rest)) {
@@ -188,10 +189,10 @@ s32 tactical_map_paint_line(u8 *brush, s32 keep, f32 x0, f32 y0, f32 x1, f32 y1,
                     cell.key = column + (row << 9);
                     cell.bucket = (column & 0x3F) + ((row & 0x3F) << 6);
                     if (tactical_cell_find(cell.bucket, cell.key, &cell.found) == 0) {
-                        if (func_L01_00571CE0(&cell.found, cell.key, height) == 0) {
+                        if (tactical_cell_alloc(&cell.found, cell.key, height) == 0) {
                             continue;
                         }
-                        if (func_L01_00571B40(cell.bucket, cell.found) == 0) {
+                        if (tactical_bucket_add_cell(cell.bucket, cell.found) == 0) {
                             continue;
                         }
                         if (tactical_cell_find(cell.bucket, cell.key, &cell.found) == 0) {
@@ -203,11 +204,11 @@ s32 tactical_map_paint_line(u8 *brush, s32 keep, f32 x0, f32 y0, f32 x1, f32 y1,
                         cell.y = -vec_y(rest);
                         cell.dist2 = cell.x * cell.x + cell.y * cell.y;
                     }
-                    if (keep == 0 && D_0021E94C != entry_of(cell.found)->f24) {
-                        if (func_L01_00572020(cell.found, 1) == 0) {
+                    if (keep == 0 && D_0021E94C != entry_of(cell.found)->frame_stamp) {
+                        if (tactical_cell_clear(cell.found, 1) == 0) {
                             return 1;
                         }
-                        entry_of(cell.found)->f24 = D_0021E94C;
+                        entry_of(cell.found)->frame_stamp = D_0021E94C;
                     }
                     if (brush[0x10] != 0) {
                         cell.weight = 1.0f - flat_length(rest) / flat_length(across);

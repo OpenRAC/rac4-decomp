@@ -8,7 +8,7 @@
    otherwise from the match results. */
 s32 mp_slot_team(s32 slot)
 {
-    const Type4 *profile = &D_001721E0;
+    const Type4 *profile = &online_session_state_pal;
 
     if (profile->slotState[slot] == 0)
         return match_results.team[slot];

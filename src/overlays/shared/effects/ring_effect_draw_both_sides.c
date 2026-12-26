@@ -6,10 +6,10 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-s32 D_00220F00 = 0x17;
+s32 ring_effect_texture_id = 0x17;
 extern s32 draw_camera;
 extern f32 math_atan2(f32, f32);
-extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
+extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 
 typedef struct {
     u8 pad0[0x10];
@@ -94,11 +94,11 @@ void ring_effect_draw_both_sides(Moby *moby) {
     euler_basis(m, angle);
     m[3] = vu0_add_xyz(moby->position, vu0_scale_xyz(axis, vu0_const_x(0x40200000)));
     m[2] = vu0_scale_xyz(m[2], vu0_const_x(0x40200000));
-    func_L00_005B7820(&draw_camera, m, D_00220F00, 0x80084010, 5, 0, vars->phase);
+    tube_draw(&draw_camera, m, ring_effect_texture_id, 0x80084010, 5, 0, vars->phase);
     row = vu0_scale_xyz(m[2], vu0_const_x(0xBF800000));
     way = vu0_scale_xyz(moby->axis, vu0_const_x(0xC0200000));
     place = vu0_add_xyz(moby->position, way);
     m[2] = row;
     m[3] = place;
-    func_L00_005B7820(&draw_camera, m, D_00220F00, 0x80084010, 5, 0, vars->phase);
+    tube_draw(&draw_camera, m, ring_effect_texture_id, 0x80084010, 5, 0, vars->phase);
 }

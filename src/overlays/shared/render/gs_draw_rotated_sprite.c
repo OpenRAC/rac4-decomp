@@ -7,11 +7,11 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-extern u8 *D_00223790;
+extern u8 *dma_packet_cursor_l01;
 extern s32 screen_info[];
-extern vu0_q D_0021F920[];
+extern vu0_q gs_rotated_sprite_giftag[];
 extern s32 quad_corners;
-extern f32 func_00453BA0(f32);
+extern f32 angle_wrap_floor(f32);
 extern f32 math_sin(f32);
 extern f32 math_cos(f32);
 extern void gs_state_cache_update(s32 *, u32, s64);
@@ -37,7 +37,7 @@ void gs_draw_rotated_sprite(s32 x, s32 y, s32 a2, s32 a3, s32 width, s32 height,
     u0 = u << 4;
     u1 = (u + du) << 4;
     end = v + dv;
-    angle = func_00453BA0(angle);
+    angle = angle_wrap_floor(angle);
     center = flat(x, y);
     down = flat(height * math_sin(angle), height * math_cos(angle));
     side = flat(-width * math_cos(angle), width * math_sin(angle));
@@ -46,14 +46,14 @@ void gs_draw_rotated_sprite(s32 x, s32 y, s32 a2, s32 a3, s32 width, s32 height,
     c0 = vu0_add_xyz(vu0_sub_xyz(center, down), side);
     c1 = vu0_sub_xyz(center, down);
     c2 = vu0_add_xyz(center, side);
-    *(s32 *)(D_00223790 + 0) = 0x10000007;
-    *(s32 *)(D_00223790 + 4) = 0;
-    *(s32 *)(D_00223790 + 8) = 0;
-    *(s32 *)(D_00223790 + 0xC) = 0x50000007;
-    D_00223790 += 0x10;
-    *(vu0_q *)D_00223790 = D_0021F920[0];
-    D_00223790 += 0x10;
-    packet = (s64 *)D_00223790;
+    *(s32 *)(dma_packet_cursor_l01 + 0) = 0x10000007;
+    *(s32 *)(dma_packet_cursor_l01 + 4) = 0;
+    *(s32 *)(dma_packet_cursor_l01 + 8) = 0;
+    *(s32 *)(dma_packet_cursor_l01 + 0xC) = 0x50000007;
+    dma_packet_cursor_l01 += 0x10;
+    *(vu0_q *)dma_packet_cursor_l01 = gs_rotated_sprite_giftag[0];
+    dma_packet_cursor_l01 += 0x10;
+    packet = (s64 *)dma_packet_cursor_l01;
     packet[0] = tex;
     packet[1] = 0x154;
     packet[2] = color;
@@ -66,6 +66,6 @@ void gs_draw_rotated_sprite(s32 x, s32 y, s32 a2, s32 a3, s32 width, s32 height,
     packet[9] = v1 + u1;
     packet[10] = vertex(center);
     packet[11] = 0;
-    D_00223790 += 0x60;
+    dma_packet_cursor_l01 += 0x60;
     gs_state_cache_update(&quad_corners, 6, tex);
 }

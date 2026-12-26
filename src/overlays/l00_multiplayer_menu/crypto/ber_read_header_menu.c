@@ -4,19 +4,19 @@
 #include "names/levels.h"
 
 typedef struct {
-    u64 f0;
-    u8 *f8;
+    u64 content_length;
+    u8 *content;
     s32 fC;
-    u32 f10;
-    u8 f14;
-    u8 f15;
-    u8 f16;
-} DecodedTag;
+    u32 tag;
+    u8 flags;
+    u8 header_size;
+    u8 extra_flags;
+} BerNode;
 
 /* Reads the tag and length of an ASN.1 element into a node: class, tag, length, content pointer
    and header size. Returns 2 if the data ends early, 1 for a bad tag and 3 for a length that is
    too long. */
-s32 ber_read_header_menu(DecodedTag *node, u8 *data, u64 available)
+s32 ber_read_header_menu(BerNode *node, u8 *data, u64 available)
 {
     u32 i;
     u32 b, c;
@@ -29,7 +29,7 @@ s32 ber_read_header_menu(DecodedTag *node, u8 *data, u64 available)
     }
     b = data[0];
     i = 1;
-    node->f14 = b & 0xE0;
+    node->flags = b & 0xE0;
     tag = b & 0x1F;
     if (tag == 0x1F) {
         tag = 0;
@@ -50,7 +50,7 @@ s32 ber_read_header_menu(DecodedTag *node, u8 *data, u64 available)
             }
         }
     }
-    node->f10 = tag;
+    node->tag = tag;
     if (i >= available) {
         return 2;
     }
@@ -58,8 +58,8 @@ s32 ber_read_header_menu(DecodedTag *node, u8 *data, u64 available)
     if (v & 0x80) {
         v &= 0x7F;
         if (!v) {
-            node->f14 |= 2;
-            node->f16 |= 8;
+            node->flags |= 2;
+            node->extra_flags |= 8;
         } else {
             if (v > 8) {
                 return 3;
@@ -76,8 +76,8 @@ s32 ber_read_header_menu(DecodedTag *node, u8 *data, u64 available)
             }
         }
     }
-    node->f0 = v;
-    node->f8 = data + i;
-    node->f15 = i;
+    node->content_length = v;
+    node->content = data + i;
+    node->header_size = i;
     return 0;
 }

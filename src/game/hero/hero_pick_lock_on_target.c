@@ -3,10 +3,10 @@
 #include "vu0.h"
 #include "names/game.h"
 
-typedef struct Target {
+typedef struct Moby {
     u8 p0[0x10];
-    vu0_q pos;
-} Target;
+    vu0_q position;
+} Moby;
 
 typedef struct Player {
     vu0_q p0[2];
@@ -21,11 +21,11 @@ typedef struct Player {
     u8 p17A4[0x1810 - 0x17A4];
     vu0_q toTarget;
     u8 p1820[0x1834 - 0x1820];
-    Target *locked;
+    Moby *locked;
     s32 lockDone;
     f32 lockAngle;
     u8 p1840[0x1848 - 0x1840];
-    Target *held;
+    Moby *held;
     u8 p184C[0x266D - 0x184C];
     u8 keepHeld;
     u8 p266E[0x2E08 - 0x266E];
@@ -33,9 +33,9 @@ typedef struct Player {
 } Player;
 
 extern void hero_read_stick_movement(Player *, s32, f32);
-extern Target *auto_aim_find_target(Player *, f32, f32, vu0_q *, s32, s32, f32, f32);
+extern Moby *auto_aim_find_target(Player *, f32, f32, vu0_q *, s32, s32, f32, f32);
 extern f32 math_atan2(f32, f32);
-extern void func_00524BF0(Player *, vu0_q *, vu0_q *, f32);
+extern void hero_set_point_height(Player *, vu0_q *, vu0_q *, f32);
 
 // Picks a lock-on target (the held one or a search result) and stores its angle and offset, else the aim vector.
 void hero_pick_lock_on_target(Player *hero, f32 range, f32 b, f32 c)
@@ -43,7 +43,7 @@ void hero_pick_lock_on_target(Player *hero, f32 range, f32 b, f32 c)
     vu0_q aim;
     vu0_q offset;
     f32 angle;
-    Target *target;
+    Moby *target;
 
     if (hero->lockDone != 0)
         return;
@@ -61,8 +61,8 @@ void hero_pick_lock_on_target(Player *hero, f32 range, f32 b, f32 c)
     else
         target = auto_aim_find_target(hero, range, angle, &aim, -1, 0, b, c);
     if (target != NULL && (hero->locked == NULL || hero->lockDone != 0)) {
-        hero->lockAngle = math_atan2(vec_x(target->pos) - vec_x(hero->pos), vec_y(target->pos) - vec_y(hero->pos));
-        __asm__("vsub.xyz %0, %1, %2" : "=j"(offset) : "0"(target->pos), "j"(hero->pos));
+        hero->lockAngle = math_atan2(vec_x(target->position) - vec_x(hero->pos), vec_y(target->position) - vec_y(hero->pos));
+        __asm__("vsub.xyz %0, %1, %2" : "=j"(offset) : "0"(target->position), "j"(hero->pos));
         hero->toTarget = offset;
         hero->locked = target;
         if (hero->keepHeld != 0)
@@ -71,5 +71,5 @@ void hero_pick_lock_on_target(Player *hero, f32 range, f32 b, f32 c)
         hero->lockAngle = angle;
         hero->toTarget = aim;
     }
-    func_00524BF0(hero, &hero->toTarget, &hero->toTarget, 0.0f);
+    hero_set_point_height(hero, &hero->toTarget, &hero->toTarget, 0.0f);
 }

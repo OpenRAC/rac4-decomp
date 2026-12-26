@@ -45,7 +45,7 @@ typedef struct Player {
     Remote *remote;
 } Player;
 
-extern vu0_q func_L00_005EE0F0(s32 *);
+extern vu0_q angles_unpack_bytes(s32 *);
 
 /* Builds the three axis rows of a rotation from three Euler angles. */
 static __inline__ void euler_basis(Player *player, const f32 *angle) {
@@ -102,7 +102,7 @@ void hero_net_camera_pivot_delayed(Player *player) {
             vu0_q offset = vu0_resize_copy(player->basis[0], back);
             player->pivot = vu0_add_xyz(player->pivot, offset);
         }
-        player->angle = func_L00_005EE0F0(&player->samples[index]);
+        player->angle = angles_unpack_bytes(&player->samples[index]);
         ((s32 *)&player->angle)[3] = 0;
         euler_basis(player, (f32 *)&player->angle);
     }

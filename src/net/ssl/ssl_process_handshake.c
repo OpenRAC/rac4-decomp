@@ -2,6 +2,7 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 state;
@@ -13,9 +14,9 @@ extern s32 ssl_read_certificate(Context *, u8 *, u32);
 extern s32 ssl_read_server_hello_done(Context *, u8 *, u32);
 extern s32 ssl_verify_finished(void *, u8 *, u32);
 extern void libc_assert_fail(char *, s32, char *);
-extern void func_01EB1C60(void *, u8 *, u32);
-extern void func_01EAEA48(u8 *, u8 *, u32);
-extern char D_00199F28[], D_0019A108[], D_0019A110[], D_0019A128[];
+extern void rt_md5_update(void *, u8 *, u32);
+extern void rt_sha1_update(u8 *, u8 *, u32);
+extern char str_ssllib_c[], ssl_assert_false_text[], str_n_parse_size_n_msg_len[], str_n_parsed_n_msg_size[];
 
 /* Processes the handshake messages in one record, adding each to both handshake digests. Returns
    the bytes consumed, or -2 if the framing is wrong. */
@@ -55,9 +56,9 @@ s32 ssl_process_handshake(Context *link, u8 *cursor, u32 record_length)
                 else if (link->state == 20)
                     link->state = 21;
                 else
-                    libc_assert_fail(D_00199F28, 0x35E, D_0019A108);
+                    libc_assert_fail(str_ssllib_c, 0x35E, ssl_assert_false_text);
             } else
-                libc_assert_fail(D_00199F28, 0x364, D_0019A108);
+                libc_assert_fail(str_ssllib_c, 0x364, ssl_assert_false_text);
             break;
         case 0:
         case 1:
@@ -68,13 +69,13 @@ s32 ssl_process_handshake(Context *link, u8 *cursor, u32 record_length)
             break;
         }
         if (used != length)
-            libc_assert_fail(D_00199F28, 0x369, D_0019A110);
+            libc_assert_fail(str_ssllib_c, 0x369, str_n_parse_size_n_msg_len);
         cursor += used;
         total += used;
-        func_01EB1C60(link->second, record, cursor - record);
-        func_01EAEA48(link->first, record, cursor - record);
+        rt_md5_update(link->second, record, cursor - record);
+        rt_sha1_update(link->first, record, cursor - record);
     }
     if (total != record_length)
-        libc_assert_fail(D_00199F28, 0x377, D_0019A128);
+        libc_assert_fail(str_ssllib_c, 0x377, str_n_parsed_n_msg_size);
     return total;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/core.h"
 #include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
@@ -29,14 +30,14 @@ struct Object {
 };
 
 extern Manager gui_manager_level[];
-extern Manager *func_005010E0(void);
-extern Allocator *func_005011A8(Manager *, s32);
+extern Manager *gui_manager_init(void);
+extern Allocator *gui_manager_get_heap(Manager *, s32);
 extern void gui_heap_alloc_size_set_level(s32);
 extern s32 gui_heap_alloc_size_get_level(void);
 extern s32 gui_page_has_element(void *, u32);
-extern void *func_0015DB80(u32, void *);
-extern Object *func_005105A0(void *);
-extern s32 func_005005A8(void *, Object *, u32);
+extern void *placement_new(u32, void *);
+extern Object *ui_sprite_widget_init(void *);
+extern s32 gui_page_insert_element(void *, Object *, u32);
 
 /* Returns the GUI manager, initializing it first when it has no data. */
 static inline Manager *get_manager(void)
@@ -45,7 +46,7 @@ static inline Manager *get_manager(void)
     if (manager->table) {
         return manager;
     }
-    return func_005010E0();
+    return gui_manager_init();
 }
 
 /* Adds a sprite element under the key to the current page unless it already has one, allocating
@@ -69,14 +70,14 @@ s32 gui_page_add_sprite_level(u32 element_id)
     gui_heap_alloc_size_set_level(0x50);
     size = gui_heap_alloc_size_get_level();
     if (entry != NULL && gui_page_has_element(entry, element_id) == 0) {
-        allocator = func_005011A8(get_manager(), 1);
+        allocator = gui_manager_get_heap(get_manager(), 1);
         block = allocator->vtable->allocate(allocator, size);
         if (block != NULL) {
-            sprite = func_005105A0(func_0015DB80(0x50, block));
-            result = func_005005A8(entry, sprite, element_id) != 0;
+            sprite = ui_sprite_widget_init(placement_new(0x50, block));
+            result = gui_page_insert_element(entry, sprite, element_id) != 0;
             if (!result) {
                 sprite->vtable->destroy(sprite, 2);
-                allocator = func_005011A8(get_manager(), 1);
+                allocator = gui_manager_get_heap(get_manager(), 1);
                 allocator->vtable->release(allocator, block);
             }
         }

@@ -1,23 +1,24 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct { void *p; void *q; s32 w; } Iv;
 typedef struct { s32 a; s32 b; } Pair;
 typedef struct { s32 p; s32 n; } Param;
 typedef struct { u8 *label; s32 *bits; u8 *salt; Param *param; u8 *seed; s32 flags; } Info;
 
-extern u8 D_003CF490[];
-extern u8 D_003CF498[];
-extern u8 D_003CF4A0[];
-extern Iv D_003CF4A8;
-extern u8 D_003CB8A0[];
-extern u8 *func_003F81A0(u8 *, u8 *);
+extern u8 dnas_decrypt_length_attribute_name[];
+extern u8 dnas_decrypt_parameter_attribute_name[];
+extern u8 dnas_decrypt_empty_attribute_name[];
+extern Iv dnas_decrypt_algorithm;
+extern u8 dnas_cipher_name_mask[];
+extern u8 *dnas_unmask_name(u8 *, u8 *);
 extern s32 crypto_obj_new(s32 *);
-extern void func_003FFB10(void);
-extern s32 func_003FF7F0(s32, void *, Pair *);
+extern void byte_key_type_get(void);
+extern s32 crypto_obj_init_with_type(s32, void *, Pair *);
 extern s32 crypto_handle_new(s32 *);
-extern void func_003FCEC0(void);
+extern void dnas_get_cipher_method(void);
 extern s32 crypto_handle_generate_and_set(s32, void *, Info *);
 extern s32 alg_load_decrypt_key_checked(s32, s32, void *, s32);
 extern s32 alg_decrypt_update_checked(s32, s32, s32 *, s32, s32, s32, s32, s32);
@@ -42,16 +43,16 @@ s32 dnas_cipher_decrypt(s32 input, s32 key_data, s32 output, s32 iv_data, s32 bl
     s32 context;
     s32 result;
 
-    __builtin_memcpy(name, D_003CF490, 8);
-    __builtin_memcpy(salt, D_003CF498, 8);
-    __builtin_memcpy(seed, D_003CF4A0, 8);
-    iv = D_003CF4A8;
+    __builtin_memcpy(name, dnas_decrypt_length_attribute_name, 8);
+    __builtin_memcpy(salt, dnas_decrypt_parameter_attribute_name, 8);
+    __builtin_memcpy(seed, dnas_decrypt_empty_attribute_name, 8);
+    iv = dnas_decrypt_algorithm;
     key_object = 0;
     context = 0;
     while ((result = crypto_obj_new(&key_object)) == 0) {
         key.b = key_size;
         key.a = key_data;
-        if ((result = func_003FF7F0(key_object, (void *)func_003FFB10, &key)) != 0) {
+        if ((result = crypto_obj_init_with_type(key_object, (void *)byte_key_type_get, &key)) != 0) {
             break;
         }
         if ((result = crypto_handle_new(&context)) != 0) {
@@ -60,13 +61,13 @@ s32 dnas_cipher_decrypt(s32 input, s32 key_data, s32 output, s32 iv_data, s32 bl
         param.p = iv_data;
         bits = 0x14;
         param.n = 0x10;
-        info.label = func_003F81A0(D_003CB8A0, name);
+        info.label = dnas_unmask_name(dnas_cipher_name_mask, name);
         info.bits = &bits;
-        info.salt = func_003F81A0(D_003CB8A0, salt);
+        info.salt = dnas_unmask_name(dnas_cipher_name_mask, salt);
         info.param = &param;
-        info.seed = func_003F81A0(D_003CB8A0, seed);
+        info.seed = dnas_unmask_name(dnas_cipher_name_mask, seed);
         info.flags = 0;
-        result = crypto_handle_generate_and_set(context, (void *)func_003FCEC0, &info);
+        result = crypto_handle_generate_and_set(context, (void *)dnas_get_cipher_method, &info);
         if (result == 0) {
             result = alg_load_decrypt_key_checked(context, key_object, &iv, 0);
             if (result == 0) {

@@ -1,5 +1,6 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
+#include "names/level_06.h"
 #include "names/levels.h"
 typedef struct {
     s32 path;
@@ -14,9 +15,9 @@ typedef struct {
     u8 unknown_20[4];
     s32 field_24;
     u8 unknown_28[2];
-    s16 field_2A;
+    s16 stop_frames;
 } ConfigView;
-extern u32 D_00222614;
+extern u32 moby_array;
 s32 func_005315C0(void *);
 s32 moby_path_mover_apply_point_event(void *, ConfigView *);
 s32 func_0053C1C8(void *, s32, s32);
@@ -36,11 +37,11 @@ s32 moby_path_mover_init(void * moby, ConfigView *vars)
     vars->field_0F = 0;
     if (vars->speed <= 0.0f) vars->speed = 1.0f;
     if (vars->base_speed <= 0.0f) vars->base_speed = 1.0f;
-    vars->field_2A = 0;
+    vars->stop_frames = 0;
     vars->field_1C = vars->base_speed;
     vars->field_24 = 0;
     if (vars->field_08 > 0.0f) {
-        *((s8 *)(*(u8 **)(D_00222614 + ((u32)vars->other << 8) + 0xAC) + 0x354)) = 1;
+        *((s8 *)(*(u8 **)(moby_array + ((u32)vars->other << 8) + 0xAC) + 0x354)) = 1;
     }
     moby_path_mover_apply_point_event(moby, vars);
     func_0053C1C8(moby, 1, -1);

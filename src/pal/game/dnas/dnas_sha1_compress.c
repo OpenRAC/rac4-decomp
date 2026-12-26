@@ -7,7 +7,7 @@ static inline u32 rol(u32 v, s32 n) {
     return (v << n) | (v >> (32 - n));
 }
 
-/* One 80-step block of the five-word hash whose state func_003F7478 sets up: w holds the 16 message words,
+/* One 80-step block of the five-word hash whose state `dnas_sha1_init_game` sets up: w holds the 16 message words,
  * expanded in place; the result is added to state. */
 void dnas_sha1_compress(u32 *block, u32 *hash_state) {
     u32 a = hash_state[0];

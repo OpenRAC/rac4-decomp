@@ -1,6 +1,7 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* C adapted from OpenRAC/rac3-decomp func_L39_004C63A8. */
 #include "common.h"
+#include "names/core.h"
 #include "names/levels.h"
 
 typedef void (*Cb)(void *, s32, s32);
@@ -21,7 +22,7 @@ typedef struct {
     s32 next_state;
     s32 reuse_message;
     s32 cert_req;
-} S3;
+} Ssl3State;
 
 typedef struct {
     u8 pad0[0x8];
@@ -31,11 +32,11 @@ typedef struct {
     u8 pad14[0xC];
     char client_finished_label[0x14];
     s32 client_finished_label_len;
-} ENC;
+} Ssl3Method;
 
 typedef struct {
     u8 pad0[0x54];
-    ENC *ssl3_enc;
+    Ssl3Method *ssl3_enc;
 } METHOD;
 
 typedef struct {
@@ -73,7 +74,7 @@ typedef struct {
     void *init_buf;
     s32 init_num;
     u8 pad44[0x10];
-    S3 *s3;
+    Ssl3State *s3;
     u8 pad58[0x4];
     s32 hit;
     u8 pad60[0xB0 - 0x60];
@@ -87,34 +88,34 @@ typedef struct {
     s64 options;
 } SSL;
 
-extern s32 func_L00_00520E90(void);
-extern void func_L00_00520E58(s32, s32);
+extern s32 crypto_random_get_method(void);
+extern void crypto_random_reseed(s32, s32);
 extern void err_clear_error(void);
-extern s32 *func_0011A1A0(void);
+extern s32 *libc_errno_ptr(void);
 extern s32 ssl3_client_hello(SSL *);
 extern void *bio_push(void *, void *);
 extern s32 ssl3_get_server_certificate(SSL *);
 extern s32 ssl3_get_certificate_request(SSL *);
-extern s32 func_L00_00504548(SSL *);
+extern s32 ssl3_send_client_certificate(SSL *);
 extern s32 ssl3_send_cert_verify(SSL *);
 extern s32 ssl3_send_finished(SSL *, s32, s32, char *, s32);
-extern void *func_L00_00516F10(void);
-extern s32 func_L00_00516FC0(void *, s32);
-extern s32 func_L00_004FDFE0(SSL *);
+extern void *buf_mem_new(void);
+extern s32 buf_mem_grow(void *, s32);
+extern s32 ssl3_setup_buffers(SSL *);
 extern s32 ssl_init_buffering(SSL *, s32);
 extern s32 ssl3_init_finished_hashes(SSL *);
 extern s32 ssl3_get_server_hello(SSL *);
 extern s32 ssl3_get_key_exchange(SSL *);
 extern s32 ssl3_check_cert_and_algorithm(SSL *);
-extern s32 func_L00_00503E88(SSL *);
+extern s32 ssl3_get_server_done(SSL *);
 extern s32 ssl3_send_client_key_exchange(SSL *);
 extern s32 ssl3_send_change_cipher_spec(SSL *, s32, s32);
 extern s32 ssl3_get_finished(SSL *, s32, s32);
 extern long bio_ctrl(void *, s32, long, void *);
-extern void func_L00_00527D88(SSL *);
+extern void ssl3_cleanup_key_block(SSL *);
 extern void buf_mem_free(void *);
 extern void ssl_free_buffering(SSL *);
-extern void func_L00_005005F8(SSL *, s32);
+extern void ssl_update_cache(SSL *, s32);
 extern s32 SSL_connect();
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 bio_write_flag(void *);
@@ -129,9 +130,9 @@ s32 ssl3_connect(SSL *ssl) {
     s32 ret = -1;
     s32 new_state, state, skip_flush = 0;
 
-    func_L00_00520E58(func_L00_00520E90(), 2);
+    crypto_random_reseed(crypto_random_get_method(), 2);
     err_clear_error();
-    *func_0011A1A0() = 0;
+    *libc_errno_ptr() = 0;
 
     if (ssl->info_callback != 0) {
         info_callback = ssl->info_callback;
@@ -159,17 +160,17 @@ s32 ssl3_connect(SSL *ssl) {
             }
             ssl->type = 0x1000;
             if (ssl->init_buf == 0) {
-                if ((buf = func_L00_00516F10()) == 0) {
+                if ((buf = buf_mem_new()) == 0) {
                     ret = -1;
                     goto end;
                 }
-                if (!func_L00_00516FC0(buf, 0x800)) {
+                if (!buf_mem_grow(buf, 0x800)) {
                     ret = -1;
                     goto end;
                 }
                 ssl->init_buf = buf;
             }
-            if (!func_L00_004FDFE0(ssl)) {
+            if (!ssl3_setup_buffers(ssl)) {
                 ret = -1;
                 goto end;
             }
@@ -254,7 +255,7 @@ s32 ssl3_connect(SSL *ssl) {
 
         case 0x1160:
         case 0x1161:
-            ret = func_L00_00503E88(ssl);
+            ret = ssl3_get_server_done(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -269,7 +270,7 @@ s32 ssl3_connect(SSL *ssl) {
         case 0x1170:
         case 0x1171:
         case 0x1172:
-            ret = func_L00_00504548(ssl);
+            ret = ssl3_send_client_certificate(ssl);
             if (ret <= 0) {
                 goto end;
             }
@@ -393,7 +394,7 @@ s32 ssl3_connect(SSL *ssl) {
 
         case 3:
             if (!(ssl->s3->flags & 0x10)) {
-                func_L00_00527D88(ssl);
+                ssl3_cleanup_key_block(ssl);
                 if (ssl->init_buf != 0) {
                     buf_mem_free(ssl->init_buf);
                     ssl->init_buf = 0;
@@ -403,7 +404,7 @@ s32 ssl3_connect(SSL *ssl) {
                 }
                 ssl->init_num = 0;
                 ssl->new_session = 0;
-                func_L00_005005F8(ssl, 1);
+                ssl_update_cache(ssl, 1);
                 if (ssl->hit) {
                     ssl->ctx->sess_hit++;
                 }

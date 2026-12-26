@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_02.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -29,17 +30,17 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-f32 D_00220EC0[3] = { -1.0f, 0.0f, -1.7f };
+f32 side_screens_offset[3] = { -1.0f, 0.0f, -1.7f };
 
-extern vu0_q *D_00222590[1];
-extern u32 *D_00222594[1];
-extern TexCoord *D_00222598[];
-extern u64 func_00448F98(s32, s32);
+extern vu0_q *quad_corners[1];
+extern u32 *quad_colors[1];
+extern TexCoord *quad_uvs[];
+extern u64 texture_cache_get_tex0(s32, s32);
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044D668(void *, u64);
+extern void gs_set_tex0_cached(void *, u64);
 extern void draw_buffers_submit_quad(void *, s32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
-extern void func_004FE178(vu0_q *, f32);
+extern void matrix_make_rotation_x_affine(vu0_q *, f32);
 
 /* Tells whether a piece is left out. */
 static __inline__ s32 is_missing(s32 parts, s32 index) {
@@ -70,16 +71,16 @@ static __inline__ void multiply(vu0_q *out, const vu0_q *a, const vu0_q *b) {
 
 /* Gives the four corners of a sheet one colour. */
 static __inline__ void set_colors(u32 color) {
-    D_00222594[0][0] = color;
-    D_00222594[0][1] = color;
-    D_00222594[0][2] = color;
-    D_00222594[0][3] = color;
+    quad_colors[0][0] = color;
+    quad_colors[0][1] = color;
+    quad_colors[0][2] = color;
+    quad_colors[0][3] = color;
 }
 
 /* Puts two corners of a sheet on both sides of a point. */
 static __inline__ void set_pair(s32 first, vu0_q place, vu0_q side) {
-    D_00222590[0][first] = vu0_add_xyz(place, side);
-    D_00222590[0][first + 1] = vu0_sub_xyz(place, side);
+    quad_corners[0][first] = vu0_add_xyz(place, side);
+    quad_corners[0][first + 1] = vu0_sub_xyz(place, side);
 }
 
 /* Puts the four corners of a sheet round a line, by its two heights. */
@@ -118,10 +119,10 @@ void moby_side_screens_draw(Moby *moby) {
         away = scale * -3.9f;
         height = scale * 2.2f;
         moby_joint_world_matrix(moby, 0, m);
-        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[0], vu0_load_x(D_00220EC0[0])));
-        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[1], vu0_load_x(D_00220EC0[1])));
-        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[2], vu0_load_x(D_00220EC0[2])));
-        func_004FE178(turn, i == 0 ? 0.610865235f : -0.610865235f);
+        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[0], vu0_load_x(side_screens_offset[0])));
+        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[1], vu0_load_x(side_screens_offset[1])));
+        m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[2], vu0_load_x(side_screens_offset[2])));
+        matrix_make_rotation_x_affine(turn, i == 0 ? 0.610865235f : -0.610865235f);
         step = vu0_scale_xyz(moby->basis[1], vu0_float_x(away));
         step = vu0_scale_xyz(step, vu0_float_x(i == 0 ? 1.0f : -1.0f));
         center = m[3];
@@ -134,44 +135,44 @@ void moby_side_screens_draw(Moby *moby) {
             if (is_missing(parts, j)) {
                 continue;
             }
-            func_0044D668(&D_00222590, func_00448F98(i == 0 ? 101 : -1, 1));
-            gs_set_blend_mode(&D_00222590, j != 1, 1, 1);
+            gs_set_tex0_cached(&quad_corners, texture_cache_get_tex0(i == 0 ? 101 : -1, 1));
+            gs_set_blend_mode(&quad_corners, j != 1, 1, 1);
             if (j != 1) {
                 color = i == 0 ? 0xAF303030 : 0xCF404040;
             } else {
                 color = 0x7F1F1F1F;
             }
             set_colors(color);
-            D_00222598[0][0].u = D_00222598[0][2].u = j == 1 ? 0.95f : 1.0f;
-            D_00222598[0][1].u = D_00222598[0][3].u = j == 1 ? 0.05f : 0.0f;
+            quad_uvs[0][0].u = quad_uvs[0][2].u = j == 1 ? 0.95f : 1.0f;
+            quad_uvs[0][1].u = quad_uvs[0][3].u = j == 1 ? 0.05f : 0.0f;
             low = vars->sweep[i] - 0.05f;
             high = vars->sweep[i] + 0.05f;
             high = high < 1.0f ? high : 1.0f;
             low = low > 0.0f ? low : 0.0f;
             if (j == 0) {
-                D_00222598[0][0].v = D_00222598[0][1].v = 0.0f;
-                D_00222598[0][2].v = D_00222598[0][3].v = height_on(i, low);
+                quad_uvs[0][0].v = quad_uvs[0][1].v = 0.0f;
+                quad_uvs[0][2].v = quad_uvs[0][3].v = height_on(i, low);
                 put_heights(center, m, width, height, (0.5f - low) * 2.0f * height);
             } else if (j == 1) {
-                D_00222598[0][0].v = D_00222598[0][1].v = height_on(i, low);
-                D_00222598[0][2].v = D_00222598[0][3].v = height_on(i, high);
+                quad_uvs[0][0].v = quad_uvs[0][1].v = height_on(i, low);
+                quad_uvs[0][2].v = quad_uvs[0][3].v = height_on(i, high);
                 put_heights(center, m, width, (0.5f - low) * 2.0f * height, (0.5f - high) * 2.0f * height);
             } else {
-                D_00222598[0][0].v = D_00222598[0][1].v = height_on(i, high);
-                D_00222598[0][2].v = D_00222598[0][3].v = i == 0 ? 1.0f : 0.81f;
+                quad_uvs[0][0].v = quad_uvs[0][1].v = height_on(i, high);
+                quad_uvs[0][2].v = quad_uvs[0][3].v = i == 0 ? 1.0f : 0.81f;
                 {
                     vu0_q side, above, below;
 
                     below = vu0_sub_xyz(center, vu0_scale_here(m[2], vu0_float_x(height)));
                     above = vu0_add_xyz(center, vu0_scale_xyz(m[2], vu0_float_x((0.5f - high) * 2.0f * height)));
                     side = vu0_scale_xyz(m[0], vu0_float_x(width));
-                    D_00222590[0][0] = vu0_add_xyz(above, side);
-                    D_00222590[0][1] = vu0_sub_xyz(above, side);
-                    D_00222590[0][2] = vu0_add_xyz(below, side);
-                    D_00222590[0][3] = vu0_sub_xyz(below, side);
+                    quad_corners[0][0] = vu0_add_xyz(above, side);
+                    quad_corners[0][1] = vu0_sub_xyz(above, side);
+                    quad_corners[0][2] = vu0_add_xyz(below, side);
+                    quad_corners[0][3] = vu0_sub_xyz(below, side);
                 }
             }
-            draw_buffers_submit_quad(&D_00222590, 1);
+            draw_buffers_submit_quad(&quad_corners, 1);
         }
     }
 }

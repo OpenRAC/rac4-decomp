@@ -2,57 +2,58 @@
 #include "common.h"
 #include "names/level_00.h"
 #include "names/levels.h"
+#include "names/net.h"
 
 typedef struct NetContext {
     char _p0[0x14];
     char f14[0x40];
     s32 f54;
 } NetContext;
-typedef struct Socket {
-    struct Socket *f0;
-    struct Socket *f4;
+typedef struct NetSocket {
+    struct NetSocket *f0;
+    struct NetSocket *f4;
     s32 f8;
-    s32 fC;
+    s32 handle;
     s32 f10;
     char _p14[0x54 - 0x14];
-    struct Socket *f54;
+    struct NetSocket *f54;
     char _p58[0x6C - 0x58];
     s32 f6C;
-} Socket;
+} NetSocket;
 
-extern Socket *net_socket_head[];
-extern Socket *net_socket_tail[];
+extern NetSocket *net_socket_head[];
+extern NetSocket *net_socket_tail[];
 
-s32 func_01E9BB28(void *, s32, s32, s32);
-s32 func_01E9BD30(void *, s32, s32, s32, void *, s32);
+s32 net_rpc_close(void *, s32, s32, s32);
+s32 net_rpc_socket_control(void *, s32, s32, s32, void *, s32);
 void net_free_mp(void *);
-s32 func_L00_00566950(void);
+s32 net_lock(void);
 void net_unlock_mp(void);
 NetContext *net_context_get_mp(s32 arg0);
 s32 net_return_mp(void *, s32);
-Socket *func_L00_00566C80(s32);
-s32 func_L00_00566D60(s32);
+NetSocket *net_socket_find(s32);
+s32 net_error_to_errno(s32);
 
 /* Shuts down a socket: how 0 stops receiving, 1 stops sending, 2 both. When both directions are
    shut it closes the handle and child handles, unlinks and frees the socket. */
 s32 net_socket_shutdown_mp(s32 fd, s32 how) {
     s32 v;
     NetContext *context;
-    Socket *socket;
-    Socket *child;
+    NetSocket *socket;
+    NetSocket *child;
     s32 nonblocking;
     s32 r;
     s32 flags;
     s32 t;
-    Socket *p;
-    Socket *q;
+    NetSocket *p;
+    NetSocket *q;
     s32 u;
 
     context = net_context_get_mp(0);
     if (context == NULL) {
         return -1;
     }
-    socket = func_L00_00566C80(fd);
+    socket = net_socket_find(fd);
     if (socket == NULL) {
         return net_return_mp(context, 9);
     }
@@ -63,10 +64,10 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
     nonblocking = flags & 2;
     if (how == 1) {
         socket->f10 = flags | 8;
-        if (socket->fC != 0) {
+        if (socket->handle != 0) {
             if (nonblocking) {
                 v = how;
-                func_01E9BD30(context->f14, context->f54, socket->fC, 0x13, &v, 4);
+                net_rpc_socket_control(context->f14, context->f54, socket->handle, 0x13, &v, 4);
             }
             net_unlock_mp();
             u = 0;
@@ -74,8 +75,8 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
                 u = socket->f6C;
             }
             v = u;
-            func_01E9BD30(context->f14, context->f54, socket->fC, 0x10, &v, 4);
-            if (func_L00_00566950() < 0) {
+            net_rpc_socket_control(context->f14, context->f54, socket->handle, 0x10, &v, 4);
+            if (net_lock() < 0) {
                 return net_return_mp(context, -1);
             }
         }
@@ -84,10 +85,10 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
         }
     } else if (how == 0) {
         socket->f10 = flags | 4;
-        if (socket->fC != 0) {
+        if (socket->handle != 0) {
             net_unlock_mp();
-            func_01E9BD30(context->f14, context->f54, socket->fC, 0x15, NULL, 0);
-            if (func_L00_00566950() < 0) {
+            net_rpc_socket_control(context->f14, context->f54, socket->handle, 0x15, NULL, 0);
+            if (net_lock() < 0) {
                 return net_return_mp(context, -1);
             }
         }
@@ -96,18 +97,18 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
         }
     }
     r = 0;
-    if (socket->fC != 0) {
+    if (socket->handle != 0) {
         if (nonblocking) {
             v = 1;
-            func_01E9BD30(context->f14, context->f54, socket->fC, 0x13, &v, 4);
+            net_rpc_socket_control(context->f14, context->f54, socket->handle, 0x13, &v, 4);
         }
         net_unlock_mp();
         t = 0;
         if (!nonblocking) {
             t = socket->f6C;
         }
-        r = func_01E9BB28(context->f14, context->f54, socket->fC, t);
-        if (func_L00_00566950() < 0) {
+        r = net_rpc_close(context->f14, context->f54, socket->handle, t);
+        if (net_lock() < 0) {
             return net_return_mp(context, -1);
         }
     }
@@ -124,10 +125,10 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
     }
     while ((child = socket->f54) != NULL) {
         socket->f54 = child->f0;
-        if (child->fC != 0) {
+        if (child->handle != 0) {
             net_unlock_mp();
-            func_01E9BB28(context->f14, context->f54, child->fC, 0);
-            if (func_L00_00566950() < 0) {
+            net_rpc_close(context->f14, context->f54, child->handle, 0);
+            if (net_lock() < 0) {
                 return net_return_mp(context, -1);
             }
         }
@@ -138,7 +139,7 @@ s32 net_socket_shutdown_mp(s32 fd, s32 how) {
         return net_return_mp(context, 0);
     }
     if (r < 0) {
-        return net_return_mp(context, func_L00_00566D60(r));
+        return net_return_mp(context, net_error_to_errno(r));
     }
     return net_return_mp(context, 0);
 }

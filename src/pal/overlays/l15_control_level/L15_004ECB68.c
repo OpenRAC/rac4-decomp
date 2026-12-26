@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_15.h"
 #include "names/pal/resident_data.h"
 
 typedef struct {
@@ -33,21 +34,21 @@ typedef struct {
 
 extern s32 current_view;
 extern s32 D_002203B8;
-extern vu0_q *D_00222590;
-extern Tables D_00222594__pal;
+extern vu0_q *quad_corners;
+extern Tables quad_colors_full;
 extern s32 D_002225A0;
-extern vu0_q D_0022CDC0;
+extern vu0_q camera_eye_position;
 extern View D_0022D050[];
-extern vu0_q D_003AAE60[];
-extern u8 D_003AAEA0[];
+extern vu0_q billboard_corner_offsets[];
+extern u8 billboard_texture_coords[];
 
 extern void gs_set_blend_mode(void *, s32, s32, s32);
-extern void func_0044DBE0(void *, s32);
-extern void func_0044E158(void *, s32);
+extern void gs_set_texture_pal(void *, s32);
+extern void draw_buffers_submit_quad_pal(void *, s32);
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
-extern f32 func_00454328(f32, f32);
-extern f32 func_00472EB8(f32, f32);
+extern f32 angle_add_pal(f32, f32);
+extern f32 rand_range_pal(f32, f32);
 
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -71,8 +72,8 @@ static __inline__ void put_corner(s32 i, const vu0_q *m) {
     if (!m) {
         return;
     }
-    r[0] = vu0_turn4(D_003AAE60[i], m);
-    D_00222590[i] = r[0];
+    r[0] = vu0_turn4(billboard_corner_offsets[i], m);
+    quad_corners[i] = r[0];
 }
 
 /* The axes of a sprite that faces the camera, turned about the line of sight. */
@@ -81,7 +82,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     vu0_q view, side, up, quat, right, top;
     s32 i, acc;
 
-    view = vu0_sub_xyz(D_0022CDC0, *at);
+    view = vu0_sub_xyz(camera_eye_position, *at);
     vu0_normalize_slot(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
     side = vu0_cross_acc(view, D_0022D050[current_view].rows[0], view, acc);
@@ -99,15 +100,15 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     for (i = 0; i < 4; i++) {
         put_corner(i, m);
     }
-    func_0044E158(&D_00222590, 1);
+    draw_buffers_submit_quad_pal(&quad_corners, 1);
 }
 
 /* The four corners' colour. */
 static __inline__ void set_colors(s32 color) {
-    D_00222594__pal.colors[0] = color;
-    D_00222594__pal.colors[1] = color;
-    D_00222594__pal.colors[2] = color;
-    D_00222594__pal.colors[3] = color;
+    quad_colors_full.colors[0] = color;
+    quad_colors_full.colors[1] = color;
+    quad_colors_full.colors[2] = color;
+    quad_colors_full.colors[3] = color;
 }
 
 /* FAKEMATCH: the disc saves $s4 and $s5, which hold the word of the root of 2, with sq. The word is a 32-bit variable and GCC saves
@@ -138,10 +139,10 @@ void func_L15_004ECB68(Moby *moby) {
         set_colors(0xFF20F040);
         func_0044E7A8(&D_002225A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
     }
-    func_0044DBE0(&D_00222590, 0x43);
-    gs_set_blend_mode(&D_00222590, 1, 1, 1);
+    gs_set_texture_pal(&quad_corners, 0x43);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
     D_002203B8 |= 1;
-    copy_aligned(D_00222594__pal.texcoords, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(quad_colors_full.texcoords, entry(billboard_texture_coords, 3), 0x20);
     {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -152,23 +153,23 @@ void func_L15_004ECB68(Moby *moby) {
         __asm__("");
         angles[i] = lane_at(&vars->points[i], 3);
         part = (2.0f - i) * 0.5f;
-        angles[i] = func_00454328(angles[i], vu0_lane_by(vars->speeds, i + 1) * 0.017453292f * 0.020000001f);
+        angles[i] = angle_add_pal(angles[i], vu0_lane_by(vars->speeds, i + 1) * 0.017453292f * 0.020000001f);
         set_colors(((s32)((part * 0.75f + 0.1f) * 255.0f) << 24) | 0x20F040);
-        size = func_00472EB8(0.5f, 0.6f);
+        size = rand_range_pal(0.5f, 0.6f);
         draw(&vars->points[i], size, size * 0.5f, lane_at(&vars->points[i], 3));
         set_colors(((s32)((part * 0.75f + 0.1f) * 127.0f) << 24) | 0x108020);
-        size *= func_00472EB8(0.7f, 0.8f);
+        size *= rand_range_pal(0.7f, 0.8f);
         draw(&vars->points[i], size, size * 0.5f, lane_at(&vars->points[i], 3));
         set_w_at(&vars->points[i], vu0_load_w(angles[i]));
     }
     }
     angle = vu0_lane_by(vars->end, 3);
-    angle = func_00454328(angle, vu0_lane_by(vars->speeds, 0) * 0.017453292f * 0.020000001f);
+    angle = angle_add_pal(angle, vu0_lane_by(vars->speeds, 0) * 0.017453292f * 0.020000001f);
     set_colors(0xFF20F040);
-    size = func_00472EB8(0.5f, 0.6f);
+    size = rand_range_pal(0.5f, 0.6f);
     draw(&moby->position, size, size * 0.5f, vu0_lane_by(vars->end, 3));
     set_colors(0x7F108020);
-    size *= func_00472EB8(0.7f, 0.8f);
+    size *= rand_range_pal(0.7f, 0.8f);
     angle2 = vu0_lane_by(vars->end, 3);
     draw(&moby->position, size, size * 0.5f, angle2);
     vars->end = vu0_set_w(vars->end, vu0_w_float(angle));

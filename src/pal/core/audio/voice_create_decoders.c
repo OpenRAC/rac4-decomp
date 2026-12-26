@@ -15,9 +15,9 @@ typedef struct Object {
 } Object;
 
 extern void *(*voice_alloc[])(u32 count, u32 bytes);
-extern u16 D_0016F7C8[];
+extern u16 voice_instance_count[];
 extern s32 voice_vu_mode[];
-extern s32 func_00150B78(void **data0, void **data1, void **data2);
+extern s32 voice_create_synths(void **data0, void **data1, void **data2);
 extern s32 voice_destroy_decoders(Object **object0, Object **object1, Object **object2);
 
 s32 voice_create_decoders(Object **out0, Object **out1, Object **out2)
@@ -78,10 +78,10 @@ s32 voice_create_decoders(Object **out0, Object **out1, Object **out2)
             return 0x1770;
     }
 
-    if (func_00150B78(&first->data, &second->data, &third->data) != 0) {
+    if (voice_create_synths(&first->data, &second->data, &third->data) != 0) {
         voice_destroy_decoders(out0, out1, out2);
         return 0x1770;
     }
-    D_0016F7C8[0]++;
+    voice_instance_count[0]++;
     return 0;
 }

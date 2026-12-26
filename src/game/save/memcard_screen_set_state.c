@@ -5,7 +5,7 @@
 s32 memcard_screen_state = 0;
 extern u8 D_0021DD2C;
 extern u8 D_002213E8;
-extern void func_00465F18(void);
+extern void memcard_screen_clear_reply(void);
 
 /* Changes the memory card screen state. State 3 also sets a flag, some states mark the screen as
    shown, and several clear the player's pending reply. */
@@ -29,7 +29,7 @@ void memcard_screen_set_state(s32 state)
     case 27:
     case 31:
     case 32:
-        func_00465F18();
+        memcard_screen_clear_reply();
         break;
     }
 }

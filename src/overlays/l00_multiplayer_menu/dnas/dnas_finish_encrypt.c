@@ -4,7 +4,7 @@
 
 /* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
  * src/levels/39_multiplayer_menu/Type1.c (func_L39_004D1480). */
-extern s32 func_L00_005329F0(s32, s32 *, s32 *, s32, s32, s32);
+extern s32 alg_encrypt_finish_checked_mp_menu(s32, s32 *, s32 *, s32, s32, s32);
 
 /* Finishes an encryption request, frees its handle and returns the status. */
 s32 dnas_finish_encrypt(Request *request) {
@@ -13,7 +13,7 @@ s32 dnas_finish_encrypt(Request *request) {
     s32 status;
 
     do {
-        status = func_L00_005329F0((s32)request, buf, &v, 0, 0, 0);
+        status = alg_encrypt_finish_checked_mp_menu((s32)request, buf, &v, 0, 0, 0);
     } while (0);
     crypto_handle_free(&request);
     return status;

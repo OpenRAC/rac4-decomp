@@ -12,11 +12,11 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0xB0];
-    NetworkRegistryVTable *fB0;
+    NetworkRegistryVTable *vtable;
 } NetworkRegistryEntry;
 
 typedef struct {
-    void **f0;
+    void **xml_root;
     NetworkReleaseObject *f4;
     NetworkRegistryEntry *f8[256];
 } NetworkCleanupTable;

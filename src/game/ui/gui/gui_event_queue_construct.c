@@ -9,7 +9,7 @@ struct GuiEventQueue {
     s32 f8;
 };
 
-s32 func_00503B70(s32);
+s32 gui_event_construct(s32);
 
 /* Constructs the 64 events of an event queue and empties it. */
 void *gui_event_queue_construct(GuiEventQueue *queue) {
@@ -20,7 +20,7 @@ void *gui_event_queue_construct(GuiEventQueue *queue) {
     var_s2 = 0x3F;
     do {
         var_s2 -= 1;
-        func_00503B70((s32)var_s0);
+        gui_event_construct((s32)var_s0);
         var_s0 += 0xC;
     } while (var_s2 != -1);
     queue->f0 = 0;

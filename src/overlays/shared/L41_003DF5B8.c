@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/level_41.h"
 
-extern void *D_00344C38[];
+extern void *hero_list_full[];
 
 // Checks the network slot entry for an index and whether the object's per-slot timer must be updated.
 s32 func_L41_003DF5B8(void *arg0, s32 arg1) {
@@ -10,7 +11,7 @@ s32 func_L41_003DF5B8(void *arg0, s32 arg1) {
     s32 result;
 
     offset = arg1 * 4;
-    entry = D_00344C38[arg1];
+    entry = hero_list_full[arg1];
     state = *(void **)((u8 *)arg0 + 0xAC);
     result = 0;
     if (entry != 0) {

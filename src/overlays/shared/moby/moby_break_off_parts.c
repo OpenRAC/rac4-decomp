@@ -40,16 +40,16 @@ typedef struct {
     f32 yaw;
 } Camera;
 
-extern Camera D_00230080;
+extern Camera view_camera_state;
 f32 broken_part_life = 90.0f;
 
-extern void func_0046C1D8(Moby *, s32 *, s32 *);
+extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_get_bangle_points(Moby *, vu0_q *, vu0_q *, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern Moby *moby_spawn_debris(void *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
-extern void func_L01_003D2688(void);
+extern void fading_attachment_update(void);
 
 static __inline__ f32 larger(f32 a, f32 b) {
     return a < b ? b : a;
@@ -85,7 +85,7 @@ s32 moby_break_off_parts(Moby *moby, BreakState *break_state, Health *health) {
         s32 i;
         u8 level;
 
-        func_0046C1D8(moby, &mask, &unused);
+        moby_get_bangle_mask(moby, &mask, &unused);
         level = (s32)(larger(health->value, 0.0f) / health->maximum * 255.0f);
         for (i = 0; i < 15; i++) {
             s32 bit = 1 << i;
@@ -116,7 +116,7 @@ s32 moby_break_off_parts(Moby *moby, BreakState *break_state, Health *health) {
                     away = vu0_add_z_lit(away, 0.1f);
                     piece = throw_part(moby, i, &place, away, 500.0f);
                 } else {
-                    f32 angle = angle_add(rand_range_signed(90.0f, 120.0f) * 0.017453292f, D_00230080.yaw);
+                    f32 angle = angle_add(rand_range_signed(90.0f, 120.0f) * 0.017453292f, view_camera_state.yaw);
                     f32 speed = rand_range(2.0f, 4.0f) * 0.016666668f;
                     f32 lift;
 
@@ -126,7 +126,7 @@ s32 moby_break_off_parts(Moby *moby, BreakState *break_state, Health *health) {
                     piece = throw_part(moby, i, &moby->position, velocity, broken_part_life);
                 }
                 if (piece != 0) {
-                    piece->update = func_L01_003D2688;
+                    piece->update = fading_attachment_update;
                 }
                 moby->parts &= ~bit;
                 result = 1;

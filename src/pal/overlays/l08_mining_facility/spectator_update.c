@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/pal/game.h"
+#include "names/pal/level_08.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -32,20 +33,20 @@ typedef struct {
     vu0_q matrix[3];
 } Moby;
 
-f32 D_L08_00222170 = 2.0f;
-f32 D_00222174 = 3.0f;
-f32 D_00222178 = 4.0f;
-s32 D_0022217C = 0x258;
-f32 D_00222180 = 0.06981317f;
+f32 spectator_wave_start_level = 2.0f;
+f32 spectator_return_idle_level = 3.0f;
+f32 spectator_cheer_start_level = 4.0f;
+s32 spectator_wave_period_frames = 0x258;
+f32 spectator_wave_angle_window = 0.06981317f;
 extern s32 *hero_count_ptr;
 extern s32 game_frame_count[];
-extern Hero *func_00511CC0(s32);
-extern s32 func_00472E40(s32);
-extern void func_00474148(Moby *, s32, f32, s32);
+extern Hero *local_hero_get_pal(s32);
+extern s32 rand_below_pal(s32);
+extern void moby_set_anim(Moby *, s32, f32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_00454328(f32, f32);
+extern f32 angle_add_pal(f32, f32);
 
 static __inline__ s32 enterState(Moby *moby) {
     if ((moby->entered ^ 1) & 1) {
@@ -65,7 +66,7 @@ void spectator_update(Moby *moby) {
     f32 threshold = 2.5f;
 
     for (i = 0; i < *hero_count_ptr; i++) {
-        HeroBody *body = func_00511CC0(i)->body;
+        HeroBody *body = local_hero_get_pal(i)->body;
         vu0_q *rows = moby->matrix;
         dot[0] = vu0_reduce_scheduled_xyz(vu0_mul(body->forward, rows[1]), vu0_ones());
         if (vec_x(dot[0]) <= 0.0f) {
@@ -83,40 +84,40 @@ void spectator_update(Moby *moby) {
     switch (moby->state) {
     case 1:
         if (enterState(moby)) {
-            if (moby->sequence != func_00472E40(2)) {
-                func_00474148(moby, func_00472E40(2), 0.0f, 8);
+            if (moby->sequence != rand_below_pal(2)) {
+                moby_set_anim(moby, rand_below_pal(2), 0.0f, 8);
             }
         }
-        if (D_00222178 < threshold && func_00472E40(60) == 0) {
+        if (spectator_cheer_start_level < threshold && rand_below_pal(60) == 0) {
             func_00474368(moby, 2, -1);
-        } else if (threshold < D_L08_00222170 && func_00472E40(60) == 0) {
+        } else if (threshold < spectator_wave_start_level && rand_below_pal(60) == 0) {
             func_00474368(moby, 3, -1);
         }
         break;
     case 2:
         if (enterState(moby)) {
-            if (moby->sequence != func_00472E40(2) + 2) {
-                func_00474148(moby, func_00472E40(2) + 2, 0.0f, 8);
+            if (moby->sequence != rand_below_pal(2) + 2) {
+                moby_set_anim(moby, rand_below_pal(2) + 2, 0.0f, 8);
             }
-        } else if (threshold < D_00222174 && func_00472E40(60) == 0) {
+        } else if (threshold < spectator_return_idle_level && rand_below_pal(60) == 0) {
             func_00474368(moby, 1, -1);
         }
         break;
     case 3:
-        wave_angle = (f32)(game_frame_count[0] % D_0022217C) * -6.2831855f / (f32)D_0022217C + 3.1415927f;
+        wave_angle = (f32)(game_frame_count[0] % spectator_wave_period_frames) * -6.2831855f / (f32)spectator_wave_period_frames + 3.1415927f;
         centre = vu0_pack(vu0_pair_const(0x43FA0000, 0x44160000), vu0_pair_const(0x43FA0000, 0x3F800000));
-        heading = func_00454208(vec_x(moby->position) - vec_x(centre), vec_y(moby->position) - vec_y(centre));
-        if (angle_distance(heading, wave_angle) < D_00222180
-            || angle_distance(heading, func_00454328(wave_angle, 3.1415927f)) < D_00222180) {
+        heading = math_atan2_pal(vec_x(moby->position) - vec_x(centre), vec_y(moby->position) - vec_y(centre));
+        if (angle_distance(heading, wave_angle) < spectator_wave_angle_window
+            || angle_distance(heading, angle_add_pal(wave_angle, 3.1415927f)) < spectator_wave_angle_window) {
             if (moby->sequence != 4) {
-                func_00474148(moby, 4, 0.0f, 8);
+                moby_set_anim(moby, 4, 0.0f, 8);
             }
         } else if (moby->sequenceFlags & 2) {
-            if (moby->sequence != func_00472E40(2)) {
-                func_00474148(moby, func_00472E40(2), 0.0f, 8);
+            if (moby->sequence != rand_below_pal(2)) {
+                moby_set_anim(moby, rand_below_pal(2), 0.0f, 8);
             }
         }
-        if (D_00222174 < threshold && func_00472E40(60) == 0) {
+        if (spectator_return_idle_level < threshold && rand_below_pal(60) == 0) {
             func_00474368(moby, 1, -1);
         }
         break;

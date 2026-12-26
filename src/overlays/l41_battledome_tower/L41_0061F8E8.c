@@ -2,13 +2,14 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/game.h"
+#include "names/level_41.h"
 #include "names/resident_data.h"
 typedef struct {
     s32 x0;
     s32 x4;
-    s32 x8;
+    s32 text_index;
     s32 xC;
-    s32 x10;
+    s32 frames_left;
 } TowerDisplaySlot;
 typedef struct {
     s32 slots[8];
@@ -26,14 +27,14 @@ typedef struct {
     TowerIndices *indices;
 } TowerSlots;
 extern s32 D_00245C90[];
-extern TowerSlots D_L41_0036D600;
+extern TowerSlots match_player_stats_l41;
 extern s32 *hero_count_ptr;
 extern s32 font_current;
 extern s32 D_002234B8;
-extern s32 D_00398218[];
+extern s32 match_event_line_text_ids[];
 extern char (*match_setup)[16];
-extern char D_00220738[];
-extern void func_00454350(s32);
+extern char match_event_line_format[];
+extern void font_select(s32);
 extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 libc_strlen(const char *);
@@ -78,7 +79,7 @@ s32 func_L41_0061F8E8(void)
     }
     old = font_current;
     if (*hero_count_ptr >= 2) {
-        func_00454350(0);
+        font_select(0);
     }
     n = 2;
     if (*hero_count_ptr <= n) {
@@ -93,23 +94,23 @@ s32 func_L41_0061F8E8(void)
         }
     }
     for (i = 0; i < n; i++) {
-        if (D_L41_0036D600.displaySlots[i].x10 > 0) {
+        if (match_player_stats_l41.displaySlots[i].frames_left > 0) {
             continue;
         }
-        if (D_L41_0036D600.displaySlots[i].xC == 0) {
+        if (match_player_stats_l41.displaySlots[i].xC == 0) {
             continue;
         }
-        a = D_L41_0036D600.displaySlots[i].x0;
-        b = D_L41_0036D600.displaySlots[i].x4;
+        a = match_player_stats_l41.displaySlots[i].x0;
+        b = match_player_stats_l41.displaySlots[i].x4;
         if (b >= 0 && a >= 0) {
-            str = text_get(D_00398218[D_L41_0036D600.displaySlots[i].x8]);
-            libc_sprintf(buf, D_00220738, match_setup[a], str, match_setup[b]);
+            str = text_get(match_event_line_text_ids[match_player_stats_l41.displaySlots[i].text_index]);
+            libc_sprintf(buf, match_event_line_format, match_setup[a], str, match_setup[b]);
             fy = (f32)y;
             len = libc_strlen(buf);
             font_draw_scaled(13.0f, fy, (s32)0x90FFFFFF, buf, len, scale);
             y += step;
         }
     }
-    func_00454350(old);
+    font_select(old);
     return 0;
 }

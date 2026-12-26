@@ -2,6 +2,8 @@
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu_items.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -54,20 +56,20 @@ typedef struct {
     Data *data;
 } State;
 
-extern char D_L00_003C3460[][80];
-extern char D_00220F58[];
-extern void func_L00_0076E900(s32);
+extern char mp_clan_member_name_texts[][80];
+extern char mp_clan_leader_empty_label[];
+extern void mp_clan_request_members_pal(s32);
 extern s32 libc_strlen(const char *);
-extern void func_L00_005C2988(s32, s32, s32);
-extern f32 func_L00_0069F928(s32);
+extern void text_from_utf8_n_mp(s32, s32, s32);
+extern f32 gui_element_get_width_level_pal(s32);
 extern void text_copy_truncated(char *, const char *, s32, f32, f32, f32);
-extern const char *func_0045E850(s32 id);
+extern const char *text_get(s32 id);
 
 /* Rebuilds the leader screen's member list when the clan data changes, with the local player's
    id first and the previous selection kept. An empty roster shows a placeholder line. */
 void mp_clan_leader_member_list_refresh(Menu *screen)
 {
-    Data *clan = ((State *)D_002234A4)->data;
+    Data *clan = ((State *)mp_session_pal)->data;
     Group *members = NULL;
     s32 i, j, n, selected, old, index, available;
     Entry *e;
@@ -76,7 +78,7 @@ void mp_clan_leader_member_list_refresh(Menu *screen)
         members = &clan->groups[clan->index];
     if (screen->active && !clan->busy) {
         screen->version = clan->version;
-        func_L00_0076E900((s32)clan);
+        mp_clan_request_members_pal((s32)clan);
         screen->active = 0;
     }
     if (!members || clan->version == screen->version)
@@ -108,16 +110,16 @@ void mp_clan_leader_member_list_refresh(Menu *screen)
     if (screen->count > 0) {
         for (j = 0; j < screen->count; j++) {
             if (screen->names[j]) {
-                func_L00_005C2988((s32)D_L00_003C3460[j], (s32)screen->names[j], libc_strlen(screen->names[j]));
-                text_copy_truncated(screen->names[j], D_L00_003C3460[j], 0, ((ScaleMethods *)screen->menu.fB0[3]->f58)->scale(screen->menu.fB0[3]),
-                                  func_L00_0069F928(screen->menu.f240 | 0x31), 0.95f);
+                text_from_utf8_n_mp((s32)mp_clan_member_name_texts[j], (s32)screen->names[j], libc_strlen(screen->names[j]));
+                text_copy_truncated(screen->names[j], mp_clan_member_name_texts[j], 0, ((ScaleMethods *)screen->menu.fB0[3]->f58)->scale(screen->menu.fB0[3]),
+                                  gui_element_get_width_level_pal(screen->menu.f240 | 0x31), 0.95f);
             }
         }
         ((ModeMethods *)screen->menu.fB0[3]->f58)->mode(screen->menu.fB0[3], 4, 0);
         palMenuListMethods(screen->menu.fB0[3])->setItems(screen->menu.fB0[3], screen->count, screen->names);
         palMenuListMethods(screen->menu.fB0[3])->setValue(screen->menu.fB0[3], selected);
     } else {
-        char *empty[] = {D_00220F58, (char *)func_0045E850(0x101b)};
+        char *empty[] = {mp_clan_leader_empty_label, (char *)text_get(0x101b)};
         ((ModeMethods *)screen->menu.fB0[3]->f58)->mode(screen->menu.fB0[3], 3, 0);
         palMenuListMethods(screen->menu.fB0[3])->setItems(screen->menu.fB0[3], 2, empty);
         palMenuListMethods(screen->menu.fB0[3])->setValue(screen->menu.fB0[3], selected);

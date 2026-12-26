@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
-extern s32 func_L05_003E4370();
-extern void *D_363038[];
+extern s32 lift_split_screen_players_same_side();
+extern void *hero_list_short[];
 
-// Scans the ten slots of D_363038: a slot holding an object whose 0x2F0 word is set gives 1 when its 0x2EC word equals moby, else 0; the first value that differs from the call's result is returned, else that result.
+// Scans the ten slots of `hero_list_short`: a slot holding an object whose 0x2F0 word is set gives 1 when its 0x2EC word equals moby, else 0; the first value that differs from the call's result is returned, else that result.
 s32 func_L05_003E4078(s32 moby) {
     s32 other_result;
     s32 i;
@@ -12,10 +14,10 @@ s32 func_L05_003E4078(s32 moby) {
     void **slot;
     u8 *player;
 
-    other_result = func_L05_003E4370();
+    other_result = lift_split_screen_players_same_side();
     i = 0;
-    slot = D_363038;
-    player = D_363038[0];
+    slot = hero_list_short;
+    player = hero_list_short[0];
     do {
         if (player != NULL) {
             on_lift = 0;

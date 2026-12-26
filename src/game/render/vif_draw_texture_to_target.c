@@ -2,8 +2,9 @@
 #include "common.h"
 #include "stack_args.h"
 #include "names/game.h"
+#include "names/resident_data.h"
 
-extern u8 D_00003E90[];
+extern u8 vu1_rect_program_entry[];
 extern void vif_add_textured_rect_strips(u64 **, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void vif_draw_texture_to_target(u64 **cursor, s32 *count, s32 texture, s32 width, s32 height, s32 pages, s32 log_width, s32 log_height,
@@ -22,7 +23,7 @@ void vif_draw_texture_to_target(u64 **cursor, s32 *count, s32 texture, s32 width
     *(*cursor)++ = 0x30802;
     *(*cursor)++ = 0x80808080;
     *(*cursor)++ = (u32)(*count | 0x72068000) | 0x4D07410E00000000ULL;
-    *(*cursor)++ = ((u64)(((s32)D_00003E90 >> 3) | 0x14000000) << 32) | 0x148;
+    *(*cursor)++ = ((u64)(((s32)vu1_rect_program_entry >> 3) | 0x14000000) << 32) | 0x148;
     *(*cursor)++ = 0;
     *count += 6;
     vif_add_textured_rect_strips(cursor, count, x0, y0, u0, v0, x1, y1, u1, v1, 0);

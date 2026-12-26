@@ -14,7 +14,7 @@ typedef struct {
     Address address;
     void (*fA4)(void);
     s32 fA8;
-    void (*fAC)(void);
+    void (*disconnect_callback)(void);
     s32 fB0;
     void (*fB4)(void);
     s32 fB8;
@@ -24,8 +24,8 @@ typedef struct {
     s32 fC8;
     s32 fCC;
     s32 fD0;
-    u8 fD4[0x74];
-    s32 f148;
+    u8 voice_params[0x74];
+    s32 port;
     u8 pad14C[0x10];
     s32 f15C;
     s32 f160;
@@ -34,7 +34,7 @@ typedef struct {
 typedef struct {
     s32 f0;
     s32 f4;
-    s32 f8;
+    s32 connection;
 } Reply;
 
 typedef struct {
@@ -43,11 +43,11 @@ typedef struct {
 } Entry;
 
 typedef struct {
-    s32 f0;
+    s32 connection_stage;
     u8 pad4[4];
-    s32 f8;
+    s32 connection;
     u8 padC[0x24C];
-    s32 f258;
+    s32 local_match;
     u8 pad25C[4];
     u8 f260;
     u8 pad261[0x3E3];
@@ -64,22 +64,22 @@ typedef struct {
 extern void *libc_memset(void *, s32, s32);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015A028(void);
-extern void func_0015A050(void);
+extern void net_run_wait_begin_callback(void);
+extern void net_run_wait_update_callback(void);
 extern void func_0015B298(void);
-extern void func_0015B2A0(void);
+extern void net_on_disconnect_done(void);
 extern void func_0015B2B8(void);
 extern void func_0015B2C0(void);
-extern void func_0015E7A8(void);
-extern u8 func_00161320(void);
-extern void func_00162698(void *);
-extern void func_00162840(u32, u32);
-extern void func_001633C0(s32);
-extern s32 func_001633D0(void);
+extern void net_player_records_reset(void);
+extern u8 net_is_game_creator(void);
+extern void voice_stream_params_init(void *);
+extern void voice_player_set_muted(u32, u32);
+extern void random_seed_set(s32);
+extern s32 random_next_int(void);
 extern s32 dme_connect(OpenRequest *, Reply *);
 extern s32 dme_connect_status(s32 *, s32);
 extern s32 dme_update(void);
-extern s32 func_01EA2750(OpenRequest *);
+extern s32 dme_default_connect_settings(OpenRequest *);
 
 extern Connection online_session_state;
 extern s32 current_level;
@@ -105,16 +105,16 @@ s32 func_0015A170(const Address *address) {
     s32 port;
 
     online_session_state.f1681 = 0;
-    if (online_session_state.f0 >= 7) {
+    if (online_session_state.connection_stage >= 7) {
         return 0;
     }
     if (current_level == 0) {
         s32 player;
 
-        func_0015E7A8();
+        net_player_records_reset();
         match_setup = 0;
         for (player = 0; player < 10; player++) {
-            func_00162840(player, 1);
+            voice_player_set_muted(player, 1);
         }
     }
     for (i = 0; i < 10; i++) {
@@ -124,59 +124,59 @@ s32 func_0015A170(const Address *address) {
         online_session_state.f8A3[i] = 0xFF;
         online_session_state.f8B0[i] = -1;
     }
-    if (online_session_state.f258 == 1) {
-        online_session_state.f8 = 0;
-        online_session_state.f0 = 7;
+    if (online_session_state.local_match == 1) {
+        online_session_state.connection = 0;
+        online_session_state.connection_stage = 7;
         return 0;
     }
-    if (online_session_state.f0 >= 10) {
+    if (online_session_state.connection_stage >= 10) {
         return 0;
     }
     D_0021DF9C = 0;
-    if (func_00161320() && online_session_state.f260) {
-        online_session_state.f0 = 7;
+    if (net_is_game_creator() && online_session_state.f260) {
+        online_session_state.connection_stage = 7;
         return 0;
     }
-    online_session_state.f0 = 6;
+    online_session_state.connection_stage = 6;
     libc_memset(&open, 0, sizeof(open));
     libc_memset(&opened, 0, sizeof(opened));
-    if (func_01EA2750(&open) != 0) {
+    if (dme_default_connect_settings(&open) != 0) {
         return 1;
     }
-    func_001633C0(cycles());
-    port = func_001633D0() % 500 + 0x1964;
+    random_seed_set(cycles());
+    port = random_next_int() % 500 + 0x1964;
     open.address = *address;
     open.fA4 = func_0015B298;
-    open.fAC = func_0015B2A0;
+    open.disconnect_callback = net_on_disconnect_done;
     open.fB4 = func_0015B2B8;
     open.fBC = func_0015B2C0;
     open.f4 = 10;
     open.fC4 = 0;
     open.fC8 = 0;
-    open.f148 = port;
+    open.port = port;
     open.f15C = 0x4000;
     open.f160 = 0x4000;
-    func_00162698(open.fD4);
+    voice_stream_params_init(open.voice_params);
     state = 2;
     if (dme_connect(&open, &opened) != 0) {
         return 1;
     }
     start = func_0012FEB0(timer_get_ticks(), 0x24000);
-    func_0015A028();
+    net_run_wait_begin_callback();
     while (state == 2) {
-        func_0015A050();
+        net_run_wait_update_callback();
         error = dme_update();
         if ((error != 12 && (error != 0 || (s32)func_0012FEB0(timer_get_ticks(), 0x24000) - start > 15000))
-            || dme_connect_status(&state, opened.f8) != 0) {
+            || dme_connect_status(&state, opened.connection) != 0) {
             goto failed;
         }
     }
     if (state == 1) {
-        online_session_state.f0 = 7;
-        online_session_state.f8 = opened.f8;
+        online_session_state.connection_stage = 7;
+        online_session_state.connection = opened.connection;
         return 0;
     }
 failed:
-    online_session_state.f0 = 8;
+    online_session_state.connection_stage = 8;
     return 1;
 }

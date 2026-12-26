@@ -14,10 +14,10 @@ typedef struct {
     u8 pad00[0x34];
     void (*f34)(Hero *);
     u8 pad38[0x3C - 0x38];
-    s32 (*f3C)(Hero *, s32, s32, s32, s32);
+    s32 (*set_state)(Hero *, s32, s32, s32, s32);
     u8 pad40[0x4C - 0x40];
     s32 (*f4C)(Hero *);
-} HeroOps;
+} HeroMethods;
 
 typedef struct {
     u8 pad00[0xBC];
@@ -26,7 +26,7 @@ typedef struct {
 
 struct Hero {
     u8 pad0000[0x14];
-    HeroOps *ops;
+    HeroMethods *ops;
     u8 pad0018[0x20 - 0x18];
     vu0_q basis[4];
     vu0_q inverse[4];
@@ -37,7 +37,7 @@ struct Hero {
     u8 pad0100[0x110 - 0x100];
     vu0_q last_position;
     u8 pad0120[0x1E0 - 0x120];
-    vu0_q f1E0;
+    vu0_q hit_position;
     u8 pad01F0[0x210 - 0x1F0];
     s32 f210;
     u8 pad0214[0x226 - 0x214];
@@ -47,13 +47,13 @@ struct Hero {
     u8 pad05F6[0x25CC - 0x5F6];
     s32 state;
     u8 pad25D0[0x25D8 - 0x25D0];
-    s32 f25D8;
+    s32 previous_state;
     u8 pad25DC[0x2659 - 0x25DC];
-    u8 f2659;
+    u8 gravity_mode;
     u8 pad265A[0x266D - 0x265A];
     u8 local;
     u8 pad266E[0x2672 - 0x266E];
-    u8 f2672;
+    u8 probes_disabled;
     u8 pad2673[0x28F0 - 0x2673];
     f32 yaw[32];
     u8 pad2970[0x2C70 - 0x2970];
@@ -65,7 +65,7 @@ struct Hero {
     void *moby;
     s32 vehicle;
     u8 pad2EF8[0x2FCB - 0x2EF8];
-    u8 f2FCB;
+    u8 pushed;
 };
 
 typedef struct {
@@ -78,18 +78,18 @@ extern void func_L00_005F4638(void);
 extern void func_L00_0059BB68(s32);
 extern void func_L00_0059BB40(s32);
 extern s32 func_L00_006CD380(Hero *);
-extern void func_0051DBF8(Hero *);
+extern void hero_update_vertical_speed(Hero *);
 extern void hero_position_history_push(Hero *);
 extern void hero_update_coll_capsule(Hero *, s32);
 extern void hero_probe_surroundings(Hero *);
 extern void hero_update_upkeep(Hero *);
-extern s32 func_00521358(Hero *, s32, s32);
-extern s32 func_L00_005E8330(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 hero_can_start_state(Hero *, s32, s32);
+extern s32 coll_line_if_near(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_004776D8(Moby *);
 extern void func_L00_005E85D0(Moby *, void *, s32, f32, vu0_q);
 extern void mine_explode(Moby *, Hero *, s32);
 extern s32 is_multiplayer;
-extern u8 D_002204C7;
+extern u8 remote_hero_update_throttle;
 extern Coll collision_hit;
 
 /* Builds the hero's three rotation rows from three Euler angles. */
@@ -144,22 +144,22 @@ void hero_update(Hero *hero) {
     if (hero->local != 0) {
         func_L00_0059BB68(hero->ops->f4C(hero));
     }
-    if (is_multiplayer != 1 || D_002204C7 == 0 || hero->f2672 == 0) {
+    if (is_multiplayer != 1 || remote_hero_update_throttle == 0 || hero->probes_disabled == 0) {
         hero->last_position = hero->position;
     }
     if (hero->state == 0x10) {
         hero->strafe_held = 0;
     }
-    hero->f2659 = func_L00_006CD380(hero);
+    hero->gravity_mode = func_L00_006CD380(hero);
     hero->f210 = 0;
-    if (is_multiplayer != 1 || D_002204C7 == 0 || hero->f2672 == 0 || hero->state == 0x14 || hero->state == 0x13 || hero->state == 0x91) {
+    if (is_multiplayer != 1 || remote_hero_update_throttle == 0 || hero->probes_disabled == 0 || hero->state == 0x14 || hero->state == 0x13 || hero->state == 0x91) {
         hero->ops->f34(hero);
     } else if (hero->state == 7 || hero->state == 0x83 || hero->state == 0x12 || hero->state == 0x69 ||
                hero->state == 0x38 || hero->state == 9 || hero->state == 0x70 || hero->state == 0xA ||
                hero->state == 0x10 || hero->state == 0x1B || hero->state == 0x11 || hero->state == 0xD ||
                hero->state == 0xE || hero->state == 0xB || hero->state == 0xC || hero->state == 0xF ||
                hero->state == 0x67) {
-        func_0051DBF8(hero);
+        hero_update_vertical_speed(hero);
     }
     if (hero->local != 0) {
         old_middle = hero->middle;
@@ -176,18 +176,18 @@ void hero_update(Hero *hero) {
     hero_probe_surroundings(hero);
     hero_update_upkeep(hero);
     if (hero->local != 0) {
-        if ((hero->f226 != 0 || hero->f2FCB != 0) && hero->vehicle == 0 && func_00521358(hero, 0, 0) != 0 &&
-            hero->f25D8 != 0x98 && func_L00_005E8330(&old_middle, &hero->middle, 2, hero->moby, 0) != 0) {
+        if ((hero->f226 != 0 || hero->pushed != 0) && hero->vehicle == 0 && hero_can_start_state(hero, 0, 0) != 0 &&
+            hero->previous_state != 0x98 && coll_line_if_near(&old_middle, &hero->middle, 2, hero->moby, 0) != 0) {
             if (collision_hit.moby != 0 && (func_004776D8(collision_hit.moby) != 0 || collision_hit.moby->kind == 0x2554 ||
                                          collision_hit.moby->kind == 0x2555 || collision_hit.moby->kind == 0x2556 ||
                                          collision_hit.moby->kind == 0x2557)) {
-                func_L00_005E85D0(collision_hit.moby, hero->moby, 1, 50.0f, hero->f1E0);
+                func_L00_005E85D0(collision_hit.moby, hero->moby, 1, 50.0f, hero->hit_position);
             } else if (collision_hit.moby != 0 && collision_hit.moby->kind == 0x1099) {
                 mine_explode(collision_hit.moby, hero, 0);
             } else if (is_multiplayer == 1 || collision_hit.moby == 0) {
                 hero->f2E20 = 0;
-                hero->ops->f3C(hero, 0x76, 0, 0, 0);
-                hero->ops->f3C(hero, 0x39, 1, 1, 1);
+                hero->ops->set_state(hero, 0x76, 0, 0, 0);
+                hero->ops->set_state(hero, 0x39, 1, 1, 1);
             }
         }
         func_L00_0059BB40(hero->ops->f4C(hero));

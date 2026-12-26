@@ -28,8 +28,8 @@ struct E_004C4CA8 {
 
 typedef struct {
     char _p0[0x10];
-    void *f10;
-    void *f14;
+    void *write_bio;
+    void *buffer_bio;
 } S_004C4E68;
 
 extern void *bio_pop(void *);
@@ -40,14 +40,14 @@ void ssl_free_buffering(void *ssl) {
     S_004C4E68 *s = ssl;
     void *next_bio;
 
-    if (s->f14 != 0) {
-        if (s->f14 == s->f10) {
-            next_bio = bio_pop(s->f14);
+    if (s->buffer_bio != 0) {
+        if (s->buffer_bio == s->write_bio) {
+            next_bio = bio_pop(s->buffer_bio);
             if (next_bio != 0) {
-                s->f10 = next_bio;
+                s->write_bio = next_bio;
             }
         }
-        bio_free(s->f14);
-        s->f14 = 0;
+        bio_free(s->buffer_bio);
+        s->buffer_bio = 0;
     }
 }

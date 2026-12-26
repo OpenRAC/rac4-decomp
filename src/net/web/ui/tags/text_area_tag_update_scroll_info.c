@@ -1,9 +1,10 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 -fno-gcse -mno-split-addresses */
 #include "common.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void assert_fail(char *arg0, s32 arg1);
-extern char D_0019D240[];
+extern char str_text_area_tag_cpp[];
 
 /* Updates the scroll bar of a text area: the thumb ratio at +0x160 and whether there are lines
    above or below the visible ones. */
@@ -13,7 +14,7 @@ void text_area_tag_update_scroll_info(u8 *tag) {
     s32 total_lines;
     *(s32 *)(tag + 0x160) = 0;
     if (*(s32 *)(tag + 0xF0) + *(s32 *)(tag + 0xFC) < *(s32 *)(tag + 0xF0)) {
-        assert_fail(D_0019D240, 0x275);
+        assert_fail(str_text_area_tag_cpp, 0x275);
     }
     visible_lines = *(s32 *)(tag + 0x100);
     total_lines = *(s32 *)(tag + 0xEC);

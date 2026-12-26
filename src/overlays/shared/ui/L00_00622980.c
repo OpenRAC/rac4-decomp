@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/level_00.h"
 
 extern u8 D_0030CBC0[];
-extern u8 D_004C9E88[];
+extern u8 gui_slot_type_handlers[];
 
 typedef struct {
     u8 pad0[0xC];
@@ -9,7 +10,7 @@ typedef struct {
 } SlotType;
 
 /* If slot `index` of D_0030CBC0 (0x3C bytes each) is in use, calls the handler at +0xC of its
-   type's entry in D_004C9E88, when there is one, with the index. */
+   type's entry in `gui_slot_type_handlers`, when there is one, with the index. */
 void func_L00_00622980(s32 index) {
     s32 offset;
     u8 *ptr;
@@ -22,7 +23,7 @@ void func_L00_00622980(s32 index) {
 
     if (*ptr != 0) {
         type_index = *(s32 *)(ptr + 4);
-        entry = (SlotType *)(D_004C9E88 + (type_index << 4));
+        entry = (SlotType *)(gui_slot_type_handlers + (type_index << 4));
         handler = entry->handler;
         if (handler != NULL) {
             handler(index);

@@ -1,8 +1,9 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "names/pal/game.h"
-void func_L41_0040F008(int, int);
+#include "names/pal/levels.h"
+void command_menu_entry_is_empty(int, int);
 void gui_context_select(int);
-int func_00506BB8(void);
+int gui_context_current_pal(void);
 
 void func_L41_0040F680(int a)
 {
@@ -10,10 +11,10 @@ void func_L41_0040F680(int a)
     int saved;
 
     i = 0;
-    saved = func_00506BB8();
+    saved = gui_context_current_pal();
     gui_context_select(a);
     do {
-        func_L41_0040F008(a, i);
+        command_menu_entry_is_empty(a, i);
         i++;
     } while (i < 4);
     gui_context_select(saved);

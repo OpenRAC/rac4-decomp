@@ -2,8 +2,8 @@
 #include "names/level_01.h"
 #include "names/resident_data.h"
 
-extern s32 D_0021E824;
-extern s32 D_0021E828;
+extern s32 multiplayer_match_mode;
+extern s32 coop_campaign_active;
 extern s32 current_level;
 extern s32 current_mission;
 extern void func_00575F80(s32);
@@ -11,9 +11,9 @@ extern s32 func_L00_00702608(s32, s32);
 
 // Pick a mode from the current level number (offset by 20 in one setup) and pass it to func_00575F80.
 void func_L01_0048AE20(void) {
-    switch ((D_0021E824 == 0 && D_0021E828 == 1) ? current_level - 20 : current_level) {
+    switch ((multiplayer_match_mode == 0 && coop_campaign_active == 1) ? current_level - 20 : current_level) {
     case 1:
-        switch (func_L00_00702608((D_0021E824 == 0 && D_0021E828 == 1) ? current_level - 20 : current_level, current_mission)) {
+        switch (func_L00_00702608((multiplayer_match_mode == 0 && coop_campaign_active == 1) ? current_level - 20 : current_level, current_mission)) {
         case 10:
         case 13: case 14: case 15: case 16:
             func_00575F80(1);

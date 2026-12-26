@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_00.h"
 #include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
-typedef struct LayerSettings {
+typedef struct ScreenLayerSettings {
     u8 pad0[0x62];
     s8 x62;
     u8 pad63[4];
@@ -11,10 +13,10 @@ typedef struct LayerSettings {
     union {
         u16 h;
         u8 b[2];
-    } x68;
+    } layer_textures;
     u8 pad6A[0x22];
     u8 x8C;
-} LayerSettings;
+} ScreenLayerSettings;
 
 typedef struct Cam {
     u128 x0;
@@ -22,10 +24,10 @@ typedef struct Cam {
     u8 x20[1];
 } Cam;
 
-extern LayerSettings D_004CD450;
+extern ScreenLayerSettings screen_layer_settings;
 // Initial value from level 00; each level sharing this code holds its own pointer here.
-LayerSettings *D_002202F8 = &D_004CD450;
-extern s32 D_00223084;
+ScreenLayerSettings *active_screen_layer_settings = &screen_layer_settings;
+extern s32 screen_overlay_texture_address;
 
 
 typedef union Col {
@@ -38,11 +40,11 @@ typedef struct Rect {
 } Rect;
 
 typedef struct { f32 v[1]; } FTab;
-extern FTab D_002230A8;
+extern FTab screen_layer_phases;
 
-extern s32 func_L00_0068BD20(s32, Col *, Rect *, s32);
-extern u64 func_00448F98(s32, s32);
-extern void func_L00_00688FE8(u64 **, s32, s32, s32, s32, Rect *);
+extern s32 screen_layer_build(s32, Col *, Rect *, s32);
+extern u64 texture_cache_get_tex0(s32, s32);
+extern void screen_layer_draw_strip(u64 **, s32, s32, s32, s32, Rect *);
 
 #define PUT(v) (*(*pp)++ = (u64)(v))
 
@@ -53,25 +55,25 @@ void screen_layer_draw(u64 **pp, s32 layer) {
     Rect rects[2];
     s32 pass;
 
-    if (D_002202F8->x68.b[layer] == 0) {
+    if (active_screen_layer_settings->layer_textures.b[layer] == 0) {
         return;
     }
-    if (func_L00_0068BD20(layer, colors, rects, 1) == 0) {
+    if (screen_layer_build(layer, colors, rects, 1) == 0) {
         return;
     }
     pass = 1;
-    if (D_002230A8.v[layer] > 0.5f) {
+    if (screen_layer_phases.v[layer] > 0.5f) {
         pass = 0;
     }
     PUT(0x1000000000000007ULL);
     PUT(0xE);
-    PUT((u64)(D_00223084 >> 13) | 0x40000);
+    PUT((u64)(screen_overlay_texture_address >> 13) | 0x40000);
     PUT(0x4D);
     PUT(0);
     PUT(0x19);
     PUT(0);
     PUT(9);
-    PUT(func_00448F98(D_002202F8->x68.b[layer], 1));
+    PUT(texture_cache_get_tex0(active_screen_layer_settings->layer_textures.b[layer], 1));
     PUT(7);
     PUT(0x60);
     PUT(0x15);
@@ -83,7 +85,7 @@ void screen_layer_draw(u64 **pp, s32 layer) {
     PUT(1);
     PUT((u32)((colors[pass].w & 0xFFFFFF) | 0x80000000));
     PUT(0x35C);
-    func_L00_00688FE8(pp, 0, 0, 0x1000, 0xD00, &rects[pass]);
+    screen_layer_draw_strip(pp, 0, 0, 0x1000, 0xD00, &rects[pass]);
     pass ^= 1;
     PUT(0x1000000000000001ULL);
     PUT(0xE);
@@ -93,7 +95,7 @@ void screen_layer_draw(u64 **pp, s32 layer) {
     PUT(1);
     PUT((u32)((colors[pass].w & 0xFFFFFF) | 0x80000000));
     PUT(0x35C);
-    func_L00_00688FE8(pp, 0, 0, 0x1000, 0xD00, &rects[pass]);
+    screen_layer_draw_strip(pp, 0, 0, 0x1000, 0xD00, &rects[pass]);
     PUT(0x1000000000008001ULL);
     PUT(0xE);
     PUT(0);

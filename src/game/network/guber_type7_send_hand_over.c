@@ -3,7 +3,7 @@
 #include "names/game_data.h"
 
 /* Creates a record from the object's words and three flag bytes, then stores its derived word in the object. */
-extern void *func_0053C920(int *arg0, int arg1, int arg2, int arg3);
+extern void *guber_event_create(int *arg0, int arg1, int arg2, int arg3);
 extern void guber_event_write(u8 *arg0, s32 arg1, s32 arg2);
 
 s32 guber_type7_channel = 0;
@@ -15,7 +15,7 @@ void guber_type7_send_hand_over(s32 *guber, u8 client, u8 sequence, u8 decider) 
     s32 uid;
     u32 *event;
 
-    event = func_0053C920(guber_type7_channel, 3, 0, 0);
+    event = guber_event_create(guber_type7_channel, 3, 0, 0);
     event[20] = guber[18];
     uid = guber[0];
     guber_event_write(event, &uid, 4);

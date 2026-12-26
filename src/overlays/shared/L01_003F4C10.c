@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -9,7 +10,7 @@ typedef struct {
     vu0_q pad30;
     vu0_q up;
     u8 pad50[0x266D - 0x50];
-    u8 f266D;
+    u8 is_local;
 } Player;
 
 typedef struct {
@@ -18,7 +19,7 @@ typedef struct {
     vu0_q way;
     vu0_q place;
     u8 pad40[8];
-    s32 f48;
+    s32 ground_found;
     u8 pad4C[8];
     Player *player;
 } Vars;
@@ -26,7 +27,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xAC - 0x21];
     Vars *vars;
 } Moby;
@@ -45,11 +46,11 @@ typedef struct {
     vu0_q q;
 } Point;
 
-extern Hit D_00242360;
+extern Hit collision_hit_point;
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern void func_004EA490(Player *, vu0_q *, vu0_q *);
+extern void up_vector_on_magnetic_surface(Player *, vu0_q *, vu0_q *);
 
 /* A direction made four units long. */
 static __inline__ vu0_q by_four(vu0_q v) {
@@ -116,24 +117,24 @@ s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
     if (coll_test_line(&from.q, &to.q, 0x82, 0, 0) != 0) {
         hit = 1;
         valid = 1;
-        vars->place = vu0_add_xyz(D_00242360.point, lift);
-        if (moby->f20 == 0) {
+        vars->place = vu0_add_xyz(collision_hit_point.point, lift);
+        if (moby->state == 0) {
             vu0_q normal;
-            unit_at(&normal, D_00242360.normal);
+            unit_at(&normal, collision_hit_point.normal);
             vars->normal = normal;
-            vars->point = D_00242360.point;
+            vars->point = collision_hit_point.point;
         } else {
-            vu0_q point = vu0_add_xyz(D_00242360.point, vu0_scale_xyz(vars->normal, vu0_const_x(0x3E99999A)));
+            vu0_q point = vu0_add_xyz(collision_hit_point.point, vu0_scale_xyz(vars->normal, vu0_const_x(0x3E99999A)));
             vu0_q off = vu0_sub_xyz(point, place);
             if (squared(off) < 12.0f) {
-                vars->normal = turned(vars->normal, D_00242360.normal);
+                vars->normal = turned(vars->normal, collision_hit_point.normal);
                 vars->point = vector_lerp(vars->point, point, 0.5f);
             } else {
                 vars->normal = vars->player->up;
                 from.q = eye;
                 to.q = place;
                 if (coll_test_line(&from.q, &to.q, 0x82, 0, 0) != 0) {
-                    vars->point = D_00242360.point;
+                    vars->point = collision_hit_point.point;
                 } else {
                     vars->point = place;
                 }
@@ -147,13 +148,13 @@ s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
             vu0_normalize(&way);
         }
     }
-    func_004EA490(vars->player, &vars->point, &up);
+    up_vector_on_magnetic_surface(vars->player, &vars->point, &up);
     if (!hit) {
-        vars->f48 = 0;
+        vars->ground_found = 0;
     } else if (product(vars->normal, up) <= 0.9f) {
-        vars->f48 = 0;
+        vars->ground_found = 0;
     } else {
-        vars->f48 = 1;
+        vars->ground_found = 1;
     }
     if (hook) {
         hook->run(1);
@@ -163,5 +164,5 @@ s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
         vars->place = vu0_add_xyz(place, lift);
         vars->way = way;
     }
-    return vars->player->f266D ? valid : 0;
+    return vars->player->is_local ? valid : 0;
 }

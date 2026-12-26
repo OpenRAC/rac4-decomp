@@ -7,7 +7,7 @@
 s32 dme_set_target_address(u8 *connection, const void *text) {
     s32 result = 0x17;
     if (text != 0 && connection != 0) {
-        func_01EA8C68(connection + 0x410, text);
+        rt_address_parse(connection + 0x410, text);
         result = 0;
     }
     return result;

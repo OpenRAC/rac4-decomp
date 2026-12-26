@@ -1,12 +1,13 @@
 #include "common.h"
 #include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct { u8 pad[0x2B8]; s32 driver; s32 passenger; u8 pad2C0[0x2D8 - 0x2C0]; s32 flags; } SeatVehicle;
 typedef struct { u8 pad[0x2EF4]; SeatVehicle *vehicle; u8 pad2[0x2F18 - 0x2EF8]; s32 seat_state; } P_6F0998;
-extern s32 D_00172170[];
+extern s32 local_client_index[];
 
 /* Takes a hero out of the vehicle seat he holds: clears the driver or passenger pointer
-   according to the seat state and, when the next player number matches D_00172170, changes three
+   according to the seat state and, when the next player number matches `local_client_index`, changes three
    vehicle flags, then clears the hero's vehicle and seat state. From rac3-decomp's func_L39_006683F8. */
 void vehicle_release_hero(P_6F0998 *hero, s32 next_player) {
     SeatVehicle *vehicle;
@@ -18,7 +19,7 @@ void vehicle_release_hero(P_6F0998 *hero, s32 next_player) {
     seat_state = hero->seat_state;
     if (seat_state == 5 || seat_state == 3) {
         vehicle->driver = 0;
-        if (D_00172170[0] == next_player) {
+        if (local_client_index[0] == next_player) {
             hero->vehicle->flags |= 4;
             hero->vehicle->flags |= 2;
             hero->vehicle->flags &= 0xFFFFFFDF;

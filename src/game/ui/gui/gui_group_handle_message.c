@@ -1,48 +1,48 @@
 #include "common.h"
 #include "names/game.h"
 
-typedef struct Node Node;
+typedef struct GuiGroup GuiGroup;
 
 typedef struct {
     s32 f0;
-    u32 f4;
-} Msg;
+    u32 flags;
+} GuiMessage;
 
 typedef struct {
     u8 pad0[0x20];
-    s32 (*f20)(Node *, Msg *);
-    s32 (*f24)(Node *, Msg *);
-} VTable;
+    s32 (*handle_message)(GuiGroup *, GuiMessage *);
+    s32 (*on_message)(GuiGroup *, GuiMessage *);
+} GuiElementVtable;
 
-struct Node {
+struct GuiGroup {
     u8 pad0[8];
-    VTable *f8;
-    u32 fC;
+    GuiElementVtable *vtable;
+    u32 flags;
     u8 pad10[0x30];
-    Node *children[106];
-    s32 f1E8;
+    GuiGroup *children[106];
+    s32 child_count;
 };
 
-extern s32 gui_element_handle_message(Node *, Msg *);
+extern s32 gui_element_handle_message(GuiGroup *, GuiMessage *);
 
 /* Passes a message to a group and, when flagged for broadcast or not consumed, to its handler
    method and its children. Returns whether anything handled it. */
-s32 gui_group_handle_message(Node *group, Msg *message) {
+s32 gui_group_handle_message(GuiGroup *group, GuiMessage *message) {
     s32 handled = gui_element_handle_message(group, message);
     s32 i;
     u64 flags;
 
-    if (handled != 0 && !(message->f4 & 0x10000)) {
+    if (handled != 0 && !(message->flags & 0x10000)) {
         return handled;
     }
-    flags = group->fC;
+    flags = group->flags;
     if (!((flags >> 1) & 1) && message->f0 == 0) {
         return handled;
     }
-    handled = (handled != 0) | (group->f8->f24(group, message) != 0);
-    if ((message->f4 & 0x10000) && message->f0 == 0) {
-        for (i = 0; i < group->f1E8; i++) {
-            handled = (handled != 0) | (group->children[i]->f8->f20(group->children[i], message) != 0);
+    handled = (handled != 0) | (group->vtable->on_message(group, message) != 0);
+    if ((message->flags & 0x10000) && message->f0 == 0) {
+        for (i = 0; i < group->child_count; i++) {
+            handled = (handled != 0) | (group->children[i]->vtable->handle_message(group->children[i], message) != 0);
         }
     }
     return handled;

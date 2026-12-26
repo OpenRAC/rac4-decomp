@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 
@@ -9,7 +10,7 @@ typedef struct { f32 x, y, z, length; } Point;
 typedef struct { s32 count; s32 pad4[3]; Point points[1]; } Path;
 typedef struct { vu0_q rows[3]; } Basis;
 typedef struct { Basis basis; vu0_q position; } Pose;
-typedef struct { u8 pad0[0x54]; Pose *pose; u8 pad58[0x258]; s16 f2B0; u8 pad2B2[0x1BE]; } View;
+typedef struct { u8 pad0[0x54]; Pose *pose; u8 pad58[0x258]; s16 view_state; u8 pad2B2[0x1BE]; } PlayerCameraRecord;
 typedef struct Camera {
     Pose pose;
     u8 pad40[0x30];
@@ -41,20 +42,20 @@ typedef struct {
     s32 f108;
     f32 keys[8];
     s32 keyPoints[8];
-} Record;
-typedef struct { s32 f0, f4; f32 length; f32 lookLength; s32 f10; s16 f14; s16 frames; } Motion;
-typedef struct { u8 pad0[0x1C]; Record *record; } Slot;
-typedef struct { f32 f0, f4; u8 pad8[8]; vu0_q f10; f32 f20, f24; u8 pad28[8]; vu0_q f30; } Springs;
-typedef struct { u8 f0[3]; u8 f3; u8 pad4[12]; } Flags;
+} CameraPathRecord;
+typedef struct { s32 f0, f4; f32 length; f32 lookLength; s32 f10; s16 f14; s16 frames; } CameraPathMotion;
+typedef struct { u8 pad0[0x1C]; CameraPathRecord *record; } Slot;
+typedef struct { f32 f0, f4; u8 pad8[8]; vu0_q f10; f32 f20, f24; u8 pad28[8]; vu0_q f30; } CameraPathSprings;
+typedef struct { u8 f0[3]; u8 active; u8 pad4[12]; } CameraPathFlags;
 typedef struct { u8 pad0[0xB0]; f32 fB0; } Settings;
 
 extern Slot *D_L01_00222A90;
-extern View cameras[];
+extern PlayerCameraRecord cameras[];
 extern Settings view_render_params;
 extern Path *level_splines[];
-extern Flags D_L01_003B6FA0;
+extern CameraPathFlags D_L01_003B6FA0;
 
-extern f32 func_00454208(f32, f32);
+extern f32 math_atan2_pal(f32, f32);
 
 static __inline__ f32 length_of(vu0_q v) {
     vu0_q saved[2];
@@ -65,7 +66,7 @@ static __inline__ f32 distance(const Point *a, const Point *b) {
     return length_of(vu0_sub_xyz(*(vu0_q *)a, *(vu0_q *)b));
 }
 
-static __inline__ f32 split_start(s32 frames, const Record *record) {
+static __inline__ f32 split_start(s32 frames, const CameraPathRecord *record) {
     if (record->split != 0) {
         return record->splitStart + (frames - record->splitEnd);
     }
@@ -80,8 +81,8 @@ static __inline__ void set_length(Point *point, f32 length) {
    length of each segment in the point's fourth word, works out the speed from the duration and copies
    the pose of the player's view. */
 void camera_path_start(Camera *camera) {
-    Record *record = D_L01_00222A90[camera->index].record;
-    Motion *motion = (Motion *)(camera->state + 0x40);
+    CameraPathRecord *record = D_L01_00222A90[camera->index].record;
+    CameraPathMotion *motion = (CameraPathMotion *)(camera->state + 0x40);
     Path *path;
     Path *look;
     u8 *state;
@@ -110,7 +111,7 @@ void camera_path_start(Camera *camera) {
             record->keys[n] = 0;
             record->keyPoints[n] = -1;
         }
-        angle = func_00454208(1.0f, view_render_params.fB0);
+        angle = math_atan2_pal(1.0f, view_render_params.fB0);
         *(f32 *)(state + 0x30) = angle + angle;
         if (record->path != -1) {
             path = level_splines[record->path];
@@ -132,7 +133,7 @@ void camera_path_start(Camera *camera) {
                 }
             }
         }
-        D_L01_003B6FA0.f3 = 1;
+        D_L01_003B6FA0.active = 1;
         start = split_start(record->frames, record);
         record->speed = motion->length / (((record->frames - start) * 5.0f + 2.0f) / 6.0f) * 60.0f;
         if (record->lookPath >= 0) {
@@ -147,27 +148,27 @@ void camera_path_start(Camera *camera) {
             }
         }
         {
-            Springs *springs = (Springs *)camera->state;
+            CameraPathSprings *springs = (CameraPathSprings *)camera->state;
 
             springs->f0 = 0.03f;
             springs->f4 = 0.2f;
             qzero_r(&springs->f10);
         }
         {
-            Springs *springs = (Springs *)camera->state;
+            CameraPathSprings *springs = (CameraPathSprings *)camera->state;
 
             springs->f20 = 0.03f;
             springs->f24 = 0.2f;
             qzero_r(&springs->f30);
         }
         {
-            View *view = &cameras[camera->player];
+            PlayerCameraRecord *view = &cameras[camera->player];
 
             camera->pose.position = view->pose->position;
             camera->pose.basis = view->pose->basis;
         }
         record->camera = camera;
-        cameras[camera->player].f2B0 = 0;
+        cameras[camera->player].view_state = 0;
     }
     record->started = 1;
     record->f108 = 1;

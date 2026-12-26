@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_15.h"
 #include "names/levels.h"
 
 typedef struct {
@@ -22,13 +23,13 @@ extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern void draw_buffers_submit_quad(void *, s32);
-extern vu0_q *D_00222490;
+extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     void *texcoords;
-} D_00222494;
-extern u8 D_003AAEA0[];
-extern vu0_q D_0022CCC0;
+} quad_colors;
+extern u8 billboard_texture_coords[];
+extern vu0_q camera_eye_position;
 
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
     return table + index * 0x20;
@@ -52,13 +53,13 @@ void ring_ribbon_draw(Moby *moby) {
     Vars *vars = moby->vars;
     u32 color = color_mix(0xFF, 0xFF0000FF, vars->fade);
 
-    gs_set_blend_mode(&D_00222490, 1, 1, 1);
-    gs_set_texture(&D_00222490, 0xD);
-    D_00222494.colors[0] = color;
-    D_00222494.colors[1] = color;
-    D_00222494.colors[2] = color;
-    D_00222494.colors[3] = color;
-    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    gs_set_texture(&quad_corners, 0xD);
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
+    copy_aligned(quad_colors.texcoords, entry(billboard_texture_coords, 3), 0x20);
     {
         f32 radius = vars->radius;
 
@@ -83,7 +84,7 @@ void ring_ribbon_draw(Moby *moby) {
         {
             f32 height = 0.0f;
             vu0_q *to = &line.to, *from = &line.from;
-            vu0_q eye = vu0_sub_xyz(D_0022CCC0, line.from);
+            vu0_q eye = vu0_sub_xyz(camera_eye_position, line.from);
             vu0_q along = vu0_sub_xyz(line.to, line.from);
             vu0_q t, lift, side, near_side, far_side;
 
@@ -95,11 +96,11 @@ void ring_ribbon_draw(Moby *moby) {
             t = vu0_add_xyz(t, lift);
             near_side = t;
             far_side = vu0_sub_xyz(lift, side);
-            D_00222490[0] = vu0_add_xyz(*from, near_side);
-            D_00222490[1] = vu0_add_xyz(*from, far_side);
-            D_00222490[2] = vu0_add_xyz(*to, near_side);
-            D_00222490[3] = vu0_add_xyz(*to, far_side);
-            draw_buffers_submit_quad(&D_00222490, 1);
+            quad_corners[0] = vu0_add_xyz(*from, near_side);
+            quad_corners[1] = vu0_add_xyz(*from, far_side);
+            quad_corners[2] = vu0_add_xyz(*to, near_side);
+            quad_corners[3] = vu0_add_xyz(*to, far_side);
+            draw_buffers_submit_quad(&quad_corners, 1);
         }
         line.from = line.to;
     }

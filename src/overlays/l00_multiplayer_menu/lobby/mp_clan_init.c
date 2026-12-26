@@ -1,0 +1,61 @@
+#include "common.h"
+#include "names/levels.h"
+/* Clears the clan object's request and list flags and sets its ids to -1. Returns the object. */
+void *mp_clan_init(void *clan) {
+    u8 *bytes = (u8 *)clan;
+    *(s8 *)(bytes + 0x30) = 0;
+    *(s32 *)(bytes + 0x00) = -1;
+    *(s8 *)(bytes + 0x58) = 0;
+    *(s8 *)(bytes + 0x60) = 0;
+    *(s8 *)(bytes + 0x68) = 0;
+    *(s8 *)(bytes + 0x78) = 0;
+    *(s8 *)(bytes + 0x80) = 0;
+    *(s8 *)(bytes + 0x88) = 0;
+    *(s8 *)(bytes + 0x90) = 0;
+    *(s8 *)(bytes + 0x98) = 0;
+    *(s8 *)(bytes + 0xA0) = 0;
+    *(s8 *)(bytes + 0xA8) = 0;
+    *(s8 *)(bytes + 0xB0) = 0;
+    *(s8 *)(bytes + 0xB8) = 0;
+    *(s8 *)(bytes + 0xC0) = 0;
+    *(s8 *)(bytes + 0xC8) = 0;
+    *(s8 *)(bytes + 0xF0) = 0;
+    *(s8 *)(bytes + 0x23C) = 0;
+    *(s8 *)(bytes + 0x3A8) = 0;
+    *(s8 *)(bytes + 0x3D0) = 0;
+    *(s32 *)(bytes + 0x3D4) = -1;
+    *(s8 *)(bytes + 0x3D8) = 0;
+    *(s32 *)(bytes + 0x3DC) = -1;
+    *(s32 *)(bytes + 0x3E0) = -1;
+    *(s8 *)(bytes + 0x408) = 0;
+    *(s32 *)(bytes + 0x40C) = -1;
+    *(s8 *)(bytes + 0x410) = 0;
+    *(s32 *)(bytes + 0x414) = -1;
+    *(s32 *)(bytes + 0x418) = -1;
+    *(s8 *)(bytes + 0x440) = 0;
+    *(s32 *)(bytes + 0x444) = -1;
+    *(s8 *)(bytes + 0x448) = 0;
+    *(s32 *)(bytes + 0x44C) = -1;
+    *(s32 *)(bytes + 0x450) = -1;
+    *(s8 *)(bytes + 0x478) = 0;
+    *(s32 *)(bytes + 0x47C) = -1;
+    *(s8 *)(bytes + 0x480) = 0;
+    *(s32 *)(bytes + 0x484) = -1;
+    *(s32 *)(bytes + 0x488) = -1;
+    *(s8 *)(bytes + 0x4B8) = 0;
+    *(s32 *)(bytes + 0x4BC) = -1;
+    *(s8 *)(bytes + 0x4C0) = 0;
+    *(s32 *)(bytes + 0x4C4) = -1;
+    *(s32 *)(bytes + 0x4C8) = -1;
+    *(s8 *)(bytes + 0x4F8) = 0;
+    *(s32 *)(bytes + 0x4FC) = -1;
+    *(s8 *)(bytes + 0x500) = 0;
+    *(s32 *)(bytes + 0x504) = -1;
+    *(s32 *)(bytes + 0x508) = -1;
+    *(s8 *)(bytes + 0x531) = 0;
+    *(s32 *)(bytes + 0x534) = -1;
+    *(s8 *)(bytes + 0x538) = 0;
+    *(s32 *)(bytes + 0x53C) = -1;
+    *(s32 *)(bytes + 0x540) = -1;
+    return clan;
+}

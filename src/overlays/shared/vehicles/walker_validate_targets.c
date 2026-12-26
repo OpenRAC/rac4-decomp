@@ -2,22 +2,23 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xF];
     u64 f30;
     u8 pad38[0x60];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0x20];
-    s16 fBC;
+    s16 class_id;
 } Moby;
 
 typedef struct {
-    u32 f0;
+    u32 id;
     u8 pad04[0x2E1C];
     f32 health;
 } Hero;
@@ -32,11 +33,11 @@ typedef struct {
     Moby *targets[6];
 } Vars;
 
-extern Hero *func_005112C8(Moby *);
+extern Hero *moby_get_guber(Moby *);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern s32 D_0021E824;
-extern u32 D_00220620;
-extern u32 D_00220628;
+extern s32 multiplayer_match_mode;
+extern u32 guber_uid_type_shift;
+extern u32 guber_uid_type_mask;
 extern s32 D_002239D0[2];
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -60,11 +61,11 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 
 /* The player that owns the object, 0 for none. */
 static __inline__ Hero *player_of(Moby *moby) {
-    Hero *object = func_005112C8(moby);
+    Hero *object = moby_get_guber(moby);
     Hero *player = 0;
 
     if (object != 0) {
-        player = ((object->f0 & D_00220628) >> D_00220620) == 0 ? object : 0;
+        player = ((object->id & guber_uid_type_mask) >> guber_uid_type_shift) == 0 ? object : 0;
     }
     return player;
 }
@@ -86,12 +87,12 @@ void walker_validate_targets(Moby *moby, Vars *vars) {
             continue;
         }
         player = player_of(target);
-        if (D_0021E824 == 1 && player != 0) {
+        if (multiplayer_match_mode == 1 && player != 0) {
             if (player->health <= 0.0f) {
                 continue;
             }
-        } else if (target == 0 || target->f20 == 0xFE || target->f20 == 0xFD || (target->f30 & 0x2000200000000ULL) == 0x200000000ULL ||
-                   (target->f98 == 0 && target->fBC != 0x210D)) {
+        } else if (target == 0 || target->state == 0xFE || target->state == 0xFD || (target->f30 & 0x2000200000000ULL) == 0x200000000ULL ||
+                   (target->collision == 0 && target->class_id != 0x210D)) {
             targets[i] = 0;
             continue;
         }

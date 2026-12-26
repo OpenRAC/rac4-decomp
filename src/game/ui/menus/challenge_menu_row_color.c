@@ -4,10 +4,10 @@
 /* Choose the packed color from the three state flags and the selection. */
 typedef struct {
     u8 shut, done, is_new;
-} Type1;
+} ChallengeListEntry;
 /* Returns the row color: dark for a shut entry, else by the override argument, the new mark and
    the done mark. */
-u32 challenge_menu_row_color(Type1 *entry, s32 warn)
+u32 challenge_menu_row_color(ChallengeListEntry *entry, s32 warn)
 {
     if (entry->shut)
         return 0x80404040;

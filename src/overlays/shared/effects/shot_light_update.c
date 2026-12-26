@@ -5,7 +5,7 @@
 typedef int s128 __attribute__((mode(TI)));
 extern void func_00586E80(void *);
 extern void func_0054A4E8(void *, void (*)(), void *);
-extern void D_004FF540();
+extern void shot_light_draw_callback();
 extern int draw_callbacks;
 /* Updates a shot light: follows its source while the source has health, counts its age, and
    destroys it after 50 frames with a source or 20 without; until then queues its drawing. */
@@ -31,5 +31,5 @@ void shot_light_update(void *moby) {
         return;
     }
 call:
-    func_0054A4E8(&draw_callbacks, D_004FF540, moby);
+    func_0054A4E8(&draw_callbacks, shot_light_draw_callback, moby);
 }

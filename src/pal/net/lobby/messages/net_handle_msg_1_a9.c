@@ -6,8 +6,8 @@
 #include "names/pal/resident_data.h"
 
 typedef void (*LobbyCallback)(void *reply, void *context);
-extern LobbyCallback D_001BCAA8[124];
-extern void *D_001BC8B0[124];
+extern LobbyCallback net_msg_1_a9_callback[124];
+extern void *net_msg_1_a9_context[124];
 typedef enum { VOICE_STATUS_OK } VoiceStatus;
 
 typedef struct {
@@ -30,8 +30,8 @@ typedef struct {
 } VoiceMessage;
 
 extern s32 net_lobby_state;
-extern s32 D_0021DA14;
-extern s32 D_0021DA18;
+extern s32 net_upload_source_address;
+extern s32 net_upload_total_length;
 extern void *libc_memcpy(void *, const void *, u32);
 extern s32 net_send_message(s32, s32, s32, void *);
 
@@ -50,18 +50,18 @@ s32 net_handle_msg_1_a9(void *connection, s32 index, s32 client, void *request) 
     response.status = reply->status;
     libc_memcpy(response.name, reply->name, sizeof(response.name));
     if (response.more != 0) {
-        length = D_0021DA18 - response.offset;
+        length = net_upload_total_length - response.offset;
         if (length > 0x1D0) {
             length = 0x1D0;
         }
         response.length = length;
-        libc_memcpy(response.data, (void *)(D_0021DA14 + response.offset), length);
+        libc_memcpy(response.data, (void *)(net_upload_source_address + response.offset), length);
     }
     if (net_lobby_state != 1) {
         response.status = -0x3C6;
     }
-    if (D_001BCAA8[104]) {
-        D_001BCAA8[104](&response, D_001BC8B0[104]);
+    if (net_msg_1_a9_callback[104]) {
+        net_msg_1_a9_callback[104](&response, net_msg_1_a9_context[104]);
     }
     net_send_message(1, 0xA8, sizeof(response), &response);
     return 0x28;

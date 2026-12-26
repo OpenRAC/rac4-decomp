@@ -1,9 +1,10 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
-extern void func_005014B0(s32 *);
+extern void gui_id_base_clear(s32 *);
 
-/* Calls func_005014B0 with its argument. */
+/* Calls `gui_id_base_clear` with its argument. */
 void func_004D3368(s32 *arg0) {
-    func_005014B0(arg0);
+    gui_id_base_clear(arg0);
 }

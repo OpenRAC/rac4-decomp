@@ -80,13 +80,13 @@ static __inline__ s32 carried_state(u8 *hero)
 extern s32 game_state;
 extern s32 hero_slot_has_weapon_17_or_18(u8 *, s32);
 extern void matrix_get_euler_angles(vu0_q *, f32 *);
-extern void func_0046E728(void *);
+extern void gui_moby_animate_and_draw(void *);
 extern void moby_update_bounds(void *);
 extern void moby_update_pose(void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern void *weapon_def_get(s32, s32);
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
-extern void func_L00_006F5400(void *, void *);
+extern void vehicle_place_mounted_moby(void *, void *);
 
 /* Puts the items in the hero's hands and on his body at their joints, and keeps their matrices. */
 void hero_place_held_items(Low *low)
@@ -136,7 +136,7 @@ void hero_place_held_items(Low *low)
             if (at->slots[0].loose != 0) {
                 at->slots[0].position = ROW3(index);
                 matrix_get_euler_angles(&low->matrices[index].r[0], low->slots[i].angles);
-                func_0046E728(item);
+                gui_moby_animate_and_draw(item);
                 moby_update_bounds(item);
                 *(u16 *)(item + 0x34) &= 0xFEFB;
             } else {
@@ -150,7 +150,7 @@ void hero_place_held_items(Low *low)
                         *(u16 *)(item + 0x34) |= 0x104;
                     }
                     if (posed == 0 && 0.0f < *(f32 *)(item + 0x48)) {
-                        func_0046E728(item);
+                        gui_moby_animate_and_draw(item);
                         if (*(s32 *)(item + 0x58) != 0) {
                             moby_update_pose(item);
                         }
@@ -195,7 +195,7 @@ void hero_place_held_items(Low *low)
                             }
                         } else {
                             *(u16 *)(PTR_AT(0x2EE8) + 0x34) &= 0xFFBE;
-                            func_L00_006F5400(PTR_AT(0x2EF4), PTR_AT(0x2EE8));
+                            vehicle_place_mounted_moby(PTR_AT(0x2EF4), PTR_AT(0x2EE8));
                         }
                         {
                             s32 state = S32_AT(0x2318);

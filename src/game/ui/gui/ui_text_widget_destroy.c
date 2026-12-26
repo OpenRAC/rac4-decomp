@@ -22,15 +22,15 @@ typedef struct {
 } Object;
 extern Manager gui_manager[];
 extern char ui_text_widget_vtable[], ui_widget_vtable[];
-extern Manager *func_005010E0(void);
-extern Allocator *func_005011A8(Manager *, s32);
+extern Manager *gui_manager_init(void);
+extern Allocator *gui_manager_get_heap(Manager *, s32);
 extern void func_0015DB88(void *);
 static inline Manager *manager(void)
 {
     Manager *p = gui_manager;
     if (p->context)
         return p;
-    return func_005010E0();
+    return gui_manager_init();
 }
 /* Text widget destructor: frees the settings block, restores the base vtable and frees the
    widget when bit 0 of flags is set. */
@@ -38,7 +38,7 @@ void ui_text_widget_destroy(Object *widget, u32 flags)
 {
     Allocator *allocator;
     widget->vtable = ui_text_widget_vtable;
-    allocator = func_005011A8(manager(), 1);
+    allocator = gui_manager_get_heap(manager(), 1);
     if (allocator) {
         allocator->vtable->release(allocator, widget->block);
         widget->block = 0;

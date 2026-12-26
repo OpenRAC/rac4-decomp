@@ -5,7 +5,7 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-extern f32 D_0021DDEC;
+extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
 extern f32 math_atan2(f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
@@ -71,8 +71,8 @@ void hero_push_off_contact(u8 *hero) {
             {
                 f32 size = *(f32 *)(hero + 0x25C4);
 
-                game_spring(&overlap, (f32 *)(hero + 0x214), 0.0f, D_0021DDEC * 0.03f * size,
-                              D_0021DDEC * 0.3f * size, seconds_per_frame * 2.8f * size);
+                game_spring(&overlap, (f32 *)(hero + 0x214), 0.0f, hero_motion_rate_scale * 0.03f * size,
+                              hero_motion_rate_scale * 0.3f * size, seconds_per_frame * 2.8f * size);
             }
             vu0_sin_cos(yaw, pair, vf15);
             *(vu0_q *)(hero + 0x140) = vu0_set_xyz(*(vu0_q *)(hero + 0x140),

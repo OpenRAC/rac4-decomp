@@ -1,9 +1,10 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
-extern void func_004D0038(void *, s32);
+extern void cheat_menu_change_value(void *, s32);
 
-/* Option handler of the cheat menu: forwards to func_004D0038, which steps the value. */
+/* Option handler of the cheat menu: forwards to `cheat_menu_change_value`, which steps the value. */
 void func_004D05A0(void *object, s32 reverse) {
-    func_004D0038(object, reverse);
+    cheat_menu_change_value(object, reverse);
 }

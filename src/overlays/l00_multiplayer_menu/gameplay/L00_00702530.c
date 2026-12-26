@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 
-void func_0054A998(s32);                               /* extern */
-s32 func_0054AA00();                                /* extern */
+void challenge_def_get(s32);                               /* extern */
+s32 challenge_current_id_get();                                /* extern */
 
-/* Passes the current challenge id to func_0054A998. */
+/* Passes the current challenge id to `challenge_def_get`. */
 void func_L00_00702530(void) {
-    func_0054A998(func_0054AA00());
+    challenge_def_get(challenge_current_id_get());
 }

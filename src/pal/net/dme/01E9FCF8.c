@@ -1,6 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 typedef enum { VALID_NO, VALID_YES } Valid;
 typedef enum { TAG_NONE, TAG_SET } Tag;
@@ -50,7 +51,7 @@ typedef struct {
     Label label;
 } Announcement;
 
-extern char D_00195D78__pal[];
+extern char dme_version_format[];
 extern s32 libc_sprintf(char *, const char *, ...);
 
 /* Expand a peer descriptor and format the packed version for display.
@@ -58,7 +59,7 @@ extern s32 libc_sprintf(char *, const char *, ...);
 s32 func_01E9FCF8__pal(Announcement *out, Description *in)
 {
     out->version = in->version;
-    libc_sprintf(out->text, D_00195D78__pal, in->version >> 24,
+    libc_sprintf(out->text, dme_version_format, in->version >> 24,
                   (in->version >> 16) & 255, in->version & 0xFFFF);
     out->valid = in->valid;
     out->identity = in->identity;

@@ -2,12 +2,13 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/level_01.h"
 #include "names/levels.h"
 
 typedef struct {
-    vu0_q f0;
+    vu0_q position;
     vu0_q f10;
-    vu0_q f20;
+    vu0_q up_direction;
     f32 f30;
     f32 f34;
     f32 f38;
@@ -46,9 +47,9 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern Trail D_003A6320;
+extern Trail shot_trail_effect_defaults;
 
-extern s32 func_004329D8(Trail *, s32);
+extern s32 shatter_explosion_spawn_simple(Trail *, s32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
@@ -70,11 +71,11 @@ void explosive_shot_burst_spawn(Moby *moby, vu0_q forward, vu0_q up) {
     vu0_q *pos;
 
     vars = moby->vars;
-    trail = D_003A6320;
+    trail = shot_trail_effect_defaults;
     trail.f38 = rand_range(0.4f, 1.0f);
     trail.f34 = 1.0f;
     trail.f74 = 1.4f;
-    trail.f20 = up;
+    trail.up_direction = up;
     trail.f30 = 10.0f;
     trail.f40 = 0x1E;
     trail.f70 = 2;
@@ -93,8 +94,8 @@ void explosive_shot_burst_spawn(Moby *moby, vu0_q forward, vu0_q up) {
     }
     basis = (u32)moby->basis;
     pos = &moby->pos;
-    trail.f0 = moby->pos;
-    func_004329D8(&trail, trail_count);
+    trail.position = moby->pos;
+    shatter_explosion_spawn_simple(&trail, trail_count);
     for (i = 0; i < 3; i++) {
         vu0_q a;
         vu0_q b;

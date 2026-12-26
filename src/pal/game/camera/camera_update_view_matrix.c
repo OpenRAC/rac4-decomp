@@ -13,7 +13,7 @@ typedef struct {
 } Mat3;
 
 typedef struct {
-    u128 q0;
+    u128 position;
     u128 q10;
     u8 pad20[0x370];
     Mat3 m;
@@ -24,7 +24,7 @@ typedef struct {
     u8 pad43C[0xD];
     u8 mode;
     u8 pad44A[0x26];
-} Cam;
+} PlayerCamera;
 
 typedef struct {
     u128 q0;
@@ -33,28 +33,28 @@ typedef struct {
 } CamOut;
 
 extern s32 D_001721F4[];
-extern Cam cameras[];
+extern PlayerCamera cameras[];
 extern CamOut camera_position;
-extern f32 D_002373F0[];
+extern f32 camera_fov_tangent[];
 extern f32 math_sin(f32);
 extern f32 math_cos(f32);
-extern void func_00453FE8(void *dst, void *src, s32 size);
+extern void mem_copy_quadword_pairs(void *dst, void *src, s32 size);
 
 /* Builds a player's view matrix and position from the camera axes and publishes them to the
    global view; in split screen it also sets the projection tangent. */
 void camera_update_view_matrix(s32 player)
 {
-    Cam *camera;
+    PlayerCamera *camera;
     u128 position;
 
     if (D_001721F4[0] >= 2) {
-        Cam *a = &cameras[player];
+        PlayerCamera *a = &cameras[player];
 
         if (a->mode == 1) {
             f32 h = a->fov * 0.5f;
-            D_002373F0[0] = math_sin(h) / math_cos(h);
+            camera_fov_tangent[0] = math_sin(h) / math_cos(h);
         } else {
-            D_002373F0[0] = 0.62f;
+            camera_fov_tangent[0] = 0.62f;
         }
     }
     camera = &cameras[player];
@@ -64,12 +64,12 @@ void camera_update_view_matrix(s32 player)
     camera->inv.r[0].y = -camera->m.r[2].x;
     camera->inv.r[1].y = -camera->m.r[2].y;
     camera->inv.r[2].y = -camera->m.r[2].z;
-    position = camera->q0;
+    position = camera->position;
     camera->inv.r[0].z = camera->m.r[0].x;
     camera->inv.r[1].z = camera->m.r[0].y;
     camera->inv.r[2].z = camera->m.r[0].z;
     camera->pos = position;
     camera_position.q0 = position;
     camera_position.q10 = cameras[player].q10;
-    func_00453FE8(&camera_position.m, &cameras[player].m, 0x30);
+    mem_copy_quadword_pairs(&camera_position.m, &cameras[player].m, 0x30);
 }

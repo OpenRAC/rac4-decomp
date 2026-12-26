@@ -10,12 +10,12 @@ typedef struct Player Player;
 
 typedef struct {
     u8 pad0[0x4C];
-    s32 (*f4C)(Player *);
-} PlayerOps;
+    s32 (*player_index)(Player *);
+} HeroMethods;
 
 struct Player {
     u8 pad0[0x14];
-    PlayerOps *ops;
+    HeroMethods *ops;
     u8 pad18[0xA0 - 0x18];
     vu0_q pos;
     u8 padB0[0x266D - 0xB0];
@@ -37,7 +37,7 @@ typedef struct {
     u8 pad21;
     u8 f22;
     u8 timer;
-    s32 f24;
+    s32 grow_timer;
     f32 f28;
     s32 f2C;
     u8 pad30[8];
@@ -48,7 +48,7 @@ typedef struct {
     s32 f48;
     u8 pad4C[4];
     vu0_q direction;
-} PVars;
+} BlastPvars;
 
 typedef struct Moby {
     u8 pad0[0x10];
@@ -56,9 +56,9 @@ typedef struct Moby {
     u8 state;
     u8 pad21[0x32 - 0x21];
     s16 f32;
-    u16 f34;
+    u16 mode_flags;
     u8 pad36[0xAC - 0x36];
-    PVars *pvars;
+    BlastPvars *pvars;
     u8 padB0[0xBC - 0xB0];
     s16 classId;
     u8 flags;
@@ -78,25 +78,25 @@ typedef struct {
     s32 f24;
     s32 f28;
     s32 f2C;
-} Hit;
+} DamageRecord;
 
 typedef struct {
     f32 f[14];
 } WeaponData;
 
 typedef struct {
-    s32 f0;
+    s32 uid;
     u8 pad4[0x2F0 - 4];
     s32 f2F0;
-} Target;
+} Hero;
 
 typedef struct {
     vu0_q pos;
     u8 pad10[0x20 - 0x10];
-    f32 f20;
+    f32 shake_amplitude;
     u8 pad24[4];
-    s32 f28;
-    s32 f2C;
+    s32 shake_frames;
+    s32 shake_elapsed;
     u8 pad30[0x40 - 0x30];
     f32 f40;
     u8 pad44[4];
@@ -109,7 +109,7 @@ typedef struct {
     s32 f104[20];
     s32 f154[20];
     u8 pad1A4[0x2A0 - 0x1A4];
-} PlayerStat;
+} HeroStats;
 
 typedef struct {
     u8 pad0[0x18];
@@ -124,7 +124,7 @@ typedef struct {
 } Part;
 
 extern s32 *hero_count_ptr[1];
-extern s32 D_0021E824[1];
+extern s32 multiplayer_match_mode[1];
 extern Player *current_hero;
 extern Player hero_list[];
 extern Player *hero_pointers[10];
@@ -135,20 +135,20 @@ extern s32 D_L01_00222B50[2];
 extern s32 D_002239D0;
 extern s32 D_00222A98;
 extern CollHit trace_result;
-extern u8 *D_00298958[];
-extern PlayerStat hero_stats[];
-extern u32 D_00220628;
-extern s32 D_00220620;
-extern f32 D_L01_00220990;
+extern u8 *particle_texture_table[];
+extern HeroStats hero_stats[];
+extern u32 guber_uid_type_mask;
+extern s32 guber_uid_type_shift;
+extern f32 damage_bonus_per_mod_l01;
 
-extern int func_0047BDC0(vu0_q, f32, f32 *);
-extern void func_L01_003E7FC8(Moby *, vu0_q *);
+extern int camera_test_sphere(vu0_q, f32, f32 *);
+extern void explosive_shot_blast_effects(Moby *, vu0_q *);
 extern void explosive_shot_burst_spawn(Moby *, vu0_q, vu0_q);
 extern f32 rand_range(f32, f32);
-extern void func_L01_003E7B78(vu0_q);
+extern void explosive_shot_blast_throw_dirt(vu0_q);
 extern vu0_q quaternion_half_turn_between(void *, vu0_q, vu0_q, s32);
 extern f32 rand_angle(void);
-extern void func_004534A0(vu0_q *, vu0_q *, vu0_q *);
+extern void quat_multiply(vu0_q *, vu0_q *, vu0_q *);
 extern void blast_near_hero_burst(vu0_q, vu0_q, s32);
 extern f32 math_atan2(f32, f32);
 extern f32 rand_range_signed(f32, f32);
@@ -156,33 +156,33 @@ extern f32 angle_add(f32, f32);
 extern s32 color_cycle_get(s32);
 extern s32 rand_int(s32, s32);
 extern void particle_spawn_trail_type_77(vu0_q *, vu0_q *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern void func_004932F0(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
-extern u8 *func_00494210(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
-extern void func_L01_003E9CA0(Moby *);
-extern void func_004EA1C8(vu0_q *, vu0_q *, s32);
+extern void particle_spawn_flat_ring(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
+extern u8 *particle_spawn_shrinking_spark(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
+extern void eruptor_light(Moby *);
+extern void up_vector_at(vu0_q *, vu0_q *, s32);
 extern void *particle_type_61_spawn(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void callback_list_append(void *, void (*)(void *), void *);
 extern void blast_screen_flash_draw(void *);
-extern void func_L01_003E7850(void *);
+extern void explosive_shot_blast_draw(void *);
 extern s32 alpha_mod_installed_count(const u8 *, s32, s32);
-extern s32 func_L00_00701450(s32);
+extern s32 alpha_mod_def_get_level(s32);
 extern void func_004EE000(s32);
 extern s32 coll_test_sphere(void *, f32, s32, void *, s32);
 extern void func_004EE150(void);
-extern void *func_00476690(void *);
-extern void func_L00_005F1778(void *, void *, s32);
+extern void *moby_get_damage_vars(void *);
+extern void moby_get_aim_point(void *, void *, s32);
 extern s32 func_L00_005E8130(void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern f32 func_00548478(s32, s32, s32, s32);
-extern f32 func_L01_0063AEE8(void *, s32, f32, f32, f32);
-extern Target *func_005112C8(void *);
-extern void func_004742B0(void *, void *, s32, vu0_q, f32);
+extern f32 weapon_get_level_value(s32, s32, s32, s32);
+extern f32 weapon_get_distance_damage(void *, s32, f32, f32, f32);
+extern Hero *moby_get_guber(void *);
+extern void damage_record_init(void *, void *, s32, vu0_q, f32);
 extern void *weapon_def_get(s32, s32);
-extern s16 func_0054A7E0(u8 *, s32);
-extern void moby_damage_queue(void *, Hit *);
+extern s16 weapon_get_omega_mod(u8 *, s32);
+extern void moby_damage_queue(void *, DamageRecord *);
 extern s32 timer_tick(s32 *);
 extern void moby_set_state(void *, s32, s32);
-extern s32 func_00453568(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_delete(void *);
 
 /* A vector in the xy plane from its length and the sine and cosine of its angle. */
@@ -221,7 +221,7 @@ static __inline__ vu0_q turn(vu0_q a, vu0_q b) {
     vu0_q *pa = &a;
     vu0_q *pb = &b;
     vu0_q out;
-    func_004534A0(&out, pa, pb);
+    quat_multiply(&out, pa, pb);
     return out;
 }
 
@@ -252,11 +252,11 @@ static __inline__ s32 first_time(u8 *flags) {
     return 0;
 }
 
-static __inline__ Target *target_of(Moby *m) {
-    Target *t = func_005112C8(m);
+static __inline__ Hero *target_of(Moby *m) {
+    Hero *t = moby_get_guber(m);
     if (t == 0)
         return 0;
-    if ((t->f0 & D_00220628) >> D_00220620)
+    if ((t->uid & guber_uid_type_mask) >> guber_uid_type_shift)
         t = 0;
     return t;
 }
@@ -306,7 +306,7 @@ static __inline__ vu0_q away(vu0_q from, vu0_q to) {
  * and counts the shot as a hit or a miss; state 2 waits for the timer and state 3 removes it. The spark's vel and the debris' v2 are read before
  * they are set, as on the disc (lqc2 of 0xA0 and 0xC0($sp)): only their w is left. */
 void explosive_shot_blast_update(Moby *moby) {
-    PVars *shot = moby->pvars;
+    BlastPvars *shot = moby->pvars;
     Player *hero = shot->owner;
     Player *pl;
     s32 vf15;
@@ -314,11 +314,11 @@ void explosive_shot_blast_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        shot->f24 = 20;
+        shot->grow_timer = 20;
         shot->f28 = 0.6666667f;
         shot->f2C = 127;
         shot->timer = 40;
-        shot->detail = func_0047BDC0(moby->pos, (f32)moby->f32, 0);
+        shot->detail = camera_test_sphere(moby->pos, (f32)moby->f32, 0);
         if (shot->detail == 0)
             shot->detail = 1;
         if (shot->detail == 1) {
@@ -329,7 +329,7 @@ void explosive_shot_blast_update(Moby *moby) {
                 if (shot->owner == q) {
                     shot->detail = 3;
                 } else if (shot->detail != 3) {
-                    if (D_0021E824[0] == 1 || farther(dist(q->pos, moby->pos), (f32)moby->f32 * 0.5f))
+                    if (multiplayer_match_mode[0] == 1 || farther(dist(q->pos, moby->pos), (f32)moby->f32 * 0.5f))
                         shot->detail = 0;
                 }
             }
@@ -369,7 +369,7 @@ void explosive_shot_blast_update(Moby *moby) {
             s32 c3;
 
             if (shot->detail == 1 && shot->f48 == 0)
-                func_L01_003E7FC8(moby, pos);
+                explosive_shot_blast_effects(moby, pos);
             explosive_shot_burst_spawn(moby, (vu0_q)0, shot->vel);
             n = (shot->detail == 1) ? 7 : 3;
             for (i0 = 0; i0 < n; i0++) {
@@ -378,7 +378,7 @@ void explosive_shot_blast_update(Moby *moby) {
                 f32 f = rand_range(0.0f, 5.0f);
                 t = vu0_add_xyz(moby->pos, vu0_scale_xyz(mtx[0], vu0_float_x(f)));
                 f = rand_range(0.0f, 5.0f);
-                func_L01_003E7B78(vu0_add_xyz(t, vu0_scale_xyz(mtx[1], vu0_float_x(f))));
+                explosive_shot_blast_throw_dirt(vu0_add_xyz(t, vu0_scale_xyz(mtx[1], vu0_float_x(f))));
             }
             r = quaternion_half_turn_between(&D_002239D0, shot->vel, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)), 1);
             {
@@ -427,15 +427,15 @@ void explosive_shot_blast_update(Moby *moby) {
                 c2 = color_cycle_get(70);
                 c3 = color_cycle_get(45);
             }
-            func_004932F0(pos, 0x1C, 23.1f, 0.1f, c0, 2, 1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
-            func_004932F0(pos, 0x1C, 16.5f, 0.1f, c0, 2, -1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
-            func_004932F0(pos, 0x1C, 11.55f, 0.1f, c1, 2, 1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
-            func_004932F0(pos, 0x1C, 8.25f, 0.1f, c1, 2, -1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
-            func_00494210(pos, 0x28, 3.96f, 2.8f, c2, 2, 2, (vu0_q *)D_L01_00222B50, 0, 2, 6, 1);
-            func_00494210(pos, 0x28, 7.4800005f, 2.8f, c2, 2, -1, (vu0_q *)D_L01_00222B50, 1, 2, 6, 1);
-            func_00494210(pos, 0x28, 8.8f, 6.0f, c3, 2, 1, (vu0_q *)D_L01_00222B50, 1, 2, 6, 1);
+            particle_spawn_flat_ring(pos, 0x1C, 23.1f, 0.1f, c0, 2, 1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
+            particle_spawn_flat_ring(pos, 0x1C, 16.5f, 0.1f, c0, 2, -1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
+            particle_spawn_flat_ring(pos, 0x1C, 11.55f, 0.1f, c1, 2, 1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
+            particle_spawn_flat_ring(pos, 0x1C, 8.25f, 0.1f, c1, 2, -1, *(vu0_q *)D_L01_00222B50, 0.0f, 1);
+            particle_spawn_shrinking_spark(pos, 0x28, 3.96f, 2.8f, c2, 2, 2, (vu0_q *)D_L01_00222B50, 0, 2, 6, 1);
+            particle_spawn_shrinking_spark(pos, 0x28, 7.4800005f, 2.8f, c2, 2, -1, (vu0_q *)D_L01_00222B50, 1, 2, 6, 1);
+            particle_spawn_shrinking_spark(pos, 0x28, 8.8f, 6.0f, c3, 2, 1, (vu0_q *)D_L01_00222B50, 1, 2, 6, 1);
             if (shot->detail == 1 && shot->f48 == 0)
-                func_L01_003E9CA0(moby);
+                eruptor_light(moby);
             n = (shot->detail == 1) ? 100 : 30;
             for (i2 = 0; i2 < n; i2++) {
                 vu0_q v;
@@ -451,7 +451,7 @@ void explosive_shot_blast_update(Moby *moby) {
 
                 h = heading(current_hero->pos, camera_position[0]);
                 roll(1.0f, 2.0f);
-                func_004EA1C8(pos, &v, 0);
+                up_vector_at(pos, &v, 0);
                 v = vu0_resize_copy(v, -0.65f);
                 dst.q = vu0_add_xyz(moby->pos, v);
                 g = 15.0f;
@@ -469,7 +469,7 @@ void explosive_shot_blast_update(Moby *moby) {
                     color3 = color_cycle_get(0);
                 part = particle_type_61_spawn(&dst.q, &v2, rand_int(20, 40), color3, rand_int(-2, -4), 0x70, 0, 0, shot->detail == 1 ? 168000.0f : 294000.0f, shot->detail == 1 ? 252000.02f : 420000.0f, 0.0f);
                 if (part != 0)
-                    part->f2 = *D_00298958[23];
+                    part->f2 = *particle_texture_table[23];
             }
         }
         callback_list_append(&D_00222A98, blast_screen_flash_draw, moby);
@@ -477,12 +477,12 @@ void explosive_shot_blast_update(Moby *moby) {
             s32 i;
             for (i = 0, pl = hero_pointers[0]; i < 10; pl = hero_pointers[++i]) {
             if (pl != 0 && pl->active != 0 && shot->f48 == 0 && dist(pl->pos, moby->pos) < 15.0f) {
-                cameras[pl->ops->f4C(pl)].f20 = 0.45f;
-                cameras[pl->ops->f4C(pl)].f28 = 40;
-                cameras[pl->ops->f4C(pl)].f2C = 0;
-                cameras[pl->ops->f4C(pl)].f40 = 0.15f;
-                cameras[pl->ops->f4C(pl)].f48 = 25;
-                cameras[pl->ops->f4C(pl)].f2C = 0;
+                cameras[pl->ops->player_index(pl)].shake_amplitude = 0.45f;
+                cameras[pl->ops->player_index(pl)].shake_frames = 40;
+                cameras[pl->ops->player_index(pl)].shake_elapsed = 0;
+                cameras[pl->ops->player_index(pl)].f40 = 0.15f;
+                cameras[pl->ops->player_index(pl)].f48 = 25;
+                cameras[pl->ops->player_index(pl)].shake_elapsed = 0;
             }
             }
         }
@@ -493,17 +493,17 @@ void explosive_shot_blast_update(Moby *moby) {
         s32 level;
         s32 count;
 
-        src.q = vu0_resize_copy(shot->direction, (1.0f - (f32)shot->f24 / 20.0f) * 10.0f);
+        src.q = vu0_resize_copy(shot->direction, (1.0f - (f32)shot->grow_timer / 20.0f) * 10.0f);
         src.q = vu0_add_xyz(src.q, moby->pos);
         range = 7.0f;
         level = alpha_mod_installed_count(shot->owner->inventory, 7, 5);
         if (level > 0) {
-            WeaponData w = *(WeaponData *)func_L00_00701450(5);
+            WeaponData w = *(WeaponData *)alpha_mod_def_get_level(5);
             range = w.f[6] * (f32)level + 7.0f;
         }
         if (shot->team != 0)
             range *= 1.25f;
-        if (D_0021E824[0] == 1)
+        if (multiplayer_match_mode[0] == 1)
             func_004EE000(hero->id);
         if (first_time(&moby->flags)) {
             count = hits(&src.q, shot->owner->pad, moby, range);
@@ -523,14 +523,14 @@ void explosive_shot_blast_update(Moby *moby) {
                 s32 cls;
                 s32 level2;
 
-                if (func_00476690(m) == 0 && !(sphere_hit_mobys[i]->f34 & 0x4000))
+                if (moby_get_damage_vars(m) == 0 && !(sphere_hit_mobys[i]->mode_flags & 0x4000))
                     continue;
                 if ((shot->owner == 0 || sphere_hit_mobys[i] == shot->owner->moby) && sphere_hit_mobys[i]->classId != 0x1068)
                     continue;
                 if (sphere_hit_mobys[i]->classId == 0xA5A)
                     continue;
                 at = &hitpos;
-                func_L00_005F1778(sphere_hit_mobys[i], at, 0);
+                moby_get_aim_point(sphere_hit_mobys[i], at, 0);
                 dir = unit(shot->direction);
                 d.q = vu0_sub_xyz(vu0_from_quad(moby->pos), dir);
                 cls = sphere_hit_mobys[i]->classId;
@@ -553,13 +553,13 @@ void explosive_shot_blast_update(Moby *moby) {
                 point = unit(away(d.q, hitpos));
                 {
                     vu0_q aim = point;
-                    if (D_0021E824[0] == 1 || shot->owner == 0) {
-                        damage = func_L01_0063AEE8(hero, 7, range, dist(hitpos, d.q), 0.0f);
+                    if (multiplayer_match_mode[0] == 1 || shot->owner == 0) {
+                        damage = weapon_get_distance_damage(hero, 7, range, dist(hitpos, d.q), 0.0f);
                     } else {
-                        damage = func_00548478((s32)shot->owner->inventory, 7, 1, 1);
+                        damage = weapon_get_level_value((s32)shot->owner->inventory, 7, 1, 1);
                     }
-                    if (D_0021E824[0] == 1) {
-                        Target *t = target_of(sphere_hit_mobys[i]);
+                    if (multiplayer_match_mode[0] == 1) {
+                        Hero *t = target_of(sphere_hit_mobys[i]);
                         if (t != 0 && t->f2F0 == 0 && vu0_lane_z(sphere_hit_mobys[i]->pos) - vu0_lane_z(moby->pos) > 0.5f)
                             damage *= 0.2f;
                     }
@@ -568,32 +568,32 @@ void explosive_shot_blast_update(Moby *moby) {
                     if (shot->owner != 0 && shot->f22 == 0)
                         continue;
                     {
-                    Hit hit;
-                    func_004742B0(&hit, moby, 0x81801, aim, damage);
+                    DamageRecord hit;
+                    damage_record_init(&hit, moby, 0x81801, aim, damage);
                     set(&hit.vec, aim);
                     hit.vec = vu0_set_w(hit.vec, vu0_w_bits(0x45AFDF66));
                 hit.f18 = 5;
                 hit.f20 = 1;
                 hit.f19 = ((u8 *)weapon_def_get(7, 0))[0x2F];
-                if (D_0021E824[0] == 1)
+                if (multiplayer_match_mode[0] == 1)
                     hit.f19 = 3;
                 hit.classId = sphere_hit_mobys[i]->classId;
                 hit.f28 = shot->f38;
-                if (func_0054A7E0(shot->owner->inventory, 7) == 3)
+                if (weapon_get_omega_mod(shot->owner->inventory, 7) == 3)
                     hit.flags |= 0x800000;
-                if (func_0054A7E0(shot->owner->inventory, 7) == 7)
+                if (weapon_get_omega_mod(shot->owner->inventory, 7) == 7)
                     hit.flags |= 0x80;
-                if (func_0054A7E0(shot->owner->inventory, 7) == 8)
+                if (weapon_get_omega_mod(shot->owner->inventory, 7) == 8)
                     hit.flags |= 0x40;
-                if (func_0054A7E0(shot->owner->inventory, 7) == 6)
+                if (weapon_get_omega_mod(shot->owner->inventory, 7) == 6)
                     hit.flags |= 0x100;
-                if (func_0054A7E0(shot->owner->inventory, 7) == 5)
+                if (weapon_get_omega_mod(shot->owner->inventory, 7) == 5)
                     hit.flags |= 0x400;
                 level2 = alpha_mod_installed_count(shot->owner->inventory, 7, 4);
                 if (level2 > 0) {
                     hit.flags |= 0x20;
                     hit.f19 += level2;
-                    hit.vec = vu0_scale_xyz(hit.vec, vu0_float_x((f32)level2 * D_L01_00220990 + 1.0f));
+                    hit.vec = vu0_scale_xyz(hit.vec, vu0_float_x((f32)level2 * damage_bonus_per_mod_l01 + 1.0f));
                 }
                 if (shot->team != 0)
                     hit.flags |= 0x2000000;
@@ -603,10 +603,10 @@ void explosive_shot_blast_update(Moby *moby) {
             }
         }
         {
-            s32 mode = D_0021E824[0];
+            s32 mode = multiplayer_match_mode[0];
             if (mode == 1)
                 func_004EE150();
-            if (mode != 1 || D_0021E824[0] != 1) {
+            if (mode != 1 || multiplayer_match_mode[0] != 1) {
                 if (count != 0) {
                     count_hits(shot->owner->pad, 7);
                 } else {
@@ -614,13 +614,13 @@ void explosive_shot_blast_update(Moby *moby) {
                 }
             }
         }
-        if (timer_tick(&shot->f24))
+        if (timer_tick(&shot->grow_timer))
             moby_set_state(moby, 2, -1);
     }
         /* fall through */
     case 2:
-        callback_list_append(&D_00222A98, func_L01_003E7850, moby);
-        if (func_00453568(&shot->timer))
+        callback_list_append(&D_00222A98, explosive_shot_blast_draw, moby);
+        if (timer_tick_byte(&shot->timer))
             moby_set_state(moby, 3, -1);
         break;
     case 3:

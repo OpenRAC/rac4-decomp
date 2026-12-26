@@ -18,7 +18,7 @@ typedef struct {
     s32 fD0;
     s32 fD4;
     C *fD8;
-} T;
+} ScriptVm;
 
 typedef struct {
     long f0;
@@ -26,21 +26,21 @@ typedef struct {
     u32 f10;
     u8 f14;
     u8 _p15[3];
-} E;
+} ScriptNode;
 
 static __inline__ s32 lo(u8 b) { return b & 0x3F; }
 
 /* Script instruction that tests the current node class, tag and flags (or a set of tags). With
    bit 3 of op it stores the mismatch mask in register 0, else returns 3 on a mismatch. */
-s32 script_vm_op_match_tag(T *a0, s32 op, s32 a2, s32 a3, s32 a4) {
-    E *e;
+s32 script_vm_op_match_tag(ScriptVm *a0, s32 op, s32 a2, s32 a3, s32 a4) {
+    ScriptNode *e;
     long x, y, z;
     s32 r;
 
     if (a0->fD0 < 0) {
         return 2;
     }
-    e = (E *)(a0->f10 + a0->fD0 * 0x28);
+    e = (ScriptNode *)(a0->f10 + a0->fD0 * 0x28);
     x = (a2 & 0x80) ? *(a0->regs + (a2 & 0xF)) : a2;
     y = (a3 & 0x80) ? *(a0->regs + (a3 & 0xF)) : a3;
     z = (a4 & 0x80) ? *(a0->regs + (a4 & 0xF)) : a4;

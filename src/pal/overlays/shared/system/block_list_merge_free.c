@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/pal/level_00.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x2];
@@ -26,7 +27,7 @@ static inline void merge(Block *first, Block *last, s32 idx, s32 size) {
 }
 
 /* Walks the block list from `block_list_head`, merges each run of free blocks into its first one and frees the rest to `block_node_free_head` */
-void func_L00_005E4230(void) {
+void block_list_merge_free(void) {
     Block *block;
     Block *previous;
     Block *run_start;

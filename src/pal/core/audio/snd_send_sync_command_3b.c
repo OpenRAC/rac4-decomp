@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/pal/core.h"
 
-extern s32 func_00158A40(s32, s32, void *);
+extern s32 snd_send_sync_command(s32, s32, void *);
 
 /* Sends sound command 0x3B with six words and waits for it. */
 s32 snd_send_sync_command_3b(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f)
@@ -14,5 +14,5 @@ s32 snd_send_sync_command_3b(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f)
     payload[3] = d;
     payload[4] = e;
     payload[5] = f;
-    return func_00158A40(0x3B, 0x18, payload);
+    return snd_send_sync_command(0x3B, 0x18, payload);
 }

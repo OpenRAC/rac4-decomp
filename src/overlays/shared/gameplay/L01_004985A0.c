@@ -1,11 +1,12 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/level_01.h"
 
 extern void *func_00595D70(void *);
 extern s32 func_L00_005E6560(u8 *);
-extern s32 D_0021E824_[];
-extern s32 D_0021E828_[];
-extern unsigned char *D_00222D34;
+extern s32 multiplayer_match_mode_view[];
+extern s32 coop_campaign_active_view[];
+extern unsigned char *moby_active_list_head;
 #define D_0021E824 (D_0021E824_[0])
 #define D_0021E828 (D_0021E828_[0])
 
@@ -16,12 +17,12 @@ s32 func_L01_004985A0(u8 *arg0) {
     s32 count;
     u8 *obj;
 
-    if (D_0021E824 == 0 && D_0021E828 == 1 && *(s32 *)(s3 + 0x60) == D_0021E828) {
+    if (multiplayer_match_mode == 0 && coop_campaign_active == 1 && *(s32 *)(s3 + 0x60) == coop_campaign_active) {
         return 1;
     }
     if (*(s32 *)(s3 + 0x60) == 5) {
         count = 0;
-        for (item = D_00222D34; item != 0; item = *(u8 **)(item + 0x28)) {
+        for (item = moby_active_list_head; item != 0; item = *(u8 **)(item + 0x28)) {
             if (*(s32 *)(item + 0xAC) != 0) {
                 obj = func_00595D70(item);
                 if (obj != 0 && func_L00_005E6560(item) == 0) {

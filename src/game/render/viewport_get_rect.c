@@ -9,12 +9,12 @@ typedef struct Display {
 } Display;
 
 extern Display display_settings;
-extern char *func_00448A20(s32 index);
+extern char *viewport_get_record(s32 index);
 
 /* Writes the pixel rectangle of a viewport: its four fractions of the display width and height. */
 void viewport_get_rect(s32 view, s32 *left, s32 *top, s32 *right, s32 *bottom)
 {
-    f32 *rectangle = (f32 *)func_00448A20(view);
+    f32 *rectangle = (f32 *)viewport_get_record(view);
 
     *left = (s32)((f32)display_settings.width * rectangle[0]);
     *top = (s32)((f32)display_settings.height * rectangle[2]);

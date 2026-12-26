@@ -12,21 +12,21 @@ typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s32 prime;
+    s32 subprime;
+    s32 generator;
     s32 unk18;
     s32 unk1C;
     s32 unk20;
     s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-} Obj;
+    s32 flags;
+    s32 montgomery;
+} DsaKey;
 
 extern void func_00538180(Buf *);
 extern s32 func_00538D50(void);
 extern void ERR_put_error(int, int, int, int, int);
-extern s32 func_L00_00520E90(void);
+extern s32 crypto_random_get_method(void);
 extern void bn_sub(Buf *, Buf *, s32);
 extern s32 bn_mod(void *, void *, s32, void *);
 extern void *bn_mod_inverse(void *, Buf *, s32, void *);
@@ -42,7 +42,7 @@ extern s32 bnrand(Buf *, s32, s32, s32, s32);
 
 /* Picks a random nonce and computes its modular inverse and the signature's inverse_nonce value, replacing
    the two output big numbers. Returns 1 on success. */
-s32 dsa_sign_setup(Obj *dsa, void *bn_ctx, void **r_out, void **inverse_out) {
+s32 dsa_sign_setup(DsaKey *dsa, void *bn_ctx, void **r_out, void **inverse_out) {
     Buf nonce;
     s32 ok = 0;
     void *ctx;
@@ -57,11 +57,11 @@ s32 dsa_sign_setup(Obj *dsa, void *bn_ctx, void **r_out, void **inverse_out) {
     } else {
         ctx = bn_ctx;
     }
-    if (dsa->unk2C == 0 && (dsa->unk28 & 1)) {
+    if (dsa->montgomery == 0 && (dsa->flags & 1)) {
         t = func_00538D50();
-        dsa->unk2C = t;
+        dsa->montgomery = t;
         if (t != 0) {
-            if (!bn_mont_ctx_set(t, dsa->unkC, ctx)) goto err;
+            if (!bn_mont_ctx_set(t, dsa->prime, ctx)) goto err;
         }
     }
     inverse_nonce = 0;
@@ -69,16 +69,16 @@ s32 dsa_sign_setup(Obj *dsa, void *bn_ctx, void **r_out, void **inverse_out) {
     r_value = bn_new();
     if (r_value == 0) goto err;
     for (;;) {
-        seed = func_L00_00520E90();
-        if (!bnrand(&nonce, seed, bn_num_bits(dsa->unk10), 1, 0)) goto err;
-        if (bn_cmp(&nonce, dsa->unk10) >= 0) {
-            bn_sub(&nonce, &nonce, dsa->unk10);
+        seed = crypto_random_get_method();
+        if (!bnrand(&nonce, seed, bn_num_bits(dsa->subprime), 1, 0)) goto err;
+        if (bn_cmp(&nonce, dsa->subprime) >= 0) {
+            bn_sub(&nonce, &nonce, dsa->subprime);
         }
         if (nonce.n != 0 && (nonce.n != 1 || *nonce.p != 0)) break;
     }
-    if (!bn_mod_exp_mont_recipe(r_value, dsa->unk14, &nonce, dsa->unkC, ctx, dsa->unk2C)) goto err;
-    if (!bn_mod(r_value, r_value, dsa->unk10, ctx)) goto err;
-    inverse_nonce = bn_mod_inverse(0, &nonce, dsa->unk10, ctx);
+    if (!bn_mod_exp_mont_recipe(r_value, dsa->generator, &nonce, dsa->prime, ctx, dsa->montgomery)) goto err;
+    if (!bn_mod(r_value, r_value, dsa->subprime, ctx)) goto err;
+    inverse_nonce = bn_mod_inverse(0, &nonce, dsa->subprime, ctx);
     if (inverse_nonce == 0) goto err;
     if (*inverse_out != 0) bn_clear_free(*inverse_out);
     if (*r_out != 0) bn_clear_free(*r_out);

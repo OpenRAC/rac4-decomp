@@ -31,7 +31,7 @@ typedef struct {
 
 extern const char *text_get(s32 id);
 extern void func_L00_0070B098(void);
-extern u8 D_L00_003F3D78[];
+extern u8 mp_clan_challenge_text_l00[];
 extern char D_L00_00220A78[];
 u8 D_L00_00220A60 = 0;
 
@@ -40,7 +40,7 @@ void func_L00_0070ADF0(void)
 {
     PalConfirmationContext *ctx = (PalConfirmationContext *)mp_menu_manager;
     const char *text = text_get(0x33E9);
-    s32 result = mp_menu_show_message_box(ctx, (s32)text, (s32)D_L00_003F3D78, 3, NULL, 0, 0.6f, 0);
+    s32 result = mp_menu_show_message_box(ctx, (s32)text, (s32)mp_clan_challenge_text_l00, 3, NULL, 0, 0.6f, 0);
 
     if (result == 1) {
         PalConfirmationPanel *panel;

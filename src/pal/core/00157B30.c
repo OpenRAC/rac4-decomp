@@ -12,19 +12,19 @@ typedef union {
 
 typedef struct {
     u8 pad0[8];
-    s32 x8;
+    s32 sound_output_mode;
     s32 xC;
     s32 x10;
     u8 pad14[0xB3 - 0x14];
     u8 xB3;
     u8 padB4[0xBD - 0xB4];
-    u8 xBD;
-} S_143950;
+    u8 language;
+} BootSettings;
 
-extern S_143950 D_00171DB8;
+extern BootSettings game_settings;
 extern s32 progressive_scan;
-extern s32 D_0021DB28;
-extern s32 D_0021DB2C;
+extern s32 screen_display_offset_x;
+extern s32 screen_display_offset_y;
 
 void func_00157B30__pal(char *str) {
     Cfg cfg;
@@ -54,11 +54,11 @@ void func_00157B30__pal(char *str) {
     f14 = (s32)(cfg.q >> 14);
     f25 = (s32)(cfg.q >> 25);
     progressive_scan = f1 & 1;
-    D_00171DB8.xB3 = cfg.f.a;
-    D_00171DB8.x8 = f2 & 1;
-    D_00171DB8.xC = f3 & 0x7FF;
-    D_00171DB8.x10 = f14 & 0x7FF;
-    D_00171DB8.xBD = f25 & 7;
-    D_0021DB28 = cfg.h[2];
-    D_0021DB2C = cfg.h[3];
+    game_settings.xB3 = cfg.f.a;
+    game_settings.sound_output_mode = f2 & 1;
+    game_settings.xC = f3 & 0x7FF;
+    game_settings.x10 = f14 & 0x7FF;
+    game_settings.language = f25 & 7;
+    screen_display_offset_x = cfg.h[2];
+    screen_display_offset_y = cfg.h[3];
 }

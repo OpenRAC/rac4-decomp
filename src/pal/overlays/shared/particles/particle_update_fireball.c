@@ -20,7 +20,7 @@ typedef struct {
 } Vars;
 
 typedef struct {
-    u8 f0;
+    u8 type;
     u8 blend;
     u8 texture;
     u8 render;
@@ -36,12 +36,12 @@ typedef struct {
 extern f32 D_L00_002223C8;
 extern vu0_q D_L00_0022CAC0[];
 extern s32 timer_tick_short(s16 *);
-extern s32 func_00453D80(void *);
-extern s32 func_00454480(s32, s32, f32);
-extern s32 func_00472E70(s32, s32);
-extern f32 func_00472EB8(f32, f32);
+extern s32 timer_tick_byte(void *);
+extern s32 color_mix_pal(s32, s32, f32);
+extern s32 rand_int_pal(s32, s32);
+extern f32 rand_range_pal(f32, f32);
 extern void particle_free(Particle *);
-extern Particle *func_004927B8(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, s32, f32);
+extern Particle *particle_spawn_random_velocity(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, s32, f32);
 
 /* The length of v. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -74,15 +74,15 @@ void particle_update_fireball(Particle *p) {
             vu0_q *position = &p->position;
 
             for (i = 4; i >= 0; i--) {
-                f32 jitter = func_00472EB8(0.9f, 1.1f);
+                f32 jitter = rand_range_pal(0.9f, 1.1f);
                 s32 life, spin;
                 f32 speed;
 
                 duration = vars->duration;
                 life = duration * jitter;
                 spin = vars->spin;
-                speed = vu0_load_f(&((Vec4 *)&vars->velocity)->w) * func_00472EB8(0.85f, 1.0f);
-                func_004927B8(position, &vars->velocity, vars->color, vars->end_color, life, spin,
+                speed = vu0_load_f(&((Vec4 *)&vars->velocity)->w) * rand_range_pal(0.85f, 1.0f);
+                particle_spawn_random_velocity(position, &vars->velocity, vars->color, vars->end_color, life, spin,
                               vars->generation + 1, vars->end_size, vars->flags, speed);
             }
         }
@@ -110,11 +110,11 @@ void particle_update_fireball(Particle *p) {
             }
         }
         if (vars->flags & 2) {
-            p->color = func_00454480(vars->color, 0xFFFFFFF, (f32)p->life / (f32)vars->duration);
+            p->color = color_mix_pal(vars->color, 0xFFFFFFF, (f32)p->life / (f32)vars->duration);
         } else {
-            p->color = func_00454480(vars->end_color, vars->color, (f32)p->life / (f32)vars->duration);
+            p->color = color_mix_pal(vars->end_color, vars->color, (f32)p->life / (f32)vars->duration);
         }
-        func_00453D80(&vars->spin);
+        timer_tick_byte(&vars->spin);
         if (timer_tick_short(&p->life)) {
             if (vars->flags & 2) {
                 s32 frames = vars->duration * 3;
@@ -123,12 +123,12 @@ void particle_update_fireball(Particle *p) {
                 vars->duration = frames;
                 vars->flags = (vars->flags & ~2) | 4;
                 vars->velocity = vu0_resize_copy(vars->velocity,
-                                                 vu0_load_f(&((Vec4 *)&vars->velocity)->w) * func_00472EB8(1.6f, 2.0f));
+                                                 vu0_load_f(&((Vec4 *)&vars->velocity)->w) * rand_range_pal(1.6f, 2.0f));
             } else {
                 vars->color = vars->end_color;
                 vars->end_color = p->render == 0x48 ? 0 : 0x0F2F3F3F;
                 vars->flags |= 1;
-                duration = func_00472E70(vars->duration * 2, vars->duration * 3);
+                duration = rand_int_pal(vars->duration * 2, vars->duration * 3);
                 if (vars->flags & 8) {
                     duration *= 5;
                 }
@@ -144,7 +144,7 @@ void particle_update_fireball(Particle *p) {
         p->position = vu0_add_xyz(p->position, p->vars.velocity);
         p->vars.velocity = vu0_scale_xyz(p->vars.velocity, vu0_const_x(0x3F7AE148));
         if (second < p->life) {
-            p->color = func_00454480(vars->end_color, vars->color, (f32)(p->life - second) / (f32)first);
+            p->color = color_mix_pal(vars->end_color, vars->color, (f32)(p->life - second) / (f32)first);
         } else if (p->render == 0x48) {
             p->life = 0;
         } else {

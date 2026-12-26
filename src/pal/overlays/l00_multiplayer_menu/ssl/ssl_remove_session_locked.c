@@ -3,13 +3,13 @@
 #include "pal/menu_session.h"
 #include "names/pal/levels.h"
 
-extern void func_L00_00507E38(PalMenuSession *);
+extern void ssl_session_free(PalMenuSession *);
 
 // Removes a node from the lookup table and list, notifies a callback, and releases it.
 s32 ssl_remove_session_locked(PalMenuSessionOwner *arg0, PalMenuSession *arg1)
 {
     s32 removed = 0;
-    PalMenuSession *node = func_L00_004F9028(arg0->f1C, arg1);
+    PalMenuSession *node = lh_delete(arg0->f1C, arg1);
 
     if (node != NULL) {
         removed = 1;
@@ -21,7 +21,7 @@ s32 ssl_remove_session_locked(PalMenuSessionOwner *arg0, PalMenuSession *arg1)
         if (arg0->f44 != NULL) {
             arg0->f44(arg0, node);
         }
-        func_L00_00507E38(node);
+        ssl_session_free(node);
     }
 
     return removed;

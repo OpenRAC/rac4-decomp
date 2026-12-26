@@ -2,12 +2,13 @@
 #include "common.h"
 #include "names/pal/core.h"
 #include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x54];
     s32 unk54;
     u8 pad58[8];
-} Type1;
+} Sha1Context;
 
 typedef struct {
     u32 state[4];
@@ -21,30 +22,30 @@ typedef struct {
         u32 word;
         u16 half[2];
         u8 byte[4];
-    } f3C;
+    } unix_time;
     u8 pad40[8];
-    u32 (*f48)(void);
-    u32 f4C;
+    u32 (*random_callback)(void);
+    u32 session_id_length;
     u8 bytes[0x100];
-    Type1 f150;
-    Md5 f1B0;
-} Type2;
+    Sha1Context handshake_sha1;
+    Md5 handshake_md5;
+} SslLink;
 
-extern u8 D_00199CE8__pal[];
+extern u8 ssl_client_hello_cipher_suite[];
 extern void rt_md5_init(s32 *);
-extern void func_01EAE980(Type1 *);
-extern void func_01EB1C60(Md5 *, u8 *, u32);
-extern void func_01EAEA48(u8 *, u8 *, u32);
+extern void rt_sha1_init(Sha1Context *);
+extern void rt_md5_update(Md5 *, u8 *, u32);
+extern void rt_sha1_update(u8 *, u8 *, u32);
 extern void *libc_memset(void *, s32, u32);
 extern void *libc_memcpy(void *, const void *, u32);
 
 /* Writes the client hello that opens a secure connection: an SSL 2 compatible hello for a new
    session, or an SSL 3.0 hello naming the saved session id. Feeds it into both handshake digests
    and returns its length. */
-s32 ssl_write_client_hello(Type2 *state, u8 *out)
+s32 ssl_write_client_hello(SslLink *state, u8 *out)
 {
-    Md5 *md5 = &state->f1B0;
-    Type1 *sha1 = &state->f150;
+    Md5 *md5 = &state->handshake_md5;
+    Sha1Context *sha1 = &state->handshake_sha1;
     u8 *f70 = state->bytes + 0x20;
     u8 *cursor = state->bytes + 0x40;
     u8 *payload;
@@ -52,11 +53,11 @@ s32 ssl_write_client_hello(Type2 *state, u8 *out)
     s32 written;
 
     rt_md5_init((s32 *)md5->state);
-    func_01EAE980(sha1);
+    rt_sha1_init(sha1);
     libc_memset(f70, 0, 0x20);
     libc_memset(cursor, 0, 0x20);
 
-    if (state->f4C == 0) {
+    if (state->session_id_length == 0) {
         s32 i;
 
         out[0] = (u8)-128;
@@ -72,12 +73,12 @@ s32 ssl_write_client_hello(Type2 *state, u8 *out)
         out[7] = 0;
         out[8] = 0;
         out[9] = 0;
-        out[0xB] = D_00199CE8__pal[0];
-        out[0xC] = D_00199CE8__pal[1];
-        out[0xD] = D_00199CE8__pal[2];
+        out[0xB] = ssl_client_hello_cipher_suite[0];
+        out[0xC] = ssl_client_hello_cipher_suite[1];
+        out[0xD] = ssl_client_hello_cipher_suite[2];
         i = 16;
         do {
-            u32 v = state->f48();
+            u32 v = state->random_callback();
             u32 part;
             cursor[--i] = v;
             part = v >> 8;
@@ -97,13 +98,13 @@ s32 ssl_write_client_hello(Type2 *state, u8 *out)
         u8 *dst = f70 + 4;
         u32 high;
 
-        f70[0] = state->f3C.byte[3];
-        high = state->f3C.half[1];
+        f70[0] = state->unix_time.byte[3];
+        high = state->unix_time.half[1];
         state->bytes[0x21] = high;
-        state->bytes[0x22] = state->f3C.word >> 8;
-        state->bytes[0x23] = state->f3C.byte[0];
+        state->bytes[0x22] = state->unix_time.word >> 8;
+        state->bytes[0x23] = state->unix_time.byte[0];
         while (dst < cursor) {
-            u32 v = state->f48();
+            u32 v = state->random_callback();
             u32 part;
             *dst++ = v;
             part = v >> 8;
@@ -128,14 +129,14 @@ s32 ssl_write_client_hello(Type2 *state, u8 *out)
         out[8] = 0;
         out[0xA] = 0;
         __builtin_memcpy(out + 0xB, f70, 0x20);
-        out[0x2B] = state->f4C;
-        libc_memcpy(cursor, (u8 *)state + (0x70 - state->f4C), state->f4C);
-        cursor += state->f4C;
+        out[0x2B] = state->session_id_length;
+        libc_memcpy(cursor, (u8 *)state + (0x70 - state->session_id_length), state->session_id_length);
+        cursor += state->session_id_length;
 
         *cursor++ = 0;
         *cursor++ = 2;
-        *cursor++ = D_00199CE8__pal[1];
-        *cursor++ = D_00199CE8__pal[2];
+        *cursor++ = ssl_client_hello_cipher_suite[1];
+        *cursor++ = ssl_client_hello_cipher_suite[2];
         *cursor++ = 1;
         *cursor++ = 0;
         length = cursor - payload;
@@ -148,7 +149,7 @@ s32 ssl_write_client_hello(Type2 *state, u8 *out)
         length += 4;
     }
 
-    func_01EB1C60(md5, payload, length);
-    func_01EAEA48((u8 *)sha1, payload, length);
+    rt_md5_update(md5, payload, length);
+    rt_sha1_update((u8 *)sha1, payload, length);
     return written;
 }

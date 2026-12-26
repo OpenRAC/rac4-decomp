@@ -2,47 +2,48 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/net.h"
+#include "names/resident_data.h"
 
 extern void *libc_memset(void *, s32, s32);
 extern s32 dme_heap_calloc(s32 *arg0, s64 arg1);
 extern s32 dme_heap_free(s32 *arg0);
-extern void *D_1B23C8[];
+extern void *dme_assemblies_short[];
 
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 in_use;
+    s32 piece_count;
     s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
+    s32 total_size;
+    s32 bytes_received;
+    s32 pieces_received;
+    s32 connection;
+    s32 client;
+    s32 sender;
     s32 f24;
     s32 f28;
     u8 f2C;
     u8 f2D;
     u8 f2E[2];
-    s32 f30;
-} Ent;
+    s32 buffer;
+} MessageAssembly;
 
 typedef struct {
     u8 f0;
     u8 f1;
-    u8 f2[2];
-    u16 f4;
+    u8 piece_size[2];
+    u16 piece_count;
     u8 f6[2];
     u8 f8;
     u8 f9[3];
-    s32 fC;
-} Key;
+    s32 total_size;
+} MessagePieceHeader;
 
 /* Finds the table entry matching the key, or claims a free one and fills it in. */
-Ent *dme_find_assembly(s32 connection, s32 client, s32 sender, Key *fragment) {
-    s32 *table = (s32 *)D_1B23C8;
-    Ent *entry = 0;
+MessageAssembly *dme_find_assembly(s32 connection, s32 client, s32 sender, MessagePieceHeader *fragment) {
+    s32 *table = (s32 *)dme_assemblies_short;
+    MessageAssembly *entry = 0;
     u32 free_slot = -1;
-    Ent *e;
+    MessageAssembly *e;
     s32 *p;
     u32 i;
 
@@ -51,9 +52,9 @@ Ent *dme_find_assembly(s32 connection, s32 client, s32 sender, Key *fragment) {
     }
     i = 0;
     do {
-        e = (Ent *)D_1B23C8[0] + i;
-        if (e->f0 != 0) {
-            if (e->f18 == connection && e->f1C == client && e->f20 == sender && e->f8 == fragment->f8 && e->f4 == fragment->f4 && e->fC == fragment->fC) {
+        e = (MessageAssembly *)dme_assemblies_short[0] + i;
+        if (e->in_use != 0) {
+            if (e->connection == connection && e->client == client && e->sender == sender && e->f8 == fragment->f8 && e->piece_count == fragment->piece_count && e->total_size == fragment->total_size) {
                 if (e->f2C == fragment->f0) {
                     if (e->f2D == fragment->f1) {
                         entry = e;
@@ -68,22 +69,22 @@ Ent *dme_find_assembly(s32 connection, s32 client, s32 sender, Key *fragment) {
     } while (i < 256);
     if (entry == 0) {
         if (free_slot != -1) {
-            entry = (Ent *)D_1B23C8[0] + free_slot;
-            p = &entry->f30;
+            entry = (MessageAssembly *)dme_assemblies_short[0] + free_slot;
+            p = &entry->buffer;
             libc_memset(entry, 0, 0x34);
-            entry->f0 = 1;
-            entry->f18 = connection;
-            entry->f1C = client;
-            entry->f20 = sender;
+            entry->in_use = 1;
+            entry->connection = connection;
+            entry->client = client;
+            entry->sender = sender;
             entry->f2C = fragment->f0;
             entry->f2D = fragment->f1;
-            entry->f4 = fragment->f4;
+            entry->piece_count = fragment->piece_count;
             entry->f8 = fragment->f8;
-            entry->fC = fragment->fC;
-            dme_heap_calloc(p, (u32)entry->fC);
+            entry->total_size = fragment->total_size;
+            dme_heap_calloc(p, (u32)entry->total_size);
             if (*p == 0) {
                 dme_heap_free(p);
-                entry->f0 = 0;
+                entry->in_use = 0;
                 entry = 0;
             }
         }
