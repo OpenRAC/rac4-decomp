@@ -10937,7 +10937,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/kernel/0012D2C0.c",
+    "source_path": "src/core/kernel/kernel_exception_stubs.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -12547,7 +12547,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/sif/0012ED28.c",
+    "source_path": "src/core/sif/system_event_remove_handler.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -21542,7 +21542,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00147BA8.c",
+    "source_path": "src/core/audio/voice_encoder_load_vu.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -22417,7 +22417,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00148A78.c",
+    "source_path": "src/core/audio/voice_find_attack_offset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -22452,7 +22452,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00148D10.c",
+    "source_path": "src/core/audio/voice_create_attack_tracker.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -22487,7 +22487,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00148D98.c",
+    "source_path": "src/core/audio/voice_free_attack_tracker.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -24692,7 +24692,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/0014D010.c",
+    "source_path": "src/core/audio/voice_limit_harmonic_bins.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -25252,7 +25252,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/0014D9E0.c",
+    "source_path": "src/core/audio/voice_test_speech_threshold.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -25287,7 +25287,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/0014DA78.c",
+    "source_path": "src/core/audio/voice_confirm_speech.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -25952,7 +25952,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/0014F150.c",
+    "source_path": "src/core/audio/voice_predictor_to_cepstrum.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -29960,7 +29960,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/libc/001564C8.c",
+    "source_path": "src/core/libc/system_context_debug_print.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30065,7 +30065,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156520.c",
+    "source_path": "src/core/web_input_on_link_taken.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30345,7 +30345,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001565F8.c",
+    "source_path": "src/core/text_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30415,7 +30415,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156634.c",
+    "source_path": "src/core/text_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30485,7 +30485,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156644.c",
+    "source_path": "src/core/text_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30520,7 +30520,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015664C.c",
+    "source_path": "src/core/text_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -30975,7 +30975,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015670C.c",
+    "source_path": "src/core/rtcomm_socket_interface_destructor.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31045,7 +31045,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156784.c",
+    "source_path": "src/core/sv_socket_interface_destructor.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31115,7 +31115,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001567EC.c",
+    "source_path": "src/core/button_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31185,7 +31185,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156828.c",
+    "source_path": "src/core/button_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31255,7 +31255,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156838.c",
+    "source_path": "src/core/button_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31290,7 +31290,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156840.c",
+    "source_path": "src/core/button_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31360,7 +31360,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015687C.c",
+    "source_path": "src/core/rectangle_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31430,7 +31430,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001568B8.c",
+    "source_path": "src/core/line_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31500,7 +31500,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001568C8.c",
+    "source_path": "src/core/line_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31535,7 +31535,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001568D0.c",
+    "source_path": "src/core/line_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31570,7 +31570,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001568D8.c",
+    "source_path": "src/core/set_variable_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31640,7 +31640,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156914.c",
+    "source_path": "src/core/set_variable_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31710,7 +31710,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156924.c",
+    "source_path": "src/core/set_variable_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31745,7 +31745,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015692C.c",
+    "source_path": "src/core/set_variable_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31815,7 +31815,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156968.c",
+    "source_path": "src/core/rectangle_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31885,7 +31885,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156978.c",
+    "source_path": "src/core/rectangle_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31920,7 +31920,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156980.c",
+    "source_path": "src/core/rectangle_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -31990,7 +31990,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001569BC.c",
+    "source_path": "src/core/line_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32060,7 +32060,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001569F8.c",
+    "source_path": "src/core/quick_link_tag_draw.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32095,7 +32095,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A00.c",
+    "source_path": "src/core/quick_link_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32165,7 +32165,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A3C.c",
+    "source_path": "src/core/quick_link_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32235,7 +32235,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A4C.c",
+    "source_path": "src/core/quick_link_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32270,7 +32270,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A54.c",
+    "source_path": "src/core/quick_link_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32305,7 +32305,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A5C.c",
+    "source_path": "src/core/select_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32375,7 +32375,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156A98.c",
+    "source_path": "src/core/select_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32445,7 +32445,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156AA8.c",
+    "source_path": "src/core/select_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32480,7 +32480,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156AB0.c",
+    "source_path": "src/core/select_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32550,7 +32550,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156AEC.c",
+    "source_path": "src/core/image_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32620,7 +32620,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156AFC.c",
+    "source_path": "src/core/image_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32655,7 +32655,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B04.c",
+    "source_path": "src/core/image_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32690,7 +32690,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B0C.c",
+    "source_path": "src/core/image_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32760,7 +32760,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B48.c",
+    "source_path": "src/core/static_image_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32830,7 +32830,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B58.c",
+    "source_path": "src/core/static_image_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32865,7 +32865,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B60.c",
+    "source_path": "src/core/static_image_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32900,7 +32900,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156B68.c",
+    "source_path": "src/core/static_image_tag_module_handle_node.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -32970,7 +32970,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156BA4.c",
+    "source_path": "src/core/static_image_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33040,7 +33040,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156BB4.c",
+    "source_path": "src/core/text_area_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33215,7 +33215,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156C08.c",
+    "source_path": "src/core/text_area_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33285,7 +33285,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156C18.c",
+    "source_path": "src/core/text_area_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33320,7 +33320,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156C20.c",
+    "source_path": "src/core/text_area_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33390,7 +33390,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156C5C.c",
+    "source_path": "src/core/text_input_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33530,7 +33530,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156CA8.c",
+    "source_path": "src/core/text_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33600,7 +33600,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156CB8.c",
+    "source_path": "src/core/text_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33635,7 +33635,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156CC0.c",
+    "source_path": "src/core/text_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33775,7 +33775,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156D38.c",
+    "source_path": "src/core/password_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33845,7 +33845,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156D48.c",
+    "source_path": "src/core/password_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33880,7 +33880,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156D50.c",
+    "source_path": "src/core/password_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -33950,7 +33950,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156D8C.c",
+    "source_path": "src/core/radio_input_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34020,7 +34020,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156DC8.c",
+    "source_path": "src/core/radio_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34090,7 +34090,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156DD8.c",
+    "source_path": "src/core/radio_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34125,7 +34125,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156DE0.c",
+    "source_path": "src/core/radio_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34160,7 +34160,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156DE8.c",
+    "source_path": "src/core/checkbox_input_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34230,7 +34230,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156E24.c",
+    "source_path": "src/core/checkbox_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34300,7 +34300,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156E34.c",
+    "source_path": "src/core/checkbox_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34335,7 +34335,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156E3C.c",
+    "source_path": "src/core/checkbox_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34405,7 +34405,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156E78.c",
+    "source_path": "src/core/form_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34475,7 +34475,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156EB4.c",
+    "source_path": "src/core/form_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34545,7 +34545,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156EC4.c",
+    "source_path": "src/core/form_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34580,7 +34580,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156ECC.c",
+    "source_path": "src/core/form_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34650,7 +34650,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156F08.c",
+    "source_path": "src/core/submit_input_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34720,7 +34720,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156F44.c",
+    "source_path": "src/core/submit_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34790,7 +34790,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156F54.c",
+    "source_path": "src/core/submit_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34825,7 +34825,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156F5C.c",
+    "source_path": "src/core/submit_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -34930,7 +34930,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156FA0.c",
+    "source_path": "src/core/logout_tag_has_focus.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35000,7 +35000,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156FDC.c",
+    "source_path": "src/core/logout_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35070,7 +35070,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156FEC.c",
+    "source_path": "src/core/logout_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35105,7 +35105,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156FF4.c",
+    "source_path": "src/core/logout_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35140,7 +35140,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00156FFC.c",
+    "source_path": "src/core/ui_table_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35210,7 +35210,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157038.c",
+    "source_path": "src/core/grid_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35280,7 +35280,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157048.c",
+    "source_path": "src/core/grid_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35315,7 +35315,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157050.c",
+    "source_path": "src/core/grid_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35420,7 +35420,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157094.c",
+    "source_path": "src/core/popup_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35490,7 +35490,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001570D0.c",
+    "source_path": "src/core/popup_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35560,7 +35560,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001570E0.c",
+    "source_path": "src/core/popup_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35595,7 +35595,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001570E8.c",
+    "source_path": "src/core/popup_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35700,7 +35700,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015712C.c",
+    "source_path": "src/core/hidden_input_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35770,7 +35770,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157168.c",
+    "source_path": "src/core/hidden_input_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35840,7 +35840,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157178.c",
+    "source_path": "src/core/hidden_input_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35875,7 +35875,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157180.c",
+    "source_path": "src/core/hidden_input_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -35980,7 +35980,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001571C4.c",
+    "source_path": "src/core/redirect_tag_is_selectable.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36050,7 +36050,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157200.c",
+    "source_path": "src/core/redirect_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36120,7 +36120,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157210.c",
+    "source_path": "src/core/redirect_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36155,7 +36155,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157218.c",
+    "source_path": "src/core/redirect_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36260,7 +36260,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157230.c",
+    "source_path": "src/core/data_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36295,7 +36295,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157238.c",
+    "source_path": "src/core/data_tag_is_selectable.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36365,7 +36365,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157274.c",
+    "source_path": "src/core/data_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36435,7 +36435,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157284.c",
+    "source_path": "src/core/data_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36470,7 +36470,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015728C.c",
+    "source_path": "src/core/data_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36505,7 +36505,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157294.c",
+    "source_path": "src/core/list_box_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36645,7 +36645,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001572E0.c",
+    "source_path": "src/core/list_box_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36715,7 +36715,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001572F0.c",
+    "source_path": "src/core/list_box_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36750,7 +36750,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001572F8.c",
+    "source_path": "src/core/list_box_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36820,7 +36820,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157334.c",
+    "source_path": "src/core/page_id_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36890,7 +36890,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157344.c",
+    "source_path": "src/core/page_id_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -36925,7 +36925,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015734C.c",
+    "source_path": "src/core/page_id_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37030,7 +37030,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157364.c",
+    "source_path": "src/core/page_id_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37065,7 +37065,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015736C.c",
+    "source_path": "src/core/page_id_tag_is_selectable.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37100,7 +37100,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157374.c",
+    "source_path": "src/core/login_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37170,7 +37170,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157384.c",
+    "source_path": "src/core/login_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37205,7 +37205,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015738C.c",
+    "source_path": "src/core/login_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37275,7 +37275,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015739C.c",
+    "source_path": "src/core/ui_form_handler_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37345,7 +37345,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001573AC.c",
+    "source_path": "src/core/ui_form_handler_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37380,7 +37380,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001573B4.c",
+    "source_path": "src/core/ui_form_handler_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37415,7 +37415,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001573BC.c",
+    "source_path": "src/core/ui_list_box_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37485,7 +37485,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001573F8.c",
+    "source_path": "src/core/ui_list_box_factory_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37555,7 +37555,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157408.c",
+    "source_path": "src/core/ui_list_box_factory_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37590,7 +37590,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157410.c",
+    "source_path": "src/core/ui_list_box_factory_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37660,7 +37660,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015744C.c",
+    "source_path": "src/core/ticker_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37730,7 +37730,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015745C.c",
+    "source_path": "src/core/ticker_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37765,7 +37765,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157464.c",
+    "source_path": "src/core/ticker_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37800,7 +37800,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/0015746C.c",
+    "source_path": "src/core/ticker_tag_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37905,7 +37905,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/00157484.c",
+    "source_path": "src/core/browser_init_tag_is_selectable.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -37975,7 +37975,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001574C0.c",
+    "source_path": "src/core/browser_init_tag_module_update_page.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -38045,7 +38045,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001574D0.c",
+    "source_path": "src/core/browser_init_tag_module_on_page_reset.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -38080,7 +38080,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/001574D8.c",
+    "source_path": "src/core/browser_init_tag_module_on_page_loaded.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -41055,7 +41055,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015A170.c",
+    "source_path": "src/core/network/net_connect_as_player.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -41090,7 +41090,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015A538.c",
+    "source_path": "src/core/network/net_open_connection.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -41160,7 +41160,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015A8B0.c",
+    "source_path": "src/core/network/net_join_session_blocking.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -41965,7 +41965,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015BBF8.c",
+    "source_path": "src/core/network/net_voice_frame_update.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -42350,7 +42350,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015C728.c",
+    "source_path": "src/core/network/net_set_relationship_callback.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -42805,7 +42805,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CB88.c",
+    "source_path": "src/core/network/net_forward_account_register_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -42875,7 +42875,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CBD8.c",
+    "source_path": "src/core/network/net_forward_account_lookup_by_name_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -42910,7 +42910,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CC00.c",
+    "source_path": "src/core/network/net_forward_account_login_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -42980,7 +42980,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CC50.c",
+    "source_path": "src/core/network/net_forward_buddies_add_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43330,7 +43330,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CDE0.c",
+    "source_path": "src/core/network/net_forward_clan_refresh_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43435,7 +43435,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CE58.c",
+    "source_path": "src/core/network/net_forward_clan_request_invitations_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43470,7 +43470,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CE80.c",
+    "source_path": "src/core/network/net_forward_clan_request_members_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43540,7 +43540,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015CED0.c",
+    "source_path": "src/core/network/net_forward_clan_request_sent_invites_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43820,7 +43820,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D010.c",
+    "source_path": "src/core/network/net_forward_clan_send_challenge_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -43925,7 +43925,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D088.c",
+    "source_path": "src/core/network/net_forward_clan_edit_message_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44065,7 +44065,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D128.c",
+    "source_path": "src/core/network/net_forward_game_submit_join_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44100,7 +44100,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D150.c",
+    "source_path": "src/core/network/net_forward_game_list_remove_filter_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44135,7 +44135,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D178.c",
+    "source_path": "src/core/network/net_forward_game_list_refresh_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44214,7 +44214,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D1C8.c",
+    "source_path": "src/core/network/net_forward_game_info_refresh_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44249,7 +44249,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D1F0.c",
+    "source_path": "src/core/network/net_forward_game_player_refresh_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44284,7 +44284,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D218.c",
+    "source_path": "src/core/network/net_forward_ignore_add_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44319,7 +44319,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D240.c",
+    "source_path": "src/core/network/net_forward_ignore_request_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44354,7 +44354,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D268.c",
+    "source_path": "src/core/network/net_forward_ignore_remove_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44389,7 +44389,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D290.c",
+    "source_path": "src/core/network/net_forward_ladder_page_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44459,7 +44459,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D2E0.c",
+    "source_path": "src/core/network/net_forward_account_info_lookup_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44529,7 +44529,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D330.c",
+    "source_path": "src/core/network/net_forward_channel_clear_filter_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44564,7 +44564,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D358.c",
+    "source_path": "src/core/network/net_forward_channel_create_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44634,7 +44634,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D3A8.c",
+    "source_path": "src/core/network/net_forward_channel_join_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44669,7 +44669,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D3D0.c",
+    "source_path": "src/core/network/net_forward_channel_players_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44704,7 +44704,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D3F8.c",
+    "source_path": "src/core/network/net_forward_channel_list_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44774,7 +44774,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D448.c",
+    "source_path": "src/core/network/net_forward_session_lookup_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -44809,7 +44809,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D498.c",
+    "source_path": "src/core/network/net_forward_player_mask_change_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45019,7 +45019,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D588.c",
+    "source_path": "src/core/network/net_forward_file_create_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45054,7 +45054,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D5B0.c",
+    "source_path": "src/core/network/net_forward_file_upload_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45089,7 +45089,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D5D8.c",
+    "source_path": "src/core/network/net_forward_file_close_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45124,7 +45124,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D600.c",
+    "source_path": "src/core/network/net_forward_file_download_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45159,7 +45159,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D628.c",
+    "source_path": "src/core/network/net_forward_file_list_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45334,7 +45334,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D700.c",
+    "source_path": "src/core/network/net_forward_session_join_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45404,7 +45404,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D750.c",
+    "source_path": "src/core/network/net_forward_file_delete_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45439,7 +45439,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D778.c",
+    "source_path": "src/core/network/net_forward_ladder_entry_count_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -45544,7 +45544,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015D7F0.c",
+    "source_path": "src/core/network/net_forward_game_list_filter_reply.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -47014,7 +47014,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/network/0015F0D0.c",
+    "source_path": "src/core/network/net_match_setup_publish.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -49184,7 +49184,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00162720.c",
+    "source_path": "src/core/audio/voice_end_frame.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -49429,7 +49429,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/core/audio/00162978.c",
+    "source_path": "src/core/audio/voice_release_vu_programs.c",
     "progress_categories": [
      "core",
      "core_text"
@@ -56396,7 +56396,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/crypto/003FE248.c",
+    "source_path": "src/game/crypto/ecb_get_iv_length.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -56501,7 +56501,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/crypto/003FE2C8.c",
+    "source_path": "src/game/crypto/ecb_reject_set_iv.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -61165,7 +61165,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/crypto/004074E8.c",
+    "source_path": "src/game/crypto/cipher_chain_mark_iv_loaded.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -64579,7 +64579,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/crypto/0040B730.c",
+    "source_path": "src/game/crypto/ber_input_cursor_read_status.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -68998,7 +68998,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00416D80.c",
+    "source_path": "src/game/weapons/mine_attach_to_target.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -70678,7 +70678,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00420D00.c",
+    "source_path": "src/game/weapon7_fill_shot_message.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -71238,7 +71238,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00422A08.c",
+    "source_path": "src/game/thrown_charge_step_position.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -74633,7 +74633,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/network/00432178.c",
+    "source_path": "src/game/network/multi_launcher_pending_shot_clear.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -74878,7 +74878,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004331B0.c",
+    "source_path": "src/game/weapons/homing_device_add_experience.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -74913,7 +74913,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/math/004332B0.c",
+    "source_path": "src/game/math/homing_device_get_duration_seconds.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -75123,7 +75123,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00433768.c",
+    "source_path": "src/game/weapons/homing_device_is_visible.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -75823,7 +75823,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00436BC0.c",
+    "source_path": "src/game/moby_2748_instance_set_collision.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76208,7 +76208,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00437E10.c",
+    "source_path": "src/game/game_state_10_leave.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76243,7 +76243,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00437E18.c",
+    "source_path": "src/game/game_state_10_enter.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76278,7 +76278,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00437E40.c",
+    "source_path": "src/game/title_get_buffer_base.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76313,7 +76313,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00437E70.c",
+    "source_path": "src/game/title_get_buffer.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76383,7 +76383,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00438688.c",
+    "source_path": "src/game/ui/hud/intro_banner_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -76663,7 +76663,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004393E8.c",
+    "source_path": "src/game/sound_command_store_result.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -77153,7 +77153,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/00439FB8.c",
+    "source_path": "src/game/system/boot_texture_load.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -80225,7 +80225,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/00448720.c",
+    "source_path": "src/game/render/level_render_state_reset.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -82343,7 +82343,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/0044D818.c",
+    "source_path": "src/game/render/gs_set_blend_secondary_entry.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -82658,7 +82658,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/effects/0044E100.c",
+    "source_path": "src/game/effects/ribbon_moby_request_spawn.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -86368,7 +86368,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00459978.c",
+    "source_path": "src/game/game_state_4_leave.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -89406,7 +89406,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00460138.c",
+    "source_path": "src/game/pad_module_start.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -89441,7 +89441,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00460158.c",
+    "source_path": "src/game/sound_module_start.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92075,7 +92075,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00464DD0.c",
+    "source_path": "src/game/save/memcard_screen_update_finished_alternate.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92110,7 +92110,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00464E08.c",
+    "source_path": "src/game/save/memcard_screen_update_no_card.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92145,7 +92145,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00464E50.c",
+    "source_path": "src/game/save/memcard_screen_update_card_error.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92215,7 +92215,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00464F28.c",
+    "source_path": "src/game/save/memcard_screen_update_unformatted.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92355,7 +92355,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/004650C8.c",
+    "source_path": "src/game/save/memcard_screen_update_wait_check_request.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92390,7 +92390,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00465118.c",
+    "source_path": "src/game/save/memcard_screen_update_start_check.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -92460,7 +92460,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/00465238.c",
+    "source_path": "src/game/save/memcard_screen_update_no_save.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -93834,7 +93834,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/004690E8.c",
+    "source_path": "src/game/save/memcard_queue_common_load.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -93904,7 +93904,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/save/004691F0.c",
+    "source_path": "src/game/save/memcard_queue_record_read.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -94351,7 +94351,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/00469C40.c",
+    "source_path": "src/game/file_decompress_from_disc_buffer.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -95226,7 +95226,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/challenge_experience_reward.c",
+    "source_path": "src/game/gameplay/mission_points_reward.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -95646,7 +95646,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/animation/0046C060.c",
+    "source_path": "src/game/animation/moby_compute_anim_time.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -96241,7 +96241,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/0046D0C8.c",
+    "source_path": "src/game/render/moby_draw_run_command_list.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -99866,7 +99866,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/collision/00474090.c",
+    "source_path": "src/game/collision/mine_probe_ground.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -101511,7 +101511,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/moby/00477650.c",
+    "source_path": "src/game/moby/moby_flash_hit_tint.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -101581,7 +101581,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004776C8.c",
+    "source_path": "src/game/moby_class_is_crate.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -101616,7 +101616,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004776D8.c",
+    "source_path": "src/game/moby_is_crate.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -101651,7 +101651,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/moby/00477770.c",
+    "source_path": "src/game/moby/moby_is_hero_rammable.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -102316,7 +102316,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00478FF8.c",
+    "source_path": "src/game/hero/moby_anim_passed_frame.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -103436,7 +103436,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/0047BC38.c",
+    "source_path": "src/game/moby_set_target_flags.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -103961,7 +103961,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D3A8.c",
+    "source_path": "src/game/bots/bot_skin_unlock.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -103996,7 +103996,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D3F8.c",
+    "source_path": "src/game/bots/bot_skin_is_unlocked.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104031,7 +104031,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D420.c",
+    "source_path": "src/game/bots/bot_skin_get_selected.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104066,7 +104066,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D448.c",
+    "source_path": "src/game/bots/bot_model_part_unlock.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104101,7 +104101,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D488.c",
+    "source_path": "src/game/bots/bot_model_part_is_unlocked.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104136,7 +104136,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/bots/0047D4B0.c",
+    "source_path": "src/game/bots/bot_model_part_get_selected.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104451,7 +104451,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/moby/0047EB60.c",
+    "source_path": "src/game/moby/moby_set_skin_bits.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104521,7 +104521,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/0047EC08.c",
+    "source_path": "src/game/moby_is_on_local_team.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104556,7 +104556,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/0047EC78.c",
+    "source_path": "src/game/hero/match_get_team_lives_left.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104591,7 +104591,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/0047ECC8.c",
+    "source_path": "src/game/weapons/moby_apply_neutral_light.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -104801,7 +104801,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/0047F548.c",
+    "source_path": "src/game/ui/hud/game_state_set_delay_frames.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -106936,7 +106936,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/audio/00489478.c",
+    "source_path": "src/game/audio/music_request_stop.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -109938,7 +109938,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/0048F7E0.c",
+    "source_path": "src/game/pad_clear_history.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -113832,7 +113832,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00497768.c",
+    "source_path": "src/game/ui/hud/ui_prompt_step_fade.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -115162,7 +115162,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004989F0.c",
+    "source_path": "src/game/ui/hud/ui_palette_get_omega_mod_color.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -115302,7 +115302,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00498C98.c",
+    "source_path": "src/game/ui/hud/mission_rewards_copy.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -115337,7 +115337,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00498CF8.c",
+    "source_path": "src/game/ui/hud/pause_menu_request_open_sound.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -115372,7 +115372,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00498D08.c",
+    "source_path": "src/game/ui/hud/pause_menu_clear_open_sound_request.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -115407,7 +115407,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/00498D10.c",
+    "source_path": "src/game/ui/hud/pause_menu_is_open_sound_requested.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -117017,7 +117017,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/0049A918.c",
+    "source_path": "src/game/ui/hud/mission_banner_release_for_player_mode.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -117612,7 +117612,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/0049B2B8.c",
+    "source_path": "src/game/ui/hud/ui_player_pad_is_ready.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -117857,7 +117857,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/0049B650.c",
+    "source_path": "src/game/ui/hud/ui_value_decay_step.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121182,7 +121182,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A1AD8.c",
+    "source_path": "src/game/ui/hud/card_check_menu_init.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121427,7 +121427,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A1D88.c",
+    "source_path": "src/game/ui/hud/title_menu_screen_get.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121462,7 +121462,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A1DE0.c",
+    "source_path": "src/game/ui/hud/pad_second_player_is_ready.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121497,7 +121497,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A1E28.c",
+    "source_path": "src/game/ui/hud/title_second_pad_warning_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121812,7 +121812,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2148.c",
+    "source_path": "src/game/ui/hud/title_second_pad_warning_dismiss.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121847,7 +121847,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2150.c",
+    "source_path": "src/game/ui/hud/title_start_menu_init.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121952,7 +121952,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A22D8.c",
+    "source_path": "src/game/ui/hud/title_set_two_player_choice.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -121987,7 +121987,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A22E0.c",
+    "source_path": "src/game/ui/hud/title_get_two_player_choice.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -122127,7 +122127,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2358.c",
+    "source_path": "src/game/ui/hud/title_patch_check_screen_get.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -122162,7 +122162,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A23B8.c",
+    "source_path": "src/game/ui/hud/title_patch_check_init.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -122442,7 +122442,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A26F8.c",
+    "source_path": "src/game/ui/hud/language_menu_init.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -122792,7 +122792,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2958.c",
+    "source_path": "src/game/ui/hud/icon_source_get_instance.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -122862,7 +122862,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2A18.c",
+    "source_path": "src/game/ui/hud/gui_empty_source_get_instance.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123037,7 +123037,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2C08.c",
+    "source_path": "src/game/ui/hud/image_loader_get_buffer.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123142,7 +123142,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2D38.c",
+    "source_path": "src/game/ui/hud/image_unpacker_cancel.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123247,7 +123247,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2DD8.c",
+    "source_path": "src/game/ui/hud/image_unpacker_get_buffer.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123282,7 +123282,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2DF8.c",
+    "source_path": "src/game/ui/hud/image_unpacker_frame_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123422,7 +123422,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E18.c",
+    "source_path": "src/game/ui/hud/icon_source_cancel.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123457,7 +123457,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E20.c",
+    "source_path": "src/game/ui/hud/icon_source_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123492,7 +123492,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E28.c",
+    "source_path": "src/game/ui/hud/gui_empty_source_request.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123527,7 +123527,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E30.c",
+    "source_path": "src/game/ui/hud/gui_empty_source_cancel.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123562,7 +123562,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E38.c",
+    "source_path": "src/game/ui/hud/gui_empty_source_get_buffer.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -123597,7 +123597,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A2E40.c",
+    "source_path": "src/game/ui/hud/gui_empty_source_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -125102,7 +125102,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004A68B8.c",
+    "source_path": "src/game/ui/hud/quick_select_request_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -125557,7 +125557,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004A7D48.c",
+    "source_path": "src/game/weapons/quick_select_clear_weapon_override.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129057,7 +129057,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF168.c",
+    "source_path": "src/game/ui/hud/dpad_hud_request_redraw.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129267,7 +129267,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF740.c",
+    "source_path": "src/game/ui/hud/team_upgrade_screen_get.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129302,7 +129302,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF890.c",
+    "source_path": "src/game/ui/hud/team_upgrade_clear_all.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129337,7 +129337,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF8D0.c",
+    "source_path": "src/game/ui/hud/team_upgrade_open.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129372,7 +129372,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF948.c",
+    "source_path": "src/game/ui/hud/team_upgrade_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129407,7 +129407,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF998.c",
+    "source_path": "src/game/ui/hud/team_upgrade_screen_enter.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129442,7 +129442,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF9B8.c",
+    "source_path": "src/game/ui/hud/team_upgrade_screen_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129477,7 +129477,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF9E8.c",
+    "source_path": "src/game/ui/hud/team_upgrade_screen_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129512,7 +129512,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AF9F0.c",
+    "source_path": "src/game/ui/hud/team_upgrade_create_ui.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -129547,7 +129547,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004AFA18.c",
+    "source_path": "src/game/ui/hud/team_upgrade_release_ui.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -131332,7 +131332,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004B2520.c",
+    "source_path": "src/game/ui/hud/results_screen_slide_intro_in.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -133117,7 +133117,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004B5CA0.c",
+    "source_path": "src/game/ui/menus/pause_menu_format_toggle_row.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -133152,7 +133152,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004B5D68.c",
+    "source_path": "src/game/ui/menus/pause_menu_format_help_messages_row.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -134657,7 +134657,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/pause_menu_open_level_challenge_menu.c",
+    "source_path": "src/game/ui/menus/pause_menu_open_skill_point_menu.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -134797,7 +134797,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004B7558.c",
+    "source_path": "src/game/ui/menus/pause_menu_open_credits.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -135077,7 +135077,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004B7968.c",
+    "source_path": "src/game/ui/menus/controls_menu_toggle_item_flag.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -135112,7 +135112,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004B79F8.c",
+    "source_path": "src/game/ui/menus/pause_menu_toggle_help_messages.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136661,7 +136661,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA050.c",
+    "source_path": "src/game/ui/menus/av_options_toggle_sound_mode.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136731,7 +136731,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA148.c",
+    "source_path": "src/game/ui/menus/av_options_adjust_group_1_volume.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136766,7 +136766,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA240.c",
+    "source_path": "src/game/ui/menus/av_options_adjust_shared_volume.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136801,7 +136801,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA338.c",
+    "source_path": "src/game/ui/menus/av_options_toggle_widescreen.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136871,7 +136871,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA490.c",
+    "source_path": "src/game/ui/menus/av_options_toggle_help_messages.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -136906,7 +136906,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BA508.c",
+    "source_path": "src/game/ui/menus/av_options_adjust_group_2_volume.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -137790,7 +137790,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BBA80.c",
+    "source_path": "src/game/ui/menus/arena_menu_open_skill_points.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -138700,7 +138700,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BDD10.c",
+    "source_path": "src/game/ui/menus/star_map_open_level_challenges.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -138980,7 +138980,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BEEA0.c",
+    "source_path": "src/game/ui/menus/cup_get_start_challenge.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -139190,7 +139190,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BF110.c",
+    "source_path": "src/game/ui/menus/cup_get_description_text.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -139260,7 +139260,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004BF210.c",
+    "source_path": "src/game/ui/menus/cup_get_unlock_requirement.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -139925,7 +139925,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004C1068.c",
+    "source_path": "src/game/ui/menus/star_map_update_selection_box.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -143460,7 +143460,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004C8418.c",
+    "source_path": "src/game/ui/menus/vendor_menu_set_closing.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -144125,7 +144125,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004C9670.c",
+    "source_path": "src/game/ui/menus/save_menu_open.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -146155,7 +146155,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004CC8A8.c",
+    "source_path": "src/game/ui/menus/item_select_get_icon.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -146365,7 +146365,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004CCDA0.c",
+    "source_path": "src/game/ui/menus/item_select_get_preview_page.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -146505,7 +146505,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004CCFD0.c",
+    "source_path": "src/game/ui/menus/item_select_get_level_page.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -146540,7 +146540,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004CCFD8.c",
+    "source_path": "src/game/ui/menus/item_select_get_split_screen_weapon.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -146750,7 +146750,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004CD6B0.c",
+    "source_path": "src/game/ui/menus/item_select_show_bot_part.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147555,7 +147555,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_get_screen.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_get_screen.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147590,7 +147590,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_clear.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_clear.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147625,7 +147625,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_register.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_register.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147660,7 +147660,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_close.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147695,7 +147695,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_open.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_open.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147730,7 +147730,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_unload.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_unload.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147765,7 +147765,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_update.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147800,7 +147800,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_draw_row.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_draw_row.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147835,7 +147835,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_clear_dirty_bit1.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_clear_dirty_bit1.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147870,7 +147870,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_show_details.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_show_details.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147905,7 +147905,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_update_highlight.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_update_highlight.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147940,7 +147940,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_row_color.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_row_color.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -147975,7 +147975,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_move.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_move.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -148010,7 +148010,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_handle_input.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_handle_input.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -148045,7 +148045,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_exit.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_exit.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -148080,7 +148080,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_init_widgets.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_init_widgets.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -148115,7 +148115,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/level_challenge_menu_release.c",
+    "source_path": "src/game/ui/menus/skill_point_menu_release.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -151475,7 +151475,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D3368.c",
+    "source_path": "src/game/ui/menus/pause_menu_screen_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -151510,7 +151510,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D3388.c",
+    "source_path": "src/game/ui/menus/pause_menu_screen_exit.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -151790,7 +151790,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004D38F8.c",
+    "source_path": "src/game/card_screen_set_mode.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -152980,7 +152980,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D5BB0.c",
+    "source_path": "src/game/ui/menus/shop_menu_show_bot_part.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -153785,7 +153785,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D73A0.c",
+    "source_path": "src/game/ui/menus/leaderboard_menu_clear.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -153820,7 +153820,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D73C8.c",
+    "source_path": "src/game/ui/menus/leaderboard_menu_open.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -153855,7 +153855,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004D7448.c",
+    "source_path": "src/game/ui/menus/leaderboard_menu_close.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -157705,7 +157705,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004DCBA8.c",
+    "source_path": "src/game/system/game_state_7_enter.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -157740,7 +157740,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004DCC38.c",
+    "source_path": "src/game/game_state_7_leave.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -158204,7 +158204,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004DDF18.c",
+    "source_path": "src/game/render/shadow_prism_points_project.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -158441,7 +158441,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004DE778.c",
+    "source_path": "src/game/render/point_light_remove_from_shrubs.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -159325,7 +159325,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/audio/004E0820.c",
+    "source_path": "src/game/audio/sound_bank_prepare_level_load.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160025,7 +160025,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/audio/004E2568.c",
+    "source_path": "src/game/audio/sound_voices_clear.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160200,7 +160200,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004E2B40.c",
+    "source_path": "src/game/render/lod_update_blend_matrix.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160235,7 +160235,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004E2C88.c",
+    "source_path": "src/game/render/lod_set_distances_for_zoom.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160550,7 +160550,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/004E49D0.c",
+    "source_path": "src/game/gameplay/view_instance_lists_reset.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160865,7 +160865,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004E5550.c",
+    "source_path": "src/game/game_request_level_one.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -160900,7 +160900,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/004E5590.c",
+    "source_path": "src/game/gameplay/scene_callbacks_reset.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -161110,7 +161110,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004E6FA0.c",
+    "source_path": "src/game/ui/menus/shop_item_is_unlocked.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -161705,7 +161705,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004E7B88.c",
+    "source_path": "src/game/render/dma_add_texture_flush_ref.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -162300,7 +162300,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004EA168.c",
+    "source_path": "src/game/weapons/projectile_offset_down.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -162720,7 +162720,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004EAB80.c",
+    "source_path": "src/game/weapons/weapon_level_up_queue_preview.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -163455,7 +163455,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004EE000.c",
+    "source_path": "src/game/weapons/player_mobys_restore_collision_except.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -163490,7 +163490,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/004EE150.c",
+    "source_path": "src/game/weapons/player_mobys_clear_collision.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -165415,7 +165415,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/movie/004F0990.c",
+    "source_path": "src/game/movie/read_buffer_delete.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -167655,7 +167655,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F3440.c",
+    "source_path": "src/game/system/transition_picture_register_texture.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -167935,7 +167935,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004F3B78.c",
+    "source_path": "src/game/level_shutdown_systems.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -168775,7 +168775,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F5420.c",
+    "source_path": "src/game/system/level_change_set_has_scene.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -168810,7 +168810,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/004F5428.c",
+    "source_path": "src/game/display_list_add_setup_packets.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -168950,7 +168950,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F5670.c",
+    "source_path": "src/game/system/timed_screen_draw.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -168985,7 +168985,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F5678.c",
+    "source_path": "src/game/system/level_change_begin_scene_only.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -169020,7 +169020,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F56A8.c",
+    "source_path": "src/game/system/level_change_scene_only_update.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -169580,7 +169580,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004F6428.c",
+    "source_path": "src/game/system/transition_scene_draw_basic.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -170315,7 +170315,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004F81E0.c",
+    "source_path": "src/game/render/screen_effects_update_enabled.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171400,7 +171400,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/render/004FB940.c",
+    "source_path": "src/game/render/vif_add_clear_write_mask.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171575,7 +171575,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004FBF78.c",
+    "source_path": "src/game/ui/menus/mission_rewards_get_by_index.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171715,7 +171715,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/current_level_challenge_count.c",
+    "source_path": "src/game/gameplay/current_skill_point_count.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171750,7 +171750,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/level_challenge_count.c",
+    "source_path": "src/game/gameplay/skill_point_count.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171785,7 +171785,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/level_challenge_get_info.c",
+    "source_path": "src/game/gameplay/skill_point_get_info.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -171820,7 +171820,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/challenge_completed_count.c",
+    "source_path": "src/game/gameplay/skill_point_completed_count.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -172030,7 +172030,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004FCE78.c",
+    "source_path": "src/game/ui/menus/bonus_goal_try_award.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -172065,7 +172065,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/menus/004FD198.c",
+    "source_path": "src/game/ui/menus/bonus_goal_count_earned.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -172975,7 +172975,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004FEC80.c",
+    "source_path": "src/game/system/level_asset_load_is_reading.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -173010,7 +173010,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/system/004FECA0.c",
+    "source_path": "src/game/system/level_asset_load_abort.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -174095,7 +174095,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/hud/004FFE28.c",
+    "source_path": "src/game/ui/hud/gui_page_reset_transform.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -182574,7 +182574,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/gui/00509DF8.c",
+    "source_path": "src/game/ui/gui/gui_text_box_set_scroll_offset.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -188384,7 +188384,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/ui/gui/00510A78.c",
+    "source_path": "src/game/ui/gui/gui_pool_record_init.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -188769,7 +188769,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00510C30.c",
+    "source_path": "src/game/hero/hero_if_local.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -189924,7 +189924,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00512D08.c",
+    "source_path": "src/game/hero/hero_play_surface_step_effect.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -190904,7 +190904,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/005160D8.c",
+    "source_path": "src/game/weapons/juggernaut_send_player.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -191814,7 +191814,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/0051B668.c",
+    "source_path": "src/game/hero/hero_update_target_speed.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -193214,7 +193214,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00522118.c",
+    "source_path": "src/game/hero/hero_check_start_walking.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -193249,7 +193249,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00522380.c",
+    "source_path": "src/game/hero/hero_try_jump_after_delay.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -193389,7 +193389,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00522868.c",
+    "source_path": "src/game/hero/hero_equip_weapon_slot.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -193459,7 +193459,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/005229A0.c",
+    "source_path": "src/game/hero/hero_peek_weapon_event.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -194474,7 +194474,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/00525120.c",
+    "source_path": "src/game/hero/hero_get_teleport_state_kind.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -195419,7 +195419,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/hero/005273A8.c",
+    "source_path": "src/game/hero/hero_get_team.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -196994,7 +196994,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/vehicles/0053E120.c",
+    "source_path": "src/game/vehicles/collision_surface_is_unstandable.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -197204,7 +197204,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/vehicles/0053F600.c",
+    "source_path": "src/game/vehicles/vehicle_moby_is_targetable_by_team.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -197274,7 +197274,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/vehicles/0053F9D8.c",
+    "source_path": "src/game/vehicles/local_vehicle_suppresses_ammo_drops.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -199209,7 +199209,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00547A98.c",
+    "source_path": "src/game/weapons/weapon_is_multiplayer_only.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -200014,7 +200014,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/005484C8.c",
+    "source_path": "src/game/weapons/weapon_get_display_damage.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -200049,7 +200049,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00548518.c",
+    "source_path": "src/game/weapons/weapon_get_display_damage_owned.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -200084,7 +200084,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00548550.c",
+    "source_path": "src/game/weapons/weapon_get_shot_speed.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -200119,7 +200119,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00548580.c",
+    "source_path": "src/game/weapons/weapon_get_fire_interval.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -200679,7 +200679,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/00549840.c",
+    "source_path": "src/game/weapons/weapon_set_upgraded_appearance.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -201904,7 +201904,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/level_challenge_def_get.c",
+    "source_path": "src/game/gameplay/skill_point_def_get.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -202149,7 +202149,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/gameplay/level_challenge_find_index.c",
+    "source_path": "src/game/gameplay/skill_point_find_index.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -202429,7 +202429,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/game/weapons/0054AEA0.c",
+    "source_path": "src/game/weapons/hero_sync_remote_target.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -205305,7 +205305,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/socket/01E9B460.c",
+    "source_path": "src/net/socket/net_ring_commit_record.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -206810,7 +206810,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/socket/01E9D378.c",
+    "source_path": "src/net/socket/net_rpc_get_status.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -209786,7 +209786,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/dme/01EA0BD0.c",
+    "source_path": "src/net/dme/dme_get_clock_ms.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -211799,7 +211799,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/dme/01EA51A0.c",
+    "source_path": "src/net/dme/dme_on_peer_status.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -223404,7 +223404,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/session/01EB6748.c",
+    "source_path": "src/net/session/net_queue_set_size.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -225259,7 +225259,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/session/01EB9D10.c",
+    "source_path": "src/net/session/net_session_on_peer_added.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -225469,7 +225469,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/session/01EBA420.c",
+    "source_path": "src/net/session/net_session_on_keepalive.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -225504,7 +225504,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/session/01EBA450.c",
+    "source_path": "src/net/session/net_group_on_mode.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -230335,7 +230335,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01EC34B8.c",
+    "source_path": "src/net/objects/net_session_get_client_version.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -230370,7 +230370,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01EC34C8.c",
+    "source_path": "src/net/objects/net_session_get_build_timestamp.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -235317,7 +235317,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01ECCE40.c",
+    "source_path": "src/net/objects/net_peer_mark_streams.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -235772,7 +235772,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01ECE8F8.c",
+    "source_path": "src/net/objects/net_handle_ownership_reply.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -235807,7 +235807,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01ECEA28.c",
+    "source_path": "src/net/objects/net_handle_ownership_release.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -235877,7 +235877,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/objects/01ECED98.c",
+    "source_path": "src/net/objects/net_handle_stream_close.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -244391,7 +244391,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/lobby/01ED9AC8.c",
+    "source_path": "src/net/lobby/net_slot_register_kind_handler.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -245756,7 +245756,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/lobby/messages/01EDB018.c",
+    "source_path": "src/net/lobby/messages/net_schema_get_id_mask.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -245826,7 +245826,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/lobby/messages/01EDB058.c",
+    "source_path": "src/net/lobby/messages/net_schema_view_get_definition.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -246526,7 +246526,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/lobby/messages/01EDB980.c",
+    "source_path": "src/net/lobby/messages/net_rpc_send_status.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -253150,7 +253150,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/xml/01EE325C.c",
+    "source_path": "src/net/xml/net_copy_default_key.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256055,7 +256055,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EE6EE0.c",
+    "source_path": "src/net/web/web_page_on_svml_page_response.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256090,7 +256090,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EE6F78.c",
+    "source_path": "src/net/web/web_page_on_svml_message_response.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256125,7 +256125,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EE7010.c",
+    "source_path": "src/net/web/web_page_on_xml_message_response.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256475,7 +256475,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EE7B9C.c",
+    "source_path": "src/net/web/web_page_tick_elements.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256580,7 +256580,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EE7EEC.c",
+    "source_path": "src/net/web/web_page_restore_saved_location.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -256939,7 +256939,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/web_page_notify_loaded.c",
+    "source_path": "src/net/web/web_page_notify_reset.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -258042,7 +258042,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EEA9A8.c",
+    "source_path": "src/net/web/http_connection_read_body.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -260126,7 +260126,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EED5A8.c",
+    "source_path": "src/net/web/web_input_interface_construct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -260161,7 +260161,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EED5B8.c",
+    "source_path": "src/net/web/web_input_interface_destruct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -261036,7 +261036,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EEE39C.c",
+    "source_path": "src/net/web/web_get_sound.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -261071,7 +261071,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EEE3FC.c",
+    "source_path": "src/net/web/web_get_alt_sound.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -261876,7 +261876,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01EEF3F8.c",
+    "source_path": "src/net/web/web_manager_update_page_elements.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -263871,7 +263871,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/01EF221C.c",
+    "source_path": "src/net/web/ui/string_pair_list_destroy.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -265166,7 +265166,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/01EF36C0.c",
+    "source_path": "src/net/web/ui/ui_tag_module_handle_node.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -265201,7 +265201,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/01EF3704.c",
+    "source_path": "src/net/web/ui/ui_tag_module_handle_node_without_actions.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -269891,7 +269891,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/tags/01EF89D8.c",
+    "source_path": "src/net/web/ui/tags/image_tag_parse_type.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -275641,7 +275641,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/tags/01F004CC.c",
+    "source_path": "src/net/web/ui/tags/grid_tag_free_data.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -277531,7 +277531,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F03D08.c",
+    "source_path": "src/net/web/ui/widgets/text_editable_tag_handle_input.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -278056,7 +278056,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F042B8.c",
+    "source_path": "src/net/web/ui/widgets/ui_string_table_alloc.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -280996,7 +280996,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F074CC.c",
+    "source_path": "src/net/web/ui/widgets/urischeme_mgr_reset.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -281031,7 +281031,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F074FC.c",
+    "source_path": "src/net/web/ui/widgets/urischeme_mgr_release_handlers.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -281066,7 +281066,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07554.c",
+    "source_path": "src/net/web/ui/widgets/urischeme_mgr_restore_cookies.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282186,7 +282186,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07CE8.c",
+    "source_path": "src/net/web/ui/widgets/login_tag_module_free.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282256,7 +282256,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07D54.c",
+    "source_path": "src/net/web/ui/widgets/web_response_handler_construct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282291,7 +282291,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07D64.c",
+    "source_path": "src/net/web/ui/widgets/web_response_handler_destruct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282326,7 +282326,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07D98.c",
+    "source_path": "src/net/web/ui/widgets/svml_page_handler_construct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282361,7 +282361,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07DC8.c",
+    "source_path": "src/net/web/ui/widgets/svml_page_handler_destruct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282501,7 +282501,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07E5C.c",
+    "source_path": "src/net/web/ui/widgets/svml_message_handler_construct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282536,7 +282536,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07E8C.c",
+    "source_path": "src/net/web/ui/widgets/svml_message_handler_destruct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282676,7 +282676,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07F20.c",
+    "source_path": "src/net/web/ui/widgets/xml_message_handler_construct.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -282851,7 +282851,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/ui/widgets/01F07FE4.c",
+    "source_path": "src/net/web/ui/widgets/dns_cache_get_instance.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -286246,7 +286246,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/net/web/01F0C22C.c",
+    "source_path": "src/net/web/browser_init_tag_notify_host.c",
     "progress_categories": [
      "core",
      "net_text"
@@ -286946,7 +286946,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/overlays/l00_multiplayer_menu/dnas/L00_0055B750.c",
+    "source_path": "src/overlays/l00_multiplayer_menu/dnas/dnas_decrypt_with_record_mp.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -287191,7 +287191,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/overlays/shared/hero/L00_006B6EF0.c",
+    "source_path": "src/overlays/shared/hero/hero_get_held_weapon_id.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -287296,7 +287296,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/overlays/shared/L01_003EA618.c",
+    "source_path": "src/overlays/shared/shot_record_fill_type_eight.c",
     "progress_categories": [
      "core",
      "menu_text"
